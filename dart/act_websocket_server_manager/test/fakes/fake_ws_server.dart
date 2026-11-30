@@ -229,6 +229,12 @@ class FakeWsServerConfig extends AbsCoreConfigManager with MixinWebsocketServerC
   Future<Map<String, dynamic>> loadConfigs() async => _configs;
 }
 
+/// The builder of the WebSocket server manager of an application under test.
+class FakeWsServerBuilder extends AbsWebsocketServerBuilder<FakeWsServerManager> {
+  /// Class constructor
+  const FakeWsServerBuilder(super.factory);
+}
+
 /// The WebSocket server manager of an application under test.
 class FakeWsServerManager extends AbsWebsocketServerManager {
   /// The configuration of the server.
@@ -275,12 +281,6 @@ class FakeWsServerManager extends AbsWebsocketServerManager {
 
     return super.disposeLifeCycle();
   }
-}
-
-/// The builder of the WebSocket server manager of an application under test.
-class FakeWsServerBuilder extends AbsWebsocketServerBuilder<FakeWsServerManager> {
-  /// Class constructor
-  const FakeWsServerBuilder(super.factory);
 }
 
 /// The WebSocket server manager of an application which reads its configuration from its

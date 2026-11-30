@@ -236,6 +236,12 @@ class FakeRequestIdHelper extends AbstractHaloRequestIdHelper {
     : super(requestIds: {for (final request in FakeRequestId.values) request.uniqueId: request});
 }
 
+/// The builder of the HALO manager of an application under test.
+class FakeHaloBuilder extends AbstractHaloBuilder<FakeHaloManager> {
+  /// Class constructor
+  FakeHaloBuilder(super.factory);
+}
+
 /// The HALO manager of an application under test.
 class FakeHaloManager extends AbstractHaloManager<FakeHwType> {
   /// The configuration the manager runs on, or null when the application could not build one.
@@ -258,10 +264,4 @@ class FakeHaloManager extends AbstractHaloManager<FakeHwType> {
     required HaloManagerConfig<FakeHwType> haloManagerConfig,
   }) async =>
       ownFeature ?? super.createRequestToDeviceFeature(haloManagerConfig: haloManagerConfig);
-}
-
-/// The builder of the HALO manager of an application under test.
-class FakeHaloBuilder extends AbstractHaloBuilder<FakeHaloManager> {
-  /// Class constructor
-  FakeHaloBuilder(super.factory);
 }

@@ -18,14 +18,14 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 /// The folder the configuration of the application is read from.
 const _configPath = "assets/config/";
 
-/// The properties of the application under test.
-class _PropertiesManager extends AbstractPropertiesManager;
-
 /// The builder of the properties of the application under test.
 class _PropertiesBuilder extends AbstractPropertiesBuilder<_PropertiesManager> {
   /// Class constructor
   const _PropertiesBuilder() : super(_PropertiesManager.new);
 }
+
+/// The properties of the application under test.
+class _PropertiesManager extends AbstractPropertiesManager;
 
 /// The configuration of the application under test.
 class _ConfigManager extends AbstractConfigManager with MixinStoresConf {
@@ -33,17 +33,17 @@ class _ConfigManager extends AbstractConfigManager with MixinStoresConf {
   _ConfigManager({required super.logger});
 }
 
-/// The secrets of the application under test.
-class _SecretsManager extends AbstractSecretsManager {
-  /// Class constructor
-  const _SecretsManager({required super.propertiesGetter, required super.confGetter});
-}
-
 /// The builder of the secrets of the application under test.
 class _SecretsBuilder
     extends AbstractSecretsBuilder<_PropertiesManager, _ConfigManager, _SecretsManager> {
   /// Class constructor
   const _SecretsBuilder(super.factory);
+}
+
+/// The secrets of the application under test.
+class _SecretsManager extends AbstractSecretsManager {
+  /// Class constructor
+  const _SecretsManager({required super.propertiesGetter, required super.confGetter});
 }
 
 void main() {

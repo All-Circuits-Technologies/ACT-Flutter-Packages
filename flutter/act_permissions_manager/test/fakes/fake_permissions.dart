@@ -258,6 +258,13 @@ class FakePermViewBuilder extends AbstractViewBuilder {
       (doAction) async => const ViewDisplayResult<PermissionStatus>(status: ViewDisplayStatus.no);
 }
 
+/// The builder of a service of an application which needs permissions.
+class FakePermissionsServiceBuilder extends AbsLifeCycleFactory<FakePermissionsService>
+    with MPermissionsServiceBuilder<FakePermissionsService> {
+  /// Class constructor
+  const FakePermissionsServiceBuilder(super.factory);
+}
+
 /// A service of an application which needs the permissions of [configs].
 class FakePermissionsService extends AbsWithLifeCycle with MPermissionsService {
   /// The permissions the service needs.
@@ -269,11 +276,4 @@ class FakePermissionsService extends AbsWithLifeCycle with MPermissionsService {
   /// {@macro act_permissions_manager.MPermissionsService.getPermissionsConfig}
   @override
   List<PermissionConfig> getPermissionsConfig() => configs;
-}
-
-/// The builder of a service of an application which needs permissions.
-class FakePermissionsServiceBuilder extends AbsLifeCycleFactory<FakePermissionsService>
-    with MPermissionsServiceBuilder<FakePermissionsService> {
-  /// Class constructor
-  const FakePermissionsServiceBuilder(super.factory);
 }

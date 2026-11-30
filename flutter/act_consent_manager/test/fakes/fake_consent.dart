@@ -201,6 +201,12 @@ class FakeLocalesApp {
   }
 }
 
+/// The builder of the consent manager of an application under test.
+class FakeConsentBuilder extends AbstractConsentBuilder<FakeConsentManager> {
+  /// Class constructor
+  FakeConsentBuilder(super.factory);
+}
+
 /// The consent manager of an application under test.
 class FakeConsentManager extends AbstractConsentManager<FakeConsentType> {
   /// The services the application holds, one per consent.
@@ -217,10 +223,4 @@ class FakeConsentManager extends AbstractConsentManager<FakeConsentType> {
 
   /// Registers [observer] the way a derived manager registers one.
   void register(StreamObserver observer) => onRegisterObserver(observer);
-}
-
-/// The builder of the consent manager of an application under test.
-class FakeConsentBuilder extends AbstractConsentBuilder<FakeConsentManager> {
-  /// Class constructor
-  FakeConsentBuilder(super.factory);
 }

@@ -202,6 +202,12 @@ class FakeHwTypeHelper extends AbstractHaloHwTypeHelper<FakeHwType> {
   );
 }
 
+/// The builder of the OCSIGEN HALO manager of an application under test.
+class FakeOcsigenBuilder extends AbstractOcsigenHaloBuilder<FakeOcsigenManager> {
+  /// Class constructor
+  FakeOcsigenBuilder(super.factory);
+}
+
 /// The OCSIGEN HALO manager of an application under test.
 class FakeOcsigenManager extends AbstractOcsigenHaloManager<FakeHwType> {
   /// The device the application reaches.
@@ -217,10 +223,4 @@ class FakeOcsigenManager extends AbstractOcsigenHaloManager<FakeHwType> {
         hardwareLayer: FakeHwTypeHelper.only(device: device),
         requestIdHelper: OcsigenRequestIdHelper(),
       );
-}
-
-/// The builder of the OCSIGEN HALO manager of an application under test.
-class FakeOcsigenBuilder extends AbstractOcsigenHaloBuilder<FakeOcsigenManager> {
-  /// Class constructor
-  FakeOcsigenBuilder(super.factory);
 }

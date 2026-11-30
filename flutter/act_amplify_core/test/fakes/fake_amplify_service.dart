@@ -63,6 +63,12 @@ class FakeAmplifyService extends AbsAmplifyService {
   }
 }
 
+/// The builder of the manager of an application which uses the cloud.
+class FakeAmplifyBuilder extends AbsAmplifyBuilder<FakeAmplifyManager, AbstractConfigManager> {
+  /// Class constructor
+  FakeAmplifyBuilder(super.factory);
+}
+
 /// The manager of an application which uses the cloud.
 class FakeAmplifyManager extends AbsAmplifyManager {
   /// The configuration the manager reads when it is initialized.
@@ -74,10 +80,4 @@ class FakeAmplifyManager extends AbsAmplifyManager {
   /// {@macro act_amplify_core.AbsAmplifyManager.getAmplifyConfig}
   @override
   Future<AmplifyManagerConfig> getAmplifyConfig() async => config;
-}
-
-/// The builder of the manager of an application which uses the cloud.
-class FakeAmplifyBuilder extends AbsAmplifyBuilder<FakeAmplifyManager, AbstractConfigManager> {
-  /// Class constructor
-  FakeAmplifyBuilder(super.factory);
 }

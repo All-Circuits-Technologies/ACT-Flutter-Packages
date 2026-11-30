@@ -9,6 +9,12 @@ import 'package:act_foundation/act_foundation.dart';
 import 'package:meta/meta.dart';
 import 'package:test/test.dart';
 
+/// A builder of the manager the tests use.
+class _FakeConfigBuilder extends AbsCoreConfigBuilder<_FakeConfigManager> {
+  /// Class constructor
+  _FakeConfigBuilder(super.factory);
+}
+
 /// A config manager which gets its configuration from a map given at construction.
 class _FakeConfigManager extends AbsCoreConfigManager {
   /// The level of the logs, which has a default value.
@@ -39,12 +45,6 @@ class _FakeConfigManager extends AbsCoreConfigManager {
     loadCount++;
     return configs;
   }
-}
-
-/// A builder of the manager the tests use.
-class _FakeConfigBuilder extends AbsCoreConfigBuilder<_FakeConfigManager> {
-  /// Class constructor
-  _FakeConfigBuilder(super.factory);
 }
 
 void main() {
