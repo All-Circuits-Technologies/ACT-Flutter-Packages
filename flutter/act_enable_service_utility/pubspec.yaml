@@ -28,8 +28,8 @@ dependencies:
 
   equatable: ^2.0.7
 
-  act_life_cycle:
-    path: ../act_life_cycle
+  act_app_life_cycle_manager:
+    path: ../act_app_life_cycle_manager
 
   act_contextual_views_manager:
     path: ../act_contextual_views_manager
@@ -40,8 +40,8 @@ dependencies:
   act_global_manager:
     path: ../act_global_manager
 
-  act_app_life_cycle_manager:
-    path: ../act_app_life_cycle_manager
+  act_life_cycle:
+    path: ../act_life_cycle
 
 dev_dependencies:
   flutter_test:
