@@ -123,3 +123,8 @@ The loader looks for the `default`, environment and `local` config files and for
 `env_config_mapping` file with the `yaml`, `yml` then `json` type, and for the `.env` file. A
 missing file is skipped, and a file which holds no value (only comments, for instance) is read as
 an empty one.
+
+The loader throws when the configuration can't be loaded: an `ActConfigLoadException` for a file
+which can't be parsed or for an environment variable whose value doesn't match its format, and an
+`ActConfigMappingFormatException` for a file whose content isn't built as expected. The message of
+an environment variable error names the variable, not its value.

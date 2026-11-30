@@ -252,7 +252,7 @@ logs:
 The formats are `string` (or `str`), `boolean` (or `bool`), `number` (or `num`, `int`, `integer`,
 `decimal`, `float`) and `yaml` (or `yml`, `json`). A number is read as an integer, unless it has a
 decimal separator. A format which is not one of these names is refused, and so is a value which
-cannot be read with the format it declares.
+cannot be read with the format it declares: the error names the variable, not its value.
 
 The mapping file cannot contain a list, and the name of a variable has to be a string.
 

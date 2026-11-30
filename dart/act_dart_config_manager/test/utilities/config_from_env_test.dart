@@ -127,7 +127,48 @@ void main() {
           processEnv: const {},
           dotEnv: const {"LOGS_NB": "three"},
         ),
-        throwsA(isA<FormatException>()),
+        throwsA(isA<ActConfigLoadException>()),
+      );
+    });
+
+    test("refuses a variable of a boolean format whose value isn't a boolean", () {
+      expect(
+        () => ConfigFromEnv.parse(
+          mapping: _mapping("logs:\n  enable:\n    __name: LOGS_ENABLE\n    __format: bool\n"),
+          processEnv: const {},
+          dotEnv: const {"LOGS_ENABLE": "maybe"},
+        ),
+        throwsA(isA<ActConfigLoadException>()),
+      );
+    });
+
+    test("names the variable but not its value in the error", () {
+      expect(
+        () => ConfigFromEnv.parse(
+          mapping: _mapping("logs:\n  logsNb:\n    __name: LOGS_NB\n    __format: number\n"),
+          processEnv: const {},
+          dotEnv: const {"LOGS_NB": "secret-value"},
+        ),
+        throwsA(
+          isA<ActConfigLoadException>().having(
+            (error) => error.message,
+            "message",
+            allOf(contains("LOGS_NB"), isNot(contains("secret-value"))),
+          ),
+        ),
+      );
+    });
+
+    test("refuses a variable of a yaml format whose value isn't a valid YAML", () {
+      expect(
+        () => ConfigFromEnv.parse(
+          mapping: _mapping(
+            "logs:\n  appenders:\n    __name: LOGS_APPENDERS\n    __format: yaml\n",
+          ),
+          processEnv: const {},
+          dotEnv: const {"LOGS_APPENDERS": "{console: true"},
+        ),
+        throwsA(isA<ActConfigLoadException>()),
       );
     });
 
