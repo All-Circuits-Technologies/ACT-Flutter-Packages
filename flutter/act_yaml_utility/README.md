@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2024 Benoit Rolandeau <benoit.rolandeau@allcircuits.com>
+SPDX-FileCopyrightText: 2024 - 2026 Benoit Rolandeau <benoit.rolandeau@allcircuits.com>
 
 SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 -->
@@ -51,12 +51,13 @@ of them and returns the scalar values as they are.
 
 ### From a string
 
-`YamlFromString` parses a content already in memory. `fromYaml` returns whatever is at the root,
-while `fromYamlMap` and `fromYamlList` are for the callers which know which of the two they expect
-and want anything else to be a failure.
+`YamlFromString` parses a content already in memory. `tryFromYaml` returns whatever is at the
+root, while `tryFromYamlMap` and `tryFromYamlList` are for the callers which know which of the two
+they expect and want anything else to be a failure.
 
-The three of them return `null` when the content cannot be parsed, so a caller decides what an
-invalid content means.
+The three of them return a result, which is an error when the content cannot be parsed, so a caller
+decides what an invalid content means. A document which holds no value (only comments, for
+instance) is a success: a `null` value, an empty map or an empty list.
 
 ### From the assets bundle
 
@@ -87,7 +88,7 @@ final result = await YamlFromAssets.loadYamlMap("assets/config/local", cache: fa
 
 switch (result.status) {
   case AssetsBundleResult.ok:
-    _apply(result.data!);
+    _apply(result.value!);
   case AssetsBundleResult.notFound:
     _applyDefaults();
   case AssetsBundleResult.genericError:
@@ -101,10 +102,12 @@ order.
 ### Parse a content received elsewhere
 
 ```dart
-final content = YamlFromString.fromYamlMap(downloadedContent);
-if (content == null) {
+final result = YamlFromString.tryFromYamlMap(downloadedContent);
+if (result.status.isError) {
   return const ResultWithBoolStatus(status: BoolResultStatus.error);
 }
+
+_apply(result.value!);
 ```
 
 ## Testing

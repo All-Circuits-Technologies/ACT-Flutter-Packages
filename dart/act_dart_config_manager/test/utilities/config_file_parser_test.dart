@@ -16,6 +16,15 @@ void main() {
       expect(ConfigFileParser.fromContent("   \n  ", description: "default"), isEmpty);
     });
 
+    test("returns an empty map when the content holds only comments", () {
+      expect(ConfigFileParser.fromContent("# nothing yet\n", description: "d"), isEmpty);
+    });
+
+    test("returns an empty map when the content is an explicit null", () {
+      expect(ConfigFileParser.fromContent("~", description: "d"), isEmpty);
+      expect(ConfigFileParser.fromContent("null", description: "d"), isEmpty);
+    });
+
     test("returns the structured config of a YAML content", () {
       final config = ConfigFileParser.fromContent(
         "logs:\n  level: warning",

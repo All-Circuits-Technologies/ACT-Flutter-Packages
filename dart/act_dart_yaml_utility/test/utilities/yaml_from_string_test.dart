@@ -2,72 +2,118 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_yaml_utility/act_dart_yaml_utility.dart';
 import 'package:test/test.dart';
 
+/// The contents of a valid YAML document which holds no value
+const _emptyDocuments = ["", "   \n  ", "# only a comment\n", "~", "null"];
+
+/// A content the YAML parser can't parse
+const _invalidContent = "a:\n  - 1\n b: 2";
+
 void main() {
-  group("YamlFromString.fromYaml", () {
+  group("YamlFromString.tryFromYaml", () {
     test("parses a YAML object", () {
-      expect(YamlFromString.fromYaml("a: 1\nb: two"), {"a": 1, "b": "two"});
+      final result = YamlFromString.tryFromYaml("a: 1\nb: two");
+
+      expect(result.status, BoolResultStatus.success);
+      expect(result.value, {"a": 1, "b": "two"});
     });
 
     test("parses a YAML list", () {
-      expect(YamlFromString.fromYaml("- 1\n- 2"), [1, 2]);
+      expect(YamlFromString.tryFromYaml("- 1\n- 2").value, [1, 2]);
     });
 
     test("parses a JSON content, which is valid YAML", () {
-      expect(YamlFromString.fromYaml('{"a": 1}'), {"a": 1});
+      expect(YamlFromString.tryFromYaml('{"a": 1}').value, {"a": 1});
     });
 
     test("drops the comments", () {
-      expect(YamlFromString.fromYaml("# a comment\na: 1"), {"a": 1});
+      expect(YamlFromString.tryFromYaml("# a comment\na: 1").value, {"a": 1});
     });
 
     test("returns plain Dart objects and not YAML ones", () {
-      final parsed = YamlFromString.fromYamlMap("a:\n  b: 1");
+      final value = YamlFromString.tryFromYaml("a:\n  b: 1").value;
 
-      expect(parsed, isA<Map<String, dynamic>>());
-      expect(parsed!["a"], isA<Map<String, dynamic>>());
+      expect(value, isA<Map<String, dynamic>>());
+      expect((value as Map<String, dynamic>)["a"], isA<Map<String, dynamic>>());
     });
 
-    test("returns null for an empty content", () {
-      expect(YamlFromString.fromYaml(""), isNull);
+    test("succeeds with a null value when the document holds no value", () {
+      for (final content in _emptyDocuments) {
+        final result = YamlFromString.tryFromYaml(content);
+
+        expect(result.status, BoolResultStatus.success, reason: "content: '$content'");
+        expect(result.value, isNull, reason: "content: '$content'");
+      }
     });
 
-    test("returns null when the content is not YAML", () {
-      expect(YamlFromString.fromYaml("a:\n  - 1\n b: 2"), isNull);
+    test("fails when the content is not YAML", () {
+      final result = YamlFromString.tryFromYaml(_invalidContent);
+
+      expect(result.status, BoolResultStatus.error);
+      expect(result.value, isNull);
     });
   });
 
-  group("YamlFromString.fromYamlMap", () {
+  group("YamlFromString.tryFromYamlMap", () {
     test("returns the object at the root of the content", () {
-      expect(YamlFromString.fromYamlMap("a: 1"), {"a": 1});
+      final result = YamlFromString.tryFromYamlMap("a: 1");
+
+      expect(result.status, BoolResultStatus.success);
+      expect(result.value, {"a": 1});
     });
 
-    test("returns null when the root is a list", () {
-      expect(YamlFromString.fromYamlMap("- 1"), isNull);
+    test("succeeds with an empty map when the document holds no value", () {
+      for (final content in _emptyDocuments) {
+        final result = YamlFromString.tryFromYamlMap(content);
+
+        expect(result.status, BoolResultStatus.success, reason: "content: '$content'");
+        expect(result.value, isEmpty, reason: "content: '$content'");
+      }
     });
 
-    test("returns null when the root is a scalar", () {
-      expect(YamlFromString.fromYamlMap("42"), isNull);
+    test("fails when the root is a list", () {
+      expect(YamlFromString.tryFromYamlMap("- 1").status, BoolResultStatus.error);
     });
 
-    test("returns null when the content is not YAML", () {
-      expect(YamlFromString.fromYamlMap("a:\n  - 1\n b: 2"), isNull);
+    test("fails when the root is a scalar", () {
+      expect(YamlFromString.tryFromYamlMap("42").status, BoolResultStatus.error);
+    });
+
+    test("fails when the content is not YAML", () {
+      expect(YamlFromString.tryFromYamlMap(_invalidContent).status, BoolResultStatus.error);
     });
   });
 
-  group("YamlFromString.fromYamlList", () {
+  group("YamlFromString.tryFromYamlList", () {
     test("returns the list at the root of the content", () {
-      expect(YamlFromString.fromYamlList("- 1\n- 2"), [1, 2]);
+      final result = YamlFromString.tryFromYamlList("- 1\n- 2");
+
+      expect(result.status, BoolResultStatus.success);
+      expect(result.value, [1, 2]);
     });
 
-    test("returns null when the root is an object", () {
-      expect(YamlFromString.fromYamlList("a: 1"), isNull);
+    test("succeeds with an empty list when the document holds no value", () {
+      for (final content in _emptyDocuments) {
+        final result = YamlFromString.tryFromYamlList(content);
+
+        expect(result.status, BoolResultStatus.success, reason: "content: '$content'");
+        expect(result.value, isEmpty, reason: "content: '$content'");
+      }
     });
 
-    test("returns null when the content is not YAML", () {
-      expect(YamlFromString.fromYamlList("a:\n  - 1\n b: 2"), isNull);
+    test("fails when the root is an object", () {
+      expect(YamlFromString.tryFromYamlList("a: 1").status, BoolResultStatus.error);
+    });
+
+    test("fails when the root is a scalar", () {
+      expect(YamlFromString.tryFromYamlList("42").status, BoolResultStatus.error);
+    });
+
+    test("fails when the content is not YAML", () {
+      expect(YamlFromString.tryFromYamlList(_invalidContent).status, BoolResultStatus.error);
     });
   });
 }

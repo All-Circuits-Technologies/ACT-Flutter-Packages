@@ -23,7 +23,9 @@ class FakeLoggerConfigManager extends AbsCoreConfigManager
   ///
   /// The caller has to dispose the manager once the test is over.
   static Future<FakeLoggerConfigManager> withContent(String content) async {
-    final manager = FakeLoggerConfigManager(configs: YamlFromString.fromYamlMap(content) ?? {});
+    final manager = FakeLoggerConfigManager(
+      configs: YamlFromString.tryFromYamlMap(content).value ?? {},
+    );
     await manager.initLifeCycle();
 
     return manager;

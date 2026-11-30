@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_config_manager/src/data/config_constants.dart' as config_constants;
+import 'package:act_dart_config_manager/src/errors/act_config_load_exception.dart';
 import 'package:act_dart_config_manager/src/models/env_config_mapping_model.dart';
 import 'package:act_dart_config_manager/src/types/env_type.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
@@ -22,6 +23,8 @@ sealed class ConfigFromEnv {
   ///
   /// - the variables of the process environment
   /// - the variables of the dot env file
+  ///
+  /// An [ActConfigLoadException] is raised if the value of a variable doesn't match its type.
   static Map<String, dynamic> parse({
     required List<EnvConfigMappingModel> mapping,
     required Map<String, String> processEnv,
@@ -45,7 +48,8 @@ sealed class ConfigFromEnv {
 
   /// This method parses a value from the [mapEnv] given.
   ///
-  /// This method returns null if the env isn't found or if a problem occurred.
+  /// This method returns null if the env isn't found or if it holds no value. It raises an
+  /// [ActConfigLoadException] if the value doesn't match the [model] type.
   static dynamic _parseFromMapEnv(Map<String, String> mapEnv, EnvConfigMappingModel model) {
     if (!mapEnv.containsKey(model.envKey)) {
       return null;
@@ -56,23 +60,40 @@ sealed class ConfigFromEnv {
 
   /// The method parses the string value from the [model] type
   ///
-  /// The method raises an exception if the parsing failed.
+  /// The method raises an [ActConfigLoadException] if the value doesn't match the [model] type.
   static dynamic _parseEnv(EnvConfigMappingModel model, String value) {
     switch (model.type) {
       case EnvType.string:
         return value;
 
       case EnvType.bool:
-        return BoolUtility.parse(value);
+        final boolValue = BoolUtility.tryParse(value);
+        if (boolValue == null) {
+          throw _buildFormatException(model);
+        }
+
+        return boolValue;
 
       case EnvType.number:
+        num? numValue;
         if (value.contains(config_constants.decimalSeparator)) {
-          return double.parse(value);
+          numValue = double.tryParse(value);
+        } else {
+          numValue = int.tryParse(value);
         }
-        return int.parse(value);
+        if (numValue == null) {
+          throw _buildFormatException(model);
+        }
+
+        return numValue;
 
       case EnvType.yaml:
-        return YamlFromString.fromYaml(value);
+        final result = YamlFromString.tryFromYaml(value);
+        if (result.status.isError) {
+          throw _buildFormatException(model);
+        }
+
+        return result.value;
     }
   }
 
@@ -106,4 +127,14 @@ sealed class ConfigFromEnv {
       }
     }
   }
+
+  /// Build the exception raised when the value of the environment variable of the [model] doesn't
+  /// match its type.
+  ///
+  /// The message names the variable but not its value, which may be a secret.
+  static ActConfigLoadException _buildFormatException(EnvConfigMappingModel model) =>
+      ActConfigLoadException(
+        "The value of the environment variable ${model.envKey} doesn't match its format: "
+        "${model.type.name}",
+      );
 }

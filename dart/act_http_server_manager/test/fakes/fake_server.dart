@@ -212,7 +212,7 @@ class FakeServerConfig extends AbsCoreConfigManager with MixinHttpServerConfig {
   ///
   /// The caller has to dispose the manager once the test is over.
   static Future<FakeServerConfig> withContent(String content) async {
-    final config = FakeServerConfig(configs: YamlFromString.fromYamlMap(content) ?? {});
+    final config = FakeServerConfig(configs: YamlFromString.tryFromYamlMap(content).value ?? {});
     await config.initLifeCycle();
 
     return config;

@@ -16,20 +16,27 @@ sealed class EnvConfigMappingParser {
   ///
   /// [content] is the raw content of the env config mapping yaml or json file.
   ///
-  /// If [content] is null, empty or blank, the method returns an empty list. If the content can't
-  /// be parsed, an [ActConfigLoadException] is raised. If the content isn't correctly built, an
+  /// If [content] is null, or holds no value (empty, blank, only comments, an explicit `null` or
+  /// `~`), the method returns an empty list. If the content can't be parsed, an
+  /// [ActConfigLoadException] is raised. If the content isn't correctly built, an
   /// [ActConfigMappingFormatException] is raised.
   static List<EnvConfigMappingModel> fromContent(String? content) {
     if (content == null || content.trim().isEmpty) {
       return [];
     }
 
-    final parsed = YamlFromString.fromYaml(content);
+    final result = YamlFromString.tryFromYaml(content);
 
-    if (parsed == null) {
+    if (result.status.isError) {
       throw ActConfigLoadException(
         "An error occurred when tried to load the environment config mapping file",
       );
+    }
+
+    final parsed = result.value;
+    if (parsed == null) {
+      // The document holds no value, for instance only comments
+      return [];
     }
 
     final models = <EnvConfigMappingModel>[];

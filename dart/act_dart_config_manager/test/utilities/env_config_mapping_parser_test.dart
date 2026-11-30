@@ -15,6 +15,15 @@ void main() {
       expect(EnvConfigMappingParser.fromContent(""), isEmpty);
     });
 
+    test("returns no model when the content holds only comments", () {
+      expect(EnvConfigMappingParser.fromContent("# nothing yet\n"), isEmpty);
+    });
+
+    test("returns no model when the content is an explicit null", () {
+      expect(EnvConfigMappingParser.fromContent("~"), isEmpty);
+      expect(EnvConfigMappingParser.fromContent("null"), isEmpty);
+    });
+
     test("keeps the path of the config variable an environment variable replaces", () {
       final models = EnvConfigMappingParser.fromContent("logs:\n  level: LOGS_LEVEL");
 

@@ -211,7 +211,7 @@ class FakeWsServerConfig extends AbsCoreConfigManager with MixinWebsocketServerC
   ///
   /// The caller has to dispose the manager once the test is over.
   static Future<FakeWsServerConfig> withContent(String content) async {
-    final config = FakeWsServerConfig(configs: YamlFromString.fromYamlMap(content) ?? {});
+    final config = FakeWsServerConfig(configs: YamlFromString.tryFromYamlMap(content).value ?? {});
     await config.initLifeCycle();
 
     return config;

@@ -1,11 +1,10 @@
-// SPDX-FileCopyrightText: 2024 Benoit Rolandeau <benoit.rolandeau@allcircuits.com>
+// SPDX-FileCopyrightText: 2024 - 2026 Benoit Rolandeau <benoit.rolandeau@allcircuits.com>
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_yaml_utility/act_dart_yaml_utility.dart';
 import 'package:act_flutter_utility/act_flutter_utility.dart';
-import 'package:yaml/yaml.dart' as yaml;
 
 /// This class contains methods used to load yaml files from assets
 ///
@@ -61,15 +60,12 @@ sealed class YamlFromAssets {
     }
 
     // An empty file parses to null: only a parsing error is reported as a generic error.
-    dynamic jsonContent;
-    try {
-      final yamlContent = yaml.loadYaml(result.value!);
-      jsonContent = YamlToStandardObj.fromYamlValue(yamlContent);
-    } catch (error) {
+    final parseResult = YamlFromString.tryFromYaml(result.value!);
+    if (parseResult.status.isError) {
       return const ResultWithStatus(status: AssetsBundleResult.genericError);
     }
 
-    return ResultWithStatus(status: AssetsBundleResult.ok, value: jsonContent);
+    return ResultWithStatus(status: AssetsBundleResult.ok, value: parseResult.value);
   }
 
   /// Load the content of a YAML file from assets bundle and returns a JSON representation. The

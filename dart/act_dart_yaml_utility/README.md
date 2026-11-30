@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2024 Benoit Rolandeau <benoit.rolandeau@allcircuits.com>
+SPDX-FileCopyrightText: 2024 - 2026 Benoit Rolandeau <benoit.rolandeau@allcircuits.com>
 
 SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 -->
@@ -32,5 +32,11 @@ one.
 
 ### From a string
 
-`YamlFromString` parses a YAML `String` and returns plain Dart objects: `fromYaml` returns any
-value, `fromYamlMap` expects an object at the root, and `fromYamlList` expects a list at the root.
+`YamlFromString` parses a YAML `String` and returns plain Dart objects: `tryFromYaml` returns any
+value, `tryFromYamlMap` expects an object at the root, and `tryFromYamlList` expects a list at the
+root.
+
+The three of them return a result, which is an error when the content cannot be parsed. A document
+which holds no value (an empty content, only comments, an explicit `null` or `~`) is a success:
+`tryFromYaml` gives a `null` value, `tryFromYamlMap` an empty map and `tryFromYamlList` an empty
+list. `tryFromYamlMap` and `tryFromYamlList` also fail when the root is not of the expected type.

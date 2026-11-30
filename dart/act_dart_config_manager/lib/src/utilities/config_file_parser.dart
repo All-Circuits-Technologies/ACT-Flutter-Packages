@@ -14,20 +14,27 @@ sealed class ConfigFileParser {
   /// [content] is the raw content of a yaml or json file. [description] is used in the error
   /// messages to tell which file the content comes from.
   ///
-  /// If [content] is null, empty or blank, the method returns an empty map. If the content can't be
-  /// parsed, an [ActConfigLoadException] is raised. If the content isn't a map, an
+  /// If [content] is null, or holds no value (empty, blank, only comments, an explicit `null` or
+  /// `~`), the method returns an empty map. If the content can't be parsed, an
+  /// [ActConfigLoadException] is raised. If the content isn't a map, an
   /// [ActConfigMappingFormatException] is raised.
   static Map<String, dynamic> fromContent(String? content, {required String description}) {
     if (content == null || content.trim().isEmpty) {
       return {};
     }
 
-    final parsed = YamlFromString.fromYaml(content);
+    final result = YamlFromString.tryFromYaml(content);
 
-    if (parsed == null) {
+    if (result.status.isError) {
       throw ActConfigLoadException(
         "An error occurred when tried to load the yaml config file: $description",
       );
+    }
+
+    final parsed = result.value;
+    if (parsed == null) {
+      // The document holds no value, for instance only comments
+      return {};
     }
 
     if (parsed is! Map<String, dynamic>) {
