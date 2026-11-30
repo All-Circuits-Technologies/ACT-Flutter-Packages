@@ -113,6 +113,7 @@ abstract class SharedWatcher<T extends SharedHandler> {
 ///
 /// When you do not more use the class instance, don't forget to call [close] method.
 abstract class SharedHandler {
+  /// The watcher which this handler takes one place in, until it is closed.
   final SharedWatcher _watcher;
 
   /// Get the watch linked to the handler

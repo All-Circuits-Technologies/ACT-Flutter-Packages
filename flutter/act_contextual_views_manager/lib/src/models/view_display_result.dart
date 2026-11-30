@@ -25,6 +25,7 @@ class ViewDisplayResult<T> extends Equatable {
   ViewDisplayResult<C> toCast<C>() =>
       ViewDisplayResult<C>(status: status, customResult: customResult as C?);
 
+  /// Class properties
   @override
   @mustCallSuper
   List<Object?> get props => [status, customResult];

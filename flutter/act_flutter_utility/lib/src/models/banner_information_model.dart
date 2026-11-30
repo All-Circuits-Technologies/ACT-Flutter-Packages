@@ -46,6 +46,7 @@ class BannerInformationModel extends Equatable {
     this.action,
   });
 
+  /// Class properties
   @override
   List<Object?> get props => [
     priorityWeightOffset,

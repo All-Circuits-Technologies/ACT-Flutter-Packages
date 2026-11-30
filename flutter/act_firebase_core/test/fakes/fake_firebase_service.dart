@@ -35,6 +35,9 @@ class FakeFirebaseService extends AbsFirebaseService {
     );
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Counts the disposals.
   @override
   Future<void> disposeLifeCycle() async {
     disposeCount++;

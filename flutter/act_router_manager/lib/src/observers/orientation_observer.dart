@@ -18,6 +18,7 @@ class OrientationObserver<T extends MixinRoute> extends NavigatorObserver {
   /// Class constructor
   OrientationObserver({required this._helperCompanion}) : super();
 
+  /// Set the orientation of the page pushed, when it is the current one.
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     if (!route.isCurrent) {
@@ -28,6 +29,7 @@ class OrientationObserver<T extends MixinRoute> extends NavigatorObserver {
     unawaited(_setOrientation(route));
   }
 
+  /// Set the orientation of the new page, when it is the current one.
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     if (!(newRoute?.isCurrent ?? false)) {
@@ -38,6 +40,7 @@ class OrientationObserver<T extends MixinRoute> extends NavigatorObserver {
     unawaited(_setOrientation(newRoute));
   }
 
+  /// Set the orientation of the page the removal goes back to, when it is the current one.
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
     // The page removed has already left the top of the stack when this is called, so it is never
@@ -50,6 +53,7 @@ class OrientationObserver<T extends MixinRoute> extends NavigatorObserver {
     unawaited(_setOrientation(previousRoute));
   }
 
+  /// Set the orientation of the page the pop goes back to, when it is the current one.
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     // The page popped has already left the top of the stack when this is called, so it is never

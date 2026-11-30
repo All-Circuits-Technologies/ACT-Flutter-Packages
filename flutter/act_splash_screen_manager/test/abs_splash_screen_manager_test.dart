@@ -89,6 +89,9 @@ class _SplashScreenManagerUnderTest extends AbsSplashScreenManager {
   /// Class constructor
   _SplashScreenManagerUnderTest() : hideCalls = 0;
 
+  /// {@macro act_splash_screen_manager.AbsSplashScreenManager.hideNativeSplashScreen}
+  ///
+  /// Counts the calls.
   @override
   Future<void> hideNativeSplashScreen() async => hideCalls++;
 }

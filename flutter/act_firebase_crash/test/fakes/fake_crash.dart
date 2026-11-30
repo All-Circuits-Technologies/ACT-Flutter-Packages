@@ -41,15 +41,18 @@ class _FakeFirebaseCore implements TestFirebaseCoreHostApi {
     },
   );
 
+  /// Gives an app of the given name, as if it was initialized.
   @override
   Future<CoreInitializeResponse> initializeApp(
     String appName,
     CoreFirebaseOptions initializeAppRequest,
   ) async => _anApp(appName);
 
+  /// Gives the default app, as if the core was initialized.
   @override
   Future<List<CoreInitializeResponse>> initializeCore() async => [_anApp(defaultFirebaseAppName)];
 
+  /// Gives the options the fake holds.
   @override
   Future<CoreFirebaseOptions> optionsFromResource() async => _options;
 }
@@ -123,9 +126,11 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
     collectionEnabled = false;
   }
 
+  /// Tells whether the collection is enabled.
   @override
   bool get isCrashlyticsCollectionEnabled => collectionEnabled;
 
+  /// Remembers whether the collection is enabled.
   @override
   FirebaseCrashlyticsPlatform setInitialValues({required bool isCrashlyticsCollectionEnabled}) {
     collectionEnabled = isCrashlyticsCollectionEnabled;
@@ -133,18 +138,22 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
     return this;
   }
 
+  /// Tells whether reports are waiting to be sent.
   @override
   Future<bool> checkForUnsentReports() async => unsentReports;
 
+  /// Counts the deletions and forgets the reports waiting.
   @override
   Future<void> deleteUnsentReports() async {
     deleteUnsentReportsCount++;
     unsentReports = false;
   }
 
+  /// Tells whether the test says the application crashed on its previous execution.
   @override
   Future<bool> didCrashOnPreviousExecution() async => crashedOnPreviousExecution;
 
+  /// Records the exception and whether it was fatal.
   @override
   Future<void> recordError({
     required String exception,
@@ -156,21 +165,26 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
     List<Map<String, String>>? stackTraceElements,
   }) async => errors.add((exception: exception, fatal: fatal));
 
+  /// Records the message.
   @override
   Future<void> log(String message) async => logs.add(message);
 
+  /// Counts the sendings and forgets the reports waiting.
   @override
   Future<void> sendUnsentReports() async {
     sendUnsentReportsCount++;
     unsentReports = false;
   }
 
+  /// Remembers whether the collection is enabled.
   @override
   Future<void> setCrashlyticsCollectionEnabled(bool enabled) async => collectionEnabled = enabled;
 
+  /// Records the identifier.
   @override
   Future<void> setUserIdentifier(String identifier) async => identifiers.add(identifier);
 
+  /// Does nothing.
   @override
   Future<void> setCustomKey(String key, String value) async {}
 }
@@ -184,6 +198,7 @@ class FakeCrashConfig extends AbstractConfigManager with MixinFirebaseCrashConf,
   /// The environment the test wants the application to run in.
   final Environment _env;
 
+  /// The environment the test chose.
   @override
   Environment get env => _env;
 

@@ -21,6 +21,9 @@ class AppLifeCycleBuilder extends AbsLifeCycleFactory<AppLifeCycleManager> {
 
 /// Useful manager to know the current application life cycle state
 class AppLifeCycleManager extends AbsWithLifeCycle {
+  /// The observer which gets the life cycle states from the Flutter binding.
+  ///
+  /// It is created by [initLifeCycle].
   late _WidgetsObserver _widgetsObserver;
 
   /// Get current life cycle state
@@ -64,6 +67,7 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
     );
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
     await _widgetsObserver.dispose();
@@ -76,8 +80,10 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
 
 /// Useful class to observe the application life cycle
 class _WidgetsObserver extends WidgetsBindingObserver {
+  /// The last life cycle state the application went into, null until the first change.
   AppLifecycleState? _lifeCycleState;
 
+  /// The controller which emits each new life cycle state.
   final StreamController<AppLifecycleState?> _lifeCycleStreamCtrl;
 
   /// Application life cycle state
@@ -89,8 +95,10 @@ class _WidgetsObserver extends WidgetsBindingObserver {
   /// Class constructor
   _WidgetsObserver() : _lifeCycleStreamCtrl = StreamController<AppLifecycleState>.broadcast();
 
+  /// Close the stream of the life cycle states.
   Future<void> dispose() async => _lifeCycleStreamCtrl.close();
 
+  /// Keep the new life cycle [state] of the application and emit it, when it has changed.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != _lifeCycleState) {

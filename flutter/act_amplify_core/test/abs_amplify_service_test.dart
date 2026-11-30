@@ -14,6 +14,7 @@ class _PlainService extends AbsAmplifyService {
   @override
   Future<void> initLifeCycle({LogsHelper? parentLogsHelper}) async => super.initLifeCycle();
 
+  /// Gives no plugin.
   @override
   Future<List<AmplifyPluginInterface>> getLinkedPluginsList() async => const [];
 

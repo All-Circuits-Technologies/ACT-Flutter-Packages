@@ -8,7 +8,10 @@ import 'package:test/test.dart';
 import '../fakes/fake_hardware.dart';
 
 /// The data an application exchanges with its device.
-enum _Data { temperature }
+enum _Data {
+  /// The temperature of the device.
+  temperature,
+}
 
 /// Builds the packet a device sends when an attribute changes.
 HaloPacket _aPacket() => HaloPacket(

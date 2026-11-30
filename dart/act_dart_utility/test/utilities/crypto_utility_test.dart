@@ -5,7 +5,11 @@
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:test/test.dart';
 
+/// The pattern of a text which only holds letters and digits.
 final _alphaNumeric = RegExp(r"^[A-Za-z0-9]*$");
+
+/// The pattern of a text which only holds letters, digits and the special characters the
+/// generator may use.
 final _alphaNumericAndSpecial = RegExp(r"^[A-Za-z0-9!@#$%^*]*$");
 
 void main() {

@@ -188,6 +188,7 @@ class FakeLocalesApp {
   /// The locale the application is shown in, which a page which lets the user choose it sets.
   Locale get shownIn => manager.currentLocale;
 
+  /// Sets the locale the application is shown in, as a page which lets the user choose it does.
   set shownIn(Locale locale) => manager.wantedLocale = locale;
 
   /// Forgets the locales of the application.

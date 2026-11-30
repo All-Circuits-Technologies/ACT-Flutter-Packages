@@ -85,6 +85,7 @@ class EnvConfigMappingModel extends Equatable {
     return EnvConfigMappingModel(envKey: name, path: path, type: envType);
   }
 
+  /// Class properties
   @override
   List<Object?> get props => [envKey, type, path];
 }

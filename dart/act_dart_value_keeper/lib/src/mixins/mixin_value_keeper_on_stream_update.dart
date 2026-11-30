@@ -48,7 +48,10 @@ mixin MixinValueKeeperOnStreamUpdate<S extends T, T, Listened>
 
   /// Called when the listened stream emits a new value, to update the value keeper value based on
   /// the listened value.
+  ///
+  /// Can be overridden in the derived class to react to the new listened value.
   @protected
+  @mustCallSuper
   void onStreamUpdate(Listened listenedValue) {
     final parsedValue = parserCallback(listenedValue);
     if (parsedValue == null) {

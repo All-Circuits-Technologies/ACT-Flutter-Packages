@@ -8,13 +8,17 @@ import 'package:test/test.dart';
 
 /// A model whose identity is its own identifier.
 class _User extends Equatable with MixinUniqueModel {
+  /// The name of the user.
   final String name;
 
+  /// Class constructor
   const _User(this.name);
 
+  /// {@macro MixinUniqueModel.uniqueId}
   @override
   String get uniqueId => name;
 
+  /// Class properties
   @override
   List<Object?> get props => [name];
 }

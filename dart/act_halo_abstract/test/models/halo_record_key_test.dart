@@ -6,7 +6,10 @@ import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:test/test.dart';
 
 /// The data an application records on its device.
-enum _Data { measure }
+enum _Data {
+  /// The measure the device records.
+  measure,
+}
 
 /// The id of the recorded data.
 const _dataId = HaloDataId(id: 0x10, value: _Data.measure);

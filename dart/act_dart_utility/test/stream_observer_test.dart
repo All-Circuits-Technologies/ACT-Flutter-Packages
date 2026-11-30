@@ -9,8 +9,10 @@ import 'package:test/test.dart';
 
 /// An observer which considers a level valid as long as it stays above zero.
 class _LevelObserver extends StreamObserver<int> {
+  /// Class constructor, with the stream to observe and the getter of its current value
   _LevelObserver({required super.stream, required super.get});
 
+  /// {@macro StreamObserver.isNewValueValid}
   @override
   bool isNewValueValid(int value) => value > 0;
 }

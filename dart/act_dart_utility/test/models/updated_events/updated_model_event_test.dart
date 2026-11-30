@@ -8,10 +8,13 @@ import 'package:test/test.dart';
 
 /// A model which only carries a name.
 class _User extends Equatable {
+  /// The name of the user.
   final String name;
 
+  /// Class constructor
   const _User(this.name);
 
+  /// Class properties
   @override
   List<Object?> get props => [name];
 }

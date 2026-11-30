@@ -8,7 +8,10 @@ import 'package:test/test.dart';
 import '../fakes/fake_hardware.dart';
 
 /// The data an application records on its device.
-enum _Data { measure }
+enum _Data {
+  /// The measure the device records.
+  measure,
+}
 
 /// The key of the recorded data.
 const _recordKey = HaloRecordKey(

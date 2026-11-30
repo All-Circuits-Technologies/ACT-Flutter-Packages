@@ -10,6 +10,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:rxdart/subjects.dart';
 import 'package:test/test.dart';
 
+/// The interval of the tics the tests generate.
 const _interval = Duration(milliseconds: 500);
 
 void main() {

@@ -7,12 +7,15 @@ import 'package:test/test.dart';
 
 /// A status which only says what it was built with, to exercise what the mixin derives from it.
 class _Status with MixinResultStatus {
+  /// {@macro act_dart_result.MixinResultStatus.isSuccess}
   @override
   final bool isSuccess;
 
+  /// {@macro act_dart_result.MixinResultStatus.canBeRetried}
   @override
   final bool canBeRetried;
 
+  /// Class constructor
   const _Status({required this.isSuccess, required this.canBeRetried});
 }
 

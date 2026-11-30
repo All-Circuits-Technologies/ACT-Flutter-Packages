@@ -8,6 +8,7 @@ import 'package:act_dart_timer/act_dart_timer.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:test/test.dart';
 
+/// The duration the timers under test are started with.
 const _initDuration = Duration(seconds: 10);
 
 /// Returns the moments at which [timerBuilder] fired, over [totalDuration].

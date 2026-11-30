@@ -22,6 +22,7 @@ class FakeLocaleConfig extends AbstractConfigManager with MixinLocaleConfig {
   /// The environment the test wants the application to run in.
   final Environment _env;
 
+  /// The environment the test chose.
   @override
   Environment get env => _env;
 

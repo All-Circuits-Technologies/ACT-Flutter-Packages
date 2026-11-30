@@ -193,14 +193,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
 
     _setConnectionStatus(WsConnectionStatus.connecting);
 
-    var anErrorOccurred = false;
-    Future<void> connectingErrorCallback(Object error, StackTrace stackTrace) async {
-      if (_connectionStatus == WsConnectionStatus.connecting) {
-        anErrorOccurred = true;
-      }
-
-      await _onWsError(error, stackTrace);
-    }
+    final attempt = _ConnectionAttempt();
 
     try {
       final protocols = _managerConfig.protocols;
@@ -209,17 +202,18 @@ class WebsocketClientManager extends AbsWithLifeCycle {
         protocols: protocols.isNotEmpty ? protocols : null,
       );
       _webSocketSubscription = _channel!.stream.listen(
-        _onMsgCallback,
-        onError: connectingErrorCallback,
+        _onMessageReceived,
+        onError: (Object error, StackTrace stackTrace) =>
+            _onConnectionError(error, stackTrace, attempt),
         onDone: _onWsDone,
       );
       await _channel!.ready;
     } catch (error, stack) {
       logsHelper.e("An error occurred when trying to connect to the WebSocket: $error");
-      await connectingErrorCallback(error, stack);
+      await _onConnectionError(error, stack, attempt);
     }
 
-    if (anErrorOccurred) {
+    if (attempt.anErrorOccurred) {
       await _manageWebSocketDisconnect();
       return false;
     }
@@ -232,7 +226,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
   /// Called when a message is received on the WebSocket
   // The message received can be dynamic because it can be string or binaries
   // ignore: avoid_annotating_with_dynamic
-  Future<void> _onMsgCallback(dynamic message) async {
+  Future<void> _onMessageReceived(dynamic message) async {
     if (_managerConfig.logReceivedMsg) {
       logsHelper.t(message);
     }
@@ -241,6 +235,21 @@ class WebsocketClientManager extends AbsWithLifeCycle {
       _managerConfig.msgParsers.map((parser) => parser.onRawMessageReceived(message)),
     );
     _receivedMsgCtrl.add(message);
+  }
+
+  /// Called when an error occurs on the connection opened by the [attempt]
+  ///
+  /// The error is kept in the [attempt] when it occurs while we are still connecting.
+  Future<void> _onConnectionError(
+    Object error,
+    StackTrace stackTrace,
+    _ConnectionAttempt attempt,
+  ) async {
+    if (_connectionStatus == WsConnectionStatus.connecting) {
+      attempt.anErrorOccurred = true;
+    }
+
+    await _onWsError(error, stackTrace);
   }
 
   /// Called when an error is received from the WebSocket
@@ -335,4 +344,13 @@ class WebsocketClientManager extends AbsWithLifeCycle {
 
     await super.disposeLifeCycle();
   }
+}
+
+/// Hold what a connection attempt has shown so far.
+class _ConnectionAttempt {
+  /// Tell whether an error occurred while we were connecting.
+  bool anErrorOccurred;
+
+  /// Class constructor
+  _ConnectionAttempt() : anErrorOccurred = false;
 }

@@ -92,6 +92,7 @@ class RequestParam extends Equatable {
     expectedMimeType: expectedMimeType ?? (forceExpectedMimeType ? null : this.expectedMimeType),
   );
 
+  /// Class properties
   @override
   List<Object?> get props => [
     httpMethod,

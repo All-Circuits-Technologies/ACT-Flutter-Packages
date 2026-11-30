@@ -85,6 +85,7 @@ class HaloBleRequestResult extends HaloRequestResult {
     );
   }
 
+  /// Class properties
   @override
   List<Object?> get props => [...super.props, cmdId];
 }

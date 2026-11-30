@@ -39,6 +39,8 @@ class FakeAmplifyService extends AbsAmplifyService {
     this.parentLogsHelper = parentLogsHelper;
   }
 
+  /// Records the configuration, then gives it back, or nothing when the test makes the service
+  /// refuse it.
   @override
   Future<AmplifyConfig?> updateAmplifyConfig(AmplifyConfig config) async {
     updatedConfigs.add(config);
@@ -46,9 +48,13 @@ class FakeAmplifyService extends AbsAmplifyService {
     return refusesTheConfig ? null : config;
   }
 
+  /// Gives no plugin.
   @override
   Future<List<AmplifyPluginInterface>> getLinkedPluginsList() async => const [];
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Counts the disposals.
   @override
   Future<void> disposeLifeCycle() async {
     disposeCount++;

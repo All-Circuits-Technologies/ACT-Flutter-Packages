@@ -30,6 +30,7 @@ class AwsIotBuilder<
   /// Class constructor
   AwsIotBuilder(super.factory);
 
+  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
   @override
   @mustCallSuper
   Iterable<Type> dependsOn() => [

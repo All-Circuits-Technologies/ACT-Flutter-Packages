@@ -7,11 +7,19 @@ import 'package:test/test.dart';
 
 /// What a call to one of the shortcut methods of [MixinActLogger] forwarded to `log`.
 class _LoggedCall {
+  /// The message which was given to `log`.
   final Object? message;
+
+  /// The level which was given to `log`.
   final LogsLevel level;
+
+  /// The error which was given to `log`, if any.
   final Object? error;
+
+  /// The stack trace which was given to `log`, if any.
   final StackTrace? stackTrace;
 
+  /// Class constructor
   const _LoggedCall({required this.message, required this.level, this.error, this.stackTrace});
 }
 
@@ -19,31 +27,47 @@ class _LoggedCall {
 ///
 /// This package cannot use the shared test utilities, because they depend on it.
 class _RecordingLogger with MixinActLogger {
+  /// The calls to `log`, in the order they were made.
   final List<_LoggedCall> calls;
 
+  /// The messages given to `logMessages`, in the order they were given.
   final List<Object?> messages;
 
   /// Class constructor
   _RecordingLogger() : calls = [], messages = [];
 
+  /// {@macro act_foundation.MixinActLogger.log}
+  ///
+  /// Remembers the call, whatever its level is.
   @override
   // The logger interface takes the messages as dynamic values.
   // ignore: avoid_annotating_with_dynamic
   void log(dynamic message, {required LogsLevel level, dynamic error, StackTrace? stackTrace}) =>
       calls.add(_LoggedCall(message: message, level: level, error: error, stackTrace: stackTrace));
 
+  /// {@macro act_foundation.MixinActLogger.logMessages}
+  ///
+  /// Remembers the message.
   @override
   // The logger interface takes the messages as dynamic values.
   // ignore: avoid_annotating_with_dynamic
   void logMessages(dynamic message) => messages.add(message);
 
+  /// {@macro act_foundation.MixinActLogger.createAbsSubLogger}
+  ///
+  /// Gives a new recording logger, which does not share its records with this one.
   @override
   MixinActLogger createAbsSubLogger({required String subCategory}) => _RecordingLogger();
 
+  /// Gives a new recording logger, which does not share its records with this one: the sub category
+  /// and the minimum level are ignored.
   @override
   MixinActLogger createAbsSubLoggerMinLevel({required String subCategory, LogsLevel? minLevel}) =>
       _RecordingLogger();
 
+  /// {@macro act_foundation.MixinActLogger.wouldBeLogged}
+  ///
+  /// Every level would be logged.
   @override
   bool wouldBeLogged(LogsLevel level) => true;
 }

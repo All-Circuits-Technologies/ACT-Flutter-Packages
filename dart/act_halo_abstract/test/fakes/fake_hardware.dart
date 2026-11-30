@@ -16,20 +16,25 @@ class FakeAttributeHardware extends AbstractHaloAttributeHardware {
   /// Pushes [packet] the way the device pushes an updated attribute.
   void pushNewValue(HaloPacket packet) => attributeNewValueCtrl.add(packet);
 
+  /// Accepts the packet without sending it anywhere.
   @override
   Future<HaloErrorType> writeAttribute({required HaloPacket packet}) async => HaloErrorType.noError;
 
+  /// Answers a communication error: the fake holds no attribute.
   @override
   Future<ResultWithRequiredValue<HaloErrorType, HaloPacket>> readAttribute({
     required HaloDataId dataId,
   }) async => const ResultWithRequiredValue(status: HaloErrorType.commError);
 
+  /// Accepts the subscription without doing anything.
   @override
   Future<HaloErrorType> subAttribute({required HaloDataId dataId}) async => HaloErrorType.noError;
 
+  /// Accepts the unsubscription without doing anything.
   @override
   Future<HaloErrorType> unSubAttribute({required HaloDataId dataId}) async => HaloErrorType.noError;
 
+  /// Remembers that the component was closed, then closes it.
   @override
   Future<void> close() async {
     isClosed = true;
@@ -49,22 +54,27 @@ class FakeInstantDataHardware extends AbstractHaloInstantDataHardware {
   /// Pushes [packet] the way the device pushes updated instant data.
   void pushNewValue(HaloPacket packet) => instantDataNewValueCtrl.add(packet);
 
+  /// Accepts the packet without sending it anywhere.
   @override
   Future<HaloErrorType> writeInstantData({required HaloPacket packet}) async =>
       HaloErrorType.noError;
 
+  /// Answers a communication error: the fake holds no instant data.
   @override
   Future<ResultWithRequiredValue<HaloErrorType, HaloPacket>> readInstantData({
     required HaloDataId dataId,
   }) async => const ResultWithRequiredValue(status: HaloErrorType.commError);
 
+  /// Accepts the subscription without doing anything.
   @override
   Future<HaloErrorType> subInstantData({required HaloDataId dataId}) async => HaloErrorType.noError;
 
+  /// Accepts the unsubscription without doing anything.
   @override
   Future<HaloErrorType> unSubInstantData({required HaloDataId dataId}) async =>
       HaloErrorType.noError;
 
+  /// Remembers that the component was closed, then closes it.
   @override
   Future<void> close() async {
     isClosed = true;
@@ -87,31 +97,37 @@ class FakeRecordDataHardware extends AbstractHaloRecordDataHardware {
   /// Pushes [key] the way the device pushes the key of a new record.
   void pushNewKey(HaloRecordKey key) => recordKeysNewValueCtrl.add(key);
 
+  /// Accepts the subscription without doing anything.
   @override
   Future<HaloErrorType> subRecordData({
     required HaloDataId dataId,
     bool onlyNotifyKey = false,
   }) async => HaloErrorType.noError;
 
+  /// Accepts the unsubscription without doing anything.
   @override
   Future<HaloErrorType> unSubRecordData({required HaloDataId dataId}) async =>
       HaloErrorType.noError;
 
+  /// Answers a communication error: the fake holds no record.
   @override
   Future<ResultWithRequiredValue<HaloErrorType, HaloRecordPacket>> readRecordData({
     required HaloRecordKey recordKey,
   }) async => const ResultWithRequiredValue(status: HaloErrorType.commError);
 
+  /// Answers a communication error: the fake holds no record.
   @override
   Future<ResultWithRequiredValue<HaloErrorType, List<HaloRecordKey>>> getAllRecordDataKeys({
     required HaloDataId dataId,
   }) async =>
       const ResultWithRequiredValue(status: HaloErrorType.noError, value: <HaloRecordKey>[]);
 
+  /// Accepts the acknowledgement without doing anything.
   @override
   Future<HaloErrorType> ackRecordData({required HaloRecordKey recordKey}) async =>
       HaloErrorType.noError;
 
+  /// Remembers that the component was closed, then closes it.
   @override
   Future<void> close() async {
     isClosed = true;
@@ -128,6 +144,7 @@ class FakeRequestFromDeviceHardware extends AbstractHaloRequestFromDeviceHardwar
   /// Class constructor
   FakeRequestFromDeviceHardware() : isClosed = false;
 
+  /// Remembers that the component was closed, then closes it.
   @override
   Future<void> close() async {
     isClosed = true;
@@ -164,6 +181,8 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
       executionTimeouts = [],
       isClosed = false;
 
+  /// Records the request and its timeout, then answers the result the test set, or a successful one
+  /// with an empty payload when it set none.
   @override
   Future<HaloRequestResult> implCallFunction({
     required HaloRequestParamsPacket request,
@@ -180,6 +199,7 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
         );
   }
 
+  /// Records the request and its timeout, then answers the error the test set for the procedures.
   @override
   Future<HaloErrorType> implCallProcedure({
     required HaloRequestParamsPacket request,
@@ -191,6 +211,7 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
     return procedureError;
   }
 
+  /// Records the request, then answers the error the test set for the orders.
   @override
   Future<HaloErrorType> implCallOrder({required HaloRequestParamsPacket request}) async {
     calledRequests.add(request);
@@ -198,6 +219,7 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
     return orderError;
   }
 
+  /// Remembers that the component was closed.
   @override
   Future<void> close() async {
     isClosed = true;

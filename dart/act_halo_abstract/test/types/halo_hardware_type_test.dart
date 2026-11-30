@@ -8,7 +8,13 @@ import 'package:test/test.dart';
 import '../fakes/fake_hardware.dart';
 
 /// The hardware layers an application can talk to its device through.
-enum _Transport { ble, serial }
+enum _Transport {
+  /// The device is reached through Bluetooth Low Energy.
+  ble,
+
+  /// The device is reached through a serial link.
+  serial,
+}
 
 void main() {
   group("HaloHardwareType", () {

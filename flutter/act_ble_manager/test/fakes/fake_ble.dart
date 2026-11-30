@@ -76,6 +76,7 @@ class FakePlatformManager extends PlatformManager {
 
 /// The life cycle of an application under test.
 class FakeAppLifeCycleManager extends AppLifeCycleManager {
+  /// The life cycle states the application goes through, as the test says them.
   final StreamController<AppLifecycleState?> _ctrl;
 
   /// The number of times the application was asked to wait for its own return.
@@ -122,10 +123,13 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
     return platform;
   }
 
+  /// Gives the status the test set for the permission, or granted when it set none.
   @override
   Future<PermissionStatus> checkPermissionStatus(Permission permission) async =>
       statuses[permission] ?? PermissionStatus.granted;
 
+  /// Remembers the answer of the test as the status of each permission asked, and gives it for each
+  /// of them.
   @override
   Future<Map<Permission, PermissionStatus>> requestPermissions(List<Permission> permissions) async {
     for (final permission in permissions) {
@@ -135,9 +139,11 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
     return {for (final permission in permissions) permission: answerToRequest};
   }
 
+  /// Never shows the rationale.
   @override
   Future<bool> shouldShowRequestPermissionRationale(Permission permission) async => false;
 
+  /// Accepts to open the settings without opening anything.
   @override
   Future<bool> openAppSettings() async => true;
 }
@@ -327,24 +333,31 @@ class FakeBlePlatform extends ReactiveBlePlatform {
     return Future.delayed(Duration.zero);
   }
 
+  /// Gives the stream the test tells the status of the Bluetooth on.
   @override
   Stream<BleStatus> get bleStatusStream => _statusCtrl.stream;
 
+  /// Gives the stream the test tells the scanned devices on.
   @override
   Stream<ScanResult> get scanStream => _scanCtrl.stream;
 
+  /// Gives the stream the test tells the states of the connection on.
   @override
   Stream<ConnectionStateUpdate> get connectionUpdateStream => _connectionCtrl.stream;
 
+  /// Gives the stream the test tells the values of the characteristics on.
   @override
   Stream<CharacteristicValue> get charValueUpdateStream => _valueCtrl.stream;
 
+  /// Counts the initializations.
   @override
   Future<void> initialize() async => initCount++;
 
+  /// Counts the deinitializations.
   @override
   Future<void> deinitialize() async => deinitCount++;
 
+  /// Records the scan asked for, and counts it as running as long as its stream is listened to.
   @override
   Stream<void> scanForDevices({
     required List<Uuid> withServices,
@@ -359,6 +372,8 @@ class FakeBlePlatform extends ReactiveBlePlatform {
     ).stream;
   }
 
+  /// Records the device and the number of scans running at that moment, then gives one event, which
+  /// the plugin reads as the connecting itself being answered.
   @override
   Stream<void> connectToDevice(
     String id,
@@ -373,15 +388,20 @@ class FakeBlePlatform extends ReactiveBlePlatform {
     return Stream<void>.value(null);
   }
 
+  /// Records the device which was disconnected.
   @override
   Future<void> disconnectDevice(String deviceId) async => disconnected.add(deviceId);
 
+  /// Gives the services the test set for the devices.
   @override
   Future<List<DiscoveredService>> discoverServices(String deviceId) async => services;
 
+  /// Gives the services the test set for the devices.
   @override
   Future<List<DiscoveredService>> getDiscoverServices(String deviceId) async => services;
 
+  /// Gives the error of the test when it set one, otherwise tells the answer of the test on the
+  /// stream of the values once the reading itself was answered.
   @override
   Stream<void> readCharacteristic(CharacteristicInstance characteristic) {
     if (error != null) {
@@ -410,6 +430,8 @@ class FakeBlePlatform extends ReactiveBlePlatform {
     });
   }
 
+  /// Throws the error of the test when it set one, otherwise records the write and answers that it
+  /// succeeded.
   @override
   Future<WriteCharacteristicInfo> writeCharacteristicWithResponse(
     CharacteristicInstance characteristic,
@@ -431,6 +453,8 @@ class FakeBlePlatform extends ReactiveBlePlatform {
     );
   }
 
+  /// Throws the error of the test when it set one, otherwise records the write and answers that it
+  /// succeeded.
   @override
   Future<WriteCharacteristicInfo> writeCharacteristicWithoutResponse(
     CharacteristicInstance characteristic,
@@ -452,6 +476,8 @@ class FakeBlePlatform extends ReactiveBlePlatform {
     );
   }
 
+  /// Gives the error of the test when it set one, otherwise records the characteristic subscribed
+  /// to and gives one event.
   @override
   Stream<void> subscribeToNotifications(CharacteristicInstance characteristic) {
     if (error != null) {
@@ -463,9 +489,11 @@ class FakeBlePlatform extends ReactiveBlePlatform {
     return Stream<void>.fromIterable([null]);
   }
 
+  /// Does nothing.
   @override
   Future<void> stopSubscribingToNotifications(CharacteristicInstance characteristic) async {}
 
+  /// Gives the size asked for, or 23 when none is asked.
   @override
   Future<int> requestMtuSize(String deviceId, int? mtu) async => mtu ?? 23;
 }

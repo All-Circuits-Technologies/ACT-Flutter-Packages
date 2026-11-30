@@ -16,6 +16,7 @@ class ConvertedBody extends Equatable {
   /// Default class constructor
   const ConvertedBody({required this.body, required this.contentType});
 
+  /// Class properties
   @override
   List<Object?> get props => [body, contentType];
 }

@@ -12,6 +12,7 @@ class RequestContextualActionNewStateEvent extends BlocEventForMixin {
   /// Class constructor
   const RequestContextualActionNewStateEvent({required this.isOk}) : super();
 
+  /// {@macro act_flutter_utility.BlocEventForMixin.props}
   @override
   List<Object?> get props => [...super.props, isOk];
 }

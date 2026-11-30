@@ -71,12 +71,14 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
     );
     _onMessageSub = _webSocket.stream.listen(
       onRawMessageReceived,
-      onDone: disposeLifeCycle,
+      onDone: _onWebSocketClosed,
       onError: _onWebSocketCloseError,
     );
   }
 
   /// {@macro act_websocket_core.MixinWsMsgParserService.onRawMessageReceived}
+  ///
+  /// Can be overridden in the derived class to react to the received messages.
   @protected
   @override
   // The message received can be string or binaries
@@ -126,6 +128,9 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
 
     return isOk;
   }
+
+  /// Called when the WebSocket channel is closed, to dispose the service
+  Future<void> _onWebSocketClosed() => disposeLifeCycle();
 
   /// Called when an error occurred on the WebSocket channel
   Future<void> _onWebSocketCloseError(Object error, StackTrace stackTrace) async {

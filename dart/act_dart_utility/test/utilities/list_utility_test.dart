@@ -7,9 +7,13 @@ import 'package:test/test.dart';
 
 /// A model whose identity is its name, to exercise the methods which take a unique element getter.
 class _Item {
+  /// The name of the item, which gives its identity.
   final String name;
+
+  /// The version of the item, which differs between two items of the same identity.
   final int version;
 
+  /// Class constructor
   const _Item(this.name, this.version);
 }
 

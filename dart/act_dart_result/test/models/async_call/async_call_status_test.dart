@@ -5,7 +5,10 @@
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:test/test.dart';
 
+/// A successful result, which holds the value 42.
 const _success = ResultWithBoolStatus<int>(status: BoolResultStatus.success, value: 42);
+
+/// A failed result, which holds no value.
 const _failure = ResultWithBoolStatus<int>(status: BoolResultStatus.error);
 
 void main() {

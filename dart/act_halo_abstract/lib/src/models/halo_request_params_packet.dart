@@ -38,6 +38,7 @@ class HaloRequestParamsPacket extends Equatable {
     : nbValues = [],
       parameters = HaloPayloadPacket();
 
+  /// Class properties
   @override
   List<Object?> get props => [requestId, nbValues, parameters];
 }

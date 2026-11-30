@@ -8,7 +8,10 @@ import 'package:test/test.dart';
 import '../fakes/fake_hardware.dart';
 
 /// The data an application exchanges with its device.
-enum _Data { speed }
+enum _Data {
+  /// The speed of the device.
+  speed,
+}
 
 void main() {
   late FakeInstantDataHardware hardware;
