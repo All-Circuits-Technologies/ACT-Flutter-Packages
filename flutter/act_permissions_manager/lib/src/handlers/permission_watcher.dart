@@ -146,8 +146,8 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
       var idx = 0;
       while (perm == permission_handler.PermissionStatus.denied &&
           idx < PermissionsManager.deniedRequestMaxTryNb) {
-        // After having left the app, the permission may take some times to be updated, that's why we
-        // wait some times to get the right value
+        // After having left the app, the permission may take some times to be updated, that's why
+        // we wait some times to get the right value
         await Future.delayed(PermissionsManager.deniedRequestGetStatusDuration);
         perm = await _permissionsManager.getPermission(element);
         ++idx;

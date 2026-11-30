@@ -64,8 +64,8 @@ class AwsIotShadowAttribute<T> {
   AwsIotShadowAttribute({
     required this._attributeName,
     required AwsIotNamedShadow shadow,
-    // We use the dynamic type here because we store the data as dynamic and cast its value to what we
-    // expect to have.
+    // We use the dynamic type here because we store the data as dynamic and cast its value to what
+    // we expect to have.
     // ignore: avoid_annotating_with_dynamic
     T? Function(dynamic jsonValue)? castValue,
     this._writable = true,

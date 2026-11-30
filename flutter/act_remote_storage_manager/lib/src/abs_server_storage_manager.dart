@@ -148,8 +148,8 @@ abstract class AbsRemoteStorageManager<C extends MixinStorageConfig> extends Abs
   /// elements already retrieved.
   ///
   /// [matchUntilWithAll] is called with all the elements already retrieved.
-  /// If [matchUntilWithAll] is not null and it returned true, the method stops here and returned all
-  /// the elements already retrieved.
+  /// If [matchUntilWithAll] is not null and it returned true, the method stops here and returned
+  /// all the elements already retrieved.
   ///
   /// [matchUntil] and [matchUntilWithAll] can be both not null, in that case, [matchUntil] is
   /// called first.

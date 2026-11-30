@@ -133,7 +133,8 @@ abstract class AbstractRoutesHelper<T extends MixinRoute> extends Equatable {
   /// Check the type of [state] extra object and return the object casted.
   /// The object can't be null.
   ///
-  /// This throws an [ActNotRightRouteExtraError] if the extra is not of the expected type (or null).
+  /// This throws an [ActNotRightRouteExtraError] if the extra is not of the expected type (or
+  /// null).
   @protected
   ExtraType checkAndCastExtra<ExtraType>(GoRouterState state) =>
       _checkAndCastExtraProcess<ExtraType>(state, isNullable: false);

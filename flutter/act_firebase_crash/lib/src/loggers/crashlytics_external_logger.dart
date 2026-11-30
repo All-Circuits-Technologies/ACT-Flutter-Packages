@@ -66,8 +66,8 @@ class CrashlyticsExternalLogger
   bool wouldBeLogged({required LogsLevel level, List<String>? categories}) =>
       _testIfLogWouldBeLogged(level: level);
 
-  /// This method is used to test if a log with a given level would be logged by the logger, based on the
-  /// log level of the crash debug config.
+  /// This method is used to test if a log with a given level would be logged by the logger, based
+  /// on the log level of the crash debug config.
   bool _testIfLogWouldBeLogged({required LogsLevel level}) => level.index >= minLevel.index;
 
   /// This method is used to log messages to firebase crashlytics.

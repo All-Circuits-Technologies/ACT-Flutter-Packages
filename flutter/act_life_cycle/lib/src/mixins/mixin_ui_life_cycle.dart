@@ -40,8 +40,8 @@ mixin MixinUiLifeCycle on AbsWithLifeCycle {
   /// be only partially initialized), and when the application asks for the page at runtime once
   /// everything is up. Because the first path can run in that degraded state, this method must only
   /// do what stays valid regardless (for instance, releasing a resource held back for the normal
-  /// startup so the error page can actually be shown). It does not receive a [BuildContext], because
-  /// on the startup path the normal first view never happens.
+  /// startup so the error page can actually be shown). It does not receive a [BuildContext],
+  /// because on the startup path the normal first view never happens.
   ///
   /// On the startup path, the method is only called on the managers already registered, and thus
   /// successfully initialized, when the failure happens. A manager whose own initialization is what
