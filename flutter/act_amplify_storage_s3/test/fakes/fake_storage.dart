@@ -37,31 +37,41 @@ class _FakeDownloadOperation
 /// the test gave it instead of answering.
 class FakeStoragePlugin extends StoragePluginInterface {
   /// The paths the objects of the bucket were listed under, in the order they were listed.
-  final List<ListCall> listCalls = [];
+  final List<ListCall> listCalls;
 
   /// The paths which were downloaded, in the order they were downloaded.
-  final List<String> downloadedPaths = [];
+  final List<String> downloadedPaths;
 
   /// The paths a link was asked for, in the order they were asked.
-  final List<String> urlPaths = [];
+  final List<String> urlPaths;
 
   /// The objects the bucket answers with.
-  List<StorageItem> items = const [];
+  List<StorageItem> items;
 
   /// The token of the page which comes after the one the bucket answers with.
   String? nextToken;
 
   /// Whether the bucket holds a page after the one it answers with.
-  bool hasNextPage = false;
+  bool hasNextPage;
 
   /// The link the bucket answers with.
-  Uri url = Uri.parse("https://a.bucket/anObject");
+  Uri url;
 
   /// The steps a download goes through, which the bucket reports as it goes.
-  List<StorageTransferProgress> progresses = const [];
+  List<StorageTransferProgress> progresses;
 
   /// The error the bucket fails with instead of answering, when the test gave one.
   Exception? error;
+
+  /// Class constructor
+  FakeStoragePlugin()
+    : listCalls = [],
+      downloadedPaths = [],
+      urlPaths = [],
+      items = const [],
+      hasNextPage = false,
+      url = Uri.parse("https://a.bucket/anObject"),
+      progresses = const [];
 
   /// Adds the plugin to the storage of the cloud, in place of the one of Amplify.
   ///

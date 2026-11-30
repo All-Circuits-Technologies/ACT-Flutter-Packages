@@ -15,7 +15,10 @@ class _Service extends AbsWithLifeCycle
         MixinAuthStatusCallback<FakeAuthManager>,
         MixinAuthStatusCallbackOnService<FakeAuthManager> {
   /// The statuses the service was told about, in the order it was told.
-  final List<AuthStatus> statuses = [];
+  final List<AuthStatus> statuses;
+
+  /// Class constructor
+  _Service() : statuses = [];
 
   /// {@macro act_shared_auth.MixinAuthStatusCallback.onAuthStatusUpdated}
   @override

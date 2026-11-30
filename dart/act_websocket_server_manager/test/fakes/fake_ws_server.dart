@@ -29,10 +29,13 @@ enum FakeEvents with MixinStringValueType {
 /// The logging manager of a server, which keeps the logs the test reads.
 class FakeHttpLogging extends HttpLoggingManager {
   /// The logs the server wrote, in the order it wrote them.
-  final List<HttpLog> logs = [];
+  final List<HttpLog> logs;
 
   /// The messages of the logs the server wrote.
   List<String> get messages => logs.map((log) => log.message).toList();
+
+  /// Class constructor
+  FakeHttpLogging() : logs = [];
 
   /// {@macro act_http_logging_manager.HttpLoggingManager.addLog}
   @override
@@ -45,10 +48,10 @@ class FakeHttpLogging extends HttpLoggingManager {
 /// The channel of one client of the server of an application under test.
 class FakeChannelService extends AbsWebsocketChannelService {
   /// The messages the client sent, in the order they were received.
-  final List<dynamic> received = [];
+  final List<dynamic> received;
 
   /// The messages the client sent, as they are received.
-  final StreamController<dynamic> _receivedCtrl = StreamController<dynamic>.broadcast();
+  final StreamController<dynamic> _receivedCtrl;
 
   /// The sub protocol the client and the server agreed on.
   final String? subProtocol;
@@ -59,7 +62,8 @@ class FakeChannelService extends AbsWebsocketChannelService {
     required super.httpLoggingManager,
     required super.onClose,
     this.subProtocol,
-  });
+  }) : received = [],
+       _receivedCtrl = StreamController<dynamic>.broadcast();
 
   /// The stream a test waits on to know that a message reached the server.
   Stream<dynamic> get receivedStream => _receivedCtrl.stream;
@@ -89,17 +93,19 @@ class FakeChannelService extends AbsWebsocketChannelService {
 /// The channel of one client of a server which speaks with events.
 class FakeEventChannelService extends AbsWsEventChannelService<FakeEvents> {
   /// The data of the events the client sent, one entry per event.
-  final Map<FakeEvents, List<dynamic>> received = {};
+  final Map<FakeEvents, List<dynamic>> received;
 
   /// The data of the events the client sent, as they are received.
-  final StreamController<FakeEvents> _receivedCtrl = StreamController<FakeEvents>.broadcast();
+  final StreamController<FakeEvents> _receivedCtrl;
 
   /// Class constructor
   FakeEventChannelService({
     required super.webSocket,
     required super.httpLoggingManager,
     required super.onClose,
-  }) : super(eventsList: FakeEvents.values) {
+  }) : received = {},
+       _receivedCtrl = StreamController<FakeEvents>.broadcast(),
+       super(eventsList: FakeEvents.values) {
     registerEventCallback(FakeEvents.hello, (data) => _onEvent(FakeEvents.hello, data));
   }
 
@@ -131,7 +137,7 @@ class FakeWsApiService extends AbsWebsocketApiService<FakeChannelService> {
   final WebsocketServerConfig? websocketConfig;
 
   /// The channels the service opened, in the order it opened them.
-  final List<FakeChannelService> opened = [];
+  final List<FakeChannelService> opened;
 
   /// Class constructor
   FakeWsApiService({
@@ -139,7 +145,7 @@ class FakeWsApiService extends AbsWebsocketApiService<FakeChannelService> {
     required super.config,
     super.serviceRelativePath,
     this.websocketConfig,
-  });
+  }) : opened = [];
 
   /// {@macro act_websocket_server_manager.AbsWebsocketService.getWsConfig}
   @override
@@ -169,14 +175,14 @@ class FakeWsApiService extends AbsWebsocketApiService<FakeChannelService> {
 class FakeEventApiService extends AbsWebsocketApiService<FakeEventChannelService>
     with MixinWsEventApiService<FakeEvents, FakeEventChannelService> {
   /// The channels the service opened, in the order it opened them.
-  final List<FakeEventChannelService> opened = [];
+  final List<FakeEventChannelService> opened;
 
   /// Class constructor
   FakeEventApiService({
     required super.httpLoggingManager,
     required super.config,
     super.serviceRelativePath,
-  });
+  }) : opened = [];
 
   /// {@macro act_websocket_server_manager.AbsWebsocketService.createChannelService}
   @override
@@ -235,10 +241,11 @@ class FakeWsServerManager extends AbsWebsocketServerManager {
   final AbsWebsocketApiService service;
 
   /// Whether the server has already been closed.
-  bool disposed = false;
+  bool disposed;
 
   /// Class constructor
-  FakeWsServerManager({required this.serverConfig, required this.logging, required this.service});
+  FakeWsServerManager({required this.serverConfig, required this.logging, required this.service})
+    : disposed = false;
 
   /// {@macro act_http_server_manager.HttpServerManager.getLoggingManager}
   @override

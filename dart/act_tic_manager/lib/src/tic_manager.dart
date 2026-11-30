@@ -36,7 +36,7 @@ class TicManager extends AbsWithLifeCycle {
   /// somehow stopped working hence I manually generate this tic, in a less
   /// efficient way than Dart Stream.periodic which stops generating numbers
   /// when nobody listen.
-  final TicGenerator _ticGen500ms = TicGenerator(const Duration(milliseconds: 500));
+  final TicGenerator _ticGen500ms;
 
   /// This tic generates an incremental number at 500 milliseconds rate.
   ///
@@ -58,7 +58,7 @@ class TicManager extends AbsWithLifeCycle {
   /// Initialize all tics.
   ///
   /// Actually start them all too. We may want to handle idle cases one day.
-  TicManager() : super() {
+  TicManager() : _ticGen500ms = TicGenerator(const Duration(milliseconds: 500)), super() {
     _ticGen1s = TicModulo(tic500ms, 2);
   }
 }
@@ -70,10 +70,10 @@ class TicGenerator {
   /// Current value is incremented and announced each time timer fires.
   ///
   /// This value is always positive and wraps at [TicManager.countersMaxValue].
-  int _counter = 0;
+  int _counter;
 
   /// This stream controller contains the value stream.
-  final _streamController = BehaviorSubject<int>.seeded(0);
+  final BehaviorSubject<int> _streamController;
 
   /// This is the stream you want to listen to.
   ValueStream<int> get stream => _streamController.stream;
@@ -81,7 +81,9 @@ class TicGenerator {
   /// Create a main tic which produce incremental numbers at given [interval].
   TicGenerator(Duration interval)
     : assert(!interval.isNegative, "The interval duration can't be negative"),
-      assert(interval != Duration.zero, "The interval duration can't be equal to zero") {
+      assert(interval != Duration.zero, "The interval duration can't be equal to zero"),
+      _counter = 0,
+      _streamController = BehaviorSubject<int>.seeded(0) {
     Timer.periodic(interval, (timer) {
       _counter++;
       _counter &= TicManager.countersMaxValue;
@@ -102,10 +104,10 @@ class TicModulo {
   final int modulo;
 
   /// Stream controller used to generate our events.
-  final _streamController = BehaviorSubject<int>();
+  final BehaviorSubject<int> _streamController;
 
   /// Internal counter.
-  int _counter = 0;
+  int _counter;
 
   /// Return the stream animated by this generator.
   ///
@@ -119,7 +121,9 @@ class TicModulo {
     : assert(
         modulo > 1,
         "The module as to be greater than one in order to be really relevant here",
-      ) {
+      ),
+      _streamController = BehaviorSubject<int>(),
+      _counter = 0 {
     source.listen((counter) {
       if ((counter % modulo) == 0) {
         _counter++;

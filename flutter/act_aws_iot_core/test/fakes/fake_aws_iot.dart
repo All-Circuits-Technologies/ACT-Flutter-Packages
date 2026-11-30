@@ -58,13 +58,15 @@ class FakeAwsIotConfigManager extends AbstractConfigManager with MixinAwsIotConf
 
 /// The internet of the device, answered by the test.
 class FakeInternetManager extends InternetConnectivityManager {
-  final StreamController<bool> _ctrl = StreamController<bool>.broadcast();
+  final StreamController<bool> _ctrl;
 
   /// Whether the device is connected.
   bool connected;
 
   /// Class constructor
-  FakeInternetManager({this.connected = false}) : super(configGetter: _confIsNeverRead);
+  FakeInternetManager({this.connected = false})
+    : _ctrl = StreamController<bool>.broadcast(),
+      super(configGetter: _confIsNeverRead);
 
   /// {@macro act_internet_connectivity_manager.InternetConnectivityManager.hasConnection}
   @override
@@ -92,13 +94,14 @@ class FakeInternetManager extends InternetConnectivityManager {
 
 /// The authentication of an application under test.
 class FakeAuthService with MixinAuthService {
-  final StreamController<AuthStatus> _ctrl = StreamController<AuthStatus>.broadcast();
+  final StreamController<AuthStatus> _ctrl;
 
   /// The status the application is in.
   AuthStatus _status;
 
   /// Class constructor
-  FakeAuthService({this._status = AuthStatus.signedOut});
+  FakeAuthService({this._status = AuthStatus.signedOut})
+    : _ctrl = StreamController<AuthStatus>.broadcast();
 
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
@@ -137,7 +140,10 @@ class FakeAuthService with MixinAuthService {
 /// The manager of the authentication of an application under test.
 class FakeAuthManager extends AbsAuthManager {
   /// The authentication the test answers.
-  final FakeAuthService service = FakeAuthService();
+  final FakeAuthService service;
+
+  /// Class constructor
+  FakeAuthManager() : service = FakeAuthService();
 
   @override
   Future<MixinAuthService> getAuthService() async => service;
@@ -166,22 +172,20 @@ class FakeAmplifyManager extends AbsAmplifyManager {
 /// messages and the publications never leave the test, and the connection is the one the test says
 /// it is.
 class FakeMqttService extends AwsIotMqttService<FakeAuthManager, FakeAmplifyManager> {
-  final StreamController<bool> _connection = StreamController<bool>.broadcast();
+  final StreamController<bool> _connection;
 
-  final StreamController<({String topic, AwsIotMqttSubEvent evt})> _subEvents =
-      StreamController<({String topic, AwsIotMqttSubEvent evt})>.broadcast();
+  final StreamController<({String topic, AwsIotMqttSubEvent evt})> _subEvents;
 
-  final StreamController<({String topic, String msg})> _messages =
-      StreamController<({String topic, String msg})>.broadcast();
+  final StreamController<({String topic, String msg})> _messages;
 
   /// The topics the server was asked to subscribe to, in the order they were asked for.
-  final List<String> subscribed = [];
+  final List<String> subscribed;
 
   /// The topics the server was asked to unsubscribe from, in the order they were asked for.
-  final List<String> unsubscribed = [];
+  final List<String> unsubscribed;
 
   /// The messages which were published, in the order they were.
-  final List<({String topic, String payload})> published = [];
+  final List<({String topic, String payload})> published;
 
   /// Whether the server answers the subscriptions and the unsubscriptions by itself.
   ///
@@ -207,7 +211,12 @@ class FakeMqttService extends AwsIotMqttService<FakeAuthManager, FakeAmplifyMana
     this.canPublish = true,
     super.extraStreamObservers,
     super.autoReconnect,
-  });
+  }) : _connection = StreamController<bool>.broadcast(),
+       _subEvents = StreamController<({String topic, AwsIotMqttSubEvent evt})>.broadcast(),
+       _messages = StreamController<({String topic, String msg})>.broadcast(),
+       subscribed = [],
+       unsubscribed = [],
+       published = [];
 
   /// Whether the server is reached, as the test says it.
   @override

@@ -11,10 +11,10 @@ class _MapConfigReader extends AbsConfigReader {
   final Map<String, String> files;
 
   /// The locations the loader has read, in order.
-  final List<String> reads = [];
+  final List<String> reads;
 
   /// Class constructor
-  _MapConfigReader(this.files);
+  _MapConfigReader(this.files) : reads = [];
 
   @override
   String locate(String fileName) => "config/$fileName";

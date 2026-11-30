@@ -11,7 +11,10 @@ import '../fakes/fake_auth.dart';
 /// A class of an application which follows the status of the user.
 class _Watcher with MixinAuthStatusCallback<FakeAuthManager> {
   /// The statuses the class was told about, in the order it was told.
-  final List<AuthStatus> statuses = [];
+  final List<AuthStatus> statuses;
+
+  /// Class constructor
+  _Watcher() : statuses = [];
 
   /// Starts following the status of the user.
   Future<void> start() => initUpdate();

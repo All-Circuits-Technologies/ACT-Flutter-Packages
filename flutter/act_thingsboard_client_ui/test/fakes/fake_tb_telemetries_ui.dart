@@ -31,13 +31,15 @@ enum FakeTelemetryKeys with MixinTelemetriesKeys {
 /// The internet of the device, answered by the test.
 class FakeInternetManager extends InternetConnectivityManager {
   /// The stream the internet of the device is told over.
-  final StreamController<bool> _ctrl = StreamController<bool>.broadcast();
+  final StreamController<bool> _ctrl;
 
   /// Whether the device is connected.
   bool connected;
 
   /// Class constructor
-  FakeInternetManager({this.connected = true}) : super(configGetter: _confIsNeverRead);
+  FakeInternetManager({this.connected = true})
+    : _ctrl = StreamController<bool>.broadcast(),
+      super(configGetter: _confIsNeverRead);
 
   /// {@macro act_internet_connectivity_manager.InternetConnectivityManager.hasConnection}
   @override
@@ -66,10 +68,13 @@ class FakeInternetManager extends InternetConnectivityManager {
 /// The websocket a device pushes its telemetry over, answered by the test.
 class FakeTelemetryService implements TelemetryService {
   /// The subscribers which were handed over, in the order they were.
-  final List<TelemetrySubscriber> subscribed = [];
+  final List<TelemetrySubscriber> subscribed;
 
   /// The subscribers which were given up, in the order they were.
-  final List<TelemetrySubscriber> unsubscribed = [];
+  final List<TelemetrySubscriber> unsubscribed;
+
+  /// Class constructor
+  FakeTelemetryService() : subscribed = [], unsubscribed = [];
 
   /// The subscriber which is currently listening the attributes of [scope], if there is one.
   TelemetrySubscriber? attributesOf(AttributeScope scope) =>
@@ -106,10 +111,10 @@ class FakeTelemetryService implements TelemetryService {
 /// The client of the server, which answers what the test decided.
 class FakeTbClient extends Mock implements ThingsboardClient {
   /// The websocket the telemetry of the devices is pushed over.
-  final FakeTelemetryService telemetryService = FakeTelemetryService();
+  final FakeTelemetryService telemetryService;
 
   /// Class constructor
-  FakeTbClient() {
+  FakeTbClient() : telemetryService = FakeTelemetryService() {
     when(getTelemetryService).thenReturn(telemetryService);
   }
 }
@@ -147,10 +152,10 @@ class FakeTbReqManager extends AbsTbServerReqManager {
   /// The statuses the manager answers, one per request, in the order they are answered.
   ///
   /// Once the list is empty, every request is let through.
-  final List<RequestStatus> answers = [];
+  final List<RequestStatus> answers;
 
   /// Class constructor
-  FakeTbReqManager() : super(logCategory: "fake");
+  FakeTbReqManager() : answers = [], super(logCategory: "fake");
 
   /// {@macro act_thingsboard_client.AbsTbServerReqManager.request}
   @override

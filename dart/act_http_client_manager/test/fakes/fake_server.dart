@@ -78,19 +78,23 @@ class FakeServer {
   /// The answers the server sends, one per request, in order.
   ///
   /// Once the list is empty, every request is answered with [defaultAnswer].
-  final List<ServerAnswer> answers = [];
+  final List<ServerAnswer> answers;
 
   /// The requests the server received, in the order it received them.
-  final List<ReceivedRequest> received = [];
+  final List<ReceivedRequest> received;
 
   /// The answer sent once the lined up ones have all been sent.
-  ServerAnswer defaultAnswer = const ServerAnswer();
+  ServerAnswer defaultAnswer;
 
   /// Completes when the test releases the answers it asked the server to hold.
-  final Completer<void> _release = Completer<void>();
+  final Completer<void> _release;
 
   /// Private constructor
-  FakeServer._(this._server);
+  FakeServer._(this._server)
+    : answers = [],
+      received = [],
+      defaultAnswer = const ServerAnswer(),
+      _release = Completer<void>();
 
   /// The host the server answers on.
   String get host => _server.address.address;

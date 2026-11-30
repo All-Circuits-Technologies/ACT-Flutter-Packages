@@ -59,9 +59,7 @@ abstract class AbsGlobalManager extends AbsWithLifeCycle {
   ///
   /// This is the definition of Flutter's `kReleaseMode`, written with the environment so that this
   /// package doesn't depend on Flutter.
-  // We explicitly use the environment here, to not depend on Flutter
-  // ignore: do_not_use_environment
-  final isReleaseMode = const bool.fromEnvironment("dart.vm.product");
+  final bool isReleaseMode;
 
   /// This is the default logger to use in the app
   final MixinActLogger defaultLogger;
@@ -72,7 +70,7 @@ abstract class AbsGlobalManager extends AbsWithLifeCycle {
   late final List<Enum> _globalManagerStates;
 
   /// This is the current state of the global manager
-  Enum _currentState = GlobalManagerState.notCreated;
+  Enum _currentState;
 
   /// This is the list of managers registered in the app
   @protected
@@ -86,6 +84,9 @@ abstract class AbsGlobalManager extends AbsWithLifeCycle {
   /// {@endtemplate}
   AbsGlobalManager.create({LogsLevel defaultMinLevel = LogsLevel.warn})
     : _currentState = GlobalManagerState.created,
+      // We explicitly use the environment here, to not depend on Flutter
+      // ignore: do_not_use_environment
+      isReleaseMode = const bool.fromEnvironment("dart.vm.product"),
       defaultLogger = LoggerManager.getSafeLogger(defaultMinLevel: defaultMinLevel),
       _managersInfo = {},
       // We prefer to create a new instance to help testing

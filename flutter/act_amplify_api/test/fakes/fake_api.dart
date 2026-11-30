@@ -61,13 +61,18 @@ class FakeApiConfigManager extends AbstractConfigManager with MixinAmplifyApiCon
 /// the error the test gave it instead of answering.
 class FakeApiPlugin extends APIPluginInterface {
   /// The calls which were asked for, in the order they were asked.
-  final List<ApiCall> calls = [];
+  final List<ApiCall> calls;
 
   /// The response the cloud answers with.
-  AWSHttpResponse response = AWSHttpResponse(statusCode: 200, body: utf8.encode("a body"));
+  AWSHttpResponse response;
 
   /// The error the cloud throws instead of answering, when the test gave one.
   Exception? error;
+
+  /// Class constructor
+  FakeApiPlugin()
+    : calls = [],
+      response = AWSHttpResponse(statusCode: 200, body: utf8.encode("a body"));
 
   /// Adds the plugin to the API of the cloud, in place of the one of Amplify.
   ///

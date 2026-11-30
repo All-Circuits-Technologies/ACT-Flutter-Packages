@@ -15,10 +15,13 @@ import 'package:shelf/shelf.dart' show Handler, Middleware;
 /// The logging manager of a server, which keeps the logs the test reads.
 class FakeHttpLogging extends HttpLoggingManager {
   /// The logs the server wrote, in the order it wrote them.
-  final List<HttpLog> logs = [];
+  final List<HttpLog> logs;
 
   /// The messages of the logs the server wrote.
   List<String> get messages => logs.map((log) => log.message).toList();
+
+  /// Class constructor
+  FakeHttpLogging() : logs = [];
 
   @override
   void addLog(HttpLog log) {
@@ -102,13 +105,13 @@ class FakeApiService extends AbsApiService {
   final List<AbsServerHandler> routeHandlers;
 
   /// The bodies the routes of the service read, in the order they read them.
-  final List<Object?> readBodies = [];
+  final List<Object?> readBodies;
 
   /// The number of times the service was initialized.
-  int initCount = 0;
+  int initCount;
 
   /// The number of times the service was disposed.
-  int disposeCount = 0;
+  int disposeCount;
 
   /// Class constructor
   FakeApiService({
@@ -116,7 +119,9 @@ class FakeApiService extends AbsApiService {
     required super.config,
     super.serviceRelativePath,
     this.routeHandlers = const [],
-  });
+  }) : readBodies = [],
+       initCount = 0,
+       disposeCount = 0;
 
   @override
   Future<void> initLifeCycle() async {
@@ -241,7 +246,7 @@ class FakeHttpServerManager extends AbsHttpServerManager {
   /// Whether the server has already been closed.
   ///
   /// A test which closes the server itself leaves nothing for the tear down to close.
-  bool disposed = false;
+  bool disposed;
 
   /// Class constructor
   FakeHttpServerManager({
@@ -249,7 +254,7 @@ class FakeHttpServerManager extends AbsHttpServerManager {
     required this.logging,
     required this.services,
     this.globalHandlers,
-  });
+  }) : disposed = false;
 
   @override
   Future<void> disposeLifeCycle() async {

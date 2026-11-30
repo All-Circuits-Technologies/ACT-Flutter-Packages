@@ -10,7 +10,10 @@ class _PlainService with MixinWithLifeCycleDispose;
 
 /// A class which adds its own clean up before the one of the mixin.
 class _ServiceWithCleanUp with MixinWithLifeCycleDispose {
-  final List<String> steps = [];
+  final List<String> steps;
+
+  /// Class constructor
+  _ServiceWithCleanUp() : steps = [];
 
   @override
   Future<void> disposeLifeCycle() async {

@@ -45,15 +45,19 @@ class FakePlatformManager extends PlatformManager {
 /// the application is left and when it comes back.
 class FakeAppLifeCycleManager extends AppLifeCycleManager {
   /// The stream the life cycle of the application is told over.
-  final StreamController<AppLifecycleState?> _ctrl =
-      StreamController<AppLifecycleState?>.broadcast();
+  final StreamController<AppLifecycleState?> _ctrl;
 
   /// The number of times the application was asked to wait for its own return.
-  int waitCount = 0;
+  int waitCount;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.lifeCycleStream}
   @override
   Stream<AppLifecycleState?> get lifeCycleStream => _ctrl.stream;
+
+  /// Class constructor
+  FakeAppLifeCycleManager()
+    : _ctrl = StreamController<AppLifecycleState?>.broadcast(),
+      waitCount = 0;
 
   /// Tells the application that it is now in [state].
   Future<void> goTo(AppLifecycleState state) async {
@@ -84,27 +88,37 @@ class FakeAppLifeCycleManager extends AppLifeCycleManager {
 /// permission and reads back which ones were requested.
 class FakePermissionsPlatform extends PermissionHandlerPlatform {
   /// The status of each permission, the ones which are absent being denied.
-  final Map<Permission, PermissionStatus> statuses = {};
+  final Map<Permission, PermissionStatus> statuses;
 
   /// The status a permission takes once it has been requested, per permission.
   ///
   /// A permission which is absent is granted once it has been requested.
-  final Map<Permission, PermissionStatus> answersToRequest = {};
+  final Map<Permission, PermissionStatus> answersToRequest;
 
   /// The permissions the user has already refused once.
-  final Set<Permission> rationales = {};
+  final Set<Permission> rationales;
 
   /// The permissions which were requested, in the order they were.
-  final List<Permission> requested = [];
+  final List<Permission> requested;
 
   /// The permissions whose status was read, in the order they were.
-  final List<Permission> checked = [];
+  final List<Permission> checked;
 
   /// The number of times the settings of the application were opened.
-  int settingsCount = 0;
+  int settingsCount;
 
   /// What the settings of the application become when they are opened.
-  Map<Permission, PermissionStatus> settingsAnswer = {};
+  Map<Permission, PermissionStatus> settingsAnswer;
+
+  /// Class constructor
+  FakePermissionsPlatform()
+    : statuses = {},
+      answersToRequest = {},
+      rationales = {},
+      requested = [],
+      checked = [],
+      settingsCount = 0,
+      settingsAnswer = {};
 
   /// Installs this platform as the one the plugin of the permissions reads.
   static FakePermissionsPlatform install() {
@@ -192,13 +206,13 @@ class FakePermViewBuilder extends AbstractViewBuilder {
   final Map<PermissionViewAction, PermissionViewAnswer> answers;
 
   /// The actions the views of which were displayed, in the order they were.
-  final List<PermissionViewAction> displayed = [];
+  final List<PermissionViewAction> displayed;
 
   /// The number of times the builder was disposed.
-  int disposeCount = 0;
+  int disposeCount;
 
   /// Class constructor
-  FakePermViewBuilder({required this.answers});
+  FakePermViewBuilder({required this.answers}) : displayed = [], disposeCount = 0;
 
   /// {@macro act_contextual_views_manager.AbstractViewBuilder.dispose}
   @override

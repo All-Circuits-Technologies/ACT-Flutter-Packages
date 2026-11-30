@@ -21,10 +21,10 @@ enum FakeProviders {
 /// reached and with which arguments.
 class FakeAuthService with MixinAuthService {
   /// The calls the service received, in the order it received them.
-  final List<String> calls = [];
+  final List<String> calls;
 
   /// The stream the service tells the application about its status through.
-  final StreamController<AuthStatus> _statusCtrl = StreamController<AuthStatus>.broadcast();
+  final StreamController<AuthStatus> _statusCtrl;
 
   /// The status the service answers with.
   AuthStatus _authStatus;
@@ -55,7 +55,8 @@ class FakeAuthService with MixinAuthService {
     this.emailAddress,
     this.signOutAnswer = true,
     this.isUserSignedAnswer = false,
-  });
+  }) : calls = [],
+       _statusCtrl = StreamController<AuthStatus>.broadcast();
 
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
@@ -272,10 +273,10 @@ class FakeAuthStorageService with MixinAuthStorageService {
   ({String username, String password})? storedUserIds;
 
   /// The calls the storage received, in the order it received them.
-  final List<String> calls = [];
+  final List<String> calls;
 
   /// Class constructor
-  FakeAuthStorageService({this.userIdsSupported = true});
+  FakeAuthStorageService({this.userIdsSupported = true}) : calls = [];
 
   /// {@macro act_shared_auth.MixinAuthStorageService.isUserIdsStorageSupported}
   @override
@@ -375,10 +376,10 @@ class FakeAuthManager extends AbsAuthManager {
   final MixinAuthStorageService? storage;
 
   /// The statuses the manager was told about, in the order it was told.
-  final List<AuthStatus> statuses = [];
+  final List<AuthStatus> statuses;
 
   /// Class constructor
-  FakeAuthManager({required this.service, this.storage});
+  FakeAuthManager({required this.service, this.storage}) : statuses = [];
 
   /// {@macro act_shared_auth.AbsAuthManager.getAuthService}
   @override

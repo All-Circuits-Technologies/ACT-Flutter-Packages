@@ -13,19 +13,22 @@ class FakeAmplifyService extends AbsAmplifyService {
   final bool refusesTheConfig;
 
   /// The number of times the service has been initialized.
-  int initCount = 0;
+  int initCount;
 
   /// The number of times the service has been disposed.
-  int disposeCount = 0;
+  int disposeCount;
 
   /// The logs helper the service has been initialized with.
   LogsHelper? parentLogsHelper;
 
   /// The configurations the service has been asked to complete.
-  final List<AmplifyConfig> updatedConfigs = [];
+  final List<AmplifyConfig> updatedConfigs;
 
   /// Class constructor
-  FakeAmplifyService({this.refusesTheConfig = false});
+  FakeAmplifyService({this.refusesTheConfig = false})
+    : initCount = 0,
+      disposeCount = 0,
+      updatedConfigs = [];
 
   /// {@macro act_amplify_core.AbsAmplifyService.initLifeCycle}
   @override

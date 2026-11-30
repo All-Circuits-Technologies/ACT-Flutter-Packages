@@ -8,10 +8,13 @@ import 'package:flutter/widgets.dart';
 /// A manager which records the steps of its life cycle it has been through.
 class FakeManager extends AbsWithLifeCycle {
   /// The number of times the manager has been initialized.
-  int initCount = 0;
+  int initCount;
 
   /// The number of times the manager has been disposed.
-  int disposeCount = 0;
+  int disposeCount;
+
+  /// Class constructor
+  FakeManager() : initCount = 0, disposeCount = 0;
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override
@@ -44,19 +47,27 @@ class FakeManagerBuilder extends AbsLifeCycleFactory<FakeManager> {
 /// A manager which depends on the UI and records the steps of its life cycle.
 class FakeUiManager extends AbsWithLifeCycleAndUi {
   /// The number of times the manager has been initialized.
-  int initCount = 0;
+  int initCount;
 
   /// The number of times the manager has been initialized before the first view.
-  int initBeforeViewsCount = 0;
+  int initBeforeViewsCount;
 
   /// The contexts the manager has been initialized after a view with.
-  final List<BuildContext> initAfterViewContexts = [];
+  final List<BuildContext> initAfterViewContexts;
 
   /// The errors the manager has been told a fatal error page is about to be shown with.
-  final List<Object> fatalErrorPageErrors = [];
+  final List<Object> fatalErrorPageErrors;
 
   /// The number of times the manager has been disposed.
-  int disposeCount = 0;
+  int disposeCount;
+
+  /// Class constructor
+  FakeUiManager()
+    : initCount = 0,
+      initBeforeViewsCount = 0,
+      initAfterViewContexts = [],
+      fatalErrorPageErrors = [],
+      disposeCount = 0;
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override
