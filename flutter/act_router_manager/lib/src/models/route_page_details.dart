@@ -22,6 +22,7 @@ class RoutePageDetails extends Equatable {
   /// Class constructor
   const RoutePageDetails({required this.widget, this.transition, this.screenOrientation}) : super();
 
+  /// Class properties
   @override
   List<Object?> get props => [transition, screenOrientation, widget];
 }

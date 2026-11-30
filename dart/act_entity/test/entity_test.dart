@@ -7,17 +7,21 @@ import 'package:test/test.dart';
 
 /// An entity which only implements what the mixin leaves to it.
 class _MinimalEntity with Entity {
+  /// The name of the entity, which is valid once it has one.
   String? name;
 
+  /// The entity is valid once it has a name.
   @override
   bool get isValid => name != null;
 
+  /// Exposes the name only.
   @override
   Map<String, dynamic> toJson() => {"name": name};
 }
 
 /// An entity which reads itself back from a JSON map.
 class _ParsingEntity extends _MinimalEntity {
+  /// Reads the name from the JSON map.
   @override
   void parseFromJson(Map<String, dynamic> json) {
     name = json["name"] as String?;

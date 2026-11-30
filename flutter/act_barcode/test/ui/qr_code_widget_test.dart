@@ -119,6 +119,7 @@ class QrCodeImageDefaults extends StatelessWidget {
   /// Class constructor
   const QrCodeImageDefaults({super.key});
 
+  /// Builds a QR code of a text, with a black color and a size of 100.
   @override
   Widget build(BuildContext context) =>
       QrCodeImage(text: "a code", color: const Color(0xFF000000), size: 100);

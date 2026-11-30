@@ -95,11 +95,21 @@ class FakeWsServer {
       final socket = await WebSocketTransformer.upgrade(request);
       connectionCount++;
       sockets.add(socket);
-      socket.listen((message) {
-        received.add(message);
-        _receivedCtrl.add(message);
-      }, onDone: () => sockets.remove(socket));
+      socket.listen(_onMessageReceived, onDone: () => _onSocketClosed(socket));
     }
+  }
+
+  /// Records the [message] a socket received, and tells the tests waiting on [receivedStream].
+  // The message received can be a string or binaries
+  // ignore: avoid_annotating_with_dynamic
+  void _onMessageReceived(dynamic message) {
+    received.add(message);
+    _receivedCtrl.add(message);
+  }
+
+  /// Forgets the [socket] which was closed.
+  void _onSocketClosed(WebSocket socket) {
+    sockets.remove(socket);
   }
 }
 
@@ -117,6 +127,9 @@ class FakeWsParser extends AbsWithLifeCycle with MixinWsMsgParserService {
   /// Class constructor
   FakeWsParser() : messages = [], initCount = 0, disposeCount = 0;
 
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  ///
+  /// Counts the initialisation.
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
@@ -134,6 +147,9 @@ class FakeWsParser extends AbsWithLifeCycle with MixinWsMsgParserService {
     messages.add(message);
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Counts the disposal.
   @override
   Future<void> disposeLifeCycle() async {
     disposeCount++;

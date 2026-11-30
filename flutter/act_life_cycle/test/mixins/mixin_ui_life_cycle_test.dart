@@ -11,27 +11,39 @@ class _PlainManager extends AbsWithLifeCycle with MixinUiLifeCycle;
 
 /// A manager which records the order of the steps of its whole life cycle.
 class _RecordingManager extends AbsWithLifeCycle with MixinUiLifeCycle {
+  /// The steps the manager ran, in the order it ran them.
   final List<String> steps;
 
+  /// The context [initAfterView] was called with.
   BuildContext? seenContext;
 
+  /// The error the manager was told the fatal error page will show.
   Object? seenError;
 
   /// Class constructor
   _RecordingManager() : steps = [];
 
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  ///
+  /// Records the "init" step once the parent has done its own.
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
     steps.add("init");
   }
 
+  /// {@macro act_life_cycle.MixinUiLifeCycle.initAfterManagersAndBeforeViews}
+  ///
+  /// Records the step once the parent has done its own.
   @override
   Future<void> initAfterManagersAndBeforeViews() async {
     await super.initAfterManagersAndBeforeViews();
     steps.add("initAfterManagersAndBeforeViews");
   }
 
+  /// {@macro act_life_cycle.MixinUiLifeCycle.initAfterView}
+  ///
+  /// Records the step and the context it was given, once the parent has done its own.
   @override
   Future<void> initAfterView(BuildContext context) async {
     await super.initAfterView(context);
@@ -39,6 +51,9 @@ class _RecordingManager extends AbsWithLifeCycle with MixinUiLifeCycle {
     seenContext = context;
   }
 
+  /// {@macro act_life_cycle.MixinUiLifeCycle.onFatalErrorPageWillShow}
+  ///
+  /// Records the step and the error it was given, once the parent has done its own.
   @override
   Future<void> onFatalErrorPageWillShow(Object error) async {
     await super.onFatalErrorPageWillShow(error);
@@ -46,6 +61,9 @@ class _RecordingManager extends AbsWithLifeCycle with MixinUiLifeCycle {
     seenError = error;
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Records the "dispose" step, then lets the parent do its own.
   @override
   Future<void> disposeLifeCycle() async {
     steps.add("dispose");

@@ -33,6 +33,7 @@ class AmplifyManagerConfig extends Equatable {
     this.amplifyServices = const [],
   });
 
+  /// Class properties
   @override
   List<Object?> get props => [loggerEnabled, parentLogsHelper, amplifyConfig, amplifyServices];
 }

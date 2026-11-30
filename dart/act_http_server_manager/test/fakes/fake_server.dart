@@ -23,6 +23,7 @@ class FakeHttpLogging extends HttpLoggingManager {
   /// Class constructor
   FakeHttpLogging() : logs = [];
 
+  /// Keeps the log for the test to read, then adds it as the parent does.
   @override
   void addLog(HttpLog log) {
     logs.add(log);
@@ -75,6 +76,9 @@ class FakeServerHandler extends AbsServerHandler {
     );
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Records the disposal of the handler under its name.
   @override
   Future<void> disposeLifeCycle() async {
     calls.add("$name.dispose");
@@ -123,6 +127,9 @@ class FakeApiService extends AbsApiService {
        initCount = 0,
        disposeCount = 0;
 
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  ///
+  /// Counts the initialisation.
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
@@ -130,6 +137,9 @@ class FakeApiService extends AbsApiService {
     initCount++;
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Counts the disposal.
   @override
   Future<void> disposeLifeCycle() async {
     disposeCount++;
@@ -256,6 +266,9 @@ class FakeHttpServerManager extends AbsHttpServerManager {
     this.globalHandlers,
   }) : disposed = false;
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Does nothing when the server has already been disposed, and remembers the disposal otherwise.
   @override
   Future<void> disposeLifeCycle() async {
     if (disposed) {

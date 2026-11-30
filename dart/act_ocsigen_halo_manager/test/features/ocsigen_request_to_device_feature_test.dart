@@ -22,6 +22,8 @@ class _PayloadlessFeature extends OcsigenRequestToDeviceFeature<FakeHwType> {
   /// Class constructor
   _PayloadlessFeature({required super.haloManagerConfig});
 
+  /// Answers a successful result without any payload, whatever the request is, and without reaching
+  /// the hardware.
   @override
   Future<HaloRequestResult> callFunction({
     required FakeHwType hardwareType,

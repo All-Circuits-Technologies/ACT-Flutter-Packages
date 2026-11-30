@@ -134,6 +134,7 @@ class _FakeWidget extends StatelessWidget {
   /// Class constructor
   const _FakeWidget();
 
+  /// Builds an empty box.
   @override
   Widget build(BuildContext context) => const SizedBox();
 }

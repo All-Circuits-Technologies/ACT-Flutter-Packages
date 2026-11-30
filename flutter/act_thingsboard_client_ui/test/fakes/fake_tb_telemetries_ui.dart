@@ -95,15 +95,19 @@ class FakeTelemetryService implements TelemetryService {
     return null;
   }
 
+  /// Records the subscriber.
   @override
   void subscribe(TelemetrySubscriber subscriber) => subscribed.add(subscriber);
 
+  /// Does nothing.
   @override
   void update(TelemetrySubscriber subscriber) {}
 
+  /// Records the subscriber.
   @override
   void unsubscribe(TelemetrySubscriber subscriber) => unsubscribed.add(subscriber);
 
+  /// Does nothing.
   @override
   void reset(bool close) {}
 }
@@ -132,6 +136,7 @@ class FakeNoAuthReqManager extends TbNoAuthServerReqManager {
   @override
   ThingsboardClient get tbClient => client;
 
+  /// Runs the request and answers its result as a success.
   @override
   Future<TbRequestResponse<T>> request<T>(TbRequestToCall<T> requestToCall) async =>
       TbRequestResponse<T>(

@@ -128,7 +128,7 @@ class BleDevice {
   Future<void> setConnectionStream(Stream<ConnectionStateUpdate> connectedStream) async {
     await disconnect();
 
-    _connectionSub = connectedStream.listen(_connectionStateUpdate);
+    _connectionSub = connectedStream.listen(_onConnectionStateUpdated);
   }
 
   /// Setter of the connection state, to emit event when the value is updated
@@ -157,7 +157,7 @@ class BleDevice {
 
     _connectionSub = null;
 
-    _connectionStateUpdate(
+    _onConnectionStateUpdated(
       ConnectionStateUpdate(
         deviceId: id,
         connectionState: DeviceConnectionState.disconnected,
@@ -167,7 +167,7 @@ class BleDevice {
   }
 
   /// Called when the connection state to the BLE device is updated
-  void _connectionStateUpdate(ConnectionStateUpdate stateUpdate) {
+  void _onConnectionStateUpdated(ConnectionStateUpdate stateUpdate) {
     if (stateUpdate.deviceId != id) {
       // The device is not concerned by this state
       return;

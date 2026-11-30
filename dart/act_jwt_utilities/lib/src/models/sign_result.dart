@@ -15,6 +15,7 @@ class SignResult extends Equatable {
   /// Class constructor
   const SignResult({required this.expirationTime, required this.jwt});
 
+  /// Class properties
   @override
   List<Object?> get props => [expirationTime, jwt];
 }

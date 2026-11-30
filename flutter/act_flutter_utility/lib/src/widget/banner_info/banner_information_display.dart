@@ -64,6 +64,7 @@ class BannerInformationDisplay extends StatelessWidget {
     required this.child,
   }) : assert(bannerNbToDisplay >= 1, "The banner display number can't be lower than 1");
 
+  /// Build the banners above the child, or only the child when there is no banner to display.
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

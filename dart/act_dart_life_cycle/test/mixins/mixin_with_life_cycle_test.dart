@@ -11,17 +11,24 @@ class _PlainService with MixinWithLifeCycleDispose, MixinWithLifeCycle;
 
 /// A class which records the order of the steps it and the mixin run.
 class _RecordingService with MixinWithLifeCycleDispose, MixinWithLifeCycle {
+  /// The steps the service and the mixin ran, in the order they ran them.
   final List<String> steps;
 
   /// Class constructor
   _RecordingService() : steps = [];
 
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  ///
+  /// Records the "init" step once the mixin has done its own.
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
     steps.add("init");
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Records the "dispose" step, then lets the mixin do its own.
   @override
   Future<void> disposeLifeCycle() async {
     steps.add("dispose");
@@ -31,6 +38,9 @@ class _RecordingService with MixinWithLifeCycleDispose, MixinWithLifeCycle {
 
 /// A class whose initialisation fails.
 class _FailingService with MixinWithLifeCycleDispose, MixinWithLifeCycle {
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  ///
+  /// Fails with a missing configuration exception once the mixin has done its own step.
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();

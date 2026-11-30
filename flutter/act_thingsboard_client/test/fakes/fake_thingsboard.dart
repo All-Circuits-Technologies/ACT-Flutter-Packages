@@ -188,15 +188,19 @@ class FakeTelemetryService implements TelemetryService {
     return null;
   }
 
+  /// Records the subscriber.
   @override
   void subscribe(TelemetrySubscriber subscriber) => subscribed.add(subscriber);
 
+  /// Does nothing.
   @override
   void update(TelemetrySubscriber subscriber) {}
 
+  /// Records the subscriber.
   @override
   void unsubscribe(TelemetrySubscriber subscriber) => unsubscribed.add(subscriber);
 
+  /// Does nothing.
   @override
   void reset(bool close) {}
 }
@@ -311,13 +315,13 @@ class FakeTokensAuthService with MixinAuthService {
   @override
   Future<bool> isUserSigned() async => tokens != null;
 
-  /// Stops telling the application about the status of the user.
   /// Moves the user to [status], with tokens when the user is signed in and none otherwise.
   void updateStatus(AuthStatus status) {
     tokens = status.isSignedIn ? const AuthTokens(accessToken: AuthToken(raw: "a token")) : null;
     _statusCtrl.add(status);
   }
 
+  /// Stops telling the application about the status of the user.
   Future<void> close() => _statusCtrl.close();
 }
 
@@ -363,6 +367,8 @@ class FakeNoAuthReqManager extends TbNoAuthServerReqManager {
   @override
   ThingsboardClient get tbClient => client;
 
+  /// Counts the request, then answers the next status the test lined up, and runs the request only
+  /// when it is a success.
   @override
   Future<TbRequestResponse<T>> request<T>(TbRequestToCall<T> requestToCall) async {
     requestCount++;

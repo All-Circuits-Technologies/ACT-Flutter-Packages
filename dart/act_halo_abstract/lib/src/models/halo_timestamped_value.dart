@@ -16,6 +16,7 @@ class HaloTimestampedValue<T> extends Equatable {
   /// Class constructor
   const HaloTimestampedValue({required this.data, this.timestamp});
 
+  /// Class properties
   @override
   List<Object?> get props => [data, timestamp];
 }

@@ -20,7 +20,6 @@ const _conf = DefaultOAuth2Conf(
   appAuthRedirectScheme: "com.example.app",
 );
 
-/// A token which is still valid.
 /// The configuration of [_conf], for an application which wants the single sign on of the browser
 const _sharedSessionConf = DefaultOAuth2Conf(
   clientId: "aClient",
@@ -32,6 +31,7 @@ const _sharedSessionConf = DefaultOAuth2Conf(
   ephemeralSession: false,
 );
 
+/// A token which is still valid.
 final _validToken = AuthToken(raw: "a token", expiration: DateTime.now().toUtc().add(_anHour));
 
 /// A token which has expired.

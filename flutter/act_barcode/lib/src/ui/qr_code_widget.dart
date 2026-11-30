@@ -78,6 +78,7 @@ class _QrCodeImageState extends State<QrCodeImage> {
     }
   }
 
+  /// Build the widget which displays the cached SVG of the QR code.
   @override
   Widget build(BuildContext context) =>
       SvgPicture.string(_cachedSvg!, width: widget.size, height: widget.size);

@@ -167,6 +167,10 @@ class PermissionsManager extends AbsWithLifeCycle {
     map[element] = PermissionWatcher(manager, element);
   }
 
+  /// Merge two statuses of permission into the most restrictive one.
+  ///
+  /// The order of restriction is: permanently denied, restricted, denied, limited. When none of
+  /// them is one of these, [permission] is returned.
   permission_handler.PermissionStatus _filterPermissions(
     permission_handler.PermissionStatus permission,
     permission_handler.PermissionStatus otherPermission,

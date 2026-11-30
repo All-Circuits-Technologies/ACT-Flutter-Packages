@@ -124,12 +124,16 @@ class TicModulo {
       ),
       _streamController = BehaviorSubject<int>(),
       _counter = 0 {
-    source.listen((counter) {
-      if ((counter % modulo) == 0) {
-        _counter++;
-        _counter &= TicManager.countersMaxValue;
-        _streamController.add(_counter);
-      }
-    });
+    source.listen(_onSourceTic);
+  }
+
+  /// Called on each tic of the [source]: when the [counter] is a multiple of [modulo], the internal
+  /// counter is incremented and sent on the [stream].
+  void _onSourceTic(int counter) {
+    if ((counter % modulo) == 0) {
+      _counter++;
+      _counter &= TicManager.countersMaxValue;
+      _streamController.add(_counter);
+    }
   }
 }

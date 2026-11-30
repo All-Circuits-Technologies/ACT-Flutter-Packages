@@ -18,6 +18,7 @@ class FirebaseCrashDebugConfig extends Equatable {
   /// Class constructor
   const FirebaseCrashDebugConfig({required this.identifier, this.level = LogsLevel.warn});
 
+  /// Class properties
   @override
   List<Object?> get props => [identifier, level];
 }

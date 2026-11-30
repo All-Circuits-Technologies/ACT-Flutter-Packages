@@ -37,6 +37,7 @@ class PermissionConfig extends Equatable {
     this.whenAskingDependsOn = const [],
   });
 
+  /// Class properties
   @override
   List<Object?> get props => [
     element,
@@ -58,6 +59,7 @@ class NotKnownDependencyException implements Exception {
 /// This contains the dependencies needed by the [MPermissionsService] when using the mixin on
 /// AbstractManager
 mixin MPermissionsServiceBuilder<T extends AbsWithLifeCycle> on AbsLifeCycleFactory<T> {
+  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
   @override
   Iterable<Type> dependsOn() => [PermissionsManager];
 }
@@ -232,6 +234,7 @@ mixin MPermissionsService on AbsWithLifeCycle {
   @protected
   List<PermissionConfig> getPermissionsConfig();
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
     final futures = <Future>[_permissionsCtrl.close()];
@@ -337,6 +340,7 @@ class _PermissionContainer {
     updatePermission(element, permissionGranted);
   }
 
+  /// Stop watching the permission: cancel the subscription and close the monitor and the handler.
   Future<void> close() async {
     await Future.wait([_permissionSub.cancel(), _permissionMonitorService.close()]);
 

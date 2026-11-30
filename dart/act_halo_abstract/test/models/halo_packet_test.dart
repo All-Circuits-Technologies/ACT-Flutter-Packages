@@ -6,7 +6,13 @@ import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:test/test.dart';
 
 /// The data an application exchanges with its device.
-enum _Data { temperature, pressure }
+enum _Data {
+  /// The temperature of the device.
+  temperature,
+
+  /// The pressure of the device.
+  pressure,
+}
 
 /// The id of the exchanged data.
 const _dataId = HaloDataId(id: 0x10, value: _Data.temperature);

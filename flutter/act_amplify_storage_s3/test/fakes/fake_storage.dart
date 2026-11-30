@@ -21,12 +21,15 @@ class _FakeDownloadOperation
   /// Class constructor
   _FakeDownloadOperation({required super.request, required super.result});
 
+  /// Does nothing: the download is never really running.
   @override
   Future<void> pause() async {}
 
+  /// Does nothing: the download is never really running.
   @override
   Future<void> resume() async {}
 
+  /// Does nothing: the download is never really running.
   @override
   Future<void> cancel() async {}
 }
@@ -84,6 +87,8 @@ class FakeStoragePlugin extends StoragePluginInterface {
     return plugin;
   }
 
+  /// Records the path and the options, then answers the items the test set, or fails when the test
+  /// asked it to.
   @override
   StorageListOperation list({required StoragePath path, StorageListOptions? options}) {
     listCalls.add((path: _pathOf(path), options: options));
@@ -94,6 +99,8 @@ class FakeStoragePlugin extends StoragePluginInterface {
     );
   }
 
+  /// Records the path downloaded, reports the progress the test set, then answers the download, or
+  /// fails when the test asked it to.
   @override
   StorageDownloadFileOperation downloadFile({
     required StoragePath path,
@@ -117,6 +124,7 @@ class FakeStoragePlugin extends StoragePluginInterface {
     );
   }
 
+  /// Records the path, then answers the URL the test set, or fails when the test asked it to.
   @override
   StorageGetUrlOperation getUrl({required StoragePath path, StorageGetUrlOptions? options}) {
     urlPaths.add(_pathOf(path));
@@ -158,6 +166,7 @@ class FakeDirectories extends PathProviderPlatform with MockPlatformInterfaceMix
   static void install({String? cachePath}) =>
       PathProviderPlatform.instance = FakeDirectories(cachePath: cachePath);
 
+  /// Gives the cache folder the test set.
   @override
   Future<String?> getApplicationCachePath() async => cachePath;
 }

@@ -122,6 +122,7 @@ class FakeTermsRedirectService
 
 /// The context a redirection of a test is asked with, which answers nothing.
 class _UnusedContext implements BuildContext {
+  /// Fails with any call, because the redirection reads nothing of the context.
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError("The redirection reads nothing of the context");
@@ -131,6 +132,7 @@ class _UnusedContext implements BuildContext {
 // The state of the router is a value, and this one only stands in for it
 // ignore: avoid_implementing_value_types
 class _UnusedState implements GoRouterState {
+  /// Fails with any call, because the redirection reads nothing of the state.
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError("The redirection reads nothing of the state");

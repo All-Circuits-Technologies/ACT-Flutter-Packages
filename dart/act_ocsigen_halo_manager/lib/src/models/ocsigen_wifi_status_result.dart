@@ -131,6 +131,7 @@ class OcsigenWiFiStatusResult extends Equatable {
     return elements;
   }
 
+  /// Class properties
   @override
   List<Object?> get props => [ssid, ip, netmask, gateway, urc];
 }

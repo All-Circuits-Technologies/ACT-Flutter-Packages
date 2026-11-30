@@ -64,11 +64,13 @@ class FakeStorageService extends AbsWithLifeCycle with MixinStorageService {
       listedPaths = [],
       askedFiles = [];
 
+  /// Gives the URL and the result the test set.
   @override
   Future<({StorageRequestResult result, String? downloadUrl})> getDownloadUrl(
     String fileId,
   ) async => (result: downloadUrlResult, downloadUrl: downloadUrl);
 
+  /// Records the file asked for, then gives the file and the result the test set.
   @override
   Future<({StorageRequestResult result, File? file})> getFile(
     String fileId, {
@@ -80,6 +82,8 @@ class FakeStorageService extends AbsWithLifeCycle with MixinStorageService {
     return (result: fileResult, file: file);
   }
 
+  /// Records the path, the token and the page size of the listing, then gives the page and the
+  /// result the test set.
   @override
   Future<({StorageRequestResult result, StoragePage? page})> listFiles(
     String searchPath, {

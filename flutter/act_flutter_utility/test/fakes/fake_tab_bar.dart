@@ -20,12 +20,14 @@ class FakeTabBar extends AbsSimpleTabBar<FakeTabBar> {
     this.rebuildViewIfIndexIsUpdated = false,
   });
 
+  /// Creates the state of the tab bar.
   @override
   MixinSimpleTabBarState<FakeTabBar> createState() => _FakeTabBarState();
 }
 
 /// The state of the tab bar of a page.
 class _FakeTabBarState extends State<FakeTabBar> with MixinSimpleTabBarState<FakeTabBar> {
+  /// {@macro act_flutter_utility.MixinSimpleTabBarState.rebuildViewIfIndexIsUpdated}
   @override
   bool get rebuildViewIfIndexIsUpdated => widget.rebuildViewIfIndexIsUpdated;
 

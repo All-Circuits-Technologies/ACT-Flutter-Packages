@@ -21,23 +21,28 @@ const _aPermission = Permission.locationWhenInUse;
 
 /// The platform the tests say the application runs on.
 class _FakePlatformManager extends PlatformManager {
+  /// {@macro act_platform_manager.MixinActPlatforms.isAndroid}
   @override
   bool get isAndroid => true;
 
+  /// Gives 34 as the version of the platform.
   @override
   int? get version => 34;
 }
 
 /// The life cycle of an application under test, which is never left.
 class _FakeAppLifeCycleManager extends AppLifeCycleManager {
+  /// The life cycle states the application goes through, as the test says them.
   final StreamController<AppLifecycleState?> _ctrl;
 
+  /// Gives the stream the test tells the life cycle states on.
   @override
   Stream<AppLifecycleState?> get lifeCycleStream => _ctrl.stream;
 
   /// Class constructor
   _FakeAppLifeCycleManager() : _ctrl = StreamController<AppLifecycleState?>.broadcast();
 
+  /// Stops telling the application about its life cycle.
   Future<void> close() => _ctrl.close();
 }
 
@@ -52,10 +57,13 @@ class _FakePermissionsPlatform extends PermissionHandlerPlatform {
   /// Class constructor
   _FakePermissionsPlatform() : statuses = {}, answerToRequest = PermissionStatus.granted;
 
+  /// Gives the status the test set for the permission, or denied when it set none.
   @override
   Future<PermissionStatus> checkPermissionStatus(Permission permission) async =>
       statuses[permission] ?? PermissionStatus.denied;
 
+  /// Remembers the answer of the test as the status of each permission asked, and gives it for each
+  /// of them.
   @override
   Future<Map<Permission, PermissionStatus>> requestPermissions(List<Permission> permissions) async {
     for (final permission in permissions) {
@@ -65,9 +73,11 @@ class _FakePermissionsPlatform extends PermissionHandlerPlatform {
     return {for (final permission in permissions) permission: answerToRequest};
   }
 
+  /// Never shows the rationale.
   @override
   Future<bool> shouldShowRequestPermissionRationale(Permission permission) async => false;
 
+  /// Accepts to open the settings without opening anything.
   @override
   Future<bool> openAppSettings() async => true;
 }
@@ -89,14 +99,18 @@ class _FakePeriphManager extends AbstractPeriphManager {
   /// Tells the application that the service of the peripheral is now switched on.
   void tellEnabled({required bool isEnabled}) => setEnabled(isEnabled);
 
+  /// Asks for the location permission, while the application is in use.
   @override
   List<PermissionConfig> getPermissionsConfig() => const [
     PermissionConfig(element: PermissionElement.locationWhenInUse),
   ];
 
+  /// The service of the peripheral is the location.
   @override
   EnableServiceElement getElement() => EnableServiceElement.location;
 
+  /// Records the request and whether the acceptance was compulsory, then switches the service on or
+  /// not, as the test set.
   @override
   Future<bool> askForEnabling({
     bool isAcceptanceCompulsory = false,
@@ -112,6 +126,7 @@ class _FakePeriphManager extends AbstractPeriphManager {
 
 /// The builder of a manager of a peripheral of an application under test.
 class _FakePeriphBuilder extends AbstractPeriphBuilder<_FakePeriphManager> {
+  /// Class constructor
   _FakePeriphBuilder(super.factory);
 }
 

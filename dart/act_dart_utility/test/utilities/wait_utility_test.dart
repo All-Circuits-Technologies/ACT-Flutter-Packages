@@ -9,18 +9,22 @@ import 'package:test/test.dart';
 
 /// A source which holds a status and emits the changes.
 class _StatusSource {
+  /// The stream which emits the changes of the status.
   final StreamController<String> controller;
 
+  /// The status the source holds at the moment.
   String status;
 
   /// Class constructor
   _StatusSource() : controller = StreamController<String>.broadcast(), status = "idle";
 
+  /// Moves the source to [newStatus], and emits it.
   void emit(String newStatus) {
     status = newStatus;
     controller.add(newStatus);
   }
 
+  /// Closes the stream of the changes.
   Future<void> close() => controller.close();
 }
 

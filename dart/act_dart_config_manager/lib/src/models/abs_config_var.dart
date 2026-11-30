@@ -18,6 +18,7 @@ abstract class AbsConfigVar<T> extends Equatable {
   /// Create a config variable wrapper for key [key] of type T.
   const AbsConfigVar(this.key);
 
+  /// Class properties
   @override
   List<Object?> get props => [key];
 }

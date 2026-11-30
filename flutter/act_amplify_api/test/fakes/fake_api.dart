@@ -124,6 +124,7 @@ class FakeApiPlugin extends APIPluginInterface {
     );
   }
 
+  /// Records the GET call, then answers the way the test asked for.
   @override
   RestOperation get(
     String path, {
@@ -132,6 +133,7 @@ class FakeApiPlugin extends APIPluginInterface {
     String? apiName,
   }) => _answer("get", path, headers: headers, queryParameters: queryParameters, apiName: apiName);
 
+  /// Records the HEAD call, then answers the way the test asked for.
   @override
   RestOperation head(
     String path, {
@@ -140,6 +142,7 @@ class FakeApiPlugin extends APIPluginInterface {
     String? apiName,
   }) => _answer("head", path, headers: headers, queryParameters: queryParameters, apiName: apiName);
 
+  /// Records the PUT call, then answers the way the test asked for.
   @override
   RestOperation put(
     String path, {
@@ -156,6 +159,7 @@ class FakeApiPlugin extends APIPluginInterface {
     apiName: apiName,
   );
 
+  /// Records the POST call, then answers the way the test asked for.
   @override
   RestOperation post(
     String path, {
@@ -172,6 +176,7 @@ class FakeApiPlugin extends APIPluginInterface {
     apiName: apiName,
   );
 
+  /// Records the DELETE call, then answers the way the test asked for.
   @override
   RestOperation delete(
     String path, {

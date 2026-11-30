@@ -48,6 +48,7 @@ class OcsigenWiFiConnectResult extends Equatable {
     return OcsigenWiFiConnectResult._(status: tmpStatus, errorValue: tmpErrorValue);
   }
 
+  /// Class properties
   @override
   List<Object?> get props => [status, errorValue];
 }

@@ -28,6 +28,7 @@ class OverlayUtility {
 
 /// This class manages the creation, displaying and closing of the overlay
 class _OverlayController {
+  /// The entry which holds the overlay widget, inserted in the overlay of the view by [show].
   late OverlayEntry entry;
 
   /// Class constructor
@@ -67,8 +68,13 @@ class _OverlayController {
 
 /// This class contains the widget to display in overlay
 class _OverlayContainer extends StatefulWidget {
+  /// The factory of the widget displayed in the overlay.
   final BuildWidgetToOverlay toOverlay;
+
+  /// Called at the end of the fade-out animation, to remove the overlay from the view.
   final VoidCallback hideCallback;
+
+  /// The context of the widget which asked for the overlay, given to [toOverlay].
   final BuildContext widgetContext;
 
   /// Class constructor
@@ -81,16 +87,23 @@ class _OverlayContainer extends StatefulWidget {
     required this.widgetContext,
   });
 
+  /// Create the state of the overlay container.
   @override
   State createState() => _OverlayContainerState();
 }
 
 /// State of the overlay container
 class _OverlayContainerState extends State<_OverlayContainer> with TickerProviderStateMixin {
+  /// The controller of the animation which fades the overlay in and out.
   late AnimationController _controller;
+
+  /// The opacity of the overlay, which goes from 0 to 1 while it fades in.
   late Animation<double> _animation;
+
+  /// Whether the fade-in animation has still to be started when the overlay is built.
   late bool first;
 
+  /// Initialize the fading animation of the overlay.
   @override
   void initState() {
     first = true;
@@ -103,12 +116,15 @@ class _OverlayContainerState extends State<_OverlayContainer> with TickerProvide
     super.initState();
   }
 
+  /// Release the controller of the fading animation.
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
 
+  /// Build the overlay, which fades in the first time it is displayed and fades out when it is
+  /// hidden.
   @override
   Widget build(BuildContext context) {
     if (first) {

@@ -9,26 +9,40 @@ import 'package:test/test.dart';
 mixin _Column on Enum;
 
 /// The columns every application shares.
-enum _SharedColumn with _Column { name, date }
+enum _SharedColumn with _Column {
+  /// The name column.
+  name,
+
+  /// The date column.
+  date,
+}
 
 /// The columns an application adds to the shared ones.
 enum _SpecificColumn with _Column, MixinExtendsEnum {
+  /// The batch column, inserted at the index 1 of the shared columns.
   batch(1),
+
+  /// The operator column, inserted at the index 3 of the shared columns.
   operator(3);
 
+  /// {@macro act_dart_utility.MixinExtendsEnum.idxToInsertInSharedEnum}
   @override
   final int idxToInsertInSharedEnum;
 
+  /// Class constructor, with the index the value is inserted at in the shared columns
   const _SpecificColumn(this.idxToInsertInSharedEnum);
 }
 
 /// An enum which extends nothing the shared columns know about.
 enum _ForeignEnum with MixinExtendsEnum {
+  /// The only column of the enum, inserted at the index 0.
   alone(0);
 
+  /// {@macro act_dart_utility.MixinExtendsEnum.idxToInsertInSharedEnum}
   @override
   final int idxToInsertInSharedEnum;
 
+  /// Class constructor, with the index the value is inserted at in the shared columns
   const _ForeignEnum(this.idxToInsertInSharedEnum);
 }
 

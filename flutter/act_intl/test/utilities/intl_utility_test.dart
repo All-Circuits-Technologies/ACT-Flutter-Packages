@@ -13,9 +13,11 @@ import 'package:intl/src/intl_helpers.dart';
 
 /// The translations of the application under test.
 class _Translations extends MessageLookupByLibrary {
+  /// The locale of the translations.
   @override
   String get localeName => "en_US";
 
+  /// The translations, which hold one message.
   @override
   Map<String, Object> get messages => {"aKey": () => "a translation"};
 }
