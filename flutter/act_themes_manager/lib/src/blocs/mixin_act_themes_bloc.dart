@@ -52,7 +52,8 @@ mixin MixinActThemesBloc<M extends ActThemesManager, S extends MixinActThemesSta
     emit(state.copyToNewBrightnessState(brightness: event.brightness));
   }
 
-  /// This method is called when the user wants to update the theme of the application with the new theme.
+  /// This method is called when the user wants to update the theme of the application with the new
+  /// theme.
   Future<void> _onAskToUpdateThemeEvent(AskToUpdateThemeEvent event, Emitter<S> emit) async {
     // We ask the themes manager to update the theme, which will trigger the stream and update the
     // theme of the application through the _onThemeChanged method.

@@ -13,7 +13,8 @@ enum ShadowTopicsEnum {
   /// This topic is used by the aws shadow service to notify that the shadow has been updated
   updateAccepted('update/accepted'),
 
-  /// This topic is used by the aws shadow service to notify that the shadow update has been rejected
+  /// This topic is used by the aws shadow service to notify that the shadow update has been
+  /// rejected
   updateRejected('update/rejected'),
 
   /// This topic is used to get the shadow

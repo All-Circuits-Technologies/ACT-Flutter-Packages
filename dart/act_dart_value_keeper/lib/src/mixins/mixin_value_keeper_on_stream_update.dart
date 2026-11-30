@@ -14,7 +14,8 @@ import 'package:meta/meta.dart';
 /// {@endtemplate}
 mixin MixinValueKeeperOnStreamUpdate<S extends T, T, Listened>
     on BaseValueKeeper<S, T>, MixinWithLifeCycleDispose {
-  /// This stream subscription is used to listen to the listened stream, and update the value keeper value
+  /// This stream subscription is used to listen to the listened stream, and update the value keeper
+  /// value
   StreamSubscription<Listened>? _listenedStreamSubscription;
 
   /// {@template act_dart_value_keeper.MixinValueKeeperOnStreamUpdate.parserCallback}

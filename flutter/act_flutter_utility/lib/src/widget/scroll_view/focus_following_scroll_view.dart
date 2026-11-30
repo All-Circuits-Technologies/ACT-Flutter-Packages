@@ -15,15 +15,16 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Flutter's default focus traversal already calls [Scrollable.ensureVisible], but on a wrap-around
 /// (moving from the last focusable back to the first, or the other way around) it uses the
-/// [ScrollPositionAlignmentPolicy.keepVisibleAtStart] / [ScrollPositionAlignmentPolicy.keepVisibleAtEnd]
-/// policies, which only scroll in a single direction. The wrapped target then sits off-screen in the
-/// opposite direction and the viewport does not move.
+/// [ScrollPositionAlignmentPolicy.keepVisibleAtStart] /
+/// [ScrollPositionAlignmentPolicy.keepVisibleAtEnd] policies, which only scroll in a single
+/// direction. The wrapped target then sits off-screen in the opposite direction and the viewport
+/// does not move.
 ///
 /// This widget overrides the traversal request-focus callback so that, whenever the newly focused
 /// descendant is not already fully visible, it is revealed with
 /// [ScrollPositionAlignmentPolicy.explicit] (which scrolls in both directions) using [alignment].
-/// Descendants that are already visible are left untouched, so stepping between adjacent items stays
-/// smooth.
+/// Descendants that are already visible are left untouched, so stepping between adjacent items
+/// stays smooth.
 class FocusFollowingScrollView extends StatelessWidget {
   /// Duration of the scroll animation played when a focused descendant is revealed.
   static const Duration _scrollDuration = Duration(milliseconds: 150);
@@ -31,7 +32,8 @@ class FocusFollowingScrollView extends StatelessWidget {
   /// Curve of the scroll animation played when a focused descendant is revealed.
   static const Curve _scrollCurve = Curves.easeInOut;
 
-  /// Tolerance, in logical pixels, used when checking whether a descendant is already fully visible.
+  /// Tolerance, in logical pixels, used when checking whether a descendant is already fully
+  /// visible.
   ///
   /// It absorbs sub-pixel rounding so an item flush against a viewport edge is not needlessly
   /// scrolled.
@@ -117,12 +119,14 @@ class FocusFollowingScrollView extends StatelessWidget {
     }
 
     if (_isFullyVisible(nodeContext)) {
-      // Already visible: leave the offset untouched so stepping between adjacent items stays smooth.
+      // Already visible: leave the offset untouched so stepping between adjacent items stays
+      // smooth.
       return;
     }
 
-    // The default alignment policy is already [ScrollPositionAlignmentPolicy.explicit], which scrolls
-    // in both directions and so reveals a wrapped-around target the framework default would skip.
+    // The default alignment policy is already [ScrollPositionAlignmentPolicy.explicit], which
+    // scrolls in both directions and so reveals a wrapped-around target the framework default would
+    // skip.
     unawaited(
       Scrollable.ensureVisible(
         nodeContext,

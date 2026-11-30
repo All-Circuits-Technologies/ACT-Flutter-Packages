@@ -21,9 +21,9 @@ void main() {
   late FakeImageStorageManager manager;
   late Directory directory;
 
-  // The application of a test is built here rather than inside a test, because the clock of a widget
-  // test does not drive the reading of a file nor the drawing of an image: what needs either of them
-  // has to happen before the test starts or through `runAsync`.
+  // The application of a test is built here rather than inside a test, because the clock of a
+  // widget test does not drive the reading of a file nor the drawing of an image: what needs either
+  // of them has to happen before the test starts or through `runAsync`.
   setUp(() async {
     globalManager = FakeGlobalManager.install();
     storage = FakeImageStorageService();

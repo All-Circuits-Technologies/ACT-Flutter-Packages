@@ -230,8 +230,8 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
 
   /// Tell if given [fileUri] (typically a download URI) appears safe or not
   ///
-  /// It is especially considered unsafe if it would escape [_httpRoot] (and by the way likely escape
-  /// locale download/cache area).
+  /// It is especially considered unsafe if it would escape [_httpRoot] (and by the way likely
+  /// escape locale download/cache area).
   bool _isFileUriSafe(Uri fileUri) =>
       // Basic for now
       path.isWithin(_httpRoot.path, fileUri.path);
