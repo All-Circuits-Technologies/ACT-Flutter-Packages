@@ -34,14 +34,16 @@ class FakeServerRequester extends ServerRequester {
   /// The status the server answers, per relative route.
   ///
   /// A route which is absent is answered with a success.
-  final Map<String, RequestStatus> answers = {};
+  final Map<String, RequestStatus> answers;
 
   /// The requests the server received, in the order it received them.
-  final List<RequestParam> requests = [];
+  final List<RequestParam> requests;
 
   /// Class constructor
   FakeServerRequester()
-    : super(
+    : answers = {},
+      requests = [],
+      super(
         logsHelper: FakeExternalLogger().buildHelper(category: "test"),
         serverUrls: ServerUrls(defaultUrl: Uri.parse("http://a.server"), byRelRoute: const {}),
         defaultTimeout: const Duration(seconds: 1),
@@ -70,10 +72,10 @@ class FakeJwtStorageService with MixinAuthStorageService {
   AuthTokens? storedTokens;
 
   /// The calls the storage received, in the order it received them.
-  final List<String> calls = [];
+  final List<String> calls;
 
   /// Class constructor
-  FakeJwtStorageService({this.storedTokens});
+  FakeJwtStorageService({this.storedTokens}) : calls = [];
 
   /// {@macro act_shared_auth.MixinAuthStorageService.storeTokens}
   @override
@@ -109,7 +111,7 @@ class FakeJwtLogin extends AbsJwtLogin {
   bool canBuildLoginRequest;
 
   /// The number of times the response of the sign in was parsed.
-  int parsedLogins = 0;
+  int parsedLogins;
 
   /// Class constructor
   FakeJwtLogin({
@@ -119,7 +121,8 @@ class FakeJwtLogin extends AbsJwtLogin {
     super.headerAuthKey,
     super.headerAuthValueFormatted,
     super.verifyTokenExpirationDate,
-  }) : super(logsHelper: FakeExternalLogger().buildHelper(category: "test"));
+  }) : parsedLogins = 0,
+       super(logsHelper: FakeExternalLogger().buildHelper(category: "test"));
 
   /// Keeps [tokens] the way the answer of a server does.
   Future<void> keep(AuthTokens tokens) => updateTokenInfo(tokens);
@@ -151,7 +154,7 @@ class FakeRefreshJwtLogin extends AbsRefreshJwtLogin {
   bool canBuildRefreshRequest;
 
   /// The number of times the response of the refresh was parsed.
-  int parsedRefreshes = 0;
+  int parsedRefreshes;
 
   /// Class constructor
   FakeRefreshJwtLogin({
@@ -159,7 +162,8 @@ class FakeRefreshJwtLogin extends AbsRefreshJwtLogin {
     this.loginAnswer,
     this.refreshAnswer,
     this.canBuildRefreshRequest = true,
-  }) : super(logsHelper: FakeExternalLogger().buildHelper(category: "test"));
+  }) : parsedRefreshes = 0,
+       super(logsHelper: FakeExternalLogger().buildHelper(category: "test"));
 
   /// Keeps [tokens] the way the answer of a server does.
   Future<void> keep(AuthTokens tokens) => updateTokenInfo(tokens);

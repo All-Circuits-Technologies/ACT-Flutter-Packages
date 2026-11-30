@@ -10,10 +10,13 @@ class FakeFileSelector extends FileSelectorPlatform {
   XFile? picked;
 
   /// True when the dialog fails to open at all.
-  bool fails = false;
+  bool fails;
 
   /// The kinds of file the dialog has been asked to accept.
-  final List<XTypeGroup> acceptedTypeGroups = [];
+  final List<XTypeGroup> acceptedTypeGroups;
+
+  /// Class constructor
+  FakeFileSelector() : fails = false, acceptedTypeGroups = [];
 
   @override
   Future<XFile?> openFile({

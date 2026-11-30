@@ -35,7 +35,7 @@ class FakeJwtHandler extends AbstractJwtHandler {
   final bool initResult;
 
   /// The number of times the handler has been initialized.
-  int initCount = 0;
+  int initCount;
 
   /// Class constructor
   FakeJwtHandler({
@@ -45,7 +45,8 @@ class FakeJwtHandler extends AbstractJwtHandler {
     this.publicKey,
     JwtOptions? options,
     this.initResult = true,
-  }) : options = options ?? defaultOptions;
+  }) : initCount = 0,
+       options = options ?? defaultOptions;
 
   /// {@macro act_jwt_utilities.AbstractJwtHandler.initHandlerImpl}
   @override

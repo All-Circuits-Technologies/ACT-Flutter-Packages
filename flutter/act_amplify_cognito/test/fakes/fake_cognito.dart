@@ -21,22 +21,22 @@ class FakeAuthPlugin extends AuthPluginInterface {
   static const pluginKey = "fakeCognito";
 
   /// The calls which were asked for, in the order they were asked.
-  final List<AuthCall> calls = [];
+  final List<AuthCall> calls;
 
   /// The step the sign in of the cloud answers with.
-  AuthSignInStep signInStep = AuthSignInStep.done;
+  AuthSignInStep signInStep;
 
   /// The step the sign up of the cloud answers with.
-  AuthSignUpStep signUpStep = AuthSignUpStep.done;
+  AuthSignUpStep signUpStep;
 
   /// The step the update of an attribute answers with.
-  AuthUpdateAttributeStep updateAttributeStep = AuthUpdateAttributeStep.done;
+  AuthUpdateAttributeStep updateAttributeStep;
 
   /// The session of the cloud, of a user who is signed in unless the test says otherwise.
-  bool isSignedIn = true;
+  bool isSignedIn;
 
   /// The attributes of the user of the cloud.
-  List<AuthUserAttribute> attributes = const [];
+  List<AuthUserAttribute> attributes;
 
   /// The exception the cloud throws instead of answering, when the test gave one.
   AuthException? exception;
@@ -45,7 +45,13 @@ class FakeAuthPlugin extends AuthPluginInterface {
   String? exceptionOn;
 
   /// Class constructor
-  FakeAuthPlugin();
+  FakeAuthPlugin()
+    : calls = [],
+      signInStep = AuthSignInStep.done,
+      signUpStep = AuthSignUpStep.done,
+      updateAttributeStep = AuthUpdateAttributeStep.done,
+      isSignedIn = true,
+      attributes = const [];
 
   /// Adds the plugin to the authentication of the cloud, in place of the one of Cognito.
   ///

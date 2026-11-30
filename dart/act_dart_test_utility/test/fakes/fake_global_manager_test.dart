@@ -67,7 +67,10 @@ void main() {
 /// A manager which counts the times it has been initialized.
 class _Counter extends AbsWithLifeCycle {
   /// The number of times the manager has been initialized.
-  int initCount = 0;
+  int initCount;
+
+  /// Class constructor
+  _Counter() : initCount = 0;
 
   @override
   Future<void> initLifeCycle() async {

@@ -46,13 +46,14 @@ enum FakeAuthRoute with MixinRoute, MixinAuthRoute {
 /// Only the status of the user is read by this package, so that is what this service answers.
 class FakeAuthService with MixinAuthService {
   /// The stream the service tells the application about its status through.
-  final StreamController<AuthStatus> _statusCtrl = StreamController<AuthStatus>.broadcast();
+  final StreamController<AuthStatus> _statusCtrl;
 
   /// The status the service answers with.
   AuthStatus _authStatus;
 
   /// Class constructor
-  FakeAuthService({this._authStatus = AuthStatus.signedIn});
+  FakeAuthService({this._authStatus = AuthStatus.signedIn})
+    : _statusCtrl = StreamController<AuthStatus>.broadcast();
 
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
@@ -108,19 +109,22 @@ class FakeAuthManager extends AbsAuthManager {
 /// records the pages, so that the redirection can be driven without a view.
 class FakeRouterManager extends AbstractRouterManager<FakeAuthRoute> {
   /// The pages the router was asked to go to, forgetting everything else.
-  final List<FakeAuthRoute> pushedFirst = [];
+  final List<FakeAuthRoute> pushedFirst;
 
   /// The number of redirections which were registered.
-  int registeredRedirects = 0;
+  int registeredRedirects;
 
   /// Whether the router accepts the redirection it is registered.
-  bool acceptRedirect = true;
+  bool acceptRedirect;
 
   /// The page which is on top.
   FakeAuthRoute? topView;
 
   /// Class constructor
-  FakeRouterManager({this.topView});
+  FakeRouterManager({this.topView})
+    : pushedFirst = [],
+      registeredRedirects = 0,
+      acceptRedirect = true;
 
   /// {@macro act_router_manager.AbstractRouterManager.registerRedirect}
   @override
@@ -185,10 +189,10 @@ class FakeAuthRedirectService
   final FakeAuthManager authManager;
 
   /// What the initialization of the redirection answered.
-  bool initAnswer = false;
+  bool initAnswer;
 
   /// Class constructor
-  FakeAuthRedirectService({required this.router, required this.authManager});
+  FakeAuthRedirectService({required this.router, required this.authManager}) : initAnswer = false;
 
   /// {@macro act_router_manager.MixinRedirectService.getRouterManagerFromGlobal}
   @override

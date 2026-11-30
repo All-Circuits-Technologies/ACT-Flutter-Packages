@@ -67,19 +67,19 @@ class FakeConsentService extends AbstractConsentService<FakeOptions> {
   ResultWithStatus<ConsentLoadStatus, ConsentDataModel<FakeOptions>> userDataAnswer;
 
   /// Whether what the user agrees to can be saved.
-  bool saveAnswer = true;
+  bool saveAnswer;
 
   /// The versions the text of the consent was asked for, in the order they were asked.
-  final List<String> askedTexts = [];
+  final List<String> askedTexts;
 
   /// What the service was asked to save, in the order it was asked.
-  final List<ConsentDataModel<FakeOptions>> saved = [];
+  final List<ConsentDataModel<FakeOptions>> saved;
 
   /// The number of times the version the server holds was asked for.
-  int latestVersionCalls = 0;
+  int latestVersionCalls;
 
   /// The number of times what the user agreed to was read.
-  int userDataCalls = 0;
+  int userDataCalls;
 
   /// Class constructor
   FakeConsentService({
@@ -92,7 +92,12 @@ class FakeConsentService extends AbstractConsentService<FakeOptions> {
     String text = "the terms",
     ConsentDataModel<FakeOptions>? userData,
     ConsentLoadStatus userDataStatus = ConsentLoadStatus.success,
-  }) : latestVersionAnswer = ResultWithRequiredValue(status: versionStatus, value: version),
+  }) : saveAnswer = true,
+       askedTexts = [],
+       saved = [],
+       latestVersionCalls = 0,
+       userDataCalls = 0,
+       latestVersionAnswer = ResultWithRequiredValue(status: versionStatus, value: version),
        textAnswer = ResultWithRequiredValue(status: textStatus, value: text),
        userDataAnswer = ResultWithStatus(status: userDataStatus, value: userData);
 

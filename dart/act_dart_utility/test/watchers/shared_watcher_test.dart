@@ -10,9 +10,9 @@ import 'package:test/test.dart';
 
 /// A watcher which records when it woke up and when it went back to sleep.
 class _RecordingWatcher extends SharedWatcher<_Handler> {
-  final List<String> steps = [];
+  final List<String> steps;
 
-  _RecordingWatcher({super.thresholdDuration});
+  _RecordingWatcher({super.thresholdDuration}) : steps = [];
 
   @override
   _Handler generateHandler() => _Handler(this);

@@ -35,10 +35,10 @@ class BleGapService extends AbsWithLifeCycle {
   final Mutex _takeAndReleaseMutex;
 
   /// BLE Scan Handler number
-  final Map<ScanMode, int> _handlers = {};
+  final Map<ScanMode, int> _handlers;
 
   /// Scanned devices map
-  final Map<String, BleScannedDevice> _deviceMap = {};
+  final Map<String, BleScannedDevice> _deviceMap;
 
   /// Stream subscription of the enabled ble state
   late final StreamSubscription<bool> _enabledSub;
@@ -65,7 +65,7 @@ class BleGapService extends AbsWithLifeCycle {
   bool get _isScanHasBeenAsked => _currentScanMode != null;
 
   /// The number of [pauseScanWhile] which are running
-  int _scanPauses = 0;
+  int _scanPauses;
 
   /// Say if the scan is paused: it is then not started, whoever asks for it
   bool get _isScanPaused => _scanPauses > 0;
@@ -88,6 +88,9 @@ class BleGapService extends AbsWithLifeCycle {
   /// Ble manager constructor
   BleGapService({required FlutterReactiveBle flutterReactiveBle, required this._bleManager})
     : _flutterBle = flutterReactiveBle,
+      _handlers = <ScanMode, int>{},
+      _deviceMap = <String, BleScannedDevice>{},
+      _scanPauses = 0,
       _bleAccessMutex = Mutex(),
       _takeAndReleaseMutex = Mutex(),
       _scannedDevices = StreamController<BleScanUpdateStatus>.broadcast(),
@@ -493,7 +496,7 @@ class BleScanHandler {
   final BleGapService _bleGapService;
   final Mutex _bleAsking;
 
-  ScanMode _scanModeAsked = ScanMode.balanced;
+  ScanMode _scanModeAsked;
 
   /// Scan active
   bool _active;
@@ -508,6 +511,7 @@ class BleScanHandler {
   BleScanHandler._(BleGapService bleGapService)
     : _bleGapService = bleGapService,
       _bleAsking = Mutex(),
+      _scanModeAsked = ScanMode.balanced,
       _active = false;
 
   /// Start BLE scan loop and periodic scan action

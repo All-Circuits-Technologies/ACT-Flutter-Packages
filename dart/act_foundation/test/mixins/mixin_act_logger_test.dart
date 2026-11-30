@@ -19,9 +19,12 @@ class _LoggedCall {
 ///
 /// This package cannot use the shared test utilities, because they depend on it.
 class _RecordingLogger with MixinActLogger {
-  final List<_LoggedCall> calls = [];
+  final List<_LoggedCall> calls;
 
-  final List<Object?> messages = [];
+  final List<Object?> messages;
+
+  /// Class constructor
+  _RecordingLogger() : calls = [], messages = [];
 
   @override
   // The logger interface takes the messages as dynamic values.

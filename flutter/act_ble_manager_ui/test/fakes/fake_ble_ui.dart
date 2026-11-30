@@ -77,15 +77,19 @@ class FakePlatformManager extends PlatformManager {
 
 /// The life cycle of an application under test.
 class FakeAppLifeCycleManager extends AppLifeCycleManager {
-  final StreamController<AppLifecycleState?> _ctrl =
-      StreamController<AppLifecycleState?>.broadcast();
+  final StreamController<AppLifecycleState?> _ctrl;
 
   /// The number of times the application was asked to wait for its own return.
-  int waitCount = 0;
+  int waitCount;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.lifeCycleStream}
   @override
   Stream<AppLifecycleState?> get lifeCycleStream => _ctrl.stream;
+
+  /// Class constructor
+  FakeAppLifeCycleManager()
+    : _ctrl = StreamController<AppLifecycleState?>.broadcast(),
+      waitCount = 0;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.waitForegroundApp}
   @override
@@ -103,10 +107,13 @@ class FakeAppLifeCycleManager extends AppLifeCycleManager {
 /// The permissions of the device, answered by the test.
 class FakePermissionsPlatform extends PermissionHandlerPlatform {
   /// The status of each permission, the ones which are absent being granted.
-  final Map<Permission, PermissionStatus> statuses = {};
+  final Map<Permission, PermissionStatus> statuses;
 
   /// The status a permission takes once it has been requested.
-  PermissionStatus answerToRequest = PermissionStatus.granted;
+  PermissionStatus answerToRequest;
+
+  /// Class constructor
+  FakePermissionsPlatform() : statuses = {}, answerToRequest = PermissionStatus.granted;
 
   /// Installs this platform as the one the plugin of the permissions reads.
   static FakePermissionsPlatform install() {
@@ -181,51 +188,66 @@ sealed class FakeAppSettings {
 /// to where a test starts from.
 class FakeBlePlatform extends ReactiveBlePlatform {
   /// The stream the state of the Bluetooth of the device is told over.
-  final StreamController<BleStatus> _statusCtrl = StreamController<BleStatus>.broadcast();
+  final StreamController<BleStatus> _statusCtrl;
 
   /// The stream the devices which are scanned are told over.
-  final StreamController<ScanResult> _scanCtrl = StreamController<ScanResult>.broadcast();
+  final StreamController<ScanResult> _scanCtrl;
 
   /// The stream the connections of the devices are told over.
-  final StreamController<ConnectionStateUpdate> _connectionCtrl =
-      StreamController<ConnectionStateUpdate>.broadcast();
+  final StreamController<ConnectionStateUpdate> _connectionCtrl;
 
   /// The stream the values of the characteristics are told over.
-  final StreamController<CharacteristicValue> _valueCtrl =
-      StreamController<CharacteristicValue>.broadcast();
+  final StreamController<CharacteristicValue> _valueCtrl;
 
   /// The number of times the Bluetooth was initialized.
-  int initCount = 0;
+  int initCount;
 
   /// The number of times the Bluetooth was given up.
-  int deinitCount = 0;
+  int deinitCount;
 
   /// The scans which were asked for, in the order they were.
-  final List<({ScanMode mode, List<Uuid> services})> scans = [];
+  final List<({ScanMode mode, List<Uuid> services})> scans;
 
   /// The number of scans which are still running.
-  int runningScans = 0;
+  int runningScans;
 
   /// The devices which were connected to, in the order they were.
-  final List<String> connected = [];
+  final List<String> connected;
 
   /// The devices which were disconnected from, in the order they were.
-  final List<String> disconnected = [];
+  final List<String> disconnected;
 
   /// The services the device answers when it is discovered.
-  List<DiscoveredService> services = [];
+  List<DiscoveredService> services;
 
   /// The values which were written, in the order they were.
-  final List<({Uuid characteristic, List<int> value, bool withResponse})> written = [];
+  final List<({Uuid characteristic, List<int> value, bool withResponse})> written;
 
   /// The characteristics which were subscribed to, in the order they were.
-  final List<Uuid> subscribed = [];
+  final List<Uuid> subscribed;
 
   /// The error a read, a write or a subscription raises, if it raises any.
   Exception? error;
 
   /// The value a read answers.
-  List<int> readAnswer = [1, 2, 3];
+  List<int> readAnswer;
+
+  /// Class constructor
+  FakeBlePlatform()
+    : _statusCtrl = StreamController<BleStatus>.broadcast(),
+      _scanCtrl = StreamController<ScanResult>.broadcast(),
+      _connectionCtrl = StreamController<ConnectionStateUpdate>.broadcast(),
+      _valueCtrl = StreamController<CharacteristicValue>.broadcast(),
+      initCount = 0,
+      deinitCount = 0,
+      scans = [],
+      runningScans = 0,
+      connected = [],
+      disconnected = [],
+      services = [],
+      written = [],
+      subscribed = [],
+      readAnswer = [1, 2, 3];
 
   /// Installs this platform as the one the plugin of the Bluetooth reads.
   static FakeBlePlatform install() {
@@ -447,22 +469,26 @@ class FakeBlePlatform extends ReactiveBlePlatform {
 /// This one answers what the test decided and records what it was asked.
 class FakeGattService extends BleGattService {
   /// The stream the device which is connected is told over.
-  final StreamController<BleDevice?> _lastCtrl = StreamController<BleDevice?>.broadcast();
+  final StreamController<BleDevice?> _lastCtrl;
 
   /// Whether the connection to a device works.
-  bool connectAnswer = true;
+  bool connectAnswer;
 
   /// The devices the service was asked to connect to, in the order it was.
-  final List<String> connected = [];
+  final List<String> connected;
 
   /// The number of times the connection told the caller that the device answered.
-  int lowLevelCalls = 0;
+  int lowLevelCalls;
 
   /// The device which is connected, if there is one.
   BleDevice? lastDevice;
 
   /// Class constructor
-  FakeGattService({required super.flutterReactiveBle, required super.bleManager});
+  FakeGattService({required super.flutterReactiveBle, required super.bleManager})
+    : _lastCtrl = StreamController<BleDevice?>.broadcast(),
+      connectAnswer = true,
+      connected = [],
+      lowLevelCalls = 0;
 
   /// {@macro act_ble_manager.BleGattService.lastConnectedDevice}
   @override
@@ -586,10 +612,10 @@ class FakeBleViewBuilder extends AbstractViewBuilder {
   bool userAgrees;
 
   /// The services the views of which were displayed, in the order they were.
-  final List<EnableServiceElement> displayed = [];
+  final List<EnableServiceElement> displayed;
 
   /// Class constructor
-  FakeBleViewBuilder({this.userAgrees = true});
+  FakeBleViewBuilder({this.userAgrees = true}) : displayed = [];
 
   /// {@macro act_contextual_views_manager.AbstractViewBuilder.initProcess}
   @override

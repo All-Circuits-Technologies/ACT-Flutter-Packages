@@ -33,7 +33,10 @@ class ShrinkWrapTabBarView extends StatefulWidget {
 /// The state of [ShrinkWrapTabBarView], which keeps the height measured of each tab
 class _ShrinkWrapTabBarViewState extends State<ShrinkWrapTabBarView> {
   /// The height of each tab, by index, once the tab has been laid out
-  final Map<int, double> _heights = {};
+  final Map<int, double> _heights;
+
+  /// Class constructor
+  _ShrinkWrapTabBarViewState() : _heights = <int, double>{};
 
   /// Called when the tab at [index] is laid out with the given [height]
   ///

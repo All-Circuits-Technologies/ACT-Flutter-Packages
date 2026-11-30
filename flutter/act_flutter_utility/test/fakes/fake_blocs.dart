@@ -51,10 +51,10 @@ class FakeBlocState extends BlocStateForMixin<FakeBlocState> {
 /// A bloc which keeps the value of the last event it received.
 class FakeBloc extends BlocForMixin<FakeBlocState> {
   /// The number of times the bloc disposed its own life cycle.
-  int disposeCount = 0;
+  int disposeCount;
 
   /// Class constructor
-  FakeBloc(super.initialState);
+  FakeBloc(super.initialState) : disposeCount = 0;
 
   /// {@macro act_flutter_utility.BlocForMixin.registerMixinEvents}
   @override
@@ -75,10 +75,10 @@ class FakeBloc extends BlocForMixin<FakeBlocState> {
 /// A bloc which initializes itself asynchronously as soon as it is built.
 class FakeAsyncInitBloc extends BlocForMixin<FakeBlocState> with MixinAsyncInitBloc<FakeBlocState> {
   /// The number of times the asynchronous initialization ran.
-  int initCount = 0;
+  int initCount;
 
   /// Class constructor
-  FakeAsyncInitBloc(super.initialState);
+  FakeAsyncInitBloc(super.initialState) : initCount = 0;
 
   /// {@macro act_flutter_utility.MixinAsyncInitBloc.initAsyncBloc}
   @override
