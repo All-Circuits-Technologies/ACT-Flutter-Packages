@@ -6,39 +6,6 @@ import 'package:act_dart_life_cycle/act_dart_life_cycle.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:test/test.dart';
 
-/// A manager which says whether it has been initialised.
-class _Manager extends AbsWithLifeCycle {
-  /// Whether the life cycle of the manager was initialised.
-  bool initialised;
-
-  /// Class constructor
-  _Manager() : initialised = false;
-
-  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
-  ///
-  /// Marks the manager as initialised.
-  @override
-  Future<void> initLifeCycle() async {
-    await super.initLifeCycle();
-    initialised = true;
-  }
-}
-
-/// A manager whose initialisation fails.
-class _FailingManager extends AbsWithLifeCycle {
-  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
-  ///
-  /// Fails with a missing configuration exception once the parent has done its own step.
-  @override
-  Future<void> initLifeCycle() async {
-    await super.initLifeCycle();
-    throw ActMissingConfigException("serverUrl");
-  }
-}
-
-/// Another manager, only used as a declared dependency.
-class _OtherManager extends AbsWithLifeCycle;
-
 /// A factory which declares no dependency.
 class _ManagerFactory extends AbsLifeCycleFactory<_Manager> {
   /// Class constructor
@@ -63,6 +30,24 @@ class _DependentManagerFactory extends AbsLifeCycleFactory<_Manager> {
   Iterable<Type> dependsOn() => const [_OtherManager];
 }
 
+/// A manager which says whether it has been initialised.
+class _Manager extends AbsWithLifeCycle {
+  /// Whether the life cycle of the manager was initialised.
+  bool initialised;
+
+  /// Class constructor
+  _Manager() : initialised = false;
+
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  ///
+  /// Marks the manager as initialised.
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    initialised = true;
+  }
+}
+
 /// A factory whose manager fails to initialise.
 class _FailingManagerFactory extends AbsLifeCycleFactory<_FailingManager> {
   /// Class constructor
@@ -74,6 +59,21 @@ class _FailingManagerFactory extends AbsLifeCycleFactory<_FailingManager> {
   @override
   Iterable<Type> dependsOn() => const [];
 }
+
+/// A manager whose initialisation fails.
+class _FailingManager extends AbsWithLifeCycle {
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  ///
+  /// Fails with a missing configuration exception once the parent has done its own step.
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    throw ActMissingConfigException("serverUrl");
+  }
+}
+
+/// Another manager, only used as a declared dependency.
+class _OtherManager extends AbsWithLifeCycle;
 
 void main() {
   group("AbsLifeCycleFactory.asyncFactory", () {

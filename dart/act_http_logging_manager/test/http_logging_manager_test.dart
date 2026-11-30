@@ -8,17 +8,17 @@ import 'package:act_http_logging_manager/act_http_logging_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:test/test.dart';
 
+/// The builder of the logging manager of an application which names its source.
+class _SourcedLoggingBuilder extends AbsHttpLoggingBuilder<_SourcedLoggingManager> {
+  /// Class constructor
+  const _SourcedLoggingBuilder() : super(_SourcedLoggingManager.new);
+}
+
 /// The logging manager of an application which names the source of its logs.
 class _SourcedLoggingManager extends HttpLoggingManager {
   /// {@macro act_http_logging_manager.HttpLoggingManager.getSourceInfo}
   @override
   Future<String?> getSourceInfo() async => "server";
-}
-
-/// The builder of the logging manager of an application which names its source.
-class _SourcedLoggingBuilder extends AbsHttpLoggingBuilder<_SourcedLoggingManager> {
-  /// Class constructor
-  const _SourcedLoggingBuilder() : super(_SourcedLoggingManager.new);
 }
 
 /// Builds the log of a request the application made.

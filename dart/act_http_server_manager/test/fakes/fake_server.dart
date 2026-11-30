@@ -239,6 +239,12 @@ class FakeServerConfig extends AbsCoreConfigManager with MixinHttpServerConfig {
   Future<Map<String, dynamic>> loadConfigs() async => _configs;
 }
 
+/// The builder of the server manager of an application under test.
+class FakeHttpServerBuilder extends AbsHttpServerBuilder<FakeHttpServerManager> {
+  /// Class constructor
+  const FakeHttpServerBuilder(super.factory);
+}
+
 /// The server manager of an application, which reads its configuration from the test.
 class FakeHttpServerManager extends AbsHttpServerManager {
   /// The configuration of the server.
@@ -310,12 +316,6 @@ class FakeHttpServerManager extends AbsHttpServerManager {
         httpLoggingManager: httpLoggingManager,
         apiServices: apiServices,
       );
-}
-
-/// The builder of the server manager of an application under test.
-class FakeHttpServerBuilder extends AbsHttpServerBuilder<FakeHttpServerManager> {
-  /// Class constructor
-  const FakeHttpServerBuilder(super.factory);
 }
 
 /// The server manager of an application which reads its configuration from its configuration

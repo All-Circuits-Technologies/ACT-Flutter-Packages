@@ -46,6 +46,12 @@ class FakeFirebaseService extends AbsFirebaseService {
   }
 }
 
+/// The builder of the manager of an application which uses Firebase.
+class FakeFirebaseBuilder extends AbsFirebaseBuilder<FakeFirebaseManager, AbstractConfigManager> {
+  /// Class constructor
+  FakeFirebaseBuilder(super.factory);
+}
+
 /// The manager of an application which uses Firebase.
 class FakeFirebaseManager extends AbsFirebaseManager {
   /// The configuration the manager reads when it is initialized.
@@ -57,10 +63,4 @@ class FakeFirebaseManager extends AbsFirebaseManager {
   /// {@macro act_firebase_core.AbsFirebaseManager.getFirebaseConfig}
   @override
   Future<FirebaseManagerConfig> getFirebaseConfig() async => config;
-}
-
-/// The builder of the manager of an application which uses Firebase.
-class FakeFirebaseBuilder extends AbsFirebaseBuilder<FakeFirebaseManager, AbstractConfigManager> {
-  /// Class constructor
-  FakeFirebaseBuilder(super.factory);
 }
