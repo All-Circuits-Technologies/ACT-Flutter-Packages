@@ -48,7 +48,7 @@ class TicManager extends AbsWithLifeCycle {
   ValueStream<int> get tic500ms => _ticGen500ms.stream;
 
   /// This modulo is used to generate [tic1s] in sync with [tic500ms].
-  late TicModulo _ticGen1s;
+  late final TicModulo _ticGen1s;
 
   /// This tic generates an incremental number at 1 second rate.
   ///
