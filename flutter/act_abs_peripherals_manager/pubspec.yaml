@@ -23,11 +23,11 @@ dependencies:
   flutter:
     sdk: flutter
 
-  act_life_cycle:
-    path: ../act_life_cycle
-
   act_enable_service_utility:
     path: ../act_enable_service_utility
+
+  act_life_cycle:
+    path: ../act_life_cycle
 
   act_permissions_manager:
     path: ../act_permissions_manager
@@ -45,13 +45,13 @@ dev_dependencies:
   act_app_life_cycle_manager:
     path: ../act_app_life_cycle_manager
 
-  # The platform the tests say the application runs on
-  act_platform_manager:
-    path: ../act_platform_manager
-
   # The global manager the tests register the managers in
   act_global_manager:
     path: ../act_global_manager
+
+  # The platform the tests say the application runs on
+  act_platform_manager:
+    path: ../act_platform_manager
 
   # Fakes shared by the tests of the ACT packages
   act_test_utility:

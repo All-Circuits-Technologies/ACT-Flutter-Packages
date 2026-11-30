@@ -75,10 +75,10 @@ dev_dependencies:
   act_app_life_cycle_manager:
     path: ../act_app_life_cycle_manager
 
-  # Fakes shared by the tests of the ACT packages
-  act_test_utility:
-    path: ../act_test_utility
-
   # Log levels the tests assert on
   act_foundation:
     path: ../../dart/act_foundation
+
+  # Fakes shared by the tests of the ACT packages
+  act_test_utility:
+    path: ../act_test_utility
