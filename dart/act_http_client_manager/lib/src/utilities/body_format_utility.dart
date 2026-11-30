@@ -268,7 +268,7 @@ sealed class BodyFormatUtility {
               "We expect to have a valid JSON body for the request $requestMimeType MIME "
               "type, error when encoding: $error",
             );
-            return null;
+            anErrorOccurred = true;
           }
         }
 

@@ -303,12 +303,15 @@ sealed class JsonUtility {
       return null;
     }
 
+    List<Map<String, dynamic>>? list;
     try {
-      return List<Map<String, dynamic>>.from(tmpList, growable: false);
+      list = List<Map<String, dynamic>>.from(tmpList, growable: false);
     } catch (_) {
       logger.w("The JSON element hasn't been stored in the Map<String, dynamic> type");
-      return null;
+      list = null;
     }
+
+    return list;
   }
 
   /// The method merges two json together in cascades, it takes [baseJson] as base and overrides

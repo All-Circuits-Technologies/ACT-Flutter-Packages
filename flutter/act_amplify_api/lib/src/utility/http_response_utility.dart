@@ -14,7 +14,7 @@ sealed class HttpResponseUtility {
   ///
   /// If a problem occurred, the method returns null
   static String? tryDecodeBody(AWSHttpResponse response, {Encoding encoding = utf8}) {
-    String decoded;
+    String? decoded;
     try {
       decoded = response.decodeBody(encoding: encoding);
     } catch (error) {
@@ -22,7 +22,7 @@ sealed class HttpResponseUtility {
         "An error occurred when tried to decode a response received from AWS server: "
         "$error",
       );
-      return null;
+      decoded = null;
     }
 
     return decoded;
