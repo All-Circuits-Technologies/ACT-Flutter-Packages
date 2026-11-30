@@ -72,7 +72,7 @@ sealed class ConfigFromEnv {
         return int.parse(value);
 
       case EnvType.yaml:
-        return YamlFromString.fromYaml(value);
+        return YamlFromString.tryFromYaml(value).value;
     }
   }
 

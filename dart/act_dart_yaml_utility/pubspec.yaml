@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024 Benoit Rolandeau <benoit.rolandeau@allcircuits.com>
+# SPDX-FileCopyrightText: 2024 - 2026 Benoit Rolandeau <benoit.rolandeau@allcircuits.com>
 #
 # SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
@@ -12,6 +12,10 @@ environment:
 
 dependencies:
   yaml: ^3.1.3
+
+  # Result types to tell a parsing failure from a document holding no value
+  act_dart_result:
+    path: ../act_dart_result
 
 dev_dependencies:
   test: ^1.32.0

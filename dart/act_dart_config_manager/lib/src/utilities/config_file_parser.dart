@@ -22,7 +22,7 @@ sealed class ConfigFileParser {
       return {};
     }
 
-    final parsed = YamlFromString.fromYaml(content);
+    final parsed = YamlFromString.tryFromYaml(content).value;
 
     if (parsed == null) {
       throw ActConfigLoadException(
