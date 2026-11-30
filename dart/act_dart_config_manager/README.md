@@ -121,4 +121,5 @@ ConfigStore.create(logger: logger, configs: configs);
 
 The loader looks for the `default`, environment and `local` config files and for the
 `env_config_mapping` file with the `yaml`, `yml` then `json` type, and for the `.env` file. A
-missing file is skipped.
+missing file is skipped, and a file which holds no value (only comments, for instance) is read as
+an empty one.

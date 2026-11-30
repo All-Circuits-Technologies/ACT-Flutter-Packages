@@ -1,6 +1,6 @@
 <!--
 SPDX-FileCopyrightText: 2020 - 2023 Sami Kouatli <sami.kouatli@allcircuits.com>
-SPDX-FileCopyrightText: 2023 Benoit Rolandeau <benoit.rolandeau@allcircuits.com>
+SPDX-FileCopyrightText: 2023 - 2026 Benoit Rolandeau <benoit.rolandeau@allcircuits.com>
 
 SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 -->
@@ -189,8 +189,9 @@ The folder has to be declared in the assets of the `pubspec.yaml` of the applica
 is absent from the build and the package finds nothing.
 
 Every configuration file may be written in YAML or in JSON: the extension is guessed, `.yaml` first,
-then `.yml` and `.json`. A file which is absent is not an error; a file which cannot be parsed, or
-whose content is not an object, is.
+then `.yml` and `.json`. A file which is absent is not an error, and a file which holds no value
+(only comments, for instance) is read as an empty one; a file which cannot be parsed, or whose
+content is not an object, is an error.
 
 ### The default file
 
