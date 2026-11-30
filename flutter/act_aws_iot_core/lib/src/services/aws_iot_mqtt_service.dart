@@ -232,14 +232,16 @@ class AwsIotMqttService<
     builder.addString(payload);
 
     // Publish the message to the mqtt server
+    bool isPublished;
     try {
       _mqttClient!.publishMessage(topic, _qosLevel, builder.payload!);
+      isPublished = true;
     } catch (e) {
       logsHelper.e('Failed to publish with Exception: $e');
-      return false;
+      isPublished = false;
     }
 
-    return true;
+    return isPublished;
   }
 
   /// Handle the validity change of an observer utility
@@ -327,11 +329,16 @@ class AwsIotMqttService<
     logsHelper.d('Connecting to the mqtt server as client id $identityId');
 
     MqttClientConnectionStatus? mqttStatus;
+    var hasConnectFailed = false;
 
     try {
       mqttStatus = await newClient.connect();
     } catch (e) {
       logsHelper.e(e);
+      hasConnectFailed = true;
+    }
+
+    if (hasConnectFailed) {
       return null;
     }
 
@@ -360,15 +367,17 @@ class AwsIotMqttService<
     // We reset the timer in that case, because we explicitly choose to disconnect from MQTT client.
     _reconnectTimer.reset();
 
+    bool isDisconnected;
     try {
       _mqttClient!.disconnect();
+      isDisconnected = true;
     } catch (e) {
       logsHelper.e('Failed to disconnect with Exception: $e');
       _isDisconnectingFlag = false;
-      return false;
+      isDisconnected = false;
     }
 
-    return true;
+    return isDisconnected;
   }
 
   /// Protected method to disconnect from the mqtt server

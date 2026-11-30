@@ -66,12 +66,15 @@ class CacheService extends AbsWithLifeCycle {
   /// Get a file based on a [fileId] from the cache or download it if it is not present. If the
   /// `result` is [StorageRequestResult.success], the `file` will be the downloaded file.
   Future<({StorageRequestResult result, File? file})> getFile(String fileId) async {
+    ({StorageRequestResult result, File? file}) fileResult;
     try {
       final file = await _cacheManager.getSingleFile(fileId);
-      return (result: StorageRequestResult.success, file: file);
+      fileResult = (result: StorageRequestResult.success, file: file);
     } catch (e) {
-      return (result: StorageRequestResult.genericError, file: null);
+      fileResult = (result: StorageRequestResult.genericError, file: null);
     }
+
+    return fileResult;
   }
 
   /// Get an image file based on a [fileId] from the cache or download it if it is not present.
@@ -94,12 +97,16 @@ class CacheService extends AbsWithLifeCycle {
     int? maxWidth,
     int? maxHeight,
   }) async {
-    FileResponse fileResponse;
+    FileResponse? fileResponse;
     try {
       fileResponse = await _cacheManager
           .getImageFile(fileId, maxHeight: maxHeight, maxWidth: maxWidth)
           .last;
     } catch (e) {
+      fileResponse = null;
+    }
+
+    if (fileResponse == null) {
       return (result: StorageRequestResult.genericError, file: null);
     }
 

@@ -93,13 +93,18 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
     }
 
     // Prepare download destination
+    StorageRequestResult? errorResult;
     try {
       // (getDownloadsDirectory may raise a MissingPlatformDirectoryException)
       directory ??= await MixinStorageService.getDownloadsDirectory();
     } on Exception catch (e) {
       _logsHelper.e('Failed to find a directory to download into: $e');
       _handleEarlyFailureProgression(onProgress);
-      return (result: _parseException(e), file: null);
+      errorResult = _parseException(e);
+    }
+
+    if (directory == null) {
+      return (result: errorResult!, file: null);
     }
 
     // TODO(aloiseau): Avoid file collision in local download area
@@ -115,11 +120,15 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
     } on Exception catch (e) {
       _logsHelper.e('Failed to create download directory $directory: $e');
       _handleEarlyFailureProgression(onProgress);
-      return (result: _parseException(e), file: null);
+      errorResult = _parseException(e);
+    }
+
+    if (errorResult != null) {
+      return (result: errorResult, file: null);
     }
 
     // Forge HTTP request
-    final HttpClientResponse closeResp;
+    HttpClientResponse? closeResp;
     try {
       // (getUrl and close may throw exceptions)
       final getReq = await _httpClient.getUrl(fileUri);
@@ -134,7 +143,11 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
     } on Exception catch (e) {
       _logsHelper.e('Failed to query URL $fileUri: $e');
       _handleEarlyFailureProgression(onProgress);
-      return (result: _parseException(e), file: null);
+      errorResult = _parseException(e);
+    }
+
+    if (closeResp == null) {
+      return (result: errorResult!, file: null);
     }
 
     final downloadResult = _parseHttpResponseCode(closeResp.statusCode);
@@ -179,7 +192,11 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
         ),
       );
 
-      return (result: _parseException(e), file: null);
+      errorResult = _parseException(e);
+    }
+
+    if (errorResult != null) {
+      return (result: errorResult, file: null);
     }
 
     // Epilogue

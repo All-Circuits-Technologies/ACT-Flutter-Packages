@@ -79,11 +79,14 @@ class ConfigStore {
       return null;
     }
 
+    List<T>? list;
     try {
-      return List<T>.from(tmpList, growable: false);
+      list = List<T>.from(tmpList, growable: false);
     } catch (_) {
-      return null;
+      list = null;
     }
+
+    return list;
   }
 
   /// Release the store.

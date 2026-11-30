@@ -24,14 +24,16 @@ class CognitoDeleteService extends AbsWithLifeCycle {
   ///
   /// This may fail for several reason, especially in case of network error.
   Future<AuthDeleteResult> deleteAccount() async {
+    AuthDeleteResult result;
     try {
       await Amplify.Auth.deleteUser();
+      result = const AuthDeleteResult(status: AuthDeleteStatus.done);
     } on AuthException catch (e) {
       logsHelper.e('Error deletion: ${e.message}');
-      return AuthDeleteResult(status: _parseException(e), extra: e);
+      result = AuthDeleteResult(status: _parseException(e), extra: e);
     }
 
-    return const AuthDeleteResult(status: AuthDeleteStatus.done);
+    return result;
   }
 
   /// AWS API throw upon any error. This method converts those errors into an enum.
