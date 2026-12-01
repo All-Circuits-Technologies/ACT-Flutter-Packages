@@ -32,7 +32,13 @@ sealed class BodyFormatUtility {
       convertedBody: convertedBody,
       httpMethod: requestParam.httpMethod,
       urlToRequest: urlToRequest,
+      encoding: requestParam.encoding,
+      logsHelper: logsHelper,
     );
+
+    if (request == null) {
+      return null;
+    }
 
     request.headers.addAll(requestParam.headers);
 
@@ -410,12 +416,19 @@ sealed class BodyFormatUtility {
   }
 
   /// Create and format a [BaseRequest] from the converted body, http method and url given
-  static BaseRequest _createAndFormatRequest({
+  ///
+  /// The [encoding] given, if any, is the one used to write the body in the request, except for a
+  /// multipart request which has none.
+  ///
+  /// Returns `null` if the [encoding] can't encode the body
+  static BaseRequest? _createAndFormatRequest({
     required ConvertedBody convertedBody,
     required HttpMethods httpMethod,
     required Uri urlToRequest,
+    required Encoding? encoding,
+    required LogsHelper logsHelper,
   }) {
-    BaseRequest request;
+    BaseRequest? request;
 
     final contentType = convertedBody.contentType;
     if (contentType == HttpMimeTypes.multipartFormData) {
@@ -424,28 +437,41 @@ sealed class BodyFormatUtility {
       request = tmpMultiRequest;
     } else {
       final tmpRequest = Request(httpMethod.stringValue, urlToRequest);
-      switch (contentType) {
-        case HttpMimeTypes.json:
-        case HttpMimeTypes.plainText:
-          tmpRequest.body = convertedBody.body! as String;
-          break;
-        case HttpMimeTypes.applicationOctetStream:
-        case HttpMimeTypes.gzip:
-        case HttpMimeTypes.zip:
-        case HttpMimeTypes.csvText:
-          tmpRequest.bodyBytes = convertedBody.body! as Uint8List;
-          break;
-        case HttpMimeTypes.formUrlEncoded:
-          tmpRequest.bodyFields = convertedBody.body! as Map<String, String>;
-          break;
-        case HttpMimeTypes.empty:
-          // Nothing to do
-          break;
-        case HttpMimeTypes.multipartFormData:
-          // Already managed
-          break;
+
+      // The encoding has to be set before the body, which is encoded when it is written
+      if (encoding != null) {
+        tmpRequest.encoding = encoding;
       }
-      request = tmpRequest;
+
+      try {
+        switch (contentType) {
+          case HttpMimeTypes.json:
+          case HttpMimeTypes.plainText:
+            tmpRequest.body = convertedBody.body! as String;
+            break;
+          case HttpMimeTypes.applicationOctetStream:
+          case HttpMimeTypes.gzip:
+          case HttpMimeTypes.zip:
+          case HttpMimeTypes.csvText:
+            tmpRequest.bodyBytes = convertedBody.body! as Uint8List;
+            break;
+          case HttpMimeTypes.formUrlEncoded:
+            tmpRequest.bodyFields = convertedBody.body! as Map<String, String>;
+            break;
+          case HttpMimeTypes.empty:
+            // Nothing to do
+            break;
+          case HttpMimeTypes.multipartFormData:
+            // Already managed
+            break;
+        }
+        request = tmpRequest;
+      } catch (error) {
+        logsHelper.w(
+          "We can't write the body in the request with the encoding ${encoding?.name}, "
+          "error: $error",
+        );
+      }
     }
 
     return request;
