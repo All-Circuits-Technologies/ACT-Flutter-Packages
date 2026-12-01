@@ -189,8 +189,10 @@ class BleGattConnectService extends AbsWithLifeCycle {
 
       if (connectionStream == null) {
         _bleManager.logsHelper.d('The connection fails but we will retry');
-        // The connection fails but we will retry
+        // The connection fails but we will retry, after a pause and with the time which is left
         await connSub.cancel();
+        await Future.delayed(ble_constants.lowLevelConnectRetryDelay);
+        calculateLeftDuration();
         continue;
       }
 
@@ -279,7 +281,10 @@ class BleGattConnectService extends AbsWithLifeCycle {
         'Can complete: $connState, at least one connecting: '
         '${attempt.atLeastOneConnecting}',
       );
-      completer.complete();
+
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
     }
   }
 
