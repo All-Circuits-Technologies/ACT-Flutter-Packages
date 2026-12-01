@@ -123,17 +123,24 @@ class TbNoAuthServerReqManager extends AbsWithLifeCycle {
   /// The client is what keeps the tokens the refresh minted; therefore, they are read back from it
   /// rather than from the answer.
   ///
-  /// Return null when Thingsboard refused the refresh token, or when what it minted can't be read.
-  Future<AuthTokens?> refreshTokens(String refreshToken) async {
+  /// Answer the status of the request: [RequestStatus.loginError] when Thingsboard refused the
+  /// refresh token, another error when it couldn't be reached or when what it minted can't be
+  /// read. The tokens are only given with [RequestStatus.success].
+  Future<TbRequestResponse<AuthTokens>> refreshTokens(String refreshToken) async {
     final response = await request<void>(
       (tbClient) async => tbClient.refreshJwtToken(refreshToken: refreshToken),
     );
 
     if (!response.isOk) {
-      return null;
+      return TbRequestResponse(status: response.status);
     }
 
-    return readTokensFromClient();
+    final tokens = readTokensFromClient();
+    if (tokens == null) {
+      return const TbRequestResponse(status: RequestStatus.globalError);
+    }
+
+    return TbRequestResponse(status: RequestStatus.success, requestResponse: tokens);
   }
 
   /// Read the tokens the client holds.

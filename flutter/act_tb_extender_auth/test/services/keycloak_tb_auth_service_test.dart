@@ -8,6 +8,7 @@ import 'package:act_oauth2_core/act_oauth2_core.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_tb_extender_auth/act_tb_extender_auth.dart';
 import 'package:act_test_utility/act_test_utility.dart';
+import 'package:act_thingsboard_client/act_thingsboard_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_tb_extender_app.dart';
@@ -332,6 +333,25 @@ void main() {
       expect(refresher.callCount, 1);
       expect(broker.lastToken, "kc-fresh");
       expect(service.authStatus, AuthStatus.signedIn);
+    });
+
+    test("keeps the user signed in when ThingsBoard can't be reached", () async {
+      // The network is down: neither ThingsBoard nor Keycloak answers
+      refresher.failure = RequestStatus.globalError;
+      provider.tokens = null;
+      final service = await aSignedInService(
+        tokens: AuthTokens(
+          accessToken: _expiredToken("old-access"),
+          refreshToken: _validToken("tb-refresh"),
+        ),
+      );
+
+      final tokens = await service.getTokens();
+
+      expect(tokens, isNull);
+      expect(service.authStatus, AuthStatus.signedIn);
+      expect(broker.loginCallCount, 0);
+      expect(storage.stored?.refreshToken?.raw, "tb-refresh");
     });
 
     test("reports an expired session when the Keycloak refresh is dead too", () async {

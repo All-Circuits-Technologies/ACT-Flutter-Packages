@@ -293,7 +293,7 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   ///
   /// Return the refreshed token and the token, or null if a problem occurred
   Future<AuthTokens?> _refreshToken(AuthToken refreshToken) async {
-    final tokens = await _noAuthReqManager.refreshTokens(refreshToken.raw);
+    final tokens = (await _noAuthReqManager.refreshTokens(refreshToken.raw)).requestResponse;
     if (tokens == null) {
       _logsHelper.w("A problem occurred when tried to refresh the tb token");
     }

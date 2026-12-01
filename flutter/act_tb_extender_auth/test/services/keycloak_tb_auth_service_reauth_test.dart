@@ -66,7 +66,7 @@ void main() {
       keycloakProvider: provider,
       brokerClient: broker,
       keycloakStorageService: FakeAuthStorage(),
-      tbTokenRefresher: (_) async => null,
+      tbTokenRefresher: RecordingTbRefresher().call,
       keycloakConfLoader: () => null,
     );
     await service.setStorageService(storage);
