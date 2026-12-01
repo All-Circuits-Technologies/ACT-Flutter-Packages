@@ -4,16 +4,17 @@
 
 import 'dart:async';
 
-import 'package:act_ble_manager/act_ble_manager.dart';
+import 'package:act_ble_manager/act_ble_manager.dart' hide ResponseWaiter;
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_halo_ble_layer/src/characteristics/abstract_halo_characteristic.dart';
+import 'package:act_halo_ble_layer/src/characteristics/response_waiter.dart';
 import "package:act_halo_ble_layer/src/data/halo_ble_constants.dart" as halo_ble_constants;
 import 'package:async/async.dart';
 
 /// Useful mixin for managing characteristics with notifications
 mixin MixCharNotification on AbstractHaloCharacteristic {
   /// Contains all the current response waiter
-  final _packetResponseWaiter = <ResponseWaiter>[];
+  final _packetResponseWaiter = <_ResponseWaiter>[];
 
   /// The stream subscription on the notify characteristic stream
   StreamSubscription? _notifyStreamSubscription;
@@ -49,7 +50,7 @@ mixin MixCharNotification on AbstractHaloCharacteristic {
       return null;
     }
 
-    return ResponseWaiter._(this);
+    return _ResponseWaiter(this);
   }
 
   /// Clean the stream and subscriptions
@@ -92,10 +93,8 @@ mixin MixCharNotification on AbstractHaloCharacteristic {
   }
 }
 
-/// Useful class to wait for a new value in the notification stream
-///
-/// This class allows to cancel the waiting, if something bad happens meantime
-class ResponseWaiter {
+/// The implementation of the [ResponseWaiter], created by the [MixCharNotification]
+class _ResponseWaiter implements ResponseWaiter {
   /// The parent characteristic linked to the reponse waiter
   final MixCharNotification _parentToRegister;
 
@@ -106,14 +105,15 @@ class ResponseWaiter {
   late final CancelableOperation<List<int>?> _operation;
 
   /// Private constructor to build the response waiter
-  ResponseWaiter._(MixCharNotification parentToRegister)
+  _ResponseWaiter(MixCharNotification parentToRegister)
     : _parentToRegister = parentToRegister,
       _completer = CancelableCompleter<List<int>?>() {
     _operation = _completer.operation;
     parentToRegister._packetResponseWaiter.add(this);
   }
 
-  /// This allows to cancel a current waiting
+  /// {@macro act_halo_ble_layer.ResponseWaiter.cancel}
+  @override
   Future<void> cancel() async {
     if (_completer.isCompleted) {
       // Nothing to do
@@ -124,12 +124,8 @@ class ResponseWaiter {
     return _operation.cancel();
   }
 
-  /// Wait for a response in the characteristic
-  ///
-  /// The ways to leave this method are:
-  /// - We receive a message from the spied characteristic
-  /// - The timeout has raised before we received a message
-  /// - Something else has cancelled the waiting
+  /// {@macro act_halo_ble_layer.ResponseWaiter.waitResponse}
+  @override
   Future<List<int>?> waitResponse({
     Duration? timeout = halo_ble_constants.maxWaitForResponseDuration,
   }) async {

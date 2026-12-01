@@ -5,6 +5,7 @@
 library;
 
 export 'src/aws_iot_manager.dart';
+export 'src/aws_iot_mqtt_sub_handler.dart';
 export 'src/aws_iot_mqtt_sub_watcher.dart';
 export 'src/aws_iot_named_shadow.dart';
 export 'src/aws_iot_shadow_attribute.dart';

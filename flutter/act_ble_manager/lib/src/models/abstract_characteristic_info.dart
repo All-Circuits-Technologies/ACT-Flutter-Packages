@@ -3,17 +3,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-/// Characteristic's scope
-enum CharacteristicScope {
-  /// This means that the characteristic can be read and written by the client
-  readWrite,
-
-  /// This means that the characteristic can only be read by the client
-  readOnly,
-
-  /// This means that the characteristic can only be written by the client
-  writeOnly,
-}
+import 'package:act_ble_manager/src/types/characteristic_scope.dart';
 
 /// Characteristic enum
 abstract class AbstractCharacteristicInfo {

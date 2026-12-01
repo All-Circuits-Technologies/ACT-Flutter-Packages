@@ -9,12 +9,16 @@ import 'package:test/test.dart';
 
 void main() {
   group("LockEntity", () {
-    test("is not locked when it is built", () {
-      expect(LockEntity().isLocked, isFalse);
+    test("is not locked when it is built", () async {
+      // With two parallel requests allowed, the first one doesn't take the lock
+      final entity = await LockUtility(maxParallelRequestsNb: 2).waitAndLock();
+
+      expect(entity.isLocked, isFalse);
     });
 
-    test("does nothing when it is freed without being locked", () {
-      final entity = LockEntity();
+    test("does nothing when it is freed without being locked", () async {
+      // With two parallel requests allowed, the first one doesn't take the lock
+      final entity = await LockUtility(maxParallelRequestsNb: 2).waitAndLock();
 
       expect(entity.freeLock, returnsNormally);
       expect(entity.isLocked, isFalse);

@@ -6,8 +6,10 @@
 
 import 'dart:async';
 
-/// Represents a lock
-class LockEntity {
+import 'package:act_dart_utility/src/utilities/lock_entity.dart';
+
+/// The implementation of the [LockEntity], managed by the [LockUtility]
+class _LockEntity implements LockEntity {
   /// This is the completer to use
   ///
   /// If null, there is nothing to wait
@@ -16,13 +18,15 @@ class LockEntity {
   /// This is the future to wait the lock completion
   Future<void>? _future;
 
-  /// Test if it's currently locked
+  /// {@macro act_dart_utility.LockEntity.isLocked}
+  @override
   bool get isLocked => (_lock != null);
 
   /// Default constructor
-  LockEntity();
+  _LockEntity();
 
-  /// This release the "lock" to let other access data
+  /// {@macro act_dart_utility.LockEntity.freeLock}
+  @override
   void freeLock() {
     if (!isLocked) {
       // Nothing to free
@@ -50,7 +54,7 @@ class LockUtility {
   final int maxParallelRequestsNb;
 
   /// This is the lock entity used to manage the lock
-  final LockEntity _lockEntity;
+  final _LockEntity _lockEntity;
 
   /// This is the current number of parallel requests that are currently running
   int _currentParallelNb;
@@ -61,7 +65,7 @@ class LockUtility {
   /// Class constructor
   LockUtility({this.maxParallelRequestsNb = defaultMaxParallelRequestsNb})
     : _currentParallelNb = 0,
-      _lockEntity = LockEntity();
+      _lockEntity = _LockEntity();
 
   /// This only waits the lock to be freed and doesn't take the lock
   Future<void> wait() async {

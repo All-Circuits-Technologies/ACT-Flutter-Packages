@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_dart_utility/src/watchers/on_release_handler.dart';
 import 'package:act_dart_utility/src/watchers/shared_watcher.dart';
 
 /// A watcher which trigger a callback when all its handlers are released (i.e. closed)
@@ -16,7 +17,7 @@ class OnReleaseWatcher extends SharedWatcher<OnReleaseHandler> {
 
   /// {@macro act_dart_utility.SharedWatcher.generateHandler}
   @override
-  OnReleaseHandler generateHandler() => OnReleaseHandler._(this);
+  OnReleaseHandler generateHandler() => OnReleaseHandler(this);
 
   /// {@macro act_dart_utility.SharedWatcher.whenNoMoreHandler}
   @override
@@ -37,10 +38,4 @@ class OnReleaseWatcher extends SharedWatcher<OnReleaseHandler> {
       await handler.close();
     }
   }
-}
-
-/// A handler for the [OnReleaseWatcher]
-class OnReleaseHandler extends SharedHandler {
-  /// Default private class constructor
-  OnReleaseHandler._(super.watcher);
 }

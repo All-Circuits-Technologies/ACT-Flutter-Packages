@@ -9,7 +9,8 @@ import 'dart:async';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
-import 'package:act_music_player_manager/src/music_sound.dart';
+import 'package:act_music_player_manager/src/abstract_music_sound_helper.dart';
+import 'package:act_music_player_manager/src/audio_player_helper.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 /// Builder for creating the MusicPlayerManager
@@ -302,23 +303,4 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
     _audioPlayers.clear();
     await AudioCache.instance.clearAll();
   }
-}
-
-/// Helper which contains all the needed elements for extending the AudioPlayer
-class AudioPlayerHelper {
-  /// The used audio player
-  AudioPlayer audioPlayer;
-
-  /// This is used to get the time elapsed since the last `start`
-  Stopwatch elapsedTimer;
-
-  /// Class constructor
-  AudioPlayerHelper({required this.audioPlayer}) : elapsedTimer = Stopwatch();
-
-  /// Test if the elapsed timer value is equals or more than the duration given
-  bool isElapsedEqOrAfterDuration(Duration durationToTest) =>
-      elapsedTimer.elapsed.compareTo(durationToTest) >= 0;
-
-  /// Only useful in iOS to prevent fatal errors
-  static void monitorNotifications(PlayerState value) {}
 }

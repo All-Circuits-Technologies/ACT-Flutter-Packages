@@ -5,7 +5,7 @@
 
 library;
 
-export 'src/managers/locales_manager.dart' hide InternalCurrentLocaleSetter;
+export 'src/managers/locales_manager.dart';
 export 'src/mixins/mixin_locale_config.dart';
 export 'src/mixins/mixin_locale_properties.dart';
 export 'src/observers/locales_observer_widget.dart';
