@@ -132,13 +132,6 @@ class FakeConsentService extends AbstractConsentService<FakeOptions> {
 
     return true;
   }
-
-  /// {@macro act_consent_manager.AbstractConsentService.widgetFromConsentText}
-  ///
-  /// The widget of a text is built without a markdown library, so that the tests of the service run
-  /// without a view.
-  @override
-  Future<Widget> widgetFromConsentText(String text) async => Text(text);
 }
 
 /// The configuration of the application under test, which carries the locales it reads.

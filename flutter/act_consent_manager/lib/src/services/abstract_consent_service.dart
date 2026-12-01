@@ -9,8 +9,8 @@ import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mutex/mutex.dart';
 
 /// Abstract class to manage the consent of the user. Create a class in your
@@ -208,7 +208,21 @@ abstract class AbstractConsentService<T extends MixinConsentOptions> extends Abs
   /// {@endtemplate}
   @protected
   Future<Widget> widgetFromConsentText(String text) async =>
-      MarkdownBody(data: text, selectable: true);
+      // TODO(brolandeau): remove the bridge and the context menu builder when flutter_markdown_plus
+      // imports material_ui, https://github.com/foresightmobile/flutter_markdown_plus/issues/144.
+      //
+      // flutter_markdown_plus imports Material from the SDK: the bridge gives it the theme of the
+      // application. The bridge is deprecated because it is a temporary migration utility.
+      // ignore: deprecated_member_use
+      MaterialUiCompatibilityBridge(
+        child: MarkdownBody(
+          data: text,
+          selectable: true,
+          // The selection toolbar is built in the root overlay, above the bridge
+          contextMenuBuilder: (context, editableTextState) =>
+              AdaptiveTextSelectionToolbar.editableText(editableTextState: editableTextState),
+        ),
+      );
 
   /// Load all the consent information required to determine the state of the consent.
   Future<void> loadAllConsentInfo() async => _stateMutex.protect(() async {

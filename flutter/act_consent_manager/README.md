@@ -138,6 +138,10 @@ The text of a consent is fetched as a string and turned into a widget once, and 
 handed to every page which asks for it. Markdown is what a text is read as by default, and an
 application whose texts are written otherwise overrides the one method which builds the widget.
 
+The default widget takes the theme and the localizations of the `material_ui` application it is
+shown in: the text follows the theme, its changes included, and its selection toolbar is the one of
+`material_ui`. The application wraps nothing in `MaterialUiCompatibilityBridge` for it.
+
 ### The terms guard
 
 `MixinTermsRedirectService` is a mixin on `MixinRedirectService`, and `MixinTermsRoute` is what the
@@ -324,6 +328,10 @@ what is pushed on the stream. The loads are covered on the order they happen in,
 is given up on, the one which is tried again later, and the text which is only read when it is
 going to be shown. The observers are covered on the service which waits for them and on the one
 which finds them ready.
+
+The default widget of a text is covered in a `material_ui` application with no bridge of its own, on
+the color of a dark theme, on the theme which changes, and on the selection toolbar, on every
+platform.
 
 Agreeing is covered on the options which are merged with the ones which were known, the version they
 are saved under, the save which is refused, and the two cases where nothing is saved at all: the
