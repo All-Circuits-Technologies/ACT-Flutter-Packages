@@ -94,19 +94,13 @@ class _OverlayContainer extends StatefulWidget {
 
 /// State of the overlay container
 class _OverlayContainerState extends State<_OverlayContainer> with TickerProviderStateMixin {
-  /// Whether the fade-in animation has still to be started when the overlay is built.
-  bool first;
-
   /// The controller of the animation which fades the overlay in and out.
   late final AnimationController _controller;
 
   /// The opacity of the overlay, which goes from 0 to 1 while it fades in.
   late final Animation<double> _animation;
 
-  /// Class constructor
-  _OverlayContainerState() : first = true;
-
-  /// Initialize the fading animation of the overlay.
+  /// Initialize the fading animation of the overlay and start fading the overlay in.
   @override
   void initState() {
     // Manage the fading
@@ -114,25 +108,20 @@ class _OverlayContainerState extends State<_OverlayContainer> with TickerProvide
 
     _animation = Tween<double>(begin: 0, end: 1).animate(_controller);
 
+    unawaited(_controller.forward());
+
     super.initState();
   }
 
-  /// Build the overlay, which fades in the first time it is displayed and fades out when it is
-  /// hidden.
+  /// Build the overlay, which fades out when it is hidden.
   @override
-  Widget build(BuildContext context) {
-    if (first) {
-      unawaited(_controller.forward());
-    }
-
-    return FadeTransition(
-      opacity: _animation,
-      child: widget.toOverlay(widget.widgetContext, () {
-        // Only call the hide callback at the end of animation
-        _controller.reverse().whenCompleteOrCancel(widget.hideCallback);
-      }),
-    );
-  }
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: _animation,
+    child: widget.toOverlay(widget.widgetContext, () {
+      // Only call the hide callback at the end of animation
+      _controller.reverse().whenCompleteOrCancel(widget.hideCallback);
+    }),
+  );
 
   /// Release the controller of the fading animation.
   @override
