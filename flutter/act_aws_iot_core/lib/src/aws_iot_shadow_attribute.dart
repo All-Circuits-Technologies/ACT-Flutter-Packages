@@ -87,6 +87,16 @@ class AwsIotShadowAttribute<T> {
     unawaited(_onReportedState(shadow.reportedState));
   }
 
+  /// Change the desired value of the attribute
+  Future<bool> setDesired(T newValue) async {
+    if (!_writable) {
+      appLogger().w('Attribute $_attributeName is not writable');
+      return false;
+    }
+
+    return _shadow.requestUpdate({_attributeName: newValue});
+  }
+
   /// This method is called when the desired state of the shadow changes. It will update the
   /// [_desiredValue] if the desired value of the attribute has changed
   Future<void> _onDesiredState(Map<String, dynamic> desiredState) =>
@@ -114,16 +124,6 @@ class AwsIotShadowAttribute<T> {
         _reportedValue = newReportedValue;
         _reportedStreamController.add(newReportedValue);
       });
-
-  /// Change the desired value of the attribute
-  Future<bool> setDesired(T newValue) async {
-    if (!_writable) {
-      appLogger().w('Attribute $_attributeName is not writable');
-      return false;
-    }
-
-    return _shadow.requestUpdate({_attributeName: newValue});
-  }
 
   /// This method can cast a dynamic value to a primitive type
   // We use the dynamic type here because we store the data as dynamic and cast its value to what we

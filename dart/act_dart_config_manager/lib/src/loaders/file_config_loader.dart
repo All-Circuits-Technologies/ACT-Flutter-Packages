@@ -16,9 +16,6 @@ import 'package:act_foundation/act_foundation.dart';
 /// assets bundle: it reads the same files, with the rules of [ConfigLoader], but from a directory
 /// of the file system, which lets the configuration be changed without recompiling the host.
 sealed class FileConfigLoader {
-  /// The logger category linked to this loader.
-  static const _loggerCategory = "conf";
-
   /// The name of the environment variable which overrides the directory the configuration is read
   /// from.
   static const configDirEnvKey = "ACT_CONFIG_DIR";
@@ -26,6 +23,9 @@ sealed class FileConfigLoader {
   /// The directory the configuration is read from when neither an explicit one nor the
   /// [configDirEnvKey] environment variable gives one.
   static const defaultConfigDir = "config";
+
+  /// The logger category linked to this loader.
+  static const _loggerCategory = "conf";
 
   /// Load the configuration from the file system and create the [ConfigStore].
   ///

@@ -28,6 +28,9 @@ class LoggerSingleton {
   /// The external logger used to log the messages.
   final MultiExternalLogger externalLogger;
 
+  /// Private class constructor
+  LoggerSingleton._(this.externalLogger);
+
   /// Create the singleton instance.
   static LoggerSingleton createInstance({
     LogsLevel minLevel = LogsLevel.all,
@@ -57,7 +60,4 @@ class LoggerSingleton {
     _instance!.externalLogger.minLevel = minLevel;
     return _instance!;
   }
-
-  /// Private class constructor
-  LoggerSingleton._(this.externalLogger);
 }

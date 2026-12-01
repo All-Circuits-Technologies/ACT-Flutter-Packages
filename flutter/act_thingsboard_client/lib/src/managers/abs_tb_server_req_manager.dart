@@ -30,6 +30,9 @@ abstract class AbsTbServerReqBuilder<Tb extends AbsTbServerReqManager>
 /// To send no authenticated requests better to use: [TbNoAuthServerReqManager]
 /// {@endtemplate}
 abstract class AbsTbServerReqManager extends AbsWithLifeCycle {
+  /// The devices service linked to the manager
+  late final TbDevicesService devicesService;
+
   /// This is the log category of the manager
   final String _logCategory;
 
@@ -39,15 +42,12 @@ abstract class AbsTbServerReqManager extends AbsWithLifeCycle {
   /// This is the manager to request the server without authentication
   late final TbNoAuthServerReqManager _noAuthManager;
 
-  /// The devices service linked to the manager
-  late final TbDevicesService devicesService;
+  /// This is the created thingsboard client
+  ThingsboardClient get tbClient => _noAuthManager.tbClient;
 
   /// This allows to access the no auth request manager
   @protected
   TbNoAuthServerReqManager get noAuthManager => _noAuthManager;
-
-  /// This is the created thingsboard client
-  ThingsboardClient get tbClient => _noAuthManager.tbClient;
 
   /// Class constructor
   AbsTbServerReqManager({required this._logCategory});

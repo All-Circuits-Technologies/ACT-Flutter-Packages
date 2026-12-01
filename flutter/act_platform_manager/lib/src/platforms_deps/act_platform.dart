@@ -10,6 +10,12 @@ import 'package:act_platform_manager/src/platforms_deps/platform_dummy.dart'
 
 /// Exports information which depends on the platform
 class ActPlatform with MixinActPlatforms {
+  /// Singleton instance of the platform
+  static final ActPlatform _instance = const ActPlatform._();
+
+  /// Getter of the singleton instance of the platform
+  static ActPlatform get instance => _instance;
+
   /// {@macro act_platform_manager.MixinActPlatforms.environment}
   @override
   Map<String, String> get environment => private_platform.environment;
@@ -41,12 +47,6 @@ class ActPlatform with MixinActPlatforms {
   /// {@macro act_platform_manager.MixinActPlatforms.isWeb}
   @override
   bool get isWeb => private_platform.isWeb;
-
-  /// Singleton instance of the platform
-  static final ActPlatform _instance = const ActPlatform._();
-
-  /// Getter of the singleton instance of the platform
-  static ActPlatform get instance => _instance;
 
   /// Class constructor
   const ActPlatform._();

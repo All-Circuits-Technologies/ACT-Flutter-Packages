@@ -13,6 +13,9 @@ class AuthStreamObserver<A extends AbsAuthManager> extends StreamObserver<AuthSt
   /// authentication service of the [A] manager registered in the global manager.
   factory AuthStreamObserver() => AuthStreamObserver.ofService(globalGetIt().get<A>().authService);
 
+  /// Private class constructor.
+  AuthStreamObserver._({required super.stream, required super.get});
+
   /// Creates an observer of the status of [authService], for the classes which hold the service
   /// rather than the type of its manager.
   factory AuthStreamObserver.ofService(MixinAuthService authService) {
@@ -20,9 +23,6 @@ class AuthStreamObserver<A extends AbsAuthManager> extends StreamObserver<AuthSt
 
     return AuthStreamObserver._(stream: authService.authStatusStream, get: get);
   }
-
-  /// Private class constructor.
-  AuthStreamObserver._({required super.stream, required super.get});
 
   /// Evalute the validity of the new [AuthStatus] value.
   @override

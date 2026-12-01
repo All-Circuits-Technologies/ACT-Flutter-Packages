@@ -68,6 +68,12 @@ abstract class AbstractConsentManager<E extends Enum> extends AbsWithLifeCycleAn
     await Future.wait(_services.values.map((service) => service.initAfterView(context)));
   }
 
+  /// Get the service for a given [consentType] if it exists
+  /// It's up to the implementation to make sure that the requested service
+  /// is indeed implemented with the correct type.
+  AbstractConsentService<T>? getService<T extends MixinConsentOptions>(E consentType) =>
+      _services[consentType] as AbstractConsentService<T>?;
+
   /// {@template act_consent_manager.AbstractConsentManager.getConsentServices}
   /// Provide the [_services] map with the consent type as key and
   /// the service as value
@@ -79,12 +85,6 @@ abstract class AbstractConsentManager<E extends Enum> extends AbsWithLifeCycleAn
   /// [StreamObserver] instances required by the service to determine the state of the consent.
   @protected
   void onRegisterObserver(StreamObserver observer) => _observers.add(observer);
-
-  /// Get the service for a given [consentType] if it exists
-  /// It's up to the implementation to make sure that the requested service
-  /// is indeed implemented with the correct type.
-  AbstractConsentService<T>? getService<T extends MixinConsentOptions>(E consentType) =>
-      _services[consentType] as AbstractConsentService<T>?;
 
   /// Reset the local consent info for all services when the current locale is updated.
   Future<void> _onCurrentLocaleUpdate(Locale locale) async {

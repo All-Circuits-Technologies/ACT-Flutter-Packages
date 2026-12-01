@@ -228,16 +228,6 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
 
 /// A hardware layer built on the components a test can drive.
 class FakeHaloHardware extends AbstractHaloHardware {
-  /// Class constructor
-  FakeHaloHardware()
-    : super(
-        attributeHardware: FakeAttributeHardware(),
-        instantDataHardware: FakeInstantDataHardware(),
-        recordDataHardware: FakeRecordDataHardware(),
-        requestFromDeviceHardware: FakeRequestFromDeviceHardware(),
-        requestToDeviceHardware: FakeRequestToDeviceHardware(),
-      );
-
   /// The attributes of the device.
   FakeAttributeHardware get fakeAttributes => attributeHardware as FakeAttributeHardware;
 
@@ -254,4 +244,14 @@ class FakeHaloHardware extends AbstractHaloHardware {
   /// The requests the application sends to the device.
   FakeRequestToDeviceHardware get fakeRequestsToDevice =>
       requestToDeviceHardware as FakeRequestToDeviceHardware;
+
+  /// Class constructor
+  FakeHaloHardware()
+    : super(
+        attributeHardware: FakeAttributeHardware(),
+        instantDataHardware: FakeInstantDataHardware(),
+        recordDataHardware: FakeRecordDataHardware(),
+        requestFromDeviceHardware: FakeRequestFromDeviceHardware(),
+        requestToDeviceHardware: FakeRequestToDeviceHardware(),
+      );
 }

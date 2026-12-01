@@ -59,14 +59,14 @@ class FakeStorage extends AbsRemoteStorageManager<FakeStorageConfig> {
   /// The answer of a storage which does not hold the file it was asked for.
   StorageRequestResult missingFileResult;
 
+  /// The paths the storage was asked for, in the order it was asked.
+  List<String> get askedPaths => requests.map((request) => request.path).toList();
+
   /// Class constructor
   FakeStorage({required this.root, Map<String, String> files = const {}})
     : requests = [],
       missingFileResult = StorageRequestResult.ioError,
       files = Map<String, String>.from(files);
-
-  /// The paths the storage was asked for, in the order it was asked.
-  List<String> get askedPaths => requests.map((request) => request.path).toList();
 
   /// {@macro act_remote_storage_manager.AbsRemoteStorageManager.getPathSeparator}
   @override

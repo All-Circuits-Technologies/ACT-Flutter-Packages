@@ -39,6 +39,9 @@ class FakeServerRequester extends ServerRequester {
   /// The requests the server received, in the order it received them.
   final List<RequestParam> requests;
 
+  /// The relative routes the server was asked for, in the order it was.
+  List<String> get routes => requests.map((request) => request.relativeRoute).toList();
+
   /// Class constructor
   FakeServerRequester()
     : answers = {},
@@ -49,9 +52,6 @@ class FakeServerRequester extends ServerRequester {
         defaultTimeout: const Duration(seconds: 1),
         maxParallelRequestsNb: null,
       );
-
-  /// The relative routes the server was asked for, in the order it was.
-  List<String> get routes => requests.map((request) => request.relativeRoute).toList();
 
   /// Records the request, then answers the status the test set for its route, or a success when it
   /// set none.

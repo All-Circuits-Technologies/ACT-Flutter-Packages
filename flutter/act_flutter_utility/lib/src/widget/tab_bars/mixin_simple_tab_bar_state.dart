@@ -10,6 +10,9 @@ mixin MixinSimpleTabBarState<T extends AbsSimpleTabBar<T>> on State<T> {
   /// This is the current known index
   late int _currentKnownIndex;
 
+  /// This is the current default tab controller
+  TabController? _defaultTabController;
+
   /// {@template act_flutter_utility.MixinSimpleTabBarState.rebuildViewIfIndexIsUpdated}
   /// If true, we rebuild the view if index is updated.
   /// {@endtemplate}
@@ -23,21 +26,12 @@ mixin MixinSimpleTabBarState<T extends AbsSimpleTabBar<T>> on State<T> {
   @protected
   int get currentKnownIndex => _currentKnownIndex;
 
-  /// This is the current default tab controller
-  TabController? _defaultTabController;
-
   /// Init the state
   @override
   void initState() {
     super.initState();
     _currentKnownIndex = widget.initialIndex;
   }
-
-  /// {@template act_flutter_utility.MixinSimpleTabBarState.buildTabElements}
-  /// This method has to be overridden with TabBar and TabBarView
-  /// {@endtemplate}
-  @protected
-  Widget buildTabElements(BuildContext context);
 
   /// Build the tab elements inside a default tab controller, and listen to the changes of the tab
   /// index.
@@ -59,6 +53,12 @@ mixin MixinSimpleTabBarState<T extends AbsSimpleTabBar<T>> on State<T> {
       },
     ),
   );
+
+  /// {@template act_flutter_utility.MixinSimpleTabBarState.buildTabElements}
+  /// This method has to be overridden with TabBar and TabBarView
+  /// {@endtemplate}
+  @protected
+  Widget buildTabElements(BuildContext context);
 
   /// Called each time the [_defaultTabController] is modified, and update the [_currentKnownIndex]
   ///

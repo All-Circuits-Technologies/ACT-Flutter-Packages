@@ -26,11 +26,11 @@ class MusicSound<T> extends Equatable {
 
 /// Utility methods to manage [MusicSound] enum
 abstract class AbstractMusicSoundHelper<T> {
-  /// The music sound files list
-  List<String>? _filesList;
-
   /// The list of musics
   final Map<T, MusicSound<T>> musicSounds;
+
+  /// The music sound files list
+  List<String>? _filesList;
 
   /// Class constructor
   ///

@@ -43,17 +43,6 @@ class FakeGlobalManager extends AbsGlobalManager {
     : _logger = logger ?? const SilentLogger(),
       super.create();
 
-  /// Builds a manager and sets it as the one of the application.
-  ///
-  /// The manager of the previous test is replaced, so a test never sees the managers of another
-  /// one through the shortcuts.
-  static FakeGlobalManager install({MixinActLogger? logger}) {
-    final manager = FakeGlobalManager(logger: logger);
-    AbsGlobalManager.setInstance = manager;
-
-    return manager;
-  }
-
   /// Registers [builder]'s manager into the service locator so the test can reach it through the
   /// shortcuts once [allReady] has built it.
   ///
@@ -76,4 +65,15 @@ class FakeGlobalManager extends AbsGlobalManager {
   /// {@macro act_global_manager.AbsGlobalManager.registerManagers}
   @override
   Future<void> registerManagers() async {}
+
+  /// Builds a manager and sets it as the one of the application.
+  ///
+  /// The manager of the previous test is replaced, so a test never sees the managers of another
+  /// one through the shortcuts.
+  static FakeGlobalManager install({MixinActLogger? logger}) {
+    final manager = FakeGlobalManager(logger: logger);
+    AbsGlobalManager.setInstance = manager;
+
+    return manager;
+  }
 }

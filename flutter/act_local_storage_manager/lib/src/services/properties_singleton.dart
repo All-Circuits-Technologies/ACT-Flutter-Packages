@@ -61,12 +61,6 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
     return _instance!;
   }
 
-  /// Create the [PropertiesSingleton] singleton.
-  static PropertiesSingleton createInstance() {
-    _instance ??= PropertiesSingleton._(prefs: SharedPreferencesAsync());
-    return _instance!;
-  }
-
   /// This is the properties storage instance to use for the items
   final SharedPreferencesAsync _prefs;
 
@@ -151,6 +145,12 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
   Future<bool> deleteAllImpl({Object? extra}) async {
     await _prefs.clear();
     return true;
+  }
+
+  /// Create the [PropertiesSingleton] singleton.
+  static PropertiesSingleton createInstance() {
+    _instance ??= PropertiesSingleton._(prefs: SharedPreferencesAsync());
+    return _instance!;
   }
 
   /// Useful method to get an element from memory

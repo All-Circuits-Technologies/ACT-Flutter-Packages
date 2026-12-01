@@ -101,29 +101,6 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
     }
   }
 
-  /// Called when a new [AuthHubEvent] is detected by Amplify (because the user signed in, log out,
-  /// etc.)
-  void _onAuthEvent(AuthHubEvent event) {
-    switch (event.type) {
-      case AuthHubEventType.signedIn:
-        _logsHelper.i('User is signed in.');
-        _setAuthStatus(AuthStatus.signedIn);
-        break;
-      case AuthHubEventType.signedOut:
-        _logsHelper.i('User is signed out.');
-        _setAuthStatus(AuthStatus.signedOut);
-        break;
-      case AuthHubEventType.sessionExpired:
-        _logsHelper.i('The session has expired.');
-        _setAuthStatus(AuthStatus.sessionExpired);
-        break;
-      case AuthHubEventType.userDeleted:
-        _logsHelper.i('The user has been deleted.');
-        _setAuthStatus(AuthStatus.userDeleted);
-        break;
-    }
-  }
-
   /// Get the current session of the user
   Future<CognitoAuthSession> getAwsAuthSession() async =>
       Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey)
@@ -155,18 +132,6 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
     );
 
     return signed.replace(scheme: scheme);
-  }
-
-  /// To call in order to the set the [AuthStatus] and send an event to the [AuthStatus] stream
-  void _setAuthStatus(AuthStatus value) {
-    if (value == _authStatus) {
-      // Nothing to do
-      return;
-    }
-
-    _logsHelper.d("New auth value: $value");
-    _authStatus = value;
-    _authStatusCtrl.add(value);
   }
 
   /// Most of the time, we don't need to pass particular configuration to the plugin (all is done on
@@ -326,6 +291,41 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
   ///
   /// An app may want to show user a sign in page when it catches one of those exceptions somewhere.
   Set<Type> getNonTransientAuthFailureTypes() => {UserNotFoundException, SignedOutException};
+
+  /// Called when a new [AuthHubEvent] is detected by Amplify (because the user signed in, log out,
+  /// etc.)
+  void _onAuthEvent(AuthHubEvent event) {
+    switch (event.type) {
+      case AuthHubEventType.signedIn:
+        _logsHelper.i('User is signed in.');
+        _setAuthStatus(AuthStatus.signedIn);
+        break;
+      case AuthHubEventType.signedOut:
+        _logsHelper.i('User is signed out.');
+        _setAuthStatus(AuthStatus.signedOut);
+        break;
+      case AuthHubEventType.sessionExpired:
+        _logsHelper.i('The session has expired.');
+        _setAuthStatus(AuthStatus.sessionExpired);
+        break;
+      case AuthHubEventType.userDeleted:
+        _logsHelper.i('The user has been deleted.');
+        _setAuthStatus(AuthStatus.userDeleted);
+        break;
+    }
+  }
+
+  /// To call in order to the set the [AuthStatus] and send an event to the [AuthStatus] stream
+  void _setAuthStatus(AuthStatus value) {
+    if (value == _authStatus) {
+      // Nothing to do
+      return;
+    }
+
+    _logsHelper.d("New auth value: $value");
+    _authStatus = value;
+    _authStatusCtrl.add(value);
+  }
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override

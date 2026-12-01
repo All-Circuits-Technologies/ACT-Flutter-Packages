@@ -23,22 +23,14 @@ class FakeUrlLauncher extends UrlLauncherPlatform with MockPlatformInterfaceMixi
   /// The urls the platform was asked to open.
   final List<String> launchedUrls;
 
+  /// Gives no delegate: the tests open no link.
+  @override
+  LinkDelegate? get linkDelegate => null;
+
   /// Class constructor
   FakeUrlLauncher({this.canLaunchAnswer = true, this.launchAnswer = true})
     : askedUrls = [],
       launchedUrls = [];
-
-  /// Installs the fake as the platform the url launcher talks to.
-  static FakeUrlLauncher install({bool canLaunchAnswer = true, bool launchAnswer = true}) {
-    final launcher = FakeUrlLauncher(canLaunchAnswer: canLaunchAnswer, launchAnswer: launchAnswer);
-    UrlLauncherPlatform.instance = launcher;
-
-    return launcher;
-  }
-
-  /// Gives no delegate: the tests open no link.
-  @override
-  LinkDelegate? get linkDelegate => null;
 
   /// Records the URL asked for, then answers what the test set.
   @override
@@ -63,5 +55,13 @@ class FakeUrlLauncher extends UrlLauncherPlatform with MockPlatformInterfaceMixi
     launchedUrls.add(url);
 
     return launchAnswer;
+  }
+
+  /// Installs the fake as the platform the url launcher talks to.
+  static FakeUrlLauncher install({bool canLaunchAnswer = true, bool launchAnswer = true}) {
+    final launcher = FakeUrlLauncher(canLaunchAnswer: canLaunchAnswer, launchAnswer: launchAnswer);
+    UrlLauncherPlatform.instance = launcher;
+
+    return launcher;
   }
 }

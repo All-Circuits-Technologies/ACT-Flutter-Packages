@@ -26,6 +26,18 @@ mixin MixinTbTelemetriesUiBloc<
   S extends MixinTbTelemetriesUiState<S>
 >
     on BlocForMixin<S>, MixinAsyncInitBloc<S> {
+  /// The telemetry handler
+  TbTelemetryHandler? _tbTelemetryHandler;
+
+  /// The subscription linked to the time series stream
+  StreamSubscription? _timeSeriesSub;
+
+  /// The subscription linked to the attributes stream
+  StreamSubscription? _attributesSub;
+
+  /// The subscription linked to the internet connectivity stream
+  StreamSubscription? _internetSub;
+
   /// {@template act_thingsboard_client_ui.MixinTbTelemetriesUiBloc.clientAttributesKeys}
   /// The keys of client attributes to listen
   /// {@endtemplate}
@@ -50,18 +62,6 @@ mixin MixinTbTelemetriesUiBloc<
   /// This method is used to get the information of the device we want to listen telemetries from
   /// {@endtemplate}
   GetDeviceInfo get getDeviceInfo;
-
-  /// The telemetry handler
-  TbTelemetryHandler? _tbTelemetryHandler;
-
-  /// The subscription linked to the time series stream
-  StreamSubscription? _timeSeriesSub;
-
-  /// The subscription linked to the attributes stream
-  StreamSubscription? _attributesSub;
-
-  /// The subscription linked to the internet connectivity stream
-  StreamSubscription? _internetSub;
 
   /// {@macro act_flutter_utility.BlocForMixin.registerMixinEvents}
   @override

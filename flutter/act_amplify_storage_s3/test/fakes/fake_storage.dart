@@ -76,17 +76,6 @@ class FakeStoragePlugin extends StoragePluginInterface {
       url = Uri.parse("https://a.bucket/anObject"),
       progresses = const [];
 
-  /// Adds the plugin to the storage of the cloud, in place of the one of Amplify.
-  ///
-  /// The categories of Amplify are shared by the whole test file, so the caller has to forget the
-  /// plugins of the storage once the test is over.
-  static Future<FakeStoragePlugin> install() async {
-    final plugin = FakeStoragePlugin();
-    await Amplify.Storage.addPlugin(plugin, authProviderRepo: AmplifyAuthProviderRepository());
-
-    return plugin;
-  }
-
   /// Records the path and the options, then answers the items the test set, or fails when the test
   /// asked it to.
   @override
@@ -135,19 +124,30 @@ class FakeStoragePlugin extends StoragePluginInterface {
     );
   }
 
-  /// The path [path] as the text the service was given.
-  static String _pathOf(StoragePath path) =>
-      // Amplify keeps the way of reading a path to itself, and a test has no other way of telling
-      // which object of the bucket was asked for
-      // ignore: invalid_use_of_internal_member
-      path.resolvePath();
-
   /// The answer of the bucket, which is [result] unless the test asked it to fail.
   Future<T> _answer<T>(T result) {
     final error = this.error;
 
     return error != null ? Future.error(error) : Future.value(result);
   }
+
+  /// Adds the plugin to the storage of the cloud, in place of the one of Amplify.
+  ///
+  /// The categories of Amplify are shared by the whole test file, so the caller has to forget the
+  /// plugins of the storage once the test is over.
+  static Future<FakeStoragePlugin> install() async {
+    final plugin = FakeStoragePlugin();
+    await Amplify.Storage.addPlugin(plugin, authProviderRepo: AmplifyAuthProviderRepository());
+
+    return plugin;
+  }
+
+  /// The path [path] as the text the service was given.
+  static String _pathOf(StoragePath path) =>
+      // Amplify keeps the way of reading a path to itself, and a test has no other way of telling
+      // which object of the bucket was asked for
+      // ignore: invalid_use_of_internal_member
+      path.resolvePath();
 }
 
 /// The directories of a device, answered by the test.
@@ -162,11 +162,11 @@ class FakeDirectories extends PathProviderPlatform with MockPlatformInterfaceMix
   /// Class constructor
   FakeDirectories({this.cachePath});
 
-  /// Answers for the directories of the device under test.
-  static void install({String? cachePath}) =>
-      PathProviderPlatform.instance = FakeDirectories(cachePath: cachePath);
-
   /// Gives the cache folder the test set.
   @override
   Future<String?> getApplicationCachePath() async => cachePath;
+
+  /// Answers for the directories of the device under test.
+  static void install({String? cachePath}) =>
+      PathProviderPlatform.instance = FakeDirectories(cachePath: cachePath);
 }

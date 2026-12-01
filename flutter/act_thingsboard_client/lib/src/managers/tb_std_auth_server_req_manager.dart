@@ -57,14 +57,6 @@ class TbStdAuthServerReqManager extends AbsTbServerReqManager {
     _signedInSub = _signedIn.stream.listen(_onSignedInChanged);
   }
 
-  /// Forget the values of the devices watched so far when the user leaves, so that nothing of an
-  /// account reaches the next one
-  Future<void> _onSignedInChanged(bool signedIn) async {
-    if (!signedIn) {
-      await devicesService.clear();
-    }
-  }
-
   /// This encapsulates the Thingsboard request and allow to do multiple retry request if fails but
   /// also reconnect the user to its account if the tokens are no more valid
   ///
@@ -92,6 +84,14 @@ class TbStdAuthServerReqManager extends AbsTbServerReqManager {
     } while (result.status == RequestStatus.loginError && triedNb <= 1);
 
     return result;
+  }
+
+  /// Forget the values of the devices watched so far when the user leaves, so that nothing of an
+  /// account reaches the next one
+  Future<void> _onSignedInChanged(bool signedIn) async {
+    if (!signedIn) {
+      await devicesService.clear();
+    }
   }
 
   /// {@macro act_life_cycle.AbsWithLifeCycle.disposeLifeCycle}

@@ -102,6 +102,32 @@ class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<Hardw
     executionTimeout: executionTimeout,
   );
 
+  /// Call procedure in the device and wait for the result
+  /// With [hardwareType] you specify through what hardware you want to request the device
+  Future<HaloErrorType> callProcedure({
+    required HardwareType hardwareType,
+    required HaloRequestParamsPacket request,
+    Duration? executionTimeout,
+  }) => _callAndRetryError(
+    requestId: request.requestId,
+    hardwareType: hardwareType,
+    callRequest: (service) => service.requestToDeviceHardware.callProcedure(
+      request: request,
+      executionTimeout: _getExecutionTimeout(request.requestId, executionTimeout),
+    ),
+  );
+
+  /// Call order in the device and doesn't wait for the result
+  /// With [hardwareType] you specify through what hardware you want to request the device
+  Future<HaloErrorType> callOrder({
+    required HardwareType hardwareType,
+    required HaloRequestParamsPacket request,
+  }) => _callAndRetryError(
+    requestId: request.requestId,
+    hardwareType: hardwareType,
+    callRequest: (service) => service.requestToDeviceHardware.callOrder(request: request),
+  );
+
   /// Call a function a specify the expected result type
   /// With [hardwareType] you specify through what hardware you want to request the device
   /// Be careful, the generic template has to match the [type] given
@@ -160,32 +186,6 @@ class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<Hardw
 
     return ResultWithRequiredValue(status: HaloErrorType.noError, value: decoded as T);
   }
-
-  /// Call procedure in the device and wait for the result
-  /// With [hardwareType] you specify through what hardware you want to request the device
-  Future<HaloErrorType> callProcedure({
-    required HardwareType hardwareType,
-    required HaloRequestParamsPacket request,
-    Duration? executionTimeout,
-  }) => _callAndRetryError(
-    requestId: request.requestId,
-    hardwareType: hardwareType,
-    callRequest: (service) => service.requestToDeviceHardware.callProcedure(
-      request: request,
-      executionTimeout: _getExecutionTimeout(request.requestId, executionTimeout),
-    ),
-  );
-
-  /// Call order in the device and doesn't wait for the result
-  /// With [hardwareType] you specify through what hardware you want to request the device
-  Future<HaloErrorType> callOrder({
-    required HardwareType hardwareType,
-    required HaloRequestParamsPacket request,
-  }) => _callAndRetryError(
-    requestId: request.requestId,
-    hardwareType: hardwareType,
-    callRequest: (service) => service.requestToDeviceHardware.callOrder(request: request),
-  );
 
   /// This method calls the [_callAndRetry] and specify the case where the request returns a
   /// [HaloErrorType]

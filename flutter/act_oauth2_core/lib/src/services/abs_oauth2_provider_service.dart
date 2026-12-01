@@ -58,6 +58,14 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   @override
   MixinAuthStorageService? get storageService => _storageService;
 
+  /// {@macro act_shared_auth.MixinAuthService.authStatus}
+  @override
+  AuthStatus get authStatus => _authStatus;
+
+  /// {@macro act_shared_auth.MixinAuthService.authStatusStream}
+  @override
+  Stream<AuthStatus> get authStatusStream => _authStatusCtrl.stream;
+
   /// Getter of the flutter app auth service
   @protected
   FlutterAppAuth get appAuth => _appAuth;
@@ -66,13 +74,10 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   @protected
   LogsHelper get logsHelper => _logsHelper;
 
-  /// {@macro act_shared_auth.MixinAuthService.authStatus}
-  @override
-  AuthStatus get authStatus => _authStatus;
-
-  /// {@macro act_shared_auth.MixinAuthService.authStatusStream}
-  @override
-  Stream<AuthStatus> get authStatusStream => _authStatusCtrl.stream;
+  /// The browser the provider pages are opened in, as [DefaultOAuth2Conf.ephemeralSession] asks
+  ExternalUserAgent get _externalUserAgent => _conf.ephemeralSession
+      ? ExternalUserAgent.ephemeralAsWebAuthenticationSession
+      : ExternalUserAgent.asWebAuthenticationSession;
 
   /// Class constructor
   ///
@@ -117,12 +122,6 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
     }
   }
 
-  /// {@template act_oauth2_google.AbsOAuth2ProviderService.getDefaultOAuth2Conf}
-  /// Get the OAuth2 configuration to use with this provider
-  /// {@endtemplate}
-  @protected
-  Future<DefaultOAuth2Conf> getDefaultOAuth2Conf();
-
   /// {@macro act_shared_auth.MixinAuthService.setStorageService}
   @override
   Future<void> setStorageService(MixinAuthStorageService? storageService) async {
@@ -140,11 +139,6 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
 
     await _loadAndSetTokensFromMemoryIfRelevant(storageService);
   }
-
-  /// The browser the provider pages are opened in, as [DefaultOAuth2Conf.ephemeralSession] asks
-  ExternalUserAgent get _externalUserAgent => _conf.ephemeralSession
-      ? ExternalUserAgent.ephemeralAsWebAuthenticationSession
-      : ExternalUserAgent.asWebAuthenticationSession;
 
   /// {@macro act_shared_auth.MixinAuthService.signInUser}
   @override
@@ -269,6 +263,12 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
 
     return _authTokens;
   });
+
+  /// {@template act_oauth2_google.AbsOAuth2ProviderService.getDefaultOAuth2Conf}
+  /// Get the OAuth2 configuration to use with this provider
+  /// {@endtemplate}
+  @protected
+  Future<DefaultOAuth2Conf> getDefaultOAuth2Conf();
 
   /// To call in order to the set the [AuthStatus] and send an event to the [AuthStatus] stream
   @protected

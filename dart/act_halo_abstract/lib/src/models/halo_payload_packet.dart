@@ -28,23 +28,6 @@ class HaloPayloadPacket {
   /// Specific constructor when receiving a packet from device
   HaloPayloadPacket._fromDevice(List<_PayloadPacketElem> elements) : _elements = elements;
 
-  /// This helpful method parses the packet received from the device (the packet may be split
-  /// in several parts) and returns a [HaloPayloadPacket] or null if a problem occurred in the
-  /// process
-  ///
-  /// [payloadPackets] are joined in the method and are considered as one packet
-  static HaloPayloadPacket? fromDevice(List<Uint8List> payloadPackets) {
-    final payloadPacket = Uint8List.fromList(payloadPackets.expand((element) => element).toList());
-
-    final elements = HaloPacketUtility.extractFromPayloadPacket(payloadPacket);
-    if (elements == null) {
-      appLogger().w("We can't create a HaloPayloadPacket, a problem occurred");
-      return null;
-    }
-
-    return HaloPayloadPacket._fromDevice(elements);
-  }
-
   /// This method transforms the payload as a packet ready to be received by the device.
   ///
   /// The method also splits the packet in several part, depending of the [maxPacketSize]
@@ -410,6 +393,23 @@ class HaloPayloadPacket {
     }
 
     return HaloPacketUtility.getNumber(_elements[elemIdx], isSigned: isSigned);
+  }
+
+  /// This helpful method parses the packet received from the device (the packet may be split
+  /// in several parts) and returns a [HaloPayloadPacket] or null if a problem occurred in the
+  /// process
+  ///
+  /// [payloadPackets] are joined in the method and are considered as one packet
+  static HaloPayloadPacket? fromDevice(List<Uint8List> payloadPackets) {
+    final payloadPacket = Uint8List.fromList(payloadPackets.expand((element) => element).toList());
+
+    final elements = HaloPacketUtility.extractFromPayloadPacket(payloadPacket);
+    if (elements == null) {
+      appLogger().w("We can't create a HaloPayloadPacket, a problem occurred");
+      return null;
+    }
+
+    return HaloPayloadPacket._fromDevice(elements);
   }
 
   /// This method tests if the packet given has the endByte as last byte

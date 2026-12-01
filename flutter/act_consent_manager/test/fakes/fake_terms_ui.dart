@@ -24,9 +24,6 @@ enum FakeTermsRoute with MixinRoute, MixinTermsRoute {
   @override
   final bool needsAcceptedTerms;
 
-  /// Enum constructor
-  const FakeTermsRoute({required this.needsAcceptedTerms});
-
   /// {@macro act_router_manager.MixinRoute.parent}
   @override
   MixinRoute? get parent => null;
@@ -38,6 +35,9 @@ enum FakeTermsRoute with MixinRoute, MixinTermsRoute {
   /// {@macro act_router_manager.MixinRoute.screenOrientation}
   @override
   ScreenOrientationOption? get screenOrientation => null;
+
+  /// Enum constructor
+  const FakeTermsRoute({required this.needsAcceptedTerms});
 }
 
 /// The router of an application under test, which records the pages it was asked to replace with.
@@ -109,15 +109,15 @@ class FakeTermsRedirectService
   /// Initializes the redirection the way the application does.
   Future<bool> init() => initRedirectService();
 
-  /// Closes the redirection the way the application does.
-  Future<void> close() => closeRedirectService();
-
   /// Asks the redirection where to go for [route], the way the router asks it.
   ///
   /// The context and the state of a redirection are what a page is built from, and this
   /// redirection reads neither, so a test hands it values which answer nothing.
   Future<FakeTermsRoute?> askFor(FakeTermsRoute route) =>
       onRedirect(_UnusedContext(), route, _UnusedState());
+
+  /// Closes the redirection the way the application does.
+  Future<void> close() => closeRedirectService();
 }
 
 /// The context a redirection of a test is asked with, which answers nothing.

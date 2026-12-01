@@ -45,14 +45,14 @@ class ActThemesManager extends AbsWithLifeCycleAndUi {
   /// The log category of the manager
   static const String _logCategory = "themes";
 
+  /// The themes of the application.
+  final List<MixinActThemes> appThemes;
+
   /// This function is used to get the properties manager
   final MixinThemesProperties Function() _propertiesGetter;
 
   /// This function is used to get the config manager
   final MixinThemesConfig Function() _configGetter;
-
-  /// The themes of the application.
-  final List<MixinActThemes> appThemes;
 
   /// The current theme of the application with stream
   late final ValueKeeperWithStream<MixinActThemes> _currentTheme;

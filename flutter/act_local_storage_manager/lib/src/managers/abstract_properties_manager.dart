@@ -31,11 +31,11 @@ abstract class AbstractPropertiesBuilder<T extends AbstractPropertiesManager>
 ///
 /// {@macro act_local_storage_manager.PropertiesSingleton.details}
 abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
-  /// Tell if it's the first start of the app after install
-  final SharedPreferencesItem<bool> _isFirstStart;
-
   /// True if it's the first start of the application
   bool isFirstStart;
+
+  /// Tell if it's the first start of the app after install
+  final SharedPreferencesItem<bool> _isFirstStart;
 
   /// Builds an instance of [AbstractPropertiesManager].
   ///

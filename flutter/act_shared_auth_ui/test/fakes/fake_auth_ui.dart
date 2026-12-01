@@ -25,9 +25,6 @@ enum FakeAuthRoute with MixinRoute, MixinAuthRoute {
   @override
   final bool isAuthNeeded;
 
-  /// Enum constructor
-  const FakeAuthRoute({required this.isAuthNeeded});
-
   /// {@macro act_router_manager.MixinRoute.parent}
   @override
   MixinRoute? get parent => null;
@@ -39,6 +36,9 @@ enum FakeAuthRoute with MixinRoute, MixinAuthRoute {
   /// {@macro act_router_manager.MixinRoute.screenOrientation}
   @override
   ScreenOrientationOption? get screenOrientation => null;
+
+  /// Enum constructor
+  const FakeAuthRoute({required this.isAuthNeeded});
 }
 
 /// The authentication service of an application under test.
@@ -51,10 +51,6 @@ class FakeAuthService with MixinAuthService {
   /// The status the service answers with.
   AuthStatus _authStatus;
 
-  /// Class constructor
-  FakeAuthService({this._authStatus = AuthStatus.signedIn})
-    : _statusCtrl = StreamController<AuthStatus>.broadcast();
-
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
   AuthStatus get authStatus => _authStatus;
@@ -63,14 +59,15 @@ class FakeAuthService with MixinAuthService {
   @override
   Stream<AuthStatus> get authStatusStream => _statusCtrl.stream;
 
+  /// Class constructor
+  FakeAuthService({this._authStatus = AuthStatus.signedIn})
+    : _statusCtrl = StreamController<AuthStatus>.broadcast();
+
   /// Tells the application that the user is now [status].
   void updateStatus(AuthStatus status) {
     _authStatus = status;
     _statusCtrl.add(status);
   }
-
-  /// Stops telling the application about the status of the user.
-  Future<void> close() => _statusCtrl.close();
 
   /// {@macro act_shared_auth.MixinAuthService.setStorageService}
   @override
@@ -88,6 +85,9 @@ class FakeAuthService with MixinAuthService {
   /// {@macro act_shared_auth.MixinAuthService.isUserSigned}
   @override
   Future<bool> isUserSigned() async => _authStatus.isSignedIn;
+
+  /// Stops telling the application about the status of the user.
+  Future<void> close() => _statusCtrl.close();
 }
 
 /// The authentication manager of an application under test.
@@ -209,15 +209,15 @@ class FakeAuthRedirectService
   /// Initializes the redirection the way the application does.
   Future<bool> init() => initRedirectService();
 
-  /// Closes the redirection the way the application does.
-  Future<void> close() => closeRedirectService();
-
   /// Asks the redirection where to go for [route], the way the router asks it.
   ///
   /// The context and the state of a redirection are what a page is built from, and this redirection
   /// reads neither, so a test hands it values which answer nothing.
   Future<FakeAuthRoute?> askFor(FakeAuthRoute route) =>
       onRedirect(_UnusedContext(), route, _UnusedState());
+
+  /// Closes the redirection the way the application does.
+  Future<void> close() => closeRedirectService();
 }
 
 /// The context a redirection of a test is asked with, which answers nothing.

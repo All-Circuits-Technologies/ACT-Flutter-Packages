@@ -67,10 +67,6 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
        isClosed = false,
        errors = List<HaloErrorType>.from(errors);
 
-  /// The error the device answers the call which is running with.
-  HaloErrorType _errorOf(int callIndex) =>
-      errors[callIndex < errors.length ? callIndex : errors.length - 1];
-
   /// Records the request and its timeout, then answers the next error the test lined up, or the
   /// values of the device when that error is none.
   @override
@@ -110,6 +106,10 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
 
     return error;
   }
+
+  /// The error the device answers the call which is running with.
+  HaloErrorType _errorOf(int callIndex) =>
+      errors[callIndex < errors.length ? callIndex : errors.length - 1];
 
   /// Remembers that the component was closed.
   @override

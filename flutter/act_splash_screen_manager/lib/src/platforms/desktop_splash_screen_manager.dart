@@ -14,12 +14,12 @@ import 'package:flutter/services.dart';
 /// application and before the engine is started, and the runner keeps drawing it until it is asked
 /// to stop. The manager asks it once the application is ready.
 class DesktopSplashScreenManager extends AbsSplashScreenManager {
-  /// Category the messages of the manager are logged under.
-  static const _logsCategory = "splashScreen";
-
   /// Channel the runner of the application is reached through.
   @visibleForTesting
   static const channel = MethodChannel("act_splash_screen");
+
+  /// Category the messages of the manager are logged under.
+  static const _logsCategory = "splashScreen";
 
   /// Logger given to the manager, null when it logs where the application logs.
   final MixinActLogger? _givenLogger;

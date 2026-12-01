@@ -18,14 +18,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// This bloc uses the [ActThemesManager].
 mixin MixinActThemesBloc<M extends ActThemesManager, S extends MixinActThemesState<S>>
     on BlocForMixin<S> {
-  /// This is the subscription linked to the theme stream of the [ActThemesManager]
-  final List<StreamSubscription> _themeSubscriptions = [];
-
   /// {@template act_themes_manager.MixinActThemesBloc.themesManager}
   /// The manager of the themes of the application, used to get the current theme and update it.
   /// {@endtemplate}
   @protected
   final M themesManager = globalGetIt().get<M>();
+
+  /// This is the subscription linked to the theme stream of the [ActThemesManager]
+  final List<StreamSubscription> _themeSubscriptions = [];
 
   /// {@macro act_flutter_utility.BlocForMixin.registerMixinEvents}
   @override

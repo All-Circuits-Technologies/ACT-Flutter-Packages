@@ -13,11 +13,11 @@ class BleScannedDevice {
   /// Device id
   final String id;
 
-  /// The logs helper linked to the BLE manager
-  final LogsHelper _logsHelper;
-
   /// Device name
   String name;
+
+  /// The logs helper linked to the BLE manager
+  final LogsHelper _logsHelper;
 
   /// Timestamp when device is last seen
   DateTime _lastSeenTs;

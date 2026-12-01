@@ -20,6 +20,12 @@ class ReceivedRequest {
   /// The body of the request, as it travelled.
   final List<int> bodyBytes;
 
+  /// The body of the request, read as text.
+  String get body => utf8.decode(bodyBytes);
+
+  /// The content type the request announced, if it announced one.
+  String? get contentType => headers[HttpHeaders.contentTypeHeader];
+
   /// Class constructor
   const ReceivedRequest({
     required this.method,
@@ -27,12 +33,6 @@ class ReceivedRequest {
     required this.headers,
     required this.bodyBytes,
   });
-
-  /// The body of the request, read as text.
-  String get body => utf8.decode(bodyBytes);
-
-  /// The content type the request announced, if it announced one.
-  String? get contentType => headers[HttpHeaders.contentTypeHeader];
 }
 
 /// What the server answers to a request.
@@ -72,9 +72,6 @@ class ServerAnswer {
 /// The requester of this package opens its own client and reaches a real address, so the boundary
 /// a test drives it through is a real server rather than a fake client.
 class FakeServer {
-  /// The server which answers the requests.
-  final HttpServer _server;
-
   /// The answers the server sends, one per request, in order.
   ///
   /// Once the list is empty, every request is answered with [defaultAnswer].
@@ -86,15 +83,11 @@ class FakeServer {
   /// The answer sent once the lined up ones have all been sent.
   ServerAnswer defaultAnswer;
 
+  /// The server which answers the requests.
+  final HttpServer _server;
+
   /// Completes when the test releases the answers it asked the server to hold.
   final Completer<void> _release;
-
-  /// Private constructor
-  FakeServer._(this._server)
-    : answers = [],
-      received = [],
-      defaultAnswer = const ServerAnswer(),
-      _release = Completer<void>();
 
   /// The host the server answers on.
   String get host => _server.address.address;
@@ -105,28 +98,18 @@ class FakeServer {
   /// The number of requests the server received.
   int get requestsNb => received.length;
 
-  /// Starts a server on a port the machine chooses.
-  static Future<FakeServer> start() async {
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final fakeServer = FakeServer._(server);
-
-    unawaited(fakeServer._serve());
-
-    return fakeServer;
-  }
+  /// Private constructor
+  FakeServer._(this._server)
+    : answers = [],
+      received = [],
+      defaultAnswer = const ServerAnswer(),
+      _release = Completer<void>();
 
   /// Lets the held answers go.
   void release() {
     if (!_release.isCompleted) {
       _release.complete();
     }
-  }
-
-  /// Releases what is held and closes the server.
-  Future<void> close() async {
-    release();
-
-    return _server.close(force: true);
   }
 
   /// Answers the requests until the server is closed.
@@ -173,11 +156,28 @@ class FakeServer {
     await request.response.close().catchError((_) {});
   }
 
+  /// Starts a server on a port the machine chooses.
+  static Future<FakeServer> start() async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final fakeServer = FakeServer._(server);
+
+    unawaited(fakeServer._serve());
+
+    return fakeServer;
+  }
+
   /// The headers of [request], with one value per key.
   static Map<String, String> _headersOf(HttpRequest request) {
     final headers = <String, String>{};
     request.headers.forEach((name, values) => headers[name] = values.join(", "));
 
     return headers;
+  }
+
+  /// Releases what is held and closes the server.
+  Future<void> close() async {
+    release();
+
+    return _server.close(force: true);
   }
 }

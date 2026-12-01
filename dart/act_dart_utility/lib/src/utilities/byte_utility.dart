@@ -10,12 +10,6 @@ import 'package:act_foundation/act_foundation.dart';
 ///
 /// It contains the limits of signed and unsigned integer and also methods to manage LSB first bytes
 sealed class ByteUtility {
-  /// The mask which keeps the eight low bits of a number, which are one byte.
-  static const int _byteMask = 0xFF;
-
-  /// The number of bits in a byte.
-  static const int _nbOfBitsInByte = 8;
-
   /// The bytes number in an unsigned integer of 64bits
   static const int bytesNbUInt64 = 8;
 
@@ -58,18 +52,6 @@ sealed class ByteUtility {
   /// The maximum value a signed integer of 32bits can have
   static const int maxInt32 = 0x7FFFFFFF;
 
-  /// The minimum value a signed integer of 64bits can have
-  ///
-  /// This is a BigInt, which is needed by the web platform. The web platform only supports integers
-  /// with 32bits. In other platforms, integers are 64 bits.
-  static final minInt64 = -maxInt64 - BigInt.one;
-
-  /// The maximum value a signed integer of 64bits can have
-  ///
-  /// This is a BigInt, which is needed by the web platform. The web platform only supports integers
-  /// with 32bits. In other platforms, integers are 64 bits.
-  static final maxInt64 = BigInt.parse("0x7FFFFFFFFFFFFFFF");
-
   /// The minimum value an unsigned integer can have
   static const int minUInt = 0;
 
@@ -84,6 +66,24 @@ sealed class ByteUtility {
 
   /// The hexadecimal radix
   static const int hexRadix = 16;
+
+  /// The mask which keeps the eight low bits of a number, which are one byte.
+  static const int _byteMask = 0xFF;
+
+  /// The number of bits in a byte.
+  static const int _nbOfBitsInByte = 8;
+
+  /// The minimum value a signed integer of 64bits can have
+  ///
+  /// This is a BigInt, which is needed by the web platform. The web platform only supports integers
+  /// with 32bits. In other platforms, integers are 64 bits.
+  static final minInt64 = -maxInt64 - BigInt.one;
+
+  /// The maximum value a signed integer of 64bits can have
+  ///
+  /// This is a BigInt, which is needed by the web platform. The web platform only supports integers
+  /// with 32bits. In other platforms, integers are 64 bits.
+  static final maxInt64 = BigInt.parse("0x7FFFFFFFFFFFFFFF");
 
   /// Convert the given [number] to a LSB byte list
   ///
@@ -298,28 +298,6 @@ sealed class ByteUtility {
     return Uint8List.fromList(values);
   }
 
-  /// Test the convert limits when try to convert a byte list to number
-  ///
-  /// Returns false if a problem occurred in the test
-  static bool _testConvertLimit({required Uint8List number, bool isSigned = true}) {
-    final numberLength = number.length;
-
-    if (numberLength != ByteUtility.bytesNbUInt8 &&
-        numberLength != ByteUtility.bytesNbUInt16 &&
-        numberLength != ByteUtility.bytesNbUInt32 &&
-        numberLength != ByteUtility.bytesNbUInt64) {
-      // We have the wrong number of bytes
-      return false;
-    }
-
-    if (!isSigned && numberLength == ByteUtility.bytesNbUInt64) {
-      // We can't manage an unsigned int
-      return false;
-    }
-
-    return true;
-  }
-
   /// The method tests if what you ask on the [number] given is possible or not
   static bool testNumberLimits({
     required int number,
@@ -368,4 +346,26 @@ sealed class ByteUtility {
   /// Transform the given Uint16List [bytes] to a hexadecimal string
   static String fromUint16ToHex(Uint16List bytes) =>
       bytes.map((byte) => byte.toRadixString(hexRadix).padLeft(4, "0")).join();
+
+  /// Test the convert limits when try to convert a byte list to number
+  ///
+  /// Returns false if a problem occurred in the test
+  static bool _testConvertLimit({required Uint8List number, bool isSigned = true}) {
+    final numberLength = number.length;
+
+    if (numberLength != ByteUtility.bytesNbUInt8 &&
+        numberLength != ByteUtility.bytesNbUInt16 &&
+        numberLength != ByteUtility.bytesNbUInt32 &&
+        numberLength != ByteUtility.bytesNbUInt64) {
+      // We have the wrong number of bytes
+      return false;
+    }
+
+    if (!isSigned && numberLength == ByteUtility.bytesNbUInt64) {
+      // We can't manage an unsigned int
+      return false;
+    }
+
+    return true;
+  }
 }

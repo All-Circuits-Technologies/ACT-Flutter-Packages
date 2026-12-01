@@ -38,6 +38,9 @@ class TicManager extends AbsWithLifeCycle {
   /// when nobody listen.
   final TicGenerator _ticGen500ms;
 
+  /// This modulo is used to generate [tic1s] in sync with [tic500ms].
+  late final TicModulo _ticGen1s;
+
   /// This tic generates an incremental number at 500 milliseconds rate.
   ///
   /// Note that [Stream.periodic] internals increments its integer counter
@@ -46,9 +49,6 @@ class TicManager extends AbsWithLifeCycle {
   /// of [Stream.periodic] signed 64-bits wrapping counter. Generated numbers
   /// are wrapped from 0 to [countersMaxValue].
   ValueStream<int> get tic500ms => _ticGen500ms.stream;
-
-  /// This modulo is used to generate [tic1s] in sync with [tic500ms].
-  late final TicModulo _ticGen1s;
 
   /// This tic generates an incremental number at 1 second rate.
   ///

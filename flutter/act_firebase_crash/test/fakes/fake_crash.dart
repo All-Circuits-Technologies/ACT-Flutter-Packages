@@ -32,15 +32,6 @@ final _options = CoreFirebaseOptions(
 /// The Firebase which the tests of the other packages use says nothing of Crashlytics, and
 /// Crashlytics refuses to start under an application which does not tell whether it collects.
 class _FakeFirebaseCore implements TestFirebaseCoreHostApi {
-  /// The application Firebase answers with.
-  CoreInitializeResponse _anApp(String name) => CoreInitializeResponse(
-    name: name,
-    options: _options,
-    pluginConstants: {
-      _crashlyticsChannel: {"isCrashlyticsCollectionEnabled": false},
-    },
-  );
-
   /// Gives an app of the given name, as if it was initialized.
   @override
   Future<CoreInitializeResponse> initializeApp(
@@ -55,6 +46,15 @@ class _FakeFirebaseCore implements TestFirebaseCoreHostApi {
   /// Gives the options the fake holds.
   @override
   Future<CoreFirebaseOptions> optionsFromResource() async => _options;
+
+  /// The application Firebase answers with.
+  CoreInitializeResponse _anApp(String name) => CoreInitializeResponse(
+    name: name,
+    options: _options,
+    pluginConstants: {
+      _crashlyticsChannel: {"isCrashlyticsCollectionEnabled": false},
+    },
+  );
 }
 
 /// The Crashlytics of a device, answered by the test.
@@ -86,6 +86,10 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
   /// Whether the device collects the crashes.
   bool collectionEnabled;
 
+  /// Tells whether the collection is enabled.
+  @override
+  bool get isCrashlyticsCollectionEnabled => collectionEnabled;
+
   /// Class constructor
   FakeCrashlytics({required super.appInstance})
     : logs = [],
@@ -96,23 +100,6 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
       unsentReports = false,
       crashedOnPreviousExecution = false,
       collectionEnabled = false;
-
-  /// Starts the Firebase of the test and answers for the Crashlytics of its device.
-  ///
-  /// Crashlytics only works under the default application, and both that application and the
-  /// Crashlytics which serves it are kept for the whole test file: the plugin caches them the first
-  /// time it is asked for one, and never looks them up again. So this is called once for the file,
-  /// and a test which needs a device in a given state sets it on the Crashlytics it returns rather
-  /// than by installing another one.
-  static Future<FakeCrashlytics> install() async {
-    TestFirebaseCoreHostApi.setUp(_FakeFirebaseCore());
-    final app = await Firebase.initializeApp();
-
-    final crashlytics = FakeCrashlytics(appInstance: app);
-    FirebaseCrashlyticsPlatform.instance = crashlytics;
-
-    return crashlytics;
-  }
 
   /// Puts the device back in the state it is in when a test starts.
   void reset() {
@@ -125,10 +112,6 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
     crashedOnPreviousExecution = false;
     collectionEnabled = false;
   }
-
-  /// Tells whether the collection is enabled.
-  @override
-  bool get isCrashlyticsCollectionEnabled => collectionEnabled;
 
   /// Remembers whether the collection is enabled.
   @override
@@ -187,6 +170,23 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
   /// Does nothing.
   @override
   Future<void> setCustomKey(String key, String value) async {}
+
+  /// Starts the Firebase of the test and answers for the Crashlytics of its device.
+  ///
+  /// Crashlytics only works under the default application, and both that application and the
+  /// Crashlytics which serves it are kept for the whole test file: the plugin caches them the first
+  /// time it is asked for one, and never looks them up again. So this is called once for the file,
+  /// and a test which needs a device in a given state sets it on the Crashlytics it returns rather
+  /// than by installing another one.
+  static Future<FakeCrashlytics> install() async {
+    TestFirebaseCoreHostApi.setUp(_FakeFirebaseCore());
+    final app = await Firebase.initializeApp();
+
+    final crashlytics = FakeCrashlytics(appInstance: app);
+    FirebaseCrashlyticsPlatform.instance = crashlytics;
+
+    return crashlytics;
+  }
 }
 
 /// The configuration of an application which reports its crashes.
