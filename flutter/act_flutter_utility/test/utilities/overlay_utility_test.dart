@@ -30,6 +30,7 @@ void main() {
     WidgetTester tester, {
     required void Function(VoidCallback hide) onOverlayBuilt,
     bool withOverlay = true,
+    Brightness brightness = Brightness.light,
   }) async {
     final page = Builder(
       builder: (context) => GestureDetector(
@@ -45,7 +46,10 @@ void main() {
 
     await tester.pumpWidget(
       withOverlay
-          ? MaterialApp(home: Scaffold(body: page))
+          ? MaterialApp(
+              theme: ThemeData(brightness: brightness),
+              home: Scaffold(body: page),
+            )
           : Directionality(textDirection: TextDirection.ltr, child: page),
     );
   }
@@ -96,6 +100,38 @@ void main() {
       await tester.pump(_fadeDuration ~/ 2);
 
       expect(find.text("over"), findsOneWidget);
+    });
+
+    testWidgets("goes on fading out when the page is rebuilt meanwhile", (tester) async {
+      late VoidCallback hide;
+      var builds = 0;
+      await aPage(
+        tester,
+        onOverlayBuilt: (hideOverlay) {
+          hide = hideOverlay;
+          builds++;
+        },
+      );
+      await tester.tap(find.byType(GestureDetector));
+      await tester.pumpAndSettle();
+      hide();
+      await tester.pump();
+      await tester.pump(_fadeDuration ~/ 2);
+      final buildsBeforeRebuild = builds;
+
+      await aPage(tester, onOverlayBuilt: (hide) {}, brightness: Brightness.dark);
+      await tester.pump(_fadeDuration ~/ 5);
+
+      expect(builds, greaterThan(buildsBeforeRebuild));
+      expect(find.text("over"), findsOneWidget);
+      final fade = tester.widget<FadeTransition>(
+        find.ancestor(of: find.text("over"), matching: find.byType(FadeTransition)),
+      );
+      expect(fade.opacity.value, lessThan(0.5));
+
+      await tester.pumpAndSettle();
+
+      expect(find.text("over"), findsNothing);
     });
 
     testWidgets("shows nothing when the page it is given has no overlay", (tester) async {
