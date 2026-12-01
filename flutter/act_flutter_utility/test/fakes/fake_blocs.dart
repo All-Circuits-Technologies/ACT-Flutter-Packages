@@ -38,6 +38,10 @@ class FakeBlocState extends BlocStateForMixin<FakeBlocState> {
   FakeBlocState copyWith({int? value}) =>
       FakeBlocState(disposedStates: disposedStates, value: value ?? this.value);
 
+  /// {@macro act_flutter_utility.BlocStateForMixin.props}
+  @override
+  List<Object?> get props => [...super.props, value];
+
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   ///
   /// Records the state as disposed.
@@ -47,10 +51,6 @@ class FakeBlocState extends BlocStateForMixin<FakeBlocState> {
 
     return super.disposeLifeCycle();
   }
-
-  /// {@macro act_flutter_utility.BlocStateForMixin.props}
-  @override
-  List<Object?> get props => [...super.props, value];
 }
 
 /// A bloc which keeps the value of the last event it received.

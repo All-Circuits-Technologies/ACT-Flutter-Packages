@@ -24,9 +24,6 @@ enum FakeTermsRoute with MixinRoute, MixinTermsRoute {
   @override
   final bool needsAcceptedTerms;
 
-  /// Enum constructor
-  const FakeTermsRoute({required this.needsAcceptedTerms});
-
   /// {@macro act_router_manager.MixinRoute.parent}
   @override
   MixinRoute? get parent => null;
@@ -38,6 +35,9 @@ enum FakeTermsRoute with MixinRoute, MixinTermsRoute {
   /// {@macro act_router_manager.MixinRoute.screenOrientation}
   @override
   ScreenOrientationOption? get screenOrientation => null;
+
+  /// Enum constructor
+  const FakeTermsRoute({required this.needsAcceptedTerms});
 }
 
 /// The router of an application under test, which records the pages it was asked to replace with.

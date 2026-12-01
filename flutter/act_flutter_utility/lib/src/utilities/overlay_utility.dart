@@ -94,14 +94,14 @@ class _OverlayContainer extends StatefulWidget {
 
 /// State of the overlay container
 class _OverlayContainerState extends State<_OverlayContainer> with TickerProviderStateMixin {
+  /// Whether the fade-in animation has still to be started when the overlay is built.
+  bool first;
+
   /// The controller of the animation which fades the overlay in and out.
   late final AnimationController _controller;
 
   /// The opacity of the overlay, which goes from 0 to 1 while it fades in.
   late final Animation<double> _animation;
-
-  /// Whether the fade-in animation has still to be started when the overlay is built.
-  bool first;
 
   /// Class constructor
   _OverlayContainerState() : first = true;
@@ -115,13 +115,6 @@ class _OverlayContainerState extends State<_OverlayContainer> with TickerProvide
     _animation = Tween<double>(begin: 0, end: 1).animate(_controller);
 
     super.initState();
-  }
-
-  /// Release the controller of the fading animation.
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 
   /// Build the overlay, which fades in the first time it is displayed and fades out when it is
@@ -139,5 +132,12 @@ class _OverlayContainerState extends State<_OverlayContainer> with TickerProvide
         _controller.reverse().whenCompleteOrCancel(widget.hideCallback);
       }),
     );
+  }
+
+  /// Release the controller of the fading animation.
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 }

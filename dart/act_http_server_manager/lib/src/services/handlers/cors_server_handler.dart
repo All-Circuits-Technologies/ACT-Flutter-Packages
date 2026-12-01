@@ -10,11 +10,11 @@ import 'package:shelf/shelf.dart' show Request, Response;
 
 /// This is the server handler used to manage CORS (cross origin resource sharing) on the server
 class CorsServerHandler extends AbsServerHandler {
-  /// This is the separator to use between the values of access control allows elements
-  static const _allowValuesSeparator = ", ";
-
   /// This is the default value to accept all origin on the server
   static const allowOriginAll = "*";
+
+  /// This is the separator to use between the values of access control allows elements
+  static const _allowValuesSeparator = ", ";
 
   /// This is the default value to accept all the methods on the server
   static final allowMethodsAll = HttpMethods.values
@@ -31,14 +31,6 @@ class CorsServerHandler extends AbsServerHandler {
     HeaderConstants.authorizationHeaderKey,
   ].join(_allowValuesSeparator);
 
-  /// This is the list of all the API services registered in the server
-  final List<AbsApiService> _apiServices;
-
-  /// This is the list of all the routes listened in the server
-  ///
-  /// If null, this means that we don't have retrieved the routes yet.
-  List<HttpRouteListeningId>? _allListeningRoutes;
-
   /// This is the value of the access control allow origin
   final String accessControlAllowOriginValue;
 
@@ -47,6 +39,14 @@ class CorsServerHandler extends AbsServerHandler {
 
   /// This is the value of the access control allow headers
   final String accessControlAllowHeadersValue;
+
+  /// This is the list of all the API services registered in the server
+  final List<AbsApiService> _apiServices;
+
+  /// This is the list of all the routes listened in the server
+  ///
+  /// If null, this means that we don't have retrieved the routes yet.
+  List<HttpRouteListeningId>? _allListeningRoutes;
 
   /// This is the list of all the routes listened in the server
   List<HttpRouteListeningId> get _listeningRoutes {

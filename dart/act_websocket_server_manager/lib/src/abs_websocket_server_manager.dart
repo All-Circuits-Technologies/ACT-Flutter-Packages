@@ -26,6 +26,16 @@ abstract class AbsWebsocketServerManager extends AbsHttpServerManager {
     required HttpLoggingManager httpLoggingManager,
   }) async => [await getWebsocketService(config: config, httpLoggingManager: httpLoggingManager)];
 
+  /// {@macro act_http_server_manager.HttpServerManager.getGlobalHandlers}
+  ///
+  /// By default, there is no handler.
+  @override
+  Future<List<AbsServerHandler>> getGlobalHandlers({
+    required HttpServerConfig config,
+    required HttpLoggingManager httpLoggingManager,
+    required List<AbsApiService> apiServices,
+  }) async => [];
+
   /// {@template act_websocket_server_manager.AbsWebsocketServerManager.getWebsocketService}
   /// Get the WebSocket service
   ///
@@ -36,14 +46,4 @@ abstract class AbsWebsocketServerManager extends AbsHttpServerManager {
     required HttpServerConfig config,
     required HttpLoggingManager httpLoggingManager,
   });
-
-  /// {@macro act_http_server_manager.HttpServerManager.getGlobalHandlers}
-  ///
-  /// By default, there is no handler.
-  @override
-  Future<List<AbsServerHandler>> getGlobalHandlers({
-    required HttpServerConfig config,
-    required HttpLoggingManager httpLoggingManager,
-    required List<AbsApiService> apiServices,
-  }) async => [];
 }

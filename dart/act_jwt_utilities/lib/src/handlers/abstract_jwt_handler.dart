@@ -41,34 +41,6 @@ abstract class AbstractJwtHandler {
     return initHandlerImpl();
   }
 
-  /// {@template act_jwt_utilities.AbstractJwtHandler.initHandlerImpl}
-  /// This method is called to init the JWT handler
-  ///
-  /// This is the implementation of the [initHandler] method
-  ///
-  /// Returns true if no problem occurred
-  /// {@endtemplate}
-  @protected
-  Future<bool> initHandlerImpl();
-
-  /// {@template act_jwt_utilities.AbstractJwtHandler.getJwtOptions}
-  /// Get the options linked to the JWT
-  ///
-  /// Returns the JWT options set by the derived class
-  /// {@endtemplate}
-  @protected
-  Future<JwtOptions> getJwtOptions();
-
-  /// This method initializes the class instance keys pair
-  ///
-  /// If [publicKey] is undefined, the handler won't be able to sign new JWT
-  /// If [privateKey] is undefined, the handler won't be able to verify received JWT
-  @protected
-  Future<void> initKeys({required JWTKey? publicKey, required JWTKey? privateKey}) async {
-    _publicKey = publicKey;
-    _privateKey = privateKey;
-  }
-
   /// {@template act_jwt_utilities.AbstractJwtHandler.testSignAndVerify}
   /// Validate if the handler sign and verify methods are working
   ///
@@ -181,5 +153,33 @@ abstract class AbstractJwtHandler {
     }
 
     return jwt;
+  }
+
+  /// {@template act_jwt_utilities.AbstractJwtHandler.initHandlerImpl}
+  /// This method is called to init the JWT handler
+  ///
+  /// This is the implementation of the [initHandler] method
+  ///
+  /// Returns true if no problem occurred
+  /// {@endtemplate}
+  @protected
+  Future<bool> initHandlerImpl();
+
+  /// {@template act_jwt_utilities.AbstractJwtHandler.getJwtOptions}
+  /// Get the options linked to the JWT
+  ///
+  /// Returns the JWT options set by the derived class
+  /// {@endtemplate}
+  @protected
+  Future<JwtOptions> getJwtOptions();
+
+  /// This method initializes the class instance keys pair
+  ///
+  /// If [publicKey] is undefined, the handler won't be able to sign new JWT
+  /// If [privateKey] is undefined, the handler won't be able to verify received JWT
+  @protected
+  Future<void> initKeys({required JWTKey? publicKey, required JWTKey? privateKey}) async {
+    _publicKey = publicKey;
+    _privateKey = privateKey;
   }
 }

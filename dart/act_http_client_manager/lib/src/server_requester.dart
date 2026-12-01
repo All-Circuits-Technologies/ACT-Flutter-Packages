@@ -28,11 +28,11 @@ class ServerRequester extends AbsWithLifeCycle {
   /// The logs helper linked to the requester
   final LogsHelper logsHelper;
 
-  /// The server URLs to use
-  final ServerUrls _serverUrls;
-
   /// The default timeout in milliseconds
   final Duration defaultTimeout;
+
+  /// The server URLs to use
+  final ServerUrls _serverUrls;
 
   /// The lock utility is used when there is a max parallel requests number
   final LockUtility? _lockUtility;

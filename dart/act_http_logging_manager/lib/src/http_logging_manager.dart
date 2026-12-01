@@ -28,11 +28,11 @@ class HttpLoggingBuilder extends AbsHttpLoggingBuilder<HttpLoggingManager> {
 
 /// This class is used to manage the logging of http requests
 class HttpLoggingManager extends AbsWithLifeCycle {
-  /// Stream controller for the http logs
-  final StreamController<HttpLog> _logStreamController;
-
   /// Optional source information to add to each log
   late final String? sourceInfo;
+
+  /// Stream controller for the http logs
+  final StreamController<HttpLog> _logStreamController;
 
   /// Stream getter for the http logs
   Stream<HttpLog> get logStream => _logStreamController.stream;
@@ -48,12 +48,6 @@ class HttpLoggingManager extends AbsWithLifeCycle {
     sourceInfo = await getSourceInfo();
   }
 
-  /// {@template act_http_logging_manager.HttpLoggingManager.getSourceInfo}
-  /// Get the source information to add to each log
-  /// {@endtemplate}
-  @protected
-  Future<String?> getSourceInfo() async => null;
-
   /// Add a new log to the stream
   void addLog(HttpLog log) {
     HttpLog tmpLog;
@@ -66,6 +60,12 @@ class HttpLoggingManager extends AbsWithLifeCycle {
     appLogger().log(tmpLog.formattedLogMsg, level: tmpLog.logLevel);
     _logStreamController.add(tmpLog);
   }
+
+  /// {@template act_http_logging_manager.HttpLoggingManager.getSourceInfo}
+  /// Get the source information to add to each log
+  /// {@endtemplate}
+  @protected
+  Future<String?> getSourceInfo() async => null;
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override

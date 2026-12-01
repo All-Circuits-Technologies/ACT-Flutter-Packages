@@ -48,6 +48,15 @@ abstract class AbsSplashScreenManager extends AbsWithLifeCycleAndUi {
     await _releaseSplashScreen();
   }
 
+  /// {@template act_splash_screen_manager.AbsSplashScreenManager.hideNativeSplashScreen}
+  /// Removes the splash screen drawn by the platform.
+  ///
+  /// Some platforms remove it by themselves as soon as the first frame is rendered, and the method
+  /// has nothing to do for them; the others have to be asked for it.
+  /// {@endtemplate}
+  @protected
+  Future<void> hideNativeSplashScreen();
+
   /// Lets the held-back frames through and removes the platform splash screen.
   ///
   /// The frames are released only on the first call, so it is safe to call more than once.
@@ -57,13 +66,4 @@ abstract class AbsSplashScreenManager extends AbsWithLifeCycleAndUi {
 
     await hideNativeSplashScreen();
   }
-
-  /// {@template act_splash_screen_manager.AbsSplashScreenManager.hideNativeSplashScreen}
-  /// Removes the splash screen drawn by the platform.
-  ///
-  /// Some platforms remove it by themselves as soon as the first frame is rendered, and the method
-  /// has nothing to do for them; the others have to be asked for it.
-  /// {@endtemplate}
-  @protected
-  Future<void> hideNativeSplashScreen();
 }

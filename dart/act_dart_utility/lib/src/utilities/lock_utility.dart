@@ -16,6 +16,9 @@ class LockEntity {
   /// This is the future to wait the lock completion
   Future<void>? _future;
 
+  /// Test if it's currently locked
+  bool get isLocked => (_lock != null);
+
   /// Default constructor
   LockEntity();
 
@@ -29,9 +32,6 @@ class LockEntity {
     _lock?.complete();
     _lock = null;
   }
-
-  /// Test if it's currently locked
-  bool get isLocked => (_lock != null);
 }
 
 /// This class allows to manage a 'lock'
@@ -55,13 +55,13 @@ class LockUtility {
   /// This is the current number of parallel requests that are currently running
   int _currentParallelNb;
 
+  /// Test if the lock is currently locked
+  bool get isLocked => _lockEntity.isLocked;
+
   /// Class constructor
   LockUtility({this.maxParallelRequestsNb = defaultMaxParallelRequestsNb})
     : _currentParallelNb = 0,
       _lockEntity = LockEntity();
-
-  /// Test if the lock is currently locked
-  bool get isLocked => _lockEntity.isLocked;
 
   /// This only waits the lock to be freed and doesn't take the lock
   Future<void> wait() async {

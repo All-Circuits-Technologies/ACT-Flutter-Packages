@@ -6,11 +6,11 @@ import 'package:act_http_client_manager/src/loaders/abs_element_loader.dart';
 
 /// This loader loads element from the given [_callback]
 class ElementLoader<T> extends AbsElementLoader<T> {
-  /// This is the callback to use in order to request the data from provider
-  final ElementLoaderCallback<T> _callback;
-
   /// This is the number of elements really used by the companion
   int elementsSizeReallyUsed;
+
+  /// This is the callback to use in order to request the data from provider
+  final ElementLoaderCallback<T> _callback;
 
   /// Class constructor
   ElementLoader({required this._callback}) : elementsSizeReallyUsed = 0;

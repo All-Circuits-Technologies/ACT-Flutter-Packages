@@ -22,11 +22,11 @@ const anElement = EnableServiceElement.ble;
 /// A real manager reads the life cycle from the binding of the application; this one tells the
 /// application that it was left and that it came back as soon as it is asked to wait for it.
 class FakeAppLifeCycleManager extends AppLifeCycleManager {
-  /// The stream the life cycle of the application is told over.
-  final StreamController<AppLifecycleState?> _ctrl;
-
   /// The number of times the application was asked to wait for its own return.
   int waitCount;
+
+  /// The stream the life cycle of the application is told over.
+  final StreamController<AppLifecycleState?> _ctrl;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.lifeCycleStream}
   @override

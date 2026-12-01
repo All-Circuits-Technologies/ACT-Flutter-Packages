@@ -20,16 +20,6 @@ mixin MixinStorageService on AbsWithLifeCycle {
   /// Default page size
   static const int defaultPageSize = 50;
 
-  /// Provide a cache directory to store downloaded files. Can be used by the implementation when
-  /// `directory` is not provided in below methods.
-  ///
-  /// Note that the cache directory is not guaranteed to be persistent and might be deleted by
-  /// the system.
-  ///
-  /// Note that the [getApplicationCacheDirectory] might raise a [MissingPlatformDirectoryException]
-  /// See [https://pub.dev/documentation/path_provider/latest/path_provider/MissingPlatformDirectoryException-class.html]
-  static Future<Directory> getDownloadsDirectory() async => getApplicationCacheDirectory();
-
   /// Headers to be used in requests. This can be overridden by the implementation.
   Map<String, String>? get headers => null;
 
@@ -50,4 +40,14 @@ mixin MixinStorageService on AbsWithLifeCycle {
     String? nextToken,
     bool recursiveSearch,
   });
+
+  /// Provide a cache directory to store downloaded files. Can be used by the implementation when
+  /// `directory` is not provided in the other methods.
+  ///
+  /// Note that the cache directory is not guaranteed to be persistent and might be deleted by
+  /// the system.
+  ///
+  /// Note that the [getApplicationCacheDirectory] might raise a [MissingPlatformDirectoryException]
+  /// See [https://pub.dev/documentation/path_provider/latest/path_provider/MissingPlatformDirectoryException-class.html]
+  static Future<Directory> getDownloadsDirectory() async => getApplicationCacheDirectory();
 }

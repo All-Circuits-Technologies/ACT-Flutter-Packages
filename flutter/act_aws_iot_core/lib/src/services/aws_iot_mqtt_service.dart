@@ -179,12 +179,6 @@ class AwsIotMqttService<
     _subToStreamObserver(observer);
   }
 
-  /// The method subscribes to the [observer]
-  void _subToStreamObserver(StreamObserver observer) {
-    final obsSub = observer.stream.listen(_onObserverValidityChanged);
-    _observerSubscriptions.add(obsSub);
-  }
-
   /// Ask the server to subscribe to a topic
   ///
   /// Returns false if the mqtt client is not connected to the server or if we failed to request
@@ -220,6 +214,12 @@ class AwsIotMqttService<
   /// Protected version of [_unsafePublish]
   Future<bool> publish(String topic, String payload) async =>
       _mqttClientMutex.protect(() => _unsafePublish(topic, payload));
+
+  /// The method subscribes to the [observer]
+  void _subToStreamObserver(StreamObserver observer) {
+    final obsSub = observer.stream.listen(_onObserverValidityChanged);
+    _observerSubscriptions.add(obsSub);
+  }
 
   /// Publish a message to a topic with the given payload
   Future<bool> _unsafePublish(String topic, String payload) async {

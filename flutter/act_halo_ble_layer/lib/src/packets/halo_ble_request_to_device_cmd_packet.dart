@@ -30,19 +30,6 @@ class HaloBleRequestToDeviceCmdPacket extends Equatable with InterfaceHaloPacket
   factory HaloBleRequestToDeviceCmdPacket.readReady({required MixinHaloRequestId requestId}) =>
       _createOtherCmd(cmdId: HaloCmdId.readReady, requestId: requestId);
 
-  /// Helpful static method to create other command which are not the call command
-  static HaloBleRequestToDeviceCmdPacket _createOtherCmd({
-    required HaloCmdId cmdId,
-    required MixinHaloRequestId requestId,
-  }) => HaloBleRequestToDeviceCmdPacket._(
-    cmdId: cmdId,
-    packetToSend: HaloRequestParamsPacket(
-      requestId: requestId,
-      nbValues: const [],
-      parameters: HaloPayloadPacket(),
-    ),
-  );
-
   /// This method transforms the payload as a packet ready to be sent to the device.
   @override
   Uint8List getDataToSend() {
@@ -64,6 +51,19 @@ class HaloBleRequestToDeviceCmdPacket extends Equatable with InterfaceHaloPacket
 
     return Uint8List.fromList(toSend);
   }
+
+  /// Helpful static method to create other command which are not the call command
+  static HaloBleRequestToDeviceCmdPacket _createOtherCmd({
+    required HaloCmdId cmdId,
+    required MixinHaloRequestId requestId,
+  }) => HaloBleRequestToDeviceCmdPacket._(
+    cmdId: cmdId,
+    packetToSend: HaloRequestParamsPacket(
+      requestId: requestId,
+      nbValues: const [],
+      parameters: HaloPayloadPacket(),
+    ),
+  );
 
   /// Class properties
   @override

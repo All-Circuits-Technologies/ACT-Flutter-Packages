@@ -106,12 +106,12 @@ class FakeOAuth2Service extends AbsOAuth2ProviderService {
   /// The configuration of the provider the service signs the users in with.
   final DefaultOAuth2Conf conf;
 
+  /// The categories the service logs under, which a test reads to know it built its own logger.
+  List<String> get logCategories => logsHelper.categories;
+
   /// Class constructor
   FakeOAuth2Service({required this.conf, super.redirectUrl, super.postLogoutRedirectUrl})
     : super(logsCategory: "aProvider");
-
-  /// The categories the service logs under, which a test reads to know it built its own logger.
-  List<String> get logCategories => logsHelper.categories;
 
   /// {@macro act_oauth2_google.AbsOAuth2ProviderService.getDefaultOAuth2Conf}
   @override

@@ -39,6 +39,50 @@ mixin MixinTermsRedirectService<T extends MixinTermsRoute> on MixinRedirectServi
   /// Whether a change is being handled, during which the next ones are dropped
   bool _isHandlingChange = false;
 
+  /// {@macro act_router_manager.MixinRedirectService.initRedirectService}
+  @override
+  Future<bool> initRedirectService() async {
+    // First call super method, if not null, we don't go further
+    if (!(await super.initRedirectService())) {
+      return false;
+    }
+
+    _termsRoute = getTermsRoute();
+    _termsService = getTermsConsentService();
+    _stateSub = _termsService.stateStream.listen(_onTermsChanged);
+
+    return true;
+  }
+
+  /// {@macro act_router_manager.MixinRedirectService.onRedirect}
+  ///
+  /// If the super class has already required a view, this service don't go further. We consider
+  /// that the order of the mixins is also the order of priority: signing in comes before accepting
+  /// the terms, since there is no account to read the acceptance of before that.
+  @override
+  Future<T?> onRedirect(BuildContext context, T route, GoRouterState state) async {
+    final redirect = await super.onRedirect(context, route, state);
+
+    if (redirect != null) {
+      return redirect;
+    }
+
+    if (!route.needsAcceptedTerms) {
+      // Nothing to do, and nothing to load
+      return null;
+    }
+
+    return (await _isAcceptanceNeeded()) ? _termsRoute : null;
+  }
+
+  /// {@macro act_router_manager.MixinRedirectService.closeRedirectService}
+  @override
+  Future<void> closeRedirectService() async {
+    await super.closeRedirectService();
+
+    await _stateSub?.cancel();
+  }
+
   /// {@template act_consent_manager.MixinTermsRedirectService.getTermsRoute}
   /// The page the user is sent to while the terms have to be accepted.
   ///
@@ -55,21 +99,6 @@ mixin MixinTermsRedirectService<T extends MixinTermsRoute> on MixinRedirectServi
   /// {@endtemplate}
   @protected
   AbstractConsentService getTermsConsentService();
-
-  /// {@macro act_router_manager.MixinRedirectService.initRedirectService}
-  @override
-  Future<bool> initRedirectService() async {
-    // First call super method, if not null, we don't go further
-    if (!(await super.initRedirectService())) {
-      return false;
-    }
-
-    _termsRoute = getTermsRoute();
-    _termsService = getTermsConsentService();
-    _stateSub = _termsService.stateStream.listen(_onTermsChanged);
-
-    return true;
-  }
 
   /// Loads what the service of the terms is missing, and answers whether the user has to accept
   /// the terms.
@@ -106,34 +135,5 @@ mixin MixinTermsRedirectService<T extends MixinTermsRoute> on MixinRedirectServi
       // Not awaited: the future of a replace only completes when the page is left
       unawaited(routerManager.replace(_termsRoute));
     }
-  }
-
-  /// {@macro act_router_manager.MixinRedirectService.onRedirect}
-  ///
-  /// If the super class has already required a view, this service don't go further. We consider
-  /// that the order of the mixins is also the order of priority: signing in comes before accepting
-  /// the terms, since there is no account to read the acceptance of before that.
-  @override
-  Future<T?> onRedirect(BuildContext context, T route, GoRouterState state) async {
-    final redirect = await super.onRedirect(context, route, state);
-
-    if (redirect != null) {
-      return redirect;
-    }
-
-    if (!route.needsAcceptedTerms) {
-      // Nothing to do, and nothing to load
-      return null;
-    }
-
-    return (await _isAcceptanceNeeded()) ? _termsRoute : null;
-  }
-
-  /// {@macro act_router_manager.MixinRedirectService.closeRedirectService}
-  @override
-  Future<void> closeRedirectService() async {
-    await super.closeRedirectService();
-
-    await _stateSub?.cancel();
   }
 }

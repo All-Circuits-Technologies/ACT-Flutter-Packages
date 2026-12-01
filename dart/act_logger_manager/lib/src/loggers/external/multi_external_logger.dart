@@ -8,17 +8,17 @@ import 'package:act_logger_manager/src/mixins/mixin_external_logger.dart';
 
 /// This class is used to log messages to multiple external loggers at the same time.
 class MultiExternalLogger with MixinWithLifeCycleDispose, MixinWithLifeCycle, MixinExternalLogger {
-  /// The map of external loggers, with their key.
-  final Map<Enum, MixinExternalLogger> _externalLoggers;
-
-  /// This variable is used to know if the multi external logger has been initialized
-  bool _isInitialized;
-
   /// {@macro act_logger_manager.MixinExternalLogger.minLevel.getter}
   ///
   /// {@macro act_logger_manager.MixinExternalLogger.minLevel.setter}
   @override
   LogsLevel minLevel;
+
+  /// The map of external loggers, with their key.
+  final Map<Enum, MixinExternalLogger> _externalLoggers;
+
+  /// This variable is used to know if the multi external logger has been initialized
+  bool _isInitialized;
 
   /// Class constructor
   MultiExternalLogger({

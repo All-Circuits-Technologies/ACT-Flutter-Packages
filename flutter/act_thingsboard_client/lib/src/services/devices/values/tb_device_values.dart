@@ -23,23 +23,23 @@ class TbDeviceValues {
   /// The client attributes of the device
   late final TbDeviceAttributes _clientAttributes;
 
-  /// Getter of the client attributes handler
-  TbDeviceAttributes get clientAttributes => _clientAttributes;
-
   /// The shared attributes of the device
   late final TbDeviceAttributes _sharedAttributes;
-
-  /// Getter of the shared attributes handler
-  TbDeviceAttributes get sharedAttributes => _sharedAttributes;
 
   /// The server attributes of the device
   late final TbDeviceAttributes _serverAttributes;
 
-  /// Getter of the server attributes handler
-  TbDeviceAttributes get serverAttributes => _serverAttributes;
-
   /// The time series of the device
   late final TbDeviceTimeSeries _timeSeries;
+
+  /// Getter of the client attributes handler
+  TbDeviceAttributes get clientAttributes => _clientAttributes;
+
+  /// Getter of the shared attributes handler
+  TbDeviceAttributes get sharedAttributes => _sharedAttributes;
+
+  /// Getter of the server attributes handler
+  TbDeviceAttributes get serverAttributes => _serverAttributes;
 
   /// Getter of the time series handler
   TbDeviceTimeSeries get timeSeries => _timeSeries;

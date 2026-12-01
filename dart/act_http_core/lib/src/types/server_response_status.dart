@@ -109,14 +109,14 @@ enum ServerResponseStatus {
   /// Null if we don't know and need to check with the linked generic value
   final bool? _isOk;
 
-  /// True if the server response is ok and we can continue
-  bool get isOk => _isOk ?? _linkedGeneric!._isOk!;
-
   /// This is the linked generic status
   ///
   /// It's always null for the generic errors and not null for the errors linked to a http status
   /// code
   final ServerResponseStatus? _linkedGeneric;
+
+  /// True if the server response is ok and we can continue
+  bool get isOk => _isOk ?? _linkedGeneric!._isOk!;
 
   /// This is the generic status linked to this one.
   ///

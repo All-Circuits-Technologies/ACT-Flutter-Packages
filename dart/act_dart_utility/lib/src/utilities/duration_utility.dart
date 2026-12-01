@@ -4,10 +4,6 @@
 
 /// Utility class for [Duration] objects.
 sealed class DurationUtility {
-  /// This is the regular expression to parse a time zone offset string in the format of
-  /// ±hh:mm, ±hhmm, ±hh, or Z (for UTC time zone)
-  static final timeZoneOffsetRegexp = RegExp('(?:([+-])?([0-9]{1,2}):?([0-9]{1,2})?)|([zZ])');
-
   /// This is the index of the sign group in the time zone offset regular expression
   static const _timeZoneOffsetSignIndex = 1;
 
@@ -28,6 +24,10 @@ sealed class DurationUtility {
 
   /// This is the factor to apply to hours and minutes when the time zone offset is negative
   static const _timeZoneOffsetNegativeFactor = -1;
+
+  /// This is the regular expression to parse a time zone offset string in the format of
+  /// ±hh:mm, ±hhmm, ±hh, or Z (for UTC time zone)
+  static final timeZoneOffsetRegexp = RegExp('(?:([+-])?([0-9]{1,2}):?([0-9]{1,2})?)|([zZ])');
 
   /// Convenient getter to get a formatted duration string as m:ss
   static String? formatMinSec(Duration? duration) {

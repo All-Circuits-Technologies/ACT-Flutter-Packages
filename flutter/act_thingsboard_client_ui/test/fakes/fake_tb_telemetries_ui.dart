@@ -30,16 +30,11 @@ enum FakeTelemetryKeys with MixinTelemetriesKeys {
 
 /// The internet of the device, answered by the test.
 class FakeInternetManager extends InternetConnectivityManager {
-  /// The stream the internet of the device is told over.
-  final StreamController<bool> _ctrl;
-
   /// Whether the device is connected.
   bool connected;
 
-  /// Class constructor
-  FakeInternetManager({this.connected = true})
-    : _ctrl = StreamController<bool>.broadcast(),
-      super(configGetter: _confIsNeverRead);
+  /// The stream the internet of the device is told over.
+  final StreamController<bool> _ctrl;
 
   /// {@macro act_internet_connectivity_manager.InternetConnectivityManager.hasConnection}
   @override
@@ -49,6 +44,11 @@ class FakeInternetManager extends InternetConnectivityManager {
   @override
   Stream<bool> get hasInternetStream => _ctrl.stream;
 
+  /// Class constructor
+  FakeInternetManager({this.connected = true})
+    : _ctrl = StreamController<bool>.broadcast(),
+      super(configGetter: _confIsNeverRead);
+
   /// Tells the application that the device is now connected, or no longer is.
   Future<void> tellConnection({required bool isConnected}) async {
     connected = isConnected;
@@ -57,12 +57,12 @@ class FakeInternetManager extends InternetConnectivityManager {
     return Future.delayed(Duration.zero);
   }
 
-  /// Stops telling the application about the internet of the device.
-  Future<void> close() => _ctrl.close();
-
   /// The configuration a manager which is never initialized never reads.
   static MixinInternetTestConfig _confIsNeverRead() =>
       throw StateError("The internet of the test is answered, so no server is ever tested");
+
+  /// Stops telling the application about the internet of the device.
+  Future<void> close() => _ctrl.close();
 }
 
 /// The websocket a device pushes its telemetry over, answered by the test.
@@ -73,27 +73,16 @@ class FakeTelemetryService implements TelemetryService {
   /// The subscribers which were given up, in the order they were.
   final List<TelemetrySubscriber> unsubscribed;
 
+  /// The subscriber which is currently listening the time series, if there is one.
+  TelemetrySubscriber? get timeSeries =>
+      _lastListening((command) => command is TimeseriesSubscriptionCmd);
+
   /// Class constructor
   FakeTelemetryService() : subscribed = [], unsubscribed = [];
 
   /// The subscriber which is currently listening the attributes of [scope], if there is one.
   TelemetrySubscriber? attributesOf(AttributeScope scope) =>
       _lastListening((command) => command is AttributesSubscriptionCmd && command.scope == scope);
-
-  /// The subscriber which is currently listening the time series, if there is one.
-  TelemetrySubscriber? get timeSeries =>
-      _lastListening((command) => command is TimeseriesSubscriptionCmd);
-
-  /// The last subscriber which is still listening and whose command answers [test].
-  TelemetrySubscriber? _lastListening(bool Function(WebsocketCmd command) test) {
-    for (final subscriber in subscribed.reversed) {
-      if (!unsubscribed.contains(subscriber) && test(subscriber.subscriptionCommands.single)) {
-        return subscriber;
-      }
-    }
-
-    return null;
-  }
 
   /// Records the subscriber.
   @override
@@ -110,6 +99,17 @@ class FakeTelemetryService implements TelemetryService {
   /// Does nothing.
   @override
   void reset(bool close) {}
+
+  /// The last subscriber which is still listening and whose command answers [test].
+  TelemetrySubscriber? _lastListening(bool Function(WebsocketCmd command) test) {
+    for (final subscriber in subscribed.reversed) {
+      if (!unsubscribed.contains(subscriber) && test(subscriber.subscriptionCommands.single)) {
+        return subscriber;
+      }
+    }
+
+    return null;
+  }
 }
 
 /// The client of the server, which answers what the test decided.
@@ -128,13 +128,13 @@ class FakeNoAuthReqManager extends TbNoAuthServerReqManager {
   /// The client the requests are handed.
   final FakeTbClient client;
 
-  /// Class constructor
-  FakeNoAuthReqManager(this.client)
-    : super(storageServiceGetter: null, confGetter: _confIsNeverRead);
-
   /// The client every request of the package is handed.
   @override
   ThingsboardClient get tbClient => client;
+
+  /// Class constructor
+  FakeNoAuthReqManager(this.client)
+    : super(storageServiceGetter: null, confGetter: _confIsNeverRead);
 
   /// Runs the request and answers its result as a success.
   @override

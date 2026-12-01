@@ -25,9 +25,6 @@ enum FakeAuthRoute with MixinRoute, MixinAuthRoute {
   @override
   final bool isAuthNeeded;
 
-  /// Enum constructor
-  const FakeAuthRoute({required this.isAuthNeeded});
-
   /// {@macro act_router_manager.MixinRoute.parent}
   @override
   MixinRoute? get parent => null;
@@ -39,6 +36,9 @@ enum FakeAuthRoute with MixinRoute, MixinAuthRoute {
   /// {@macro act_router_manager.MixinRoute.screenOrientation}
   @override
   ScreenOrientationOption? get screenOrientation => null;
+
+  /// Enum constructor
+  const FakeAuthRoute({required this.isAuthNeeded});
 }
 
 /// The authentication service of an application under test.
@@ -51,10 +51,6 @@ class FakeAuthService with MixinAuthService {
   /// The status the service answers with.
   AuthStatus _authStatus;
 
-  /// Class constructor
-  FakeAuthService({this._authStatus = AuthStatus.signedIn})
-    : _statusCtrl = StreamController<AuthStatus>.broadcast();
-
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
   AuthStatus get authStatus => _authStatus;
@@ -63,14 +59,15 @@ class FakeAuthService with MixinAuthService {
   @override
   Stream<AuthStatus> get authStatusStream => _statusCtrl.stream;
 
+  /// Class constructor
+  FakeAuthService({this._authStatus = AuthStatus.signedIn})
+    : _statusCtrl = StreamController<AuthStatus>.broadcast();
+
   /// Tells the application that the user is now [status].
   void updateStatus(AuthStatus status) {
     _authStatus = status;
     _statusCtrl.add(status);
   }
-
-  /// Stops telling the application about the status of the user.
-  Future<void> close() => _statusCtrl.close();
 
   /// {@macro act_shared_auth.MixinAuthService.setStorageService}
   @override
@@ -88,6 +85,9 @@ class FakeAuthService with MixinAuthService {
   /// {@macro act_shared_auth.MixinAuthService.isUserSigned}
   @override
   Future<bool> isUserSigned() async => _authStatus.isSignedIn;
+
+  /// Stops telling the application about the status of the user.
+  Future<void> close() => _statusCtrl.close();
 }
 
 /// The authentication manager of an application under test.

@@ -77,6 +77,18 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
     return ResponseWaiter._(this);
   }
 
+  /// Clean the stream and subscriptions
+  Future<void> cleanStream() async {
+    if (_notifyStreamSubscription != null) {
+      await Future.wait([_notifyStreamSubscription!.cancel(), _deviceStateSub!.cancel()]);
+
+      _deviceStateSub = null;
+      _notifyStreamSubscription = null;
+
+      _completeValue(null);
+    }
+  }
+
   /// Received when a new value is received from the notification
   /// We free all the pending [ResponseWaiter]
   Future<void> _onNotificationReceived(List<int> value) async => _completeValue(value);
@@ -86,18 +98,6 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
   Future<void> _onDeviceState(DeviceConnectionState deviceState) async {
     if (deviceState == DeviceConnectionState.disconnected ||
         deviceState == DeviceConnectionState.disconnecting) {
-      _completeValue(null);
-    }
-  }
-
-  /// Clean the stream and subscriptions
-  Future<void> cleanStream() async {
-    if (_notifyStreamSubscription != null) {
-      await Future.wait([_notifyStreamSubscription!.cancel(), _deviceStateSub!.cancel()]);
-
-      _deviceStateSub = null;
-      _notifyStreamSubscription = null;
-
       _completeValue(null);
     }
   }

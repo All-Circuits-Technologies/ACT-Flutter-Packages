@@ -22,6 +22,9 @@ class BleGapService extends AbsWithLifeCycle {
   /// information
   static const Duration scanTimeoutWithoutEvent = Duration(seconds: 30);
 
+  /// True when we want to display in logs the BLE scanned devices
+  bool displayScannedDeviceInLogs;
+
   /// The flutter BLE lib instance
   final FlutterReactiveBle _flutterBle;
 
@@ -52,23 +55,14 @@ class BleGapService extends AbsWithLifeCycle {
   /// Controller of scanned device stream
   final StreamController<BleScanUpdateStatus> _scannedDevices;
 
-  /// Getter of scanned device stream
-  Stream<BleScanUpdateStatus> get scannedDevices => _scannedDevices.stream;
-
   /// Timer used in scan loop
   Timer? _scanTimer;
 
   /// The current scan mode, if null, it means that there is no scan asked
   ScanMode? _currentScanMode;
 
-  /// Say if the other services have asked for scanning
-  bool get _isScanHasBeenAsked => _currentScanMode != null;
-
   /// The number of [pauseScanWhile] which are running
   int _scanPauses;
-
-  /// Say if the scan is paused: it is then not started, whoever asks for it
-  bool get _isScanPaused => _scanPauses > 0;
 
   /// This is the subscription to listen for discovered device
   // The StreamSubscription is cancel in the method _endScan and the method is called in the dispose
@@ -76,14 +70,20 @@ class BleGapService extends AbsWithLifeCycle {
   // ignore: cancel_subscriptions
   StreamSubscription<DiscoveredDevice>? _scanSub;
 
-  /// True when we want to display in logs the BLE scanned devices
-  bool displayScannedDeviceInLogs;
-
   /// This is a list of service advertising UUIDs used to filter the searched devices
   Set<Uuid> _deviceAdvServiceUuidToSearch;
 
+  /// Getter of scanned device stream
+  Stream<BleScanUpdateStatus> get scannedDevices => _scannedDevices.stream;
+
   /// Getter of service advertising UUIDs for filtering devices
   Set<Uuid> get deviceAdvServiceUuidToSearch => _deviceAdvServiceUuidToSearch;
+
+  /// Say if the other services have asked for scanning
+  bool get _isScanHasBeenAsked => _currentScanMode != null;
+
+  /// Say if the scan is paused: it is then not started, whoever asks for it
+  bool get _isScanPaused => _scanPauses > 0;
 
   /// Ble manager constructor
   BleGapService({required FlutterReactiveBle flutterReactiveBle, required this._bleManager})

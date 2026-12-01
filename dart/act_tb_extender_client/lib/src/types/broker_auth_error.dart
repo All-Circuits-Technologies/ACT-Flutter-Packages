@@ -70,6 +70,9 @@ enum BrokerAuthError with MixinStringValueType, MixinResultStatus {
   /// The broker answered a status or a code which isn't part of the documented contract.
   unknown(stringValueOverride: null);
 
+  /// The members which are answered by the broker, [success], [network] and [unknown] are not.
+  static final _brokerCodes = values.where((error) => error.stringValueOverride != null).toList();
+
   /// {@macro act_dart_utility.MixinStringValueType.stringValueOverride}
   @override
   final String? stringValueOverride;
@@ -94,7 +97,4 @@ enum BrokerAuthError with MixinStringValueType, MixinResultStatus {
   static BrokerAuthError fromCode(String? code) =>
       MixinStringValueType.tryToParseFromStringValue(value: code, values: _brokerCodes) ??
       BrokerAuthError.unknown;
-
-  /// The members which are answered by the broker, [success], [network] and [unknown] are not.
-  static final _brokerCodes = values.where((error) => error.stringValueOverride != null).toList();
 }

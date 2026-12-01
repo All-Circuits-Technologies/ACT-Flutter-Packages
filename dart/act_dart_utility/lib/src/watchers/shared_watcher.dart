@@ -36,12 +36,12 @@ abstract class SharedWatcher<T extends SharedHandler> {
   /// The number of active handlers which still need the resource protected by this watcher
   int _handlerNb;
 
-  /// Class constructor
-  SharedWatcher({this.thresholdDuration}) : _handlerMutex = Mutex(), _handlerNb = 0;
-
   /// Returns the current state of the watcher
   @protected
   WatcherState get state => (_handlerNb == 0) ? WatcherState.sleep : WatcherState.awake;
+
+  /// Class constructor
+  SharedWatcher({this.thresholdDuration}) : _handlerMutex = Mutex(), _handlerNb = 0;
 
   /// {@template act_dart_utility.SharedWatcher.generateHandler}
   /// Generate a handler to use with the watcher

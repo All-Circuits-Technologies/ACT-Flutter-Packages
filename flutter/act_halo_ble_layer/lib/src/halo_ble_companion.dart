@@ -56,25 +56,6 @@ class HaloBleCompanion {
   /// Called when the current BLE device [_bleDevice] is disconnected from us
   Future<void> onDisconnection() => _bleMutex.protect(_onUnsafeDisconnection);
 
-  /// Called when the current BLE device [_bleDevice] is disconnected from us
-  Future<void> _onUnsafeDisconnection() async {
-    if (_bleDevice == null) {
-      // Nothing to do
-      return;
-    }
-
-    final futures = <Future>[_unsubscribeToNotifs()];
-
-    if (_bleDeviceState != null) {
-      futures.add(_bleDeviceState!.cancel());
-    }
-
-    await Future.wait(futures);
-
-    _bleDeviceState = null;
-    _bleDevice = null;
-  }
-
   /// Call to write the [dataToWrite] data in the characteristic [toWriteInto]
   /// This method verifies if the current [_bleDevice] is not null
   Future<HaloErrorType> onlyWrite({
@@ -88,28 +69,6 @@ class HaloBleCompanion {
 
     return _unsafeOnlyWrite(dataToWrite: dataToWrite, toWriteInto: toWriteInto);
   });
-
-  /// Call to write the [dataToWrite] data in the characteristic [toWriteInto]
-  /// This method doesn't verify if the [_bleDevice] is null or not (this has to be done in the
-  /// caller method)
-  Future<HaloErrorType> _unsafeOnlyWrite({
-    required AbstractHaloCharacteristic toWriteInto,
-    required Uint8List dataToWrite,
-  }) async {
-    if (!(await bleManager.bleGattService.writeBleCharacteristic(
-      _bleDevice!,
-      toWriteInto.uuid,
-      dataToWrite,
-    )).isSuccess) {
-      appLogger().w(
-        "A problem occurred when tried to write in the HALO characteristic: "
-        "${toWriteInto.name} (uuid: ${toWriteInto.uuid})",
-      );
-      return HaloErrorType.commError;
-    }
-
-    return HaloErrorType.noError;
-  }
 
   /// Call to write the [dataToWrite] data in the characteristic [toWriteInto], and wait a result
   /// in the [toWaitNotifyFrom] characteristic
@@ -150,6 +109,47 @@ class HaloBleCompanion {
       value: Uint8List.fromList(result),
     );
   });
+
+  /// Called when the current BLE device [_bleDevice] is disconnected from us
+  Future<void> _onUnsafeDisconnection() async {
+    if (_bleDevice == null) {
+      // Nothing to do
+      return;
+    }
+
+    final futures = <Future>[_unsubscribeToNotifs()];
+
+    if (_bleDeviceState != null) {
+      futures.add(_bleDeviceState!.cancel());
+    }
+
+    await Future.wait(futures);
+
+    _bleDeviceState = null;
+    _bleDevice = null;
+  }
+
+  /// Call to write the [dataToWrite] data in the characteristic [toWriteInto]
+  /// This method doesn't verify if the [_bleDevice] is null or not (this has to be done in the
+  /// caller method)
+  Future<HaloErrorType> _unsafeOnlyWrite({
+    required AbstractHaloCharacteristic toWriteInto,
+    required Uint8List dataToWrite,
+  }) async {
+    if (!(await bleManager.bleGattService.writeBleCharacteristic(
+      _bleDevice!,
+      toWriteInto.uuid,
+      dataToWrite,
+    )).isSuccess) {
+      appLogger().w(
+        "A problem occurred when tried to write in the HALO characteristic: "
+        "${toWriteInto.name} (uuid: ${toWriteInto.uuid})",
+      );
+      return HaloErrorType.commError;
+    }
+
+    return HaloErrorType.noError;
+  }
 
   /// Subscribe to the HALO [bleDevice] characteristics notifications
   /// Returns false if a problem occurred in the process

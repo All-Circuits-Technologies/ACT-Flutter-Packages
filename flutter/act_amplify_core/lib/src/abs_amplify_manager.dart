@@ -35,11 +35,6 @@ abstract class AbsAmplifyManager extends AbsWithLifeCycle {
   /// This contains the amplify services managed by the amplify manager
   late final List<AbsAmplifyService> _services;
 
-  /// Get the configuration linked to Amplify
-  /// This has to be overridden by the derived class
-  @protected
-  Future<AmplifyManagerConfig> getAmplifyConfig();
-
   /// Init manager method
   @override
   Future<void> initLifeCycle() async {
@@ -84,6 +79,11 @@ abstract class AbsAmplifyManager extends AbsWithLifeCycle {
       await service.initLifeCycle(parentLogsHelper: _logsHelper);
     }
   }
+
+  /// Get the configuration linked to Amplify
+  /// This has to be overridden by the derived class
+  @protected
+  Future<AmplifyManagerConfig> getAmplifyConfig();
 
   /// Iterate on the amplify services to update, if needed, the amplify configuration object
   Future<String?> _manageAmplifyConfigUpdate(AmplifyManagerConfig managerConfig) async {

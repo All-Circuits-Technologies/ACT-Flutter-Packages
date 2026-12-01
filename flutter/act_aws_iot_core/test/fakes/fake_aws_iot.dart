@@ -58,16 +58,11 @@ class FakeAwsIotConfigManager extends AbstractConfigManager with MixinAwsIotConf
 
 /// The internet of the device, answered by the test.
 class FakeInternetManager extends InternetConnectivityManager {
-  /// The changes of the internet connection, as the test says them.
-  final StreamController<bool> _ctrl;
-
   /// Whether the device is connected.
   bool connected;
 
-  /// Class constructor
-  FakeInternetManager({this.connected = false})
-    : _ctrl = StreamController<bool>.broadcast(),
-      super(configGetter: _confIsNeverRead);
+  /// The changes of the internet connection, as the test says them.
+  final StreamController<bool> _ctrl;
 
   /// {@macro act_internet_connectivity_manager.InternetConnectivityManager.hasConnection}
   @override
@@ -77,6 +72,11 @@ class FakeInternetManager extends InternetConnectivityManager {
   @override
   Stream<bool> get hasInternetStream => _ctrl.stream;
 
+  /// Class constructor
+  FakeInternetManager({this.connected = false})
+    : _ctrl = StreamController<bool>.broadcast(),
+      super(configGetter: _confIsNeverRead);
+
   /// Tells the application that the device is now connected, or no longer is.
   Future<void> tellConnection({required bool isConnected}) async {
     connected = isConnected;
@@ -85,12 +85,12 @@ class FakeInternetManager extends InternetConnectivityManager {
     return Future.delayed(Duration.zero);
   }
 
-  /// Stops telling the application about the internet of the device.
-  Future<void> close() => _ctrl.close();
-
   /// The configuration a manager which is never initialized never reads.
   static MixinInternetTestConfig _confIsNeverRead() =>
       throw StateError("The internet of the test is answered, so no server is ever tested");
+
+  /// Stops telling the application about the internet of the device.
+  Future<void> close() => _ctrl.close();
 }
 
 /// The authentication of an application under test.
@@ -101,10 +101,6 @@ class FakeAuthService with MixinAuthService {
   /// The status the application is in.
   AuthStatus _status;
 
-  /// Class constructor
-  FakeAuthService({this._status = AuthStatus.signedOut})
-    : _ctrl = StreamController<AuthStatus>.broadcast();
-
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
   AuthStatus get authStatus => _status;
@@ -113,6 +109,10 @@ class FakeAuthService with MixinAuthService {
   @override
   Stream<AuthStatus> get authStatusStream => _ctrl.stream;
 
+  /// Class constructor
+  FakeAuthService({this._status = AuthStatus.signedOut})
+    : _ctrl = StreamController<AuthStatus>.broadcast();
+
   /// Tells the application that the user is now signed in, or is no longer.
   Future<void> tellStatus(AuthStatus status) async {
     _status = status;
@@ -120,9 +120,6 @@ class FakeAuthService with MixinAuthService {
 
     return Future.delayed(Duration.zero);
   }
-
-  /// Stops telling the application about the user.
-  Future<void> close() => _ctrl.close();
 
   /// {@macro act_shared_auth.MixinAuthService.signInUser}
   @override
@@ -137,6 +134,9 @@ class FakeAuthService with MixinAuthService {
   /// {@macro act_shared_auth.MixinAuthService.isUserSigned}
   @override
   Future<bool> isUserSigned() async => _status == AuthStatus.signedIn;
+
+  /// Stops telling the application about the user.
+  Future<void> close() => _ctrl.close();
 }
 
 /// The manager of the authentication of an application under test.
@@ -179,15 +179,6 @@ class FakeAmplifyManager extends AbsAmplifyManager {
 /// the messages and the publications never leave the test, and the connection is the one the test
 /// says it is.
 class FakeMqttService extends AwsIotMqttService<FakeAuthManager, FakeAmplifyManager> {
-  /// The connection of the server, as the test says it.
-  final StreamController<bool> _connection;
-
-  /// What became of the subscriptions, as the test says it.
-  final StreamController<({String topic, AwsIotMqttSubEvent evt})> _subEvents;
-
-  /// The messages the server sends, as the test says them.
-  final StreamController<({String topic, String msg})> _messages;
-
   /// The topics the server was asked to subscribe to, in the order they were asked for.
   final List<String> subscribed;
 
@@ -211,6 +202,27 @@ class FakeMqttService extends AwsIotMqttService<FakeAuthManager, FakeAmplifyMana
   /// Whether the server takes a publication at all.
   bool canPublish;
 
+  /// The connection of the server, as the test says it.
+  final StreamController<bool> _connection;
+
+  /// What became of the subscriptions, as the test says it.
+  final StreamController<({String topic, AwsIotMqttSubEvent evt})> _subEvents;
+
+  /// The messages the server sends, as the test says them.
+  final StreamController<({String topic, String msg})> _messages;
+
+  /// Whether the server is reached, as the test says it.
+  @override
+  Stream<bool> get connectionStatusStream => _connection.stream;
+
+  /// What became of the subscriptions, as the test says it.
+  @override
+  Stream<({String topic, AwsIotMqttSubEvent evt})> get onSubEventStream => _subEvents.stream;
+
+  /// The messages the server sends, as the test says them.
+  @override
+  Stream<({String topic, String msg})> get onMessageReceivedStream => _messages.stream;
+
   /// Class constructor
   FakeMqttService({
     required super.iotManagerLogsHelper,
@@ -227,18 +239,6 @@ class FakeMqttService extends AwsIotMqttService<FakeAuthManager, FakeAmplifyMana
        subscribed = [],
        unsubscribed = [],
        published = [];
-
-  /// Whether the server is reached, as the test says it.
-  @override
-  Stream<bool> get connectionStatusStream => _connection.stream;
-
-  /// What became of the subscriptions, as the test says it.
-  @override
-  Stream<({String topic, AwsIotMqttSubEvent evt})> get onSubEventStream => _subEvents.stream;
-
-  /// The messages the server sends, as the test says them.
-  @override
-  Stream<({String topic, String msg})> get onMessageReceivedStream => _messages.stream;
 
   /// Refuses when the test forbids the subscription, otherwise records the topic and answers the
   /// subscription event when the test wants it.

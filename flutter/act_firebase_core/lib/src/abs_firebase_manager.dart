@@ -33,11 +33,6 @@ abstract class AbsFirebaseManager extends AbsWithLifeCycle {
   /// List of all the firebase services managed by the class
   late final List<AbsFirebaseService> _firebaseServices;
 
-  /// Get the configuration linked to Firebase
-  /// This has to be overridden by the derived class
-  @protected
-  Future<FirebaseManagerConfig> getFirebaseConfig();
-
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override
   Future<void> initLifeCycle() async {
@@ -56,6 +51,11 @@ abstract class AbsFirebaseManager extends AbsWithLifeCycle {
       await service.initLifeCycle(parentLogsHelper: _logsHelper);
     }
   }
+
+  /// Get the configuration linked to Firebase
+  /// This has to be overridden by the derived class
+  @protected
+  Future<FirebaseManagerConfig> getFirebaseConfig();
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override

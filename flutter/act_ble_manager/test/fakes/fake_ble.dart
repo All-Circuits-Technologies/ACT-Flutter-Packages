@@ -76,11 +76,11 @@ class FakePlatformManager extends PlatformManager {
 
 /// The life cycle of an application under test.
 class FakeAppLifeCycleManager extends AppLifeCycleManager {
-  /// The life cycle states the application goes through, as the test says them.
-  final StreamController<AppLifecycleState?> _ctrl;
-
   /// The number of times the application was asked to wait for its own return.
   int waitCount;
+
+  /// The life cycle states the application goes through, as the test says them.
+  final StreamController<AppLifecycleState?> _ctrl;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.lifeCycleStream}
   @override
@@ -115,14 +115,6 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
   /// Class constructor
   FakePermissionsPlatform() : statuses = {}, answerToRequest = PermissionStatus.granted;
 
-  /// Installs this platform as the one the plugin of the permissions reads.
-  static FakePermissionsPlatform install() {
-    final platform = FakePermissionsPlatform();
-    PermissionHandlerPlatform.instance = platform;
-
-    return platform;
-  }
-
   /// Gives the status the test set for the permission, or granted when it set none.
   @override
   Future<PermissionStatus> checkPermissionStatus(Permission permission) async =>
@@ -146,6 +138,14 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
   /// Accepts to open the settings without opening anything.
   @override
   Future<bool> openAppSettings() async => true;
+
+  /// Installs this platform as the one the plugin of the permissions reads.
+  static FakePermissionsPlatform install() {
+    final platform = FakePermissionsPlatform();
+    PermissionHandlerPlatform.instance = platform;
+
+    return platform;
+  }
 }
 
 /// The settings of the device, answered by the test.
@@ -192,18 +192,6 @@ sealed class FakeAppSettings {
 /// application, so the same platform serves every test of a file and [reset] is what puts it back
 /// to where a test starts from.
 class FakeBlePlatform extends ReactiveBlePlatform {
-  /// The stream the state of the Bluetooth of the device is told over.
-  final StreamController<BleStatus> _statusCtrl;
-
-  /// The stream the devices which are scanned are told over.
-  final StreamController<ScanResult> _scanCtrl;
-
-  /// The stream the connections of the devices are told over.
-  final StreamController<ConnectionStateUpdate> _connectionCtrl;
-
-  /// The stream the values of the characteristics are told over.
-  final StreamController<CharacteristicValue> _valueCtrl;
-
   /// The number of times the Bluetooth was initialized.
   int initCount;
 
@@ -240,6 +228,34 @@ class FakeBlePlatform extends ReactiveBlePlatform {
   /// The value a read answers.
   List<int> readAnswer;
 
+  /// The stream the state of the Bluetooth of the device is told over.
+  final StreamController<BleStatus> _statusCtrl;
+
+  /// The stream the devices which are scanned are told over.
+  final StreamController<ScanResult> _scanCtrl;
+
+  /// The stream the connections of the devices are told over.
+  final StreamController<ConnectionStateUpdate> _connectionCtrl;
+
+  /// The stream the values of the characteristics are told over.
+  final StreamController<CharacteristicValue> _valueCtrl;
+
+  /// Gives the stream the test tells the status of the Bluetooth on.
+  @override
+  Stream<BleStatus> get bleStatusStream => _statusCtrl.stream;
+
+  /// Gives the stream the test tells the scanned devices on.
+  @override
+  Stream<ScanResult> get scanStream => _scanCtrl.stream;
+
+  /// Gives the stream the test tells the states of the connection on.
+  @override
+  Stream<ConnectionStateUpdate> get connectionUpdateStream => _connectionCtrl.stream;
+
+  /// Gives the stream the test tells the values of the characteristics on.
+  @override
+  Stream<CharacteristicValue> get charValueUpdateStream => _valueCtrl.stream;
+
   /// Class constructor
   FakeBlePlatform()
     : _statusCtrl = StreamController<BleStatus>.broadcast(),
@@ -257,14 +273,6 @@ class FakeBlePlatform extends ReactiveBlePlatform {
       written = [],
       subscribed = [],
       readAnswer = [1, 2, 3];
-
-  /// Installs this platform as the one the plugin of the Bluetooth reads.
-  static FakeBlePlatform install() {
-    final platform = FakeBlePlatform();
-    ReactiveBlePlatform.instance = platform;
-
-    return platform;
-  }
 
   /// Forgets what the tests before this one asked of the device.
   void reset() {
@@ -332,22 +340,6 @@ class FakeBlePlatform extends ReactiveBlePlatform {
 
     return Future.delayed(Duration.zero);
   }
-
-  /// Gives the stream the test tells the status of the Bluetooth on.
-  @override
-  Stream<BleStatus> get bleStatusStream => _statusCtrl.stream;
-
-  /// Gives the stream the test tells the scanned devices on.
-  @override
-  Stream<ScanResult> get scanStream => _scanCtrl.stream;
-
-  /// Gives the stream the test tells the states of the connection on.
-  @override
-  Stream<ConnectionStateUpdate> get connectionUpdateStream => _connectionCtrl.stream;
-
-  /// Gives the stream the test tells the values of the characteristics on.
-  @override
-  Stream<CharacteristicValue> get charValueUpdateStream => _valueCtrl.stream;
 
   /// Counts the initializations.
   @override
@@ -496,6 +488,14 @@ class FakeBlePlatform extends ReactiveBlePlatform {
   /// Gives the size asked for, or 23 when none is asked.
   @override
   Future<int> requestMtuSize(String deviceId, int? mtu) async => mtu ?? 23;
+
+  /// Installs this platform as the one the plugin of the Bluetooth reads.
+  static FakeBlePlatform install() {
+    final platform = FakeBlePlatform();
+    ReactiveBlePlatform.instance = platform;
+
+    return platform;
+  }
 }
 
 /// A device as the Bluetooth of the device answers it once it is scanned.

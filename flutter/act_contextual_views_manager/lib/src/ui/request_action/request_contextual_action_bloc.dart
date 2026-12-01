@@ -13,11 +13,11 @@ import 'package:mutex/mutex.dart';
 class RequestContextualActionBloc<ViewContext extends AbstractViewContext>
     extends BlocForMixin<RequestContextualActionState>
     with MixinAsyncInitBloc<RequestContextualActionState> {
-  /// Subscription to the isOk stream
-  late final StreamSubscription _isOkSub;
-
   /// The extra contextual config used when the view has been displayed
   final ExtraContextualViewConfig<ViewContext> config;
+
+  /// Subscription to the isOk stream
+  late final StreamSubscription _isOkSub;
 
   /// Mutex of the process end
   final Mutex _whenEndedMutex;

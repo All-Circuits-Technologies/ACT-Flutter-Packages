@@ -18,6 +18,11 @@ class FakeLoggerConfigManager extends AbsCoreConfigManager
   FakeLoggerConfigManager({this._configs = const {}})
     : super(logger: const SilentLogger(), env: Environment.development);
 
+  /// Give the configuration given at construction.
+  @override
+  @protected
+  Future<Map<String, dynamic>> loadConfigs() async => _configs;
+
   /// Parses [content] as the configuration of the application and returns the manager which serves
   /// it, once initialized.
   ///
@@ -30,9 +35,4 @@ class FakeLoggerConfigManager extends AbsCoreConfigManager
 
     return manager;
   }
-
-  /// Give the configuration given at construction.
-  @override
-  @protected
-  Future<Map<String, dynamic>> loadConfigs() async => _configs;
 }

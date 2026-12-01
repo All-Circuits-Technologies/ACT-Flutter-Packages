@@ -17,11 +17,11 @@ import 'package:flutter/widgets.dart';
 /// we manage different page redirections.
 mixin MixinBleConnectionRedirectService<T extends MixinBleConnectionRoute<T>>
     on MixinRedirectService<T> {
-  /// Subscription controller to connected Ble Device
-  late final StreamSubscription<BleDevice?> _onConnectedDevice;
-
   /// The listened device
   BleDevice? connectedDevice;
+
+  /// Subscription controller to connected Ble Device
+  late final StreamSubscription<BleDevice?> _onConnectedDevice;
 
   /// This method has to be called to initialize the redirect service.
   /// When the class is no more used don't forget to call [closeRedirectService] method.
@@ -68,6 +68,15 @@ mixin MixinBleConnectionRedirectService<T extends MixinBleConnectionRoute<T>>
     }
 
     return redirectTo;
+  }
+
+  /// This method has to be called to close the redirect service. It will unregister the router
+  /// redirection.
+  @override
+  Future<void> closeRedirectService() async {
+    await super.closeRedirectService();
+
+    await _onConnectedDevice.cancel();
   }
 
   /// Called when we are connected to a new BLE device or null if we are disconnected from a BLE
@@ -135,14 +144,5 @@ mixin MixinBleConnectionRedirectService<T extends MixinBleConnectionRoute<T>>
 
     // If there is no other view, we replace the current one
     await routerManager.replace(redirectTo);
-  }
-
-  /// This method has to be called to close the redirect service. It will unregister the router
-  /// redirection.
-  @override
-  Future<void> closeRedirectService() async {
-    await super.closeRedirectService();
-
-    await _onConnectedDevice.cancel();
   }
 }

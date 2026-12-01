@@ -47,6 +47,9 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
   /// This is the category used for logging
   static const _logsCategory = "locales";
 
+  /// This is the list of supported locales in the app.
+  late final List<Locale> supportedLocales;
+
   /// This is how we'll allow subscribing to connection changes
   final StreamController<Locale> _currentLocaleCtrl;
 
@@ -65,11 +68,16 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
   /// This is the helper used to log messages
   late final LogsHelper _logsHelper;
 
-  /// This is the list of supported locales in the app.
-  late final List<Locale> supportedLocales;
-
   /// This is the current locale of the application, or null until [initAfterView] has resolved it.
   Locale? _currentLocale;
+
+  /// This is the locale wanted by the user
+  ///
+  /// {@template act_intl.LocalesManager.wantedLocale.brief}
+  /// This may not match the [_currentLocale] value, in case where the wanted locale is not yet
+  /// loaded of if it doesn't exist in the files.
+  /// {@endtemplate}
+  Locale? _wantedLocale;
 
   /// This is the stream of the current locale.
   Stream<Locale> get currentLocaleStream => _currentLocaleCtrl.stream;
@@ -89,14 +97,6 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
     locale: currentLocale,
     separator: LocaleUtility.underscoreSeparator,
   );
-
-  /// This is the locale wanted by the user
-  ///
-  /// {@template act_intl.LocalesManager.wantedLocale.brief}
-  /// This may not match the [_currentLocale] value, in case where the wanted locale is not yet
-  /// loaded of if it doesn't exist in the files.
-  /// {@endtemplate}
-  Locale? _wantedLocale;
 
   /// This is the stream of the wanted locale.
   Stream<Locale?> get wantedLocaleStream => _wantedLocaleCtrl.stream;

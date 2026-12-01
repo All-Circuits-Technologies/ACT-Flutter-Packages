@@ -278,27 +278,6 @@ abstract class HaloPacketUtility {
   static PayloadPacketElem? formatInt64(int number, {DateTime? ts}) =>
       HaloPacketUtility._formatNumber(number, ByteUtility.bytesNbUInt64, true, ts: ts);
 
-  /// Format a [PayloadPacketElem] (with the needed escaped bytes and the timestamp prepend) from
-  /// the [number] given and the optional [ts] DateTime.
-  /// The [bytesNb] gives the number of the expected bytes in the [number] given and [isSigned] says
-  /// if the [number] contains a signed number or not.
-  ///
-  /// Returns null if a problem occurred in the process (for instance if the [number] given
-  /// overflows the expected integer size)
-  static PayloadPacketElem? _formatNumber(int number, int bytesNb, bool isSigned, {DateTime? ts}) {
-    final tmp = ByteUtility.convertToLsbFirst(number: number, bytesNb: bytesNb, isSigned: isSigned);
-
-    if (tmp == null) {
-      appLogger().w(
-        "A problem occurred when tried to convert the number: $number to LSB, with "
-        "bytes number: $bytesNb, and is it signed ? $isSigned",
-      );
-      return null;
-    }
-
-    return _formatAndEscapePacketElem(tmp, ts);
-  }
-
   /// Parse the [element] given to extract an integer, and the optional DateTime if it's present
   /// [isSigned] is useful to know if the number you want to get is signed or not
   ///
@@ -329,6 +308,78 @@ abstract class HaloPacketUtility {
     return BoolResultWithRequiredValue.fromValue(
       value: HaloTimestampedValue(data: value, timestamp: extracted.timestamp),
     );
+  }
+
+  /// This method tests if the packet given has the endByte as last byte
+  /// This is useful to know if all the expected packet are received from the device
+  static bool? isLastElementPacket(Uint8List packet) {
+    if (packet.isEmpty) {
+      return false;
+    }
+
+    if (packet.last == HaloPacketUtility._endByte) {
+      return true;
+    }
+
+    if (packet.contains(HaloPacketUtility._endByte)) {
+      appLogger().w(
+        "The end byte has been seen in the middle of packet received but this should never "
+        "happen. The end byte has to be the last byte of the packet",
+      );
+      return null;
+    }
+
+    return false;
+  }
+
+  /// Try to clean the last element packet
+  ///
+  /// If the [packet] given has 0x00 bytes after the end packet, the method removes it.
+  /// If the [packet] has other bytes than 0x00, the method returns null.
+  static Uint8List? tryToCleanLastElementPacket(Uint8List packet) {
+    final endByteIndex = packet.indexOf(HaloPacketUtility._endByte);
+    final packetLastIdx = packet.length - 1;
+
+    if (endByteIndex < 0 || endByteIndex == packetLastIdx) {
+      // There is nothing to do
+      return packet;
+    }
+
+    final newPacket = List<int>.from(packet);
+    for (var idx = endByteIndex + 1; idx <= packetLastIdx; ++idx) {
+      if (newPacket[idx] != 0x00) {
+        appLogger().w("After the end byte, there are non zero bytes. We can't proceed.");
+        return null;
+      }
+    }
+
+    appLogger().w(
+      "After the end byte, there are only 0x00 bytes; therefore, we remove them "
+      "considering they don't exist, but they can be relevant data",
+    );
+    newPacket.removeRange(endByteIndex + 1, packetLastIdx + 1);
+    return Uint8List.fromList(newPacket);
+  }
+
+  /// Format a [PayloadPacketElem] (with the needed escaped bytes and the timestamp prepend) from
+  /// the [number] given and the optional [ts] DateTime.
+  /// The [bytesNb] gives the number of the expected bytes in the [number] given and [isSigned] says
+  /// if the [number] contains a signed number or not.
+  ///
+  /// Returns null if a problem occurred in the process (for instance if the [number] given
+  /// overflows the expected integer size)
+  static PayloadPacketElem? _formatNumber(int number, int bytesNb, bool isSigned, {DateTime? ts}) {
+    final tmp = ByteUtility.convertToLsbFirst(number: number, bytesNb: bytesNb, isSigned: isSigned);
+
+    if (tmp == null) {
+      appLogger().w(
+        "A problem occurred when tried to convert the number: $number to LSB, with "
+        "bytes number: $bytesNb, and is it signed ? $isSigned",
+      );
+      return null;
+    }
+
+    return _formatAndEscapePacketElem(tmp, ts);
   }
 
   /// Format and escape bytes list to create a [PayloadPacketElem], the method also prepend the
@@ -441,56 +492,5 @@ abstract class HaloPacketUtility {
     return BoolResultWithRequiredValue.fromValue(
       value: HaloTimestampedValue(data: unTmpElem, timestamp: ts),
     );
-  }
-
-  /// This method tests if the packet given has the endByte as last byte
-  /// This is useful to know if all the expected packet are received from the device
-  static bool? isLastElementPacket(Uint8List packet) {
-    if (packet.isEmpty) {
-      return false;
-    }
-
-    if (packet.last == HaloPacketUtility._endByte) {
-      return true;
-    }
-
-    if (packet.contains(HaloPacketUtility._endByte)) {
-      appLogger().w(
-        "The end byte has been seen in the middle of packet received but this should never "
-        "happen. The end byte has to be the last byte of the packet",
-      );
-      return null;
-    }
-
-    return false;
-  }
-
-  /// Try to clean the last element packet
-  ///
-  /// If the [packet] given has 0x00 bytes after the end packet, the method removes it.
-  /// If the [packet] has other bytes than 0x00, the method returns null.
-  static Uint8List? tryToCleanLastElementPacket(Uint8List packet) {
-    final endByteIndex = packet.indexOf(HaloPacketUtility._endByte);
-    final packetLastIdx = packet.length - 1;
-
-    if (endByteIndex < 0 || endByteIndex == packetLastIdx) {
-      // There is nothing to do
-      return packet;
-    }
-
-    final newPacket = List<int>.from(packet);
-    for (var idx = endByteIndex + 1; idx <= packetLastIdx; ++idx) {
-      if (newPacket[idx] != 0x00) {
-        appLogger().w("After the end byte, there are non zero bytes. We can't proceed.");
-        return null;
-      }
-    }
-
-    appLogger().w(
-      "After the end byte, there are only 0x00 bytes; therefore, we remove them "
-      "considering they don't exist, but they can be relevant data",
-    );
-    newPacket.removeRange(endByteIndex + 1, packetLastIdx + 1);
-    return Uint8List.fromList(newPacket);
   }
 }

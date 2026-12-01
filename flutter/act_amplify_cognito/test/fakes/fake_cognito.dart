@@ -44,6 +44,9 @@ class FakeAuthPlugin extends AuthPluginInterface {
   /// The name of the call the exception is thrown on, or null for every call.
   String? exceptionOn;
 
+  /// The names of the calls which were asked for, in the order they were asked.
+  List<String> get callNames => calls.map((call) => call.name).toList();
+
   /// Class constructor
   FakeAuthPlugin()
     : calls = [],
@@ -53,33 +56,9 @@ class FakeAuthPlugin extends AuthPluginInterface {
       isSignedIn = true,
       attributes = const [];
 
-  /// Adds the plugin to the authentication of the cloud, in place of the one of Cognito.
-  ///
-  /// The categories of Amplify are shared by the whole test file, so the caller has to forget the
-  /// plugins of the authentication once the test is over.
-  static Future<FakeAuthPlugin> install() async {
-    final plugin = FakeAuthPlugin();
-    await Amplify.Auth.addPlugin(plugin, authProviderRepo: AmplifyAuthProviderRepository());
-
-    return plugin;
-  }
-
-  /// The names of the calls which were asked for, in the order they were asked.
-  List<String> get callNames => calls.map((call) => call.name).toList();
-
   /// The arguments of the call named [name], when it was asked for once only.
   Map<String, Object?> argumentsOf(String name) =>
       calls.singleWhere((call) => call.name == name).arguments;
-
-  /// Records the call [name] with its [arguments], and throws what the test lined up for it.
-  void _record(String name, [Map<String, Object?> arguments = const {}]) {
-    calls.add((name: name, arguments: arguments));
-
-    final error = exception;
-    if (error != null && (exceptionOn == null || exceptionOn == name)) {
-      throw error;
-    }
-  }
 
   /// Records the call, then answers the step the test set for the sign in.
   @override
@@ -278,9 +257,30 @@ class FakeAuthPlugin extends AuthPluginInterface {
   @override
   Future<void> deleteUser() async => _record("deleteUser");
 
+  /// Records the call [name] with its [arguments], and throws what the test lined up for it.
+  void _record(String name, [Map<String, Object?> arguments = const {}]) {
+    calls.add((name: name, arguments: arguments));
+
+    final error = exception;
+    if (error != null && (exceptionOn == null || exceptionOn == name)) {
+      throw error;
+    }
+  }
+
   /// The answer of a cloud which was asked to sign a user in.
   SignInResult _signInResult() => CognitoSignInResult(
     isSignedIn: signInStep == AuthSignInStep.done,
     nextStep: AuthNextSignInStep(signInStep: signInStep),
   );
+
+  /// Adds the plugin to the authentication of the cloud, in place of the one of Cognito.
+  ///
+  /// The categories of Amplify are shared by the whole test file, so the caller has to forget the
+  /// plugins of the authentication once the test is over.
+  static Future<FakeAuthPlugin> install() async {
+    final plugin = FakeAuthPlugin();
+    await Amplify.Auth.addPlugin(plugin, authProviderRepo: AmplifyAuthProviderRepository());
+
+    return plugin;
+  }
 }

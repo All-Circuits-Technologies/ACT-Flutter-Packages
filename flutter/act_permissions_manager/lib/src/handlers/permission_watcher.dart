@@ -78,14 +78,6 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
       _isInsideAppCtrl = StreamController<bool>.broadcast(),
       super();
 
-  /// Set to [newValue] whether the user is inside the app, and emit it when it changed.
-  void _setInsideApp(bool newValue) {
-    if (_isInsideApp != newValue) {
-      _isInsideApp = newValue;
-      _isInsideAppCtrl.add(newValue);
-    }
-  }
-
   /// Set the current known status
   /// If the value has changed, this will emit the new status via
   /// [_currentStatusCtrl]
@@ -137,6 +129,14 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
             // method
             _permissionsManager.requestPermission(element, checkRationale: checkRationale),
       );
+
+  /// Set to [newValue] whether the user is inside the app, and emit it when it changed.
+  void _setInsideApp(bool newValue) {
+    if (_isInsideApp != newValue) {
+      _isInsideApp = newValue;
+      _isInsideAppCtrl.add(newValue);
+    }
+  }
 
   /// Get the current permission status and set the current status
   Future<void> _checkPermissionAndSetStatus({bool hasLeavedTheApp = false}) async {

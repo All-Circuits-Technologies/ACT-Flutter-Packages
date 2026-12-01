@@ -21,14 +21,14 @@ class AwsIotNamedShadow {
   /// This is the duration to wait for a subscription to be done
   static const _subscriptionTimeout = Duration(seconds: 5);
 
+  /// This map contains all the topic names for the shadow
+  final Map<ShadowTopicsEnum, String> topicNames;
+
   /// This is the mqtt client that will be used to interact with the shadow
   final AwsIotMqttService _mqttService;
 
   /// LogsHelper instance to use for logging
   final LogsHelper _logsHelper;
-
-  /// This map contains all the topic names for the shadow
-  final Map<ShadowTopicsEnum, String> topicNames;
 
   /// This map contains all the [AwsIotMqttSubWatcher] instances for the shadow
   final Map<ShadowTopicsEnum, AwsIotMqttSubWatcher> _topicWatchers;

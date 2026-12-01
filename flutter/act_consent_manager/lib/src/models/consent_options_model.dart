@@ -16,6 +16,20 @@ class ConsentOptionsModel<T extends MixinConsentOptions> extends Equatable {
   /// Get the [_optionMap].
   Map<T, ConsentStateEnum> get optionMap => _optionMap;
 
+  /// Check if the consent is accepted, i.e. are all options either accepted or optional ?
+  bool get isAccepted =>
+      _optionMap.entries.every((entry) => (entry.value.isAccepted || entry.key.isOptional));
+
+  /// Override the [hashCode] to use what the [_optionMap] contains.
+  ///
+  /// A map hashes on its identity, therefore two equal options would have different hash codes if
+  /// we used the hash code of the map itself, and looking one of them up in a set or a map would
+  /// fail.
+  @override
+  int get hashCode => Object.hashAllUnordered(
+    _optionMap.entries.map((entry) => Object.hash(entry.key, entry.value)),
+  );
+
   /// Class constructor
   const ConsentOptionsModel({required Map<T, ConsentStateEnum> options}) : _optionMap = options;
 
@@ -48,10 +62,6 @@ class ConsentOptionsModel<T extends MixinConsentOptions> extends Equatable {
     _optionMap[option] = state;
   }
 
-  /// Check if the consent is accepted, i.e. are all options either accepted or optional ?
-  bool get isAccepted =>
-      _optionMap.entries.every((entry) => (entry.value.isAccepted || entry.key.isOptional));
-
   /// Override the equality operator using the [mapEquals] function to compare the [_optionMap].
   /// This override the [Equatable] equality operator which is not suitable for this class since it
   /// would compare the [_optionMap] reference and not its content.
@@ -60,16 +70,6 @@ class ConsentOptionsModel<T extends MixinConsentOptions> extends Equatable {
       other is ConsentOptionsModel<T> &&
       other.runtimeType == runtimeType &&
       mapEquals(_optionMap, other._optionMap);
-
-  /// Override the [hashCode] to use what the [_optionMap] contains.
-  ///
-  /// A map hashes on its identity, therefore two equal options would have different hash codes if
-  /// we used the hash code of the map itself, and looking one of them up in a set or a map would
-  /// fail.
-  @override
-  int get hashCode => Object.hashAllUnordered(
-    _optionMap.entries.map((entry) => Object.hash(entry.key, entry.value)),
-  );
 
   /// Override the [props] getter expected by the [Equatable] class but since we override the
   /// equality operator, this getter won't be used.

@@ -46,15 +46,6 @@ abstract class AbsGlobalManager extends AbsWithLifeCycle {
   /// This is the Get it instance used to get managers
   final GetIt managers;
 
-  /// The registration information of every manager, keyed by its type and kept in the order the
-  /// application registered them.
-  ///
-  /// A manager is recorded here as soon as [registerManagerAsync] is called, before its dependency
-  /// order is known: its [ManagerExtraInfo.registrationOrder] and
-  /// [ManagerExtraInfo.registeredManager] are filled in later, once the dependencies have been
-  /// resolved and the manager has been built.
-  final Map<Type, ManagerExtraInfo> _managersInfo;
-
   /// This returns true if the app is in release mode
   ///
   /// This is the definition of Flutter's `kReleaseMode`, written with the environment so that this
@@ -63,6 +54,15 @@ abstract class AbsGlobalManager extends AbsWithLifeCycle {
 
   /// This is the default logger to use in the app
   final MixinActLogger defaultLogger;
+
+  /// The registration information of every manager, keyed by its type and kept in the order the
+  /// application registered them.
+  ///
+  /// A manager is recorded here as soon as [registerManagerAsync] is called, before its dependency
+  /// order is known: its [ManagerExtraInfo.registrationOrder] and
+  /// [ManagerExtraInfo.registeredManager] are filled in later, once the dependencies have been
+  /// resolved and the manager has been built.
+  final Map<Type, ManagerExtraInfo> _managersInfo;
 
   /// This is the list of states of the global manager
   ///

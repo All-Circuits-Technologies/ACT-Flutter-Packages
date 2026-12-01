@@ -54,6 +54,13 @@ mixin MixinBleDeviceConnectionObserver<R extends MixinRoute, M extends AbstractR
     _connectionStateSub = tmpDevice.connectionStateStream.listen(_onStatusChanged);
   }
 
+  /// Close the observer
+  @mustCallSuper
+  Future<void> closeObserver() async {
+    /// Cancel of the stream device connection
+    await _connectionStateSub?.cancel();
+  }
+
   /// Called on connection status changed and redirect to the device disconnected page
   Future<void> _onStatusChanged(DeviceConnectionState status) async {
     if (status != DeviceConnectionState.disconnected) {
@@ -67,12 +74,5 @@ mixin MixinBleDeviceConnectionObserver<R extends MixinRoute, M extends AbstractR
   /// Called to redirect to the wanted page
   Future<void> _redirectPage() async {
     await _routerManager.replace(_disconnectedPage, extra: _extraDisconnectedPage);
-  }
-
-  /// Close the observer
-  @mustCallSuper
-  Future<void> closeObserver() async {
-    /// Cancel of the stream device connection
-    await _connectionStateSub?.cancel();
   }
 }

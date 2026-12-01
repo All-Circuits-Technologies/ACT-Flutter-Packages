@@ -147,26 +147,6 @@ class PermissionsManager extends AbsWithLifeCycle {
   /// permission modifications
   PermissionHandler getAHandler(PermissionElement element) => _watchers[element]!.generateHandler();
 
-  /// Init and create a watcher for each element of the [PermissionElement] enum
-  static Map<PermissionElement, PermissionWatcher> _initWatchers(PermissionsManager manager) {
-    final map = <PermissionElement, PermissionWatcher>{};
-
-    for (final element in PermissionElement.values) {
-      _createAWatcher(map, manager, element);
-    }
-
-    return map;
-  }
-
-  /// Create a watcher to observe a specific permission modification
-  static void _createAWatcher(
-    Map<PermissionElement, PermissionWatcher> map,
-    PermissionsManager manager,
-    PermissionElement element,
-  ) {
-    map[element] = PermissionWatcher(manager, element);
-  }
-
   /// Merge two statuses of permission into the most restrictive one.
   ///
   /// The order of restriction is: permanently denied, restricted, denied, limited. When none of
@@ -196,5 +176,25 @@ class PermissionsManager extends AbsWithLifeCycle {
     }
 
     return permission;
+  }
+
+  /// Init and create a watcher for each element of the [PermissionElement] enum
+  static Map<PermissionElement, PermissionWatcher> _initWatchers(PermissionsManager manager) {
+    final map = <PermissionElement, PermissionWatcher>{};
+
+    for (final element in PermissionElement.values) {
+      _createAWatcher(map, manager, element);
+    }
+
+    return map;
+  }
+
+  /// Create a watcher to observe a specific permission modification
+  static void _createAWatcher(
+    Map<PermissionElement, PermissionWatcher> map,
+    PermissionsManager manager,
+    PermissionElement element,
+  ) {
+    map[element] = PermissionWatcher(manager, element);
   }
 }
