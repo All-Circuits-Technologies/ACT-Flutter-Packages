@@ -163,6 +163,20 @@ void main() {
       expect(response.status, RequestStatus.globalError);
     });
 
+    test("answers a global error when the server can't be reached", () async {
+      final manager = await aManager();
+
+      // This is what the client throws when the socket fails
+      final response = await manager.request<String>(
+        (tbClient) async => throw ThingsboardError(
+          errorCode: ThingsBoardErrorCode.general,
+          message: "Unable to connect",
+        ),
+      );
+
+      expect(response.status, RequestStatus.globalError);
+    });
+
     test("answers a global error when the server refuses the request", () async {
       final manager = await aManager();
 
@@ -196,26 +210,44 @@ void main() {
             when(manager.client.getRefreshToken).thenReturn(refreshToken);
           });
 
-      final tokens = await manager.refreshTokens("a refresh token");
+      final response = await manager.refreshTokens("a refresh token");
 
-      expect(tokens?.accessToken?.raw, token);
-      expect(tokens?.refreshToken?.raw, refreshToken);
+      expect(response.status, RequestStatus.success);
+      expect(response.requestResponse?.accessToken?.raw, token);
+      expect(response.requestResponse?.refreshToken?.raw, refreshToken);
     });
 
-    test("answers nothing when the server refused the refresh token", () async {
+    test("answers a login error when the server refused the refresh token", () async {
       final manager = FakeNoAuthReqManager()..answers.add(RequestStatus.loginError);
 
-      expect(await manager.refreshTokens("a refresh token"), isNull);
+      final response = await manager.refreshTokens("a refresh token");
+
+      expect(response.status, RequestStatus.loginError);
+      expect(response.requestResponse, isNull);
     });
 
-    test("answers nothing when the client holds a token which isn't a JWT", () async {
+    test("tells a server it couldn't reach apart from a refusal of the refresh token", () async {
+      // A network error reaches the manager as a global error, a refused token as a login error
+      final unreachable = FakeNoAuthReqManager()..answers.add(RequestStatus.globalError);
+      final refusing = FakeNoAuthReqManager()..answers.add(RequestStatus.loginError);
+
+      expect(
+        await unreachable.refreshTokens("a refresh token"),
+        isNot(await refusing.refreshTokens("a refresh token")),
+      );
+    });
+
+    test("answers a global error when the client holds a token which isn't a JWT", () async {
       final manager = FakeNoAuthReqManager();
       when(() => manager.client.refreshJwtToken(refreshToken: any(named: "refreshToken")))
           .thenAnswer((_) async {});
       when(manager.client.getJwtToken).thenReturn("not a jwt");
       when(manager.client.getRefreshToken).thenReturn(null);
 
-      expect(await manager.refreshTokens("a refresh token"), isNull);
+      final response = await manager.refreshTokens("a refresh token");
+
+      expect(response.status, RequestStatus.globalError);
+      expect(response.requestResponse, isNull);
     });
   });
 }

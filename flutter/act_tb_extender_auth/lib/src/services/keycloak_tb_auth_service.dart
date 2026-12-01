@@ -9,13 +9,15 @@ import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_oauth2_core/act_oauth2_core.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_tb_extender_client/act_tb_extender_client.dart';
+import 'package:act_thingsboard_client/act_thingsboard_client.dart';
 import 'package:mutex/mutex.dart';
 
 /// Signature of the function which refreshes the ThingsBoard tokens against ThingsBoard itself.
 ///
-/// It receives the raw ThingsBoard refresh token and answers the refreshed [AuthTokens], or null
-/// when ThingsBoard refused that refresh token.
-typedef TbTokenRefresher = Future<AuthTokens?> Function(String tbRefreshToken);
+/// It receives the raw ThingsBoard refresh token and answers the refreshed [AuthTokens] with
+/// [RequestStatus.success], [RequestStatus.loginError] when ThingsBoard refused that refresh
+/// token, or another error when ThingsBoard couldn't be reached.
+typedef TbTokenRefresher = Future<TbRequestResponse<AuthTokens>> Function(String tbRefreshToken);
 
 /// Signature of the function which loads the Keycloak configuration the service reads to decide
 /// whether the plain http fallback of a development stack has to be engaged.
@@ -513,7 +515,8 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
     // 2. The refresh is asked of ThingsBoard itself, with the ThingsBoard refresh token.
     final tbRefreshToken = current?.refreshToken;
     if (tbRefreshToken != null && tbRefreshToken.isValid()) {
-      final refreshed = await _tbTokenRefresher(tbRefreshToken.raw);
+      final response = await _tbTokenRefresher(tbRefreshToken.raw);
+      final refreshed = response.requestResponse;
       if (refreshed?.accessToken?.isValid() ?? false) {
         _tbTokens = refreshed;
         await _storageService?.storeTokens(tokens: refreshed!);
@@ -521,7 +524,16 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
         return refreshed;
       }
 
-      _logsHelper.i("The ThingsBoard refresh failed, falling back to the Keycloak one");
+      if (response.status != RequestStatus.loginError) {
+        // ThingsBoard couldn't be reached, the network is likely down: the session isn't over,
+        // and the next call will try again.
+        // The Keycloak step below still reads a network error as an expired session; it is only
+        // reached once the ThingsBoard refresh token expired or was refused.
+        _logsHelper.w("The ThingsBoard refresh failed (${response.status}), the session is kept");
+        return null;
+      }
+
+      _logsHelper.i("ThingsBoard refused the refresh token, falling back to the Keycloak one");
     }
 
     // 3. The Keycloak token is refreshed, and the broker is called again: it holds no state, so

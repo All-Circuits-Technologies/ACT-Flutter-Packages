@@ -14,6 +14,7 @@ import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_shared_auth_local_storage/act_shared_auth_local_storage.dart';
 import 'package:act_tb_extender_auth/act_tb_extender_auth.dart';
 import 'package:act_test_utility/act_test_utility.dart';
+import 'package:act_thingsboard_client/act_thingsboard_client.dart';
 
 /// Builds a token carrying [payload], the way Keycloak or ThingsBoard would.
 ///
@@ -251,8 +252,12 @@ class FakeBrokerClient extends TbExtenderBrokerClient {
 /// The refresh of the ThingsBoard tokens, which answers what a test hands it and records its
 /// calls.
 class RecordingTbRefresher {
-  /// The tokens the refresh answers, null when ThingsBoard refused the refresh token.
+  /// The tokens the refresh answers; without them, the refresh fails with [failure].
   AuthTokens? result;
+
+  /// Why the refresh fails when it has no [result]: ThingsBoard refused the refresh token, unless
+  /// the test says otherwise.
+  RequestStatus failure = RequestStatus.loginError;
 
   /// The number of refreshes the service asked.
   int callCount = 0;
@@ -261,10 +266,13 @@ class RecordingTbRefresher {
   String? lastRefreshToken;
 
   /// Refresh the ThingsBoard tokens with the given [tbRefreshToken].
-  Future<AuthTokens?> call(String tbRefreshToken) async {
+  Future<TbRequestResponse<AuthTokens>> call(String tbRefreshToken) async {
     callCount++;
     lastRefreshToken = tbRefreshToken;
 
-    return result;
+    return TbRequestResponse(
+      status: (result == null) ? failure : RequestStatus.success,
+      requestResponse: result,
+    );
   }
 }
