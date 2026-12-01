@@ -8,8 +8,10 @@ import 'package:act_consent_manager/act_consent_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_test_utility/act_test_utility.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../fakes/fake_consent.dart';
 
@@ -32,6 +34,30 @@ ConsentOptionsModel<FakeOptions> _options({
 }) => ConsentOptionsModel<FakeOptions>(
   options: {FakeOptions.mandatory: mandatory, FakeOptions.optional: optional},
 );
+
+/// An application which shows [text] in [theme], with no bridge for the widgets built on the
+/// Material of the SDK.
+Widget _application({required Widget text, required ThemeData theme}) => MaterialApp(
+  theme: theme,
+  home: Scaffold(body: Center(child: text)),
+);
+
+/// The color the text of the consent is shown in.
+Color? _shownColor(WidgetTester tester) =>
+    tester.widget<EditableText>(find.byType(EditableText)).style.color;
+
+/// Asks for the selection toolbar of the text of the consent, with the gesture of the platform.
+Future<void> _askForTheToolbar(WidgetTester tester) async {
+  final text = find.byType(EditableText);
+  switch (defaultTargetPlatform) {
+    case TargetPlatform.android || TargetPlatform.fuchsia || TargetPlatform.iOS:
+      await tester.longPress(text);
+    case TargetPlatform.linux || TargetPlatform.macOS || TargetPlatform.windows:
+      await tester.tap(text, buttons: kSecondaryButton);
+  }
+
+  await tester.pumpAndSettle();
+}
 
 void main() {
   late FakeExternalLogger logs;
@@ -62,6 +88,14 @@ void main() {
     addTearDown(service.disposeLifeCycle);
 
     return service;
+  }
+
+  /// The widget of the text of a consent, built from a service which loaded it.
+  Future<Widget> aText() async {
+    final service = aService(userData: _agreed());
+    await service.loadAllConsentInfo();
+
+    return (await service.getConsentTextWidget())!;
   }
 
   group("AbstractConsentService.loadAllConsentInfo", () {
@@ -208,13 +242,12 @@ void main() {
   });
 
   group("AbstractConsentService.getConsentTextWidget", () {
-    test("builds the text of the consent from what the server answered", () async {
-      final service = aService(userData: _agreed());
-      await service.loadAllConsentInfo();
+    testWidgets("builds the text of the consent from what the server answered", (tester) async {
+      final widget = await aText();
 
-      final widget = await service.getConsentTextWidget();
+      await tester.pumpWidget(_application(text: widget, theme: ThemeData.light()));
 
-      expect((widget! as Text).data, "the terms");
+      expect(find.text("the terms"), findsOneWidget);
     });
 
     test("builds the text once and gives the same one back", () async {
@@ -238,6 +271,36 @@ void main() {
 
       expect(await service.getConsentTextWidget(), isNull);
     });
+  });
+
+  group("AbstractConsentService.widgetFromConsentText", () {
+    testWidgets("shows the text in the color of the theme of the application", (tester) async {
+      final theme = ThemeData.dark();
+
+      await tester.pumpWidget(_application(text: await aText(), theme: theme));
+
+      expect(_shownColor(tester), theme.textTheme.bodyMedium!.color);
+    }, variant: TargetPlatformVariant.all());
+
+    testWidgets("follows the theme of the application when it changes", (tester) async {
+      final widget = await aText();
+      final theme = ThemeData.dark();
+      await tester.pumpWidget(_application(text: widget, theme: ThemeData.light()));
+
+      await tester.pumpWidget(_application(text: widget, theme: theme));
+      await tester.pumpAndSettle();
+
+      expect(_shownColor(tester), theme.textTheme.bodyMedium!.color);
+    });
+
+    testWidgets("shows the selection toolbar of the application on the text", (tester) async {
+      await tester.pumpWidget(_application(text: await aText(), theme: ThemeData.dark()));
+
+      await _askForTheToolbar(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AdaptiveTextSelectionToolbar), findsOneWidget);
+    }, variant: TargetPlatformVariant.all());
   });
 
   group("AbstractConsentService.consent", () {
