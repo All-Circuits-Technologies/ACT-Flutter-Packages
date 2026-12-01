@@ -7,7 +7,7 @@ import 'dart:ui';
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_barcode/act_barcode.dart';
 import 'package:act_barcode/src/ui/scanner/barcode_scanner_bloc.dart';
-import 'package:act_barcode/src/ui/scanner/barcode_scanner_event.dart';
+import 'package:act_barcode/src/ui/scanner/barcode_scanner_events.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_permissions_manager/act_permissions_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';

@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:act_barcode/src/ui/scanner/barcode_scanner_event.dart';
+import 'package:act_barcode/src/ui/scanner/barcode_scanner_events.dart';
 import 'package:act_barcode/src/ui/scanner/barcode_scanner_state.dart';
 import 'package:act_flutter_utility/act_flutter_utility.dart';
 import 'package:act_global_manager/act_global_manager.dart';

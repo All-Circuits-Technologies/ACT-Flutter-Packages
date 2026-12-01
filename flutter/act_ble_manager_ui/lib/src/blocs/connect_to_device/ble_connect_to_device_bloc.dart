@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:act_ble_manager/act_ble_manager.dart';
-import 'package:act_ble_manager_ui/src/blocs/connect_to_device/ble_connect_to_device_event.dart';
+import 'package:act_ble_manager_ui/src/blocs/connect_to_device/ble_connect_to_device_events.dart';
 import 'package:act_ble_manager_ui/src/blocs/connect_to_device/ble_connect_to_device_state.dart';
 import 'package:act_ble_manager_ui/src/mixins/mixin_ble_connection_redirect_service.dart';
 import 'package:act_global_manager/act_global_manager.dart';

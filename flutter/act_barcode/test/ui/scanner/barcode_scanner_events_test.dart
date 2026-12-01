@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_barcode/src/ui/scanner/barcode_scanner_event.dart';
+import 'package:act_barcode/src/ui/scanner/barcode_scanner_events.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
