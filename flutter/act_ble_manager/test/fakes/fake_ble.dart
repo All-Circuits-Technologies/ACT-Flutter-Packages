@@ -16,6 +16,7 @@ import 'package:act_platform_manager/act_platform_manager.dart';
 import 'package:act_router_manager/act_router_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler_platform_interface/permission_handler_platform_interface.dart';
 import 'package:reactive_ble_platform_interface/reactive_ble_platform_interface.dart';
@@ -496,6 +497,41 @@ class FakeBlePlatform extends ReactiveBlePlatform {
 
     return platform;
   }
+}
+
+/// The plugin of the Bluetooth when it refuses the first connections it is asked for.
+///
+/// It refuses the first [refusals] connections by raising, which is what the plugin does when it
+/// can't start a connection, then it gives a connection which answers nothing.
+class FakeRefusingBle extends Fake implements FlutterReactiveBle {
+  /// The number of connections the plugin refuses before it gives one which answers nothing.
+  final int refusals;
+
+  /// The number of times a connection was asked for.
+  int connectionRequests;
+
+  /// Class constructor
+  FakeRefusingBle({required this.refusals}) : connectionRequests = 0;
+
+  /// Refuses the connection the first times it is asked for.
+  @override
+  Stream<ConnectionStateUpdate> connectToDevice({
+    required String id,
+    Map<Uuid, List<Uuid>>? servicesWithCharacteristicsToDiscover,
+    Duration? connectionTimeout,
+  }) {
+    connectionRequests++;
+
+    if (connectionRequests <= refusals) {
+      throw StateError("The plugin can't connect to the device");
+    }
+
+    return const Stream<ConnectionStateUpdate>.empty();
+  }
+
+  /// Clears nothing: the device is not connected.
+  @override
+  Future<void> clearGattCache(String deviceId) async {}
 }
 
 /// A device as the Bluetooth of the device answers it once it is scanned.
