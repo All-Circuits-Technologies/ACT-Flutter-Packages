@@ -13,6 +13,7 @@ import 'package:act_internet_connectivity_manager/act_internet_connectivity_mana
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_test_utility/act_test_utility.dart';
+import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 
 /// The asset key of the configuration file the tests serve.
 const configKey = "assets/config/default.yaml";
@@ -171,6 +172,23 @@ class FakeAmplifyManager extends AbsAmplifyManager {
   @override
   Future<AmplifyManagerConfig> getAmplifyConfig() async =>
       throw StateError("The tests reach no server, so Amplify is never configured");
+}
+
+/// The service of Cognito of an application under test, which cannot give the session of the user.
+class FakeCognitoService extends AmplifyCognitoService {
+  /// The number of times the session of the user was asked for.
+  int sessionRequests;
+
+  /// Class constructor
+  FakeCognitoService() : sessionRequests = 0;
+
+  /// Counts the request, then fails, as Amplify does when it can't reach its server.
+  @override
+  Future<CognitoAuthSession> getAwsAuthSession() async {
+    sessionRequests++;
+
+    throw StateError("The tests reach no server, so no session is ever fetched");
+  }
 }
 
 /// The MQTT server of an application under test.
@@ -333,13 +351,16 @@ Future<void> pumpAwsIot() => Future.delayed(Duration.zero);
 /// The configuration of the MQTT server the tests reach.
 ///
 /// The service of Cognito is never reached: signing a URL and asking for a session both only happen
-/// on the way to a real server.
-AwsIotMqttConfigModel aMqttConfig({Duration? signerValidityDuration, int? mqttPort}) =>
-    AwsIotMqttConfigModel.get<FakeAwsIotConfigManager>(
-      cognitoService: AmplifyCognitoService(),
-      signerValidityDuration: signerValidityDuration,
-      mqttPort: mqttPort,
-    )!;
+/// on the way to a real server, except when the test gives the service of Cognito to use.
+AwsIotMqttConfigModel aMqttConfig({
+  AmplifyCognitoService? cognitoService,
+  Duration? signerValidityDuration,
+  int? mqttPort,
+}) => AwsIotMqttConfigModel.get<FakeAwsIotConfigManager>(
+  cognitoService: cognitoService ?? AmplifyCognitoService(),
+  signerValidityDuration: signerValidityDuration,
+  mqttPort: mqttPort,
+)!;
 
 /// The name of the topic [topic] of the shadow [shadow] of the device [thingName].
 String aTopicName(
