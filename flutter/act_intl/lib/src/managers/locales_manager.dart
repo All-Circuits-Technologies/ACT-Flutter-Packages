@@ -12,6 +12,7 @@ import 'package:act_intl/src/observers/locales_observer_widget.dart';
 import 'package:act_intl/src/utilities/locale_utility.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
@@ -139,7 +140,7 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
 
     // The wanted locale is in the supported locale, so we know that it will become current
     // locale and so we set the current locale.
-    _setCurrentLocale(newLocaleInSupported);
+    setCurrentLocale(newLocaleInSupported);
   }
 
   /// Class constructor
@@ -179,7 +180,22 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
 
     // Resolve the authoritative value. Readers that used the currentLocale fallback before this
     // point are notified through the stream, so they can pick up the resolved value.
-    _setCurrentLocale(_resolveCurrentLocale());
+    setCurrentLocale(_resolveCurrentLocale());
+  }
+
+  /// This method is used to set the current locale of the application.
+  /// It will emit an event on the [currentLocaleStream] stream if the locale is different.
+  ///
+  /// It is used internally by the [LocalesObserverWidget] to set the current locale.
+  @internal
+  void setCurrentLocale(Locale locale) {
+    if (locale == _currentLocale) {
+      // Nothing to do
+      return;
+    }
+
+    _currentLocale = locale;
+    _currentLocaleCtrl.add(locale);
   }
 
   /// Resolves the locale to expose before [initAfterView] has resolved [_currentLocale]: the locale
@@ -189,18 +205,6 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
   /// assertion.
   Locale _resolveCurrentLocale() =>
       _wantedLocale ?? LocaleUtility.localeFromString(string: Intl.getCurrentLocale())!;
-
-  /// This method is used to set the current locale of the application.
-  /// It will emit an event on the [currentLocaleStream] stream if the locale is different.
-  void _setCurrentLocale(Locale locale) {
-    if (locale == _currentLocale) {
-      // Nothing to do
-      return;
-    }
-
-    _currentLocale = locale;
-    _currentLocaleCtrl.add(locale);
-  }
 
   /// This method tries to find the given locale in the supported locales.
   ///
@@ -256,13 +260,4 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
     await Future.wait([_currentLocaleCtrl.close(), _wantedLocaleCtrl.close()]);
     return super.disposeLifeCycle();
   }
-}
-
-/// This is a utility class to set the current locale of the application.
-/// It is used internally by the [LocalesObserverWidget] to set the current locale.
-sealed class InternalCurrentLocaleSetter {
-  /// This method is used to set the current locale of the application.
-  /// It is used internally by the [LocalesObserverWidget] to set the current locale.
-  static void setCurrentLocale(Locale locale) =>
-      globalGetIt().get<LocalesManager>()._setCurrentLocale(locale);
 }

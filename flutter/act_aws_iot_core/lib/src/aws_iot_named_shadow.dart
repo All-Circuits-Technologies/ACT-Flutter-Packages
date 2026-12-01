@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_aws_iot_core/src/aws_iot_mqtt_sub_handler.dart';
 import 'package:act_aws_iot_core/src/aws_iot_mqtt_sub_watcher.dart';
 import 'package:act_aws_iot_core/src/models/aws_iot_shadow_state_model.dart';
 import 'package:act_aws_iot_core/src/services/aws_iot_mqtt_service.dart';

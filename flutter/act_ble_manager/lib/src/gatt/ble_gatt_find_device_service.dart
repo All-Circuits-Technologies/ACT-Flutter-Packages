@@ -7,7 +7,7 @@ import 'dart:async';
 
 import 'package:act_ble_manager/src/ble_manager.dart';
 import 'package:act_ble_manager/src/data/constants.dart' as ble_constants;
-import 'package:act_ble_manager/src/gap/ble_gap_service.dart';
+import 'package:act_ble_manager/src/gap/ble_scan_handler.dart';
 import 'package:act_ble_manager/src/models/ble_device.dart';
 import 'package:act_ble_manager/src/models/ble_scanned_device.dart';
 import 'package:act_ble_manager/src/types/ble_scan_update_type.dart';
