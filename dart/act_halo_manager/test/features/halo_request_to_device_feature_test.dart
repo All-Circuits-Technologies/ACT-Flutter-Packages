@@ -31,12 +31,17 @@ void main() {
   ({HaloRequestToDeviceFeature<FakeHwType> feature, FakeRequestToDeviceHardware device}) aFeature({
     List<HaloErrorType> errors = const [HaloErrorType.noError],
     HaloPayloadPacket? result,
+    Exception? firstCallFailure,
     FakeHwType hardwareType = FakeHwType.ble,
     int retryNbBeforeReturningError = HaloManagerConfig.defaultRetryNumber,
     Map<int, Duration> overriddenExecutionTimeout = const {},
     Duration? defaultRequestTimeout,
   }) {
-    final device = FakeRequestToDeviceHardware(errors: errors, result: result);
+    final device = FakeRequestToDeviceHardware(
+      errors: errors,
+      result: result,
+      firstCallFailure: firstCallFailure,
+    );
     final config = HaloManagerConfig<FakeHwType>(
       hardwareLayer: FakeHwTypeHelper.only(type: hardwareType, requestToDevice: device),
       requestIdHelper: FakeRequestIdHelper(
@@ -129,6 +134,24 @@ void main() {
 
       expect(result.status, HaloErrorType.noError);
       expect(device.calls, hasLength(1));
+    });
+
+    test("lets the exception of the device through and goes on answering", () async {
+      final (:feature, :device) = aFeature(
+        result: _aPayload((packet) => packet.addString("20 degrees")),
+        firstCallFailure: Exception("The device crashed"),
+      );
+
+      await expectLater(
+        feature.callFunction(hardwareType: FakeHwType.ble, request: aRequest()),
+        throwsA(isA<Exception>()),
+      );
+      final result = await feature
+          .callFunction(hardwareType: FakeHwType.ble, request: aRequest())
+          .timeout(const Duration(seconds: 1));
+
+      expect(result.status, HaloErrorType.noError);
+      expect(device.calls, hasLength(2));
     });
 
     test("answers an error when the device answers a function with nothing", () async {
