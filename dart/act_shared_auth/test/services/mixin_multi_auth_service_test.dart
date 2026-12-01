@@ -240,6 +240,14 @@ void main() {
       expect(external.calls, isEmpty);
     });
 
+    test("hands the email address of the sign up to the provider", () async {
+      final service = await aService(currentProvider: FakeProviders.native);
+
+      await service.signUp(accountId: "a user", password: "a password", email: "a@host");
+
+      expect(native.lastSignUpEmail, "a@host");
+    });
+
     test("answers an error to every call made before the user chose a provider", () async {
       final service = await aService();
 
