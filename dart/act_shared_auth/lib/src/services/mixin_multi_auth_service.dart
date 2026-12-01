@@ -107,7 +107,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
       return const AuthSignUpResult(status: AuthSignUpStatus.genericError);
     }
 
-    return provider.signUp(accountId: accountId, password: password);
+    return provider.signUp(accountId: accountId, password: password, email: email);
   }
 
   /// {@macro act_shared_auth.MixinAuthService.confirmSignUp}
