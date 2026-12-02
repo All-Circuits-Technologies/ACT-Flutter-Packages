@@ -24,17 +24,20 @@ void main() {
     globalManager.managers.registerSingleton<FakeAppConfig>(FakeAppConfig(env: env));
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: EnvBanner.displayAppBarBanner<FakeAppConfig>(child: const Text("the page")),
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: EnvBanner<FakeAppConfig>(child: Text("the page")),
       ),
     );
 
-    final banners = tester.widgetList<Banner>(find.byType(EnvBanner));
+    final banners = tester.widgetList<Banner>(
+      find.descendant(of: find.byType(EnvBanner<FakeAppConfig>), matching: find.byType(Banner)),
+    );
 
     return banners.isEmpty ? null : banners.single;
   }
 
-  group("EnvBanner.displayAppBarBanner", () {
+  group("EnvBanner", () {
     testWidgets("shows the page it was given", (tester) async {
       await aPage(tester, Environment.development);
 

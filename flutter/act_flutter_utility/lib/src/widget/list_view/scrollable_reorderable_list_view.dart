@@ -18,15 +18,6 @@ import 'package:material_ui/material_ui.dart';
 /// The scrolling code is copied from
 /// https://geekyants.com/blog/creating-nested-reorderable-lists-with-custom-scrolling-in-flutter
 class ScrollableReorderableListView extends StatelessWidget {
-  /// This is the step to automatically scroll with
-  static const _scrollStep = 10.0;
-
-  /// This is the threshold to detect the need of scrolling
-  static const _scrollThreshold = 100.0;
-
-  /// This is the duration to wait between each automatic scroll
-  static const _scrollDuration = Duration(milliseconds: 20);
-
   /// This is the parent scroll controller
   ///
   /// If [scrollable] is equal to false and if you want to scroll the page when dragging elements,
@@ -73,16 +64,64 @@ class ScrollableReorderableListView extends StatelessWidget {
   /// Build the reorderable list view, which moves the scroll of the parent while an item is dragged
   /// when the list is not scrollable itself.
   @override
-  Widget build(BuildContext context) => _wrapListener(
-    context: context,
-    child: ReorderableListView(
+  Widget build(BuildContext context) {
+    final listView = ReorderableListView(
       shrinkWrap: !scrollable,
       physics: scrollable ? null : const ClampingScrollPhysics(),
       onReorderItem: onReorderItem,
       buildDefaultDragHandles: buildDefaultDragHandles,
       children: children,
-    ),
-  );
+    );
+
+    if (scrollable || parentScrollController == null) {
+      return listView;
+    }
+
+    return _ParentAutoScrollListener(
+      parentScrollController: parentScrollController!,
+      child: listView,
+    );
+  }
+}
+
+/// Add a listener to the [child], in order to move the scroll of the parent with the user dragging.
+class _ParentAutoScrollListener extends StatelessWidget {
+  /// This is the step to automatically scroll with
+  static const _scrollStep = 10.0;
+
+  /// This is the threshold to detect the need of scrolling
+  static const _scrollThreshold = 100.0;
+
+  /// This is the duration to wait between each automatic scroll
+  static const _scrollDuration = Duration(milliseconds: 20);
+
+  /// This is the scroll controller of the parent to scroll
+  final ScrollController parentScrollController;
+
+  /// The widget the user drags the elements in
+  final Widget child;
+
+  /// Class constructor
+  const _ParentAutoScrollListener({required this.parentScrollController, required this.child});
+
+  /// Build the listener of the user dragging, which scrolls the parent when the user drags near
+  /// the edges of the screen.
+  @override
+  Widget build(BuildContext context) {
+    Timer? timer;
+    return Listener(
+      onPointerMove: (event) {
+        timer = _startAutoScroll(context, parentScrollController, timer, event.position.dy);
+      },
+      onPointerUp: (event) {
+        timer = _stopScrolling(timer);
+      },
+      onPointerCancel: (event) {
+        timer = _stopScrolling(timer);
+      },
+      child: child,
+    );
+  }
 
   /// Start the auto scroll process
   Timer? _startAutoScroll(
@@ -125,31 +164,5 @@ class ScrollableReorderableListView extends StatelessWidget {
   Timer? _stopScrolling(Timer? timer) {
     timer?.cancel();
     return null;
-  }
-
-  /// If the element isn't scrollable by itself, the method adds a listener to the child, in order
-  /// to move the scroll with the user dragging.
-  Widget _wrapListener({required BuildContext context, required Widget child}) {
-    if (scrollable) {
-      return child;
-    }
-
-    if (parentScrollController == null) {
-      return child;
-    }
-
-    Timer? timer;
-    return Listener(
-      onPointerMove: (event) {
-        timer = _startAutoScroll(context, parentScrollController!, timer, event.position.dy);
-      },
-      onPointerUp: (event) {
-        timer = _stopScrolling(timer);
-      },
-      onPointerCancel: (event) {
-        timer = _stopScrolling(timer);
-      },
-      child: child,
-    );
   }
 }

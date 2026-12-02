@@ -37,10 +37,23 @@ ConsentOptionsModel<FakeOptions> _options({
 
 /// An application which shows [text] in [theme], with no bridge for the widgets built on the
 /// Material of the SDK.
-Widget _application({required Widget text, required ThemeData theme}) => MaterialApp(
-  theme: theme,
-  home: Scaffold(body: Center(child: text)),
-);
+class _Application extends StatelessWidget {
+  /// The text of the consent the application shows.
+  final Widget text;
+
+  /// The theme of the application.
+  final ThemeData theme;
+
+  /// Class constructor
+  const _Application({required this.text, required this.theme});
+
+  /// Build the application which shows the [text] in the [theme].
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    theme: theme,
+    home: Scaffold(body: Center(child: text)),
+  );
+}
 
 /// The color the text of the consent is shown in.
 Color? _shownColor(WidgetTester tester) =>
@@ -332,7 +345,7 @@ void main() {
     testWidgets("builds the text of the consent from what the server answered", (tester) async {
       final widget = await aText();
 
-      await tester.pumpWidget(_application(text: widget, theme: ThemeData.light()));
+      await tester.pumpWidget(_Application(text: widget, theme: ThemeData.light()));
 
       expect(find.text("the terms"), findsOneWidget);
     });
@@ -364,7 +377,7 @@ void main() {
     testWidgets("shows the text in the color of the theme of the application", (tester) async {
       final theme = ThemeData.dark();
 
-      await tester.pumpWidget(_application(text: await aText(), theme: theme));
+      await tester.pumpWidget(_Application(text: await aText(), theme: theme));
 
       expect(_shownColor(tester), theme.textTheme.bodyMedium!.color);
     }, variant: TargetPlatformVariant.all());
@@ -372,16 +385,16 @@ void main() {
     testWidgets("follows the theme of the application when it changes", (tester) async {
       final widget = await aText();
       final theme = ThemeData.dark();
-      await tester.pumpWidget(_application(text: widget, theme: ThemeData.light()));
+      await tester.pumpWidget(_Application(text: widget, theme: ThemeData.light()));
 
-      await tester.pumpWidget(_application(text: widget, theme: theme));
+      await tester.pumpWidget(_Application(text: widget, theme: theme));
       await tester.pumpAndSettle();
 
       expect(_shownColor(tester), theme.textTheme.bodyMedium!.color);
     });
 
     testWidgets("shows the selection toolbar of the application on the text", (tester) async {
-      await tester.pumpWidget(_application(text: await aText(), theme: ThemeData.dark()));
+      await tester.pumpWidget(_Application(text: await aText(), theme: ThemeData.dark()));
 
       await _askForTheToolbar(tester);
 
