@@ -74,6 +74,19 @@ void main() {
     test("adds the source to a log which carried none", () {
       expect(aLog().copyWith(sourceInfo: "server").sourceInfo, "server");
     });
+
+    test("keeps the source when a null one is given without forcing it", () {
+      final log = aLog(sourceInfo: "server");
+      String? noSource() => null;
+
+      expect(log.copyWith(sourceInfo: noSource()).sourceInfo, "server");
+    });
+
+    test("removes the source when a null one is forced", () {
+      final log = aLog(sourceInfo: "server");
+
+      expect(log.copyWith(forceSourceInfoValue: true).sourceInfo, isNull);
+    });
   });
 
   group("HttpLog", () {

@@ -55,7 +55,6 @@ class TbTelemetriesUiState extends BlocStateForMixin<TbTelemetriesUiState>
     TbTelemetriesUiError? genericError,
     Map<String, TbTsValue>? tsValues,
     Map<String, TbExtAttributeData>? attributesValues,
-    DateTime? dateTime,
   }) => TbTelemetriesUiState(
     device: device ?? (forceDeviceValue ? null : this.device),
     telemetryLoading: telemetryLoading ?? this.telemetryLoading,
@@ -73,7 +72,6 @@ class TbTelemetriesUiState extends BlocStateForMixin<TbTelemetriesUiState>
     TbTelemetriesUiError? genericError,
     Map<String, TbTsValue>? tsValues,
     Map<String, TbExtAttributeData>? attributesValues,
-    DateTime? dateTime,
   }) => copyWith(
     device: device,
     forceDeviceValue: forceDeviceValue,
@@ -81,6 +79,5 @@ class TbTelemetriesUiState extends BlocStateForMixin<TbTelemetriesUiState>
     genericError: genericError,
     tsValues: tsValues,
     attributesValues: attributesValues,
-    dateTime: dateTime,
   );
 }
