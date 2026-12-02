@@ -82,11 +82,21 @@ class FakeThemesState extends BlocStateForMixin<FakeThemesState>
   final Brightness? brightness;
 
   /// Class constructor
-  const FakeThemesState({required this.currentTheme, this.brightness});
+  const FakeThemesState({required this.currentTheme, required this.brightness});
+
+  /// Init class constructor
+  const FakeThemesState.init({required this.currentTheme}) : brightness = null;
 
   /// {@macro act_flutter_utility.BlocStateForMixin.copyWith}
   @override
-  FakeThemesState copyWith() => this;
+  FakeThemesState copyWith({
+    MixinActThemes? currentTheme,
+    Brightness? brightness,
+    bool forceBrightnessValue = false,
+  }) => FakeThemesState(
+    currentTheme: currentTheme ?? this.currentTheme,
+    brightness: brightness ?? (forceBrightnessValue ? null : this.brightness),
+  );
 
   /// {@macro act_themes_manager.MixinActThemesState.copyActThemesState}
   @override
@@ -94,9 +104,10 @@ class FakeThemesState extends BlocStateForMixin<FakeThemesState>
     MixinActThemes? currentTheme,
     Brightness? brightness,
     bool forceBrightnessValue = false,
-  }) => FakeThemesState(
-    currentTheme: currentTheme ?? this.currentTheme,
-    brightness: brightness ?? (forceBrightnessValue ? null : this.brightness),
+  }) => copyWith(
+    currentTheme: currentTheme,
+    brightness: brightness,
+    forceBrightnessValue: forceBrightnessValue,
   );
 }
 

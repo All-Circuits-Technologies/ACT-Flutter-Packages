@@ -87,28 +87,14 @@ class FakeLocaleState extends BlocStateForMixin<FakeLocaleState>
   final Locale? wantedLocale;
 
   /// Class constructor
-  const FakeLocaleState({this.currentLocale = const Locale("en", "GB"), this.wantedLocale});
+  const FakeLocaleState({required this.currentLocale, required this.wantedLocale});
+
+  /// Init class constructor
+  const FakeLocaleState.init() : currentLocale = const Locale("en", "GB"), wantedLocale = null;
 
   /// {@macro act_flutter_utility.BlocStateForMixin.copyWith}
   @override
-  FakeLocaleState copyWith({Locale? currentLocale, Locale? wantedLocale}) => FakeLocaleState(
-    currentLocale: currentLocale ?? this.currentLocale,
-    wantedLocale: wantedLocale ?? this.wantedLocale,
-  );
-
-  /// {@macro act_intl_ui.MixinGetWantedLocaleState.copyGetWantedLocaleState}
-  @override
-  FakeLocaleState copyGetWantedLocaleState({
-    Locale? wantedLocale,
-    bool forceWantedLocaleValue = false,
-  }) => FakeLocaleState(
-    currentLocale: currentLocale,
-    wantedLocale: wantedLocale ?? (forceWantedLocaleValue ? null : this.wantedLocale),
-  );
-
-  /// {@macro act_intl_ui.MixinGetWantedLocaleState.copyGetWantedLocaleState}
-  @override
-  FakeLocaleState copySetWantedLocaleState({
+  FakeLocaleState copyWith({
     Locale? currentLocale,
     Locale? wantedLocale,
     bool forceWantedLocaleValue = false,
@@ -116,18 +102,37 @@ class FakeLocaleState extends BlocStateForMixin<FakeLocaleState>
     currentLocale: currentLocale ?? this.currentLocale,
     wantedLocale: wantedLocale ?? (forceWantedLocaleValue ? null : this.wantedLocale),
   );
+
+  /// {@macro act_intl_ui.MixinGetWantedLocaleState.copyGetWantedLocaleState}
+  @override
+  FakeLocaleState copyGetWantedLocaleState({
+    Locale? wantedLocale,
+    bool forceWantedLocaleValue = false,
+  }) => copyWith(wantedLocale: wantedLocale, forceWantedLocaleValue: forceWantedLocaleValue);
+
+  /// {@macro act_intl_ui.MixinGetWantedLocaleState.copyGetWantedLocaleState}
+  @override
+  FakeLocaleState copySetWantedLocaleState({
+    Locale? currentLocale,
+    Locale? wantedLocale,
+    bool forceWantedLocaleValue = false,
+  }) => copyWith(
+    currentLocale: currentLocale,
+    wantedLocale: wantedLocale,
+    forceWantedLocaleValue: forceWantedLocaleValue,
+  );
 }
 
 /// The bloc of a page which follows the locale the user chose.
 class FakeGetLocaleBloc extends BlocForMixin<FakeLocaleState>
     with MixinGetWantedLocaleBloc<FakeLocaleState> {
   /// Class constructor
-  FakeGetLocaleBloc() : super(const FakeLocaleState());
+  FakeGetLocaleBloc() : super(const FakeLocaleState.init());
 }
 
 /// The bloc of a page which lets the user choose the locale.
 class FakeSetLocaleBloc extends BlocForMixin<FakeLocaleState>
     with MixinSetWantedLocaleBloc<FakeLocaleState> {
   /// Class constructor
-  FakeSetLocaleBloc() : super(const FakeLocaleState());
+  FakeSetLocaleBloc() : super(const FakeLocaleState.init());
 }
