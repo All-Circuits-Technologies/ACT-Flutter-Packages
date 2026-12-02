@@ -3,53 +3,49 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_ble_manager/act_ble_manager.dart';
-import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
-
-/// This the abstract class of all the `BleConnectToDeviceBloc` events
-abstract class BleConnectToDeviceEvent extends Equatable {
-  /// Class constructor
-  const BleConnectToDeviceEvent();
-
-  /// Properties list of the event
-  @mustCallSuper
-  @override
-  List<Object?> get props => [];
-}
+import 'package:act_flutter_utility/act_flutter_utility.dart';
 
 /// Emitted when the user wants to connect to a scanned device
-class ChooseDeviceToConnectToEvent extends BleConnectToDeviceEvent {
+class ChooseDeviceToConnectToEvent extends BlocEventForMixin {
   /// The scanned device to connect to
   final BleScannedDevice deviceToConnectTo;
 
   /// Class constructor
   const ChooseDeviceToConnectToEvent({required this.deviceToConnectTo});
 
-  /// Properties list of the event
+  /// {@macro act_flutter_utility.BlocEventForMixin.props}
   @override
   List<Object?> get props => [...super.props, deviceToConnectTo];
 }
 
-/// Emitted when the bond state and/or the connection state have been updated
-class NewDeviceStateEvent extends BleConnectToDeviceEvent {
-  /// This is the new [BondState] of the device
-  /// If null, nothing has changed
-  final BondState? bondState;
-
+/// Emitted when the connection state of the device has been updated
+class DeviceConnectionStateUpdatedEvent extends BlocEventForMixin {
   /// This is the new [DeviceConnectionState] of the device
-  /// If null, nothing has changed
-  final DeviceConnectionState? connectionState;
+  final DeviceConnectionState connectionState;
 
   /// Class constructor
-  const NewDeviceStateEvent({this.bondState, this.connectionState});
+  const DeviceConnectionStateUpdatedEvent({required this.connectionState});
 
-  /// Properties list of the event
+  /// {@macro act_flutter_utility.BlocEventForMixin.props}
   @override
-  List<Object?> get props => [...super.props, bondState, connectionState];
+  List<Object?> get props => [...super.props, connectionState];
+}
+
+/// Emitted when the bond state of the device has been updated
+class DeviceBondStateUpdatedEvent extends BlocEventForMixin {
+  /// This is the new [BondState] of the device
+  final BondState bondState;
+
+  /// Class constructor
+  const DeviceBondStateUpdatedEvent({required this.bondState});
+
+  /// {@macro act_flutter_utility.BlocEventForMixin.props}
+  @override
+  List<Object?> get props => [...super.props, bondState];
 }
 
 /// Emitted when the user wants to disconnect from the currently connected BleDevice
-class DisconnectDeviceEvent extends BleConnectToDeviceEvent {
+class DisconnectDeviceEvent extends BlocEventForMixin {
   /// Class constructor
   const DisconnectDeviceEvent();
 }
