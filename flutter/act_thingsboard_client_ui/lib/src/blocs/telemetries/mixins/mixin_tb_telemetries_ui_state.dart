@@ -48,10 +48,12 @@ mixin MixinTbTelemetriesUiState<S extends BlocStateForMixin<S>> on BlocStateForM
   /// Represents the loading state of the device telemetries page
   ///
   /// and get timeseries and attribute values
+  ///
+  /// If [device] is null, the device of the state is unchanged.
   S copyWithTelemetryInit({
-    DeviceInfo? device,
-    Map<String, TbTsValue>? tsValues,
-    Map<String, TbExtAttributeData>? attributesValues,
+    required DeviceInfo? device,
+    required Map<String, TbTsValue> tsValues,
+    required Map<String, TbExtAttributeData> attributesValues,
   }) => copyWithTbTelemetriesState(
     genericError: TbTelemetriesUiError.noError,
     attributesValues: attributesValues,
@@ -59,24 +61,24 @@ mixin MixinTbTelemetriesUiState<S extends BlocStateForMixin<S>> on BlocStateForM
     device: device,
   );
 
-  /// Represents a state for managing the telemetries reception
-  S copyWithNewValuesUiState({
-    Map<String, TbTsValue>? tsValues,
-    Map<String, TbExtAttributeData>? attributesValues,
-  }) {
-    bool? loading;
-    if (telemetryLoading &&
-        ((tsValues != null && tsValues.isNotEmpty) ||
-            (attributesValues != null && attributesValues.isNotEmpty))) {
-      loading = false;
-    }
+  /// Represents a state for managing the time series values reception
+  ///
+  /// The [tsValues] are merged with the values the state already holds. The page stops loading
+  /// once it has received values.
+  S copyWithNewTsValues({required Map<String, TbTsValue> tsValues}) => copyWithTbTelemetriesState(
+    telemetryLoading: _getLoadingAfterNewValues(hasNewValues: tsValues.isNotEmpty),
+    tsValues: MapUtility.copyAndMergeOrNull(this.tsValues, tsValues),
+  );
 
-    return copyWithTbTelemetriesState(
-      telemetryLoading: loading,
-      tsValues: MapUtility.copyAndMergeOrNull(this.tsValues, tsValues),
-      attributesValues: MapUtility.copyAndMergeOrNull(this.attributesValues, attributesValues),
-    );
-  }
+  /// Represents a state for managing the attributes values reception
+  ///
+  /// The [attributesValues] are merged with the values the state already holds. The page stops
+  /// loading once it has received values.
+  S copyWithNewAttributesValues({required Map<String, TbExtAttributeData> attributesValues}) =>
+      copyWithTbTelemetriesState(
+        telemetryLoading: _getLoadingAfterNewValues(hasNewValues: attributesValues.isNotEmpty),
+        attributesValues: MapUtility.copyAndMergeOrNull(this.attributesValues, attributesValues),
+      );
 
   /// Helpful method to get the a time series value thanks to its [key].
   ///
@@ -118,6 +120,13 @@ mixin MixinTbTelemetriesUiState<S extends BlocStateForMixin<S>> on BlocStateForM
     Map<String, TbTsValue>? tsValues,
     Map<String, TbExtAttributeData>? attributesValues,
   });
+
+  /// Get the new value of [telemetryLoading] once new values are received, or null if it doesn't
+  /// change.
+  ///
+  /// [hasNewValues] is true if the received values contain at least one element.
+  bool? _getLoadingAfterNewValues({required bool hasNewValues}) =>
+      (telemetryLoading && hasNewValues) ? false : null;
 
   /// State properties
   @override
