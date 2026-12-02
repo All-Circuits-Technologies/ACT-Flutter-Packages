@@ -67,6 +67,7 @@ void main() {
 
       expect(ended, [ViewDisplayStatus.ok]);
       expect(bloc.state.isOk, isTrue);
+      expect(bloc.state.isEnded, isTrue);
     });
 
     test("ends the view when what is asked of the user is answered elsewhere", () async {
@@ -107,6 +108,7 @@ void main() {
 
       expect(bloc.state.isOk, isFalse);
       expect(bloc.state.loading, isFalse);
+      expect(bloc.state.isEnded, isFalse);
       expect(ended, isEmpty);
     });
 

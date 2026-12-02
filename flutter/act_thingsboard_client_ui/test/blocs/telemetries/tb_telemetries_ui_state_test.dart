@@ -72,15 +72,19 @@ void main() {
     });
 
     test("leaves the page loading while nothing was received", () {
-      final state = TbTelemetriesUiState.init().copyWithTelemetryInit(device: aDeviceInfo());
+      final state = TbTelemetriesUiState.init().copyWithTelemetryInit(
+        device: aDeviceInfo(),
+        tsValues: const {},
+        attributesValues: const {},
+      );
 
       expect(state.telemetryLoading, isTrue);
     });
   });
 
-  group("MixinTbTelemetriesUiState.copyWithNewValuesUiState", () {
+  group("MixinTbTelemetriesUiState.copyWithNewTsValues", () {
     test("stops the loading once a value is received", () {
-      final state = TbTelemetriesUiState.init().copyWithNewValuesUiState(
+      final state = TbTelemetriesUiState.init().copyWithNewTsValues(
         tsValues: const {"temp": TbTsValue(ts: 42, value: "20.5")},
       );
 
@@ -88,39 +92,73 @@ void main() {
     });
 
     test("leaves the page loading when nothing was received", () {
-      final state = TbTelemetriesUiState.init().copyWithNewValuesUiState(tsValues: const {});
+      final state = TbTelemetriesUiState.init().copyWithNewTsValues(tsValues: const {});
 
       expect(state.telemetryLoading, isTrue);
     });
 
     test("keeps the values it already holds", () {
       final state = TbTelemetriesUiState.init()
-          .copyWithNewValuesUiState(tsValues: const {"temp": TbTsValue(ts: 42, value: "20.5")})
-          .copyWithNewValuesUiState(tsValues: const {"hum": TbTsValue(ts: 43, value: "60")});
+          .copyWithNewTsValues(tsValues: const {"temp": TbTsValue(ts: 42, value: "20.5")})
+          .copyWithNewTsValues(tsValues: const {"hum": TbTsValue(ts: 43, value: "60")});
 
       expect(state.tsValues.keys, ["temp", "hum"]);
     });
 
     test("takes the new value of a key it already holds", () {
       final state = TbTelemetriesUiState.init()
-          .copyWithNewValuesUiState(tsValues: const {"temp": TbTsValue(ts: 42, value: "20.5")})
-          .copyWithNewValuesUiState(tsValues: const {"temp": TbTsValue(ts: 43, value: "21.0")});
+          .copyWithNewTsValues(tsValues: const {"temp": TbTsValue(ts: 42, value: "20.5")})
+          .copyWithNewTsValues(tsValues: const {"temp": TbTsValue(ts: 43, value: "21.0")});
 
       expect(state.tsValues["temp"], const TbTsValue(ts: 43, value: "21.0"));
     });
 
     test("keeps the attributes it already holds", () {
       final state = TbTelemetriesUiState.init()
-          .copyWithNewValuesUiState(attributesValues: {"temp": _anAttribute()})
-          .copyWithNewValuesUiState(tsValues: const {"hum": TbTsValue(ts: 43, value: "60")});
+          .copyWithNewAttributesValues(attributesValues: {"temp": _anAttribute()})
+          .copyWithNewTsValues(tsValues: const {"hum": TbTsValue(ts: 43, value: "60")});
 
       expect(state.attributesValues.keys, ["temp"]);
     });
   });
 
+  group("MixinTbTelemetriesUiState.copyWithNewAttributesValues", () {
+    test("stops the loading once an attribute is received", () {
+      final state = TbTelemetriesUiState.init().copyWithNewAttributesValues(
+        attributesValues: {"temp": _anAttribute()},
+      );
+
+      expect(state.telemetryLoading, isFalse);
+    });
+
+    test("leaves the page loading when no attribute was received", () {
+      final state = TbTelemetriesUiState.init().copyWithNewAttributesValues(
+        attributesValues: const {},
+      );
+
+      expect(state.telemetryLoading, isTrue);
+    });
+
+    test("keeps the attributes it already holds", () {
+      final state = TbTelemetriesUiState.init()
+          .copyWithNewAttributesValues(attributesValues: {"temp": _anAttribute()})
+          .copyWithNewAttributesValues(attributesValues: {"hum": _anAttribute(value: "60")});
+
+      expect(state.attributesValues.keys, ["temp", "hum"]);
+    });
+
+    test("keeps the time series it already holds", () {
+      final state = TbTelemetriesUiState.init()
+          .copyWithNewTsValues(tsValues: const {"temp": TbTsValue(ts: 42, value: "20.5")})
+          .copyWithNewAttributesValues(attributesValues: {"hum": _anAttribute()});
+
+      expect(state.tsValues.keys, ["temp"]);
+    });
+  });
+
   group("MixinTbTelemetriesUiState.getTsValue", () {
     test("reads the value of a time series as the type which is asked for", () {
-      final state = TbTelemetriesUiState.init().copyWithNewValuesUiState(
+      final state = TbTelemetriesUiState.init().copyWithNewTsValues(
         tsValues: const {"temp": TbTsValue(ts: 42, value: "20.5")},
       );
 
@@ -134,7 +172,7 @@ void main() {
     });
 
     test("answers the moment the value was received", () {
-      final state = TbTelemetriesUiState.init().copyWithNewValuesUiState(
+      final state = TbTelemetriesUiState.init().copyWithNewTsValues(
         tsValues: const {"temp": TbTsValue(ts: 1700000000000, value: "20.5")},
       );
 
@@ -147,7 +185,7 @@ void main() {
 
   group("MixinTbTelemetriesUiState.getAttributeValue", () {
     test("reads the value of an attribute as the type which is asked for", () {
-      final state = TbTelemetriesUiState.init().copyWithNewValuesUiState(
+      final state = TbTelemetriesUiState.init().copyWithNewAttributesValues(
         attributesValues: {"temp": _anAttribute()},
       );
 
@@ -155,7 +193,7 @@ void main() {
     });
 
     test("answers nothing of an attribute which holds no value", () {
-      final state = TbTelemetriesUiState.init().copyWithNewValuesUiState(
+      final state = TbTelemetriesUiState.init().copyWithNewAttributesValues(
         attributesValues: {"temp": _anAttribute(value: null)},
       );
 
@@ -163,7 +201,7 @@ void main() {
     });
 
     test("answers the moment the attribute was updated", () {
-      final state = TbTelemetriesUiState.init().copyWithNewValuesUiState(
+      final state = TbTelemetriesUiState.init().copyWithNewAttributesValues(
         attributesValues: {"temp": _anAttribute(ts: 1700000000000)},
       );
 
