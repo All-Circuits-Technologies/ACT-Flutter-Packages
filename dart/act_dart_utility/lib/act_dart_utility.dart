@@ -56,5 +56,6 @@ export 'src/utilities/uri_utility.dart';
 export 'src/utilities/wait_utility.dart';
 export 'src/watchers/on_release_handler.dart';
 export 'src/watchers/on_release_watcher.dart';
+export 'src/watchers/shared_handler.dart';
 export 'src/watchers/shared_watcher.dart';
 export 'src/watchers/watcher_state.dart';

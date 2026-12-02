@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:act_dart_utility/src/watchers/on_release_handler.dart';
+import 'package:act_dart_utility/src/watchers/shared_handler.dart';
 import 'package:act_dart_utility/src/watchers/shared_watcher.dart';
 
 /// A watcher which trigger a callback when all its handlers are released (i.e. closed)
