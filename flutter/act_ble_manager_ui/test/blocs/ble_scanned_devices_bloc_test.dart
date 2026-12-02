@@ -218,6 +218,80 @@ void main() {
 
       expect(bloc.state.isBluetoothActive, isFalse);
       expect(bloc.state.isScanActive, isFalse);
+
+      // The request to enable the Bluetooth waits for the user: it ends before the managers close
+      await ble.tellStatus(BleStatus.ready);
+      await pumpEventQueue();
+    });
+  });
+
+  group("BleScannedDevicesState", () {
+    test("starts with no scan, no device and the given Bluetooth activity", () {
+      const state = BleScannedDevicesState.init(isBluetoothActive: true);
+
+      expect(state.isScanActive, isFalse);
+      expect(state.isBluetoothActive, isTrue);
+      expect(state.devices, isEmpty);
+    });
+
+    test("copies the value it is given and keeps the others", () {
+      final device = aScannedDevice();
+      final state = const BleScannedDevicesState.init(isBluetoothActive: true)
+          .copyWith(isScanActive: true, devices: [device]);
+
+      expect(state.isScanActive, isTrue);
+      expect(state.isBluetoothActive, isTrue);
+      expect(state.devices, [device]);
+    });
+
+    test("copies the scan activity only", () {
+      final device = aScannedDevice();
+      final state = BleScannedDevicesState(
+        isScanActive: false,
+        isBluetoothActive: true,
+        devices: [device],
+      ).copyWithScanActive(isScanActive: true);
+
+      expect(state.isScanActive, isTrue);
+      expect(state.isBluetoothActive, isTrue);
+      expect(state.devices, [device]);
+    });
+
+    test("copies the Bluetooth activity only", () {
+      final state = const BleScannedDevicesState(
+        isScanActive: true,
+        isBluetoothActive: true,
+        devices: [],
+      ).copyWithBluetoothActive(isBluetoothActive: false);
+
+      expect(state.isScanActive, isTrue);
+      expect(state.isBluetoothActive, isFalse);
+    });
+
+    test("copies the devices list only", () {
+      final device = aScannedDevice();
+      final state = const BleScannedDevicesState(
+        isScanActive: true,
+        isBluetoothActive: true,
+        devices: [],
+      ).copyWithDevices(devices: [device]);
+
+      expect(state.devices, [device]);
+      expect(state.isScanActive, isTrue);
+    });
+
+    test("gives a new list when the devices list is the one it already holds", () {
+      final devices = [aScannedDevice()];
+      final state = BleScannedDevicesState(
+        isScanActive: true,
+        isBluetoothActive: true,
+        devices: devices,
+      );
+
+      final copy = state.copyWithDevices(devices: devices);
+
+      expect(copy.devices, devices);
+      expect(identical(copy.devices, devices), isFalse);
     });
   });
 }

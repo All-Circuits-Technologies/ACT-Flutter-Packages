@@ -34,6 +34,12 @@ dependencies:
   act_ble_manager:
     path: ../act_ble_manager
 
+  act_dart_result:
+    path: ../../dart/act_dart_result
+
+  act_flutter_utility:
+    path: ../act_flutter_utility
+
   act_global_manager:
     path: ../act_global_manager
 

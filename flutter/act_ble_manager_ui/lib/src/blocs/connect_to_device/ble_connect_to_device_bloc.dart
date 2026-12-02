@@ -9,6 +9,8 @@ import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_ble_manager_ui/src/blocs/connect_to_device/ble_connect_to_device_events.dart';
 import 'package:act_ble_manager_ui/src/blocs/connect_to_device/ble_connect_to_device_state.dart';
 import 'package:act_ble_manager_ui/src/mixins/mixin_ble_connection_redirect_service.dart';
+import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_flutter_utility/act_flutter_utility.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mutex/mutex.dart';
@@ -21,7 +23,7 @@ import 'package:mutex/mutex.dart';
 ///
 /// This bloc doesn't manage the redirection to a page in case of a device disconnection, if you
 /// want to do that, see the mixin: [MixinBleConnectionRedirectService]
-class BleConnectToDeviceBloc extends Bloc<BleConnectToDeviceEvent, BleConnectToDeviceState> {
+class BleConnectToDeviceBloc extends BlocForMixin<BleConnectToDeviceState> {
   /// If not null, this callback is called in the Ble manager connection process. It's called just
   /// after the connection and before the service discovery
   final VoidCallback? onLowLevelConnectionCallback;
@@ -30,17 +32,24 @@ class BleConnectToDeviceBloc extends Bloc<BleConnectToDeviceEvent, BleConnectToD
   final Mutex _connectionMutex;
 
   /// This is the stream subscription linked to the device connection state
-  StreamSubscription? _connectionSub;
+  StreamSubscription<DeviceConnectionState>? _connectionSub;
 
   /// This is the stream subscription linked to the device bond state
-  StreamSubscription? _bondStateSub;
+  StreamSubscription<BondState>? _bondStateSub;
 
   /// Class constructor
   BleConnectToDeviceBloc({this.onLowLevelConnectionCallback})
     : _connectionMutex = Mutex(),
-      super(const InitBleConnectToDeviceState()) {
+      super(const BleConnectToDeviceState.init());
+
+  /// {@macro act_flutter_utility.BlocForMixin.registerMixinEvents}
+  @override
+  void registerMixinEvents() {
+    super.registerMixinEvents();
+
     on<ChooseDeviceToConnectToEvent>(_onChooseDeviceToConnectToEvent);
-    on<NewDeviceStateEvent>(_onNewDeviceStateEvent);
+    on<DeviceConnectionStateUpdatedEvent>(_onDeviceConnectionStateUpdatedEvent);
+    on<DeviceBondStateUpdatedEvent>(_onDeviceBondStateUpdatedEvent);
     on<DisconnectDeviceEvent>(_onDisconnectDeviceEvent);
   }
 
@@ -62,27 +71,25 @@ class BleConnectToDeviceBloc extends Bloc<BleConnectToDeviceEvent, BleConnectToD
 
     await _focusOnNewDevice(deviceToConnectTo);
 
-    emitter(BleNewDeviceState(previousState: state, device: deviceToConnectTo));
+    emitter(state.copyWithNewDevice(device: deviceToConnectTo));
 
     if (sameDevice) {
       // Nothing more to do
       return;
     }
 
-    emitter(LoadingConnectState(previousState: state, loading: true));
+    emitter(state.copyWithConnectionLoading());
 
-    if (!(await bleManager.bleGattService.connect(
+    final isConnected = await bleManager.bleGattService.connect(
       deviceToConnectTo,
       onLowLevelConnect: onLowLevelConnectionCallback,
-    ))) {
-      emitter.call(BleConnectionFailedState(previousState: state));
-      return;
-    }
+    );
 
     // If the connection succeeds, there is nothing more to do: the connected state will be
     // retrieved by the device connection state listening
-    // We at least set loading to false
-    emitter(LoadingConnectState(previousState: state, loading: false));
+    emitter(
+      state.copyWithConnectionResult(result: BoolResultStatus.convertBoolReturn(isConnected)),
+    );
   });
 
   /// This method update the device states subscriptions with he new device
@@ -114,7 +121,7 @@ class BleConnectToDeviceBloc extends Bloc<BleConnectToDeviceEvent, BleConnectToD
       return;
     }
 
-    add(NewDeviceStateEvent(connectionState: value));
+    add(DeviceConnectionStateUpdatedEvent(connectionState: value));
   }
 
   /// Called when the [BondState] of the [state] `device` is updated
@@ -124,22 +131,24 @@ class BleConnectToDeviceBloc extends Bloc<BleConnectToDeviceEvent, BleConnectToD
       return;
     }
 
-    add(NewDeviceStateEvent(bondState: value));
+    add(DeviceBondStateUpdatedEvent(bondState: value));
   }
 
-  /// Called when the [NewDeviceStateEvent] event is emitted
+  /// Called when the [DeviceConnectionStateUpdatedEvent] event is emitted
   ///
-  /// This method manages the devices states update
-  void _onNewDeviceStateEvent(
-    NewDeviceStateEvent event,
+  /// This method manages the device connection state update
+  void _onDeviceConnectionStateUpdatedEvent(
+    DeviceConnectionStateUpdatedEvent event,
     Emitter<BleConnectToDeviceState> emitter,
-  ) => emitter(
-    BleDeviceUpdateState(
-      previousState: state,
-      bondState: event.bondState,
-      connectionState: event.connectionState,
-    ),
-  );
+  ) => emitter(state.copyWithConnectionState(connectionState: event.connectionState));
+
+  /// Called when the [DeviceBondStateUpdatedEvent] event is emitted
+  ///
+  /// This method manages the device bond state update
+  void _onDeviceBondStateUpdatedEvent(
+    DeviceBondStateUpdatedEvent event,
+    Emitter<BleConnectToDeviceState> emitter,
+  ) => emitter(state.copyWithBondState(bondState: event.bondState));
 
   /// Called when the [DisconnectDeviceEvent] event is emitted
   ///
@@ -149,12 +158,12 @@ class BleConnectToDeviceBloc extends Bloc<BleConnectToDeviceEvent, BleConnectToD
     Emitter<BleConnectToDeviceState> emitter,
   ) => _connectionMutex.protect(() async {
     await _focusOnNewDevice(null);
-    emitter(BleDeviceDisconnectState(previousState: state));
+    emitter(state.copyToDisconnectedState());
   });
 
-  /// Called when the bloc is closing
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     final futures = <Future>[];
 
     if (_connectionSub != null) {
@@ -172,6 +181,6 @@ class BleConnectToDeviceBloc extends Bloc<BleConnectToDeviceEvent, BleConnectToD
 
     await Future.wait(futures);
 
-    await super.close();
+    await super.disposeLifeCycle();
   }
 }

@@ -3,11 +3,10 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_ble_manager/act_ble_manager.dart';
-import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
+import 'package:act_flutter_utility/act_flutter_utility.dart';
 
-/// This is the abstract state for the `BleScannedDevicesBloc` bloc
-abstract class BleScannedDevicesState extends Equatable {
+/// This is the state of the `BleScannedDevicesBloc` bloc
+class BleScannedDevicesState extends BlocStateForMixin<BleScannedDevicesState> {
   /// This is equals to true if the scan is active
   /// Please note that this does not necessarily mean what you think it means. This means that the
   /// scan is active and managed by the scan handler.
@@ -30,51 +29,46 @@ abstract class BleScannedDevicesState extends Equatable {
   final List<BleScannedDevice> devices;
 
   /// Class constructor
-  BleScannedDevicesState({
-    required BleScannedDevicesState previousState,
-    bool? isScanActive,
-    bool? isBluetoothActive,
-    List<BleScannedDevice>? devices,
-  }) : isScanActive = isScanActive ?? previousState.isScanActive,
-       isBluetoothActive = isBluetoothActive ?? previousState.isBluetoothActive,
-       devices = devices ?? previousState.devices,
-       super();
+  const BleScannedDevicesState({
+    required this.isScanActive,
+    required this.isBluetoothActive,
+    required this.devices,
+  }) : super();
 
   /// Init class constructor
   const BleScannedDevicesState.init({required this.isBluetoothActive})
     : isScanActive = false,
-      devices = const [];
+      devices = const [],
+      super();
 
-  /// State properties
-  @mustCallSuper
+  /// {@macro act_flutter_utility.BlocStateForMixin.copyWith}
   @override
-  List<Object?> get props => [isScanActive, isBluetoothActive, devices];
-}
+  BleScannedDevicesState copyWith({
+    bool? isScanActive,
+    bool? isBluetoothActive,
+    List<BleScannedDevice>? devices,
+  }) => BleScannedDevicesState(
+    isScanActive: isScanActive ?? this.isScanActive,
+    isBluetoothActive: isBluetoothActive ?? this.isBluetoothActive,
+    devices: devices ?? this.devices,
+  );
 
-/// Init state
-class InitBleScannedDevicesState extends BleScannedDevicesState {
-  /// Class constructor
-  const InitBleScannedDevicesState({required super.isBluetoothActive}) : super.init();
-}
+  /// Copy the current state and update the scan activity
+  BleScannedDevicesState copyWithScanActive({required bool isScanActive}) =>
+      copyWith(isScanActive: isScanActive);
 
-/// Emitted when the handler scan state is updated
-class BleScanState extends BleScannedDevicesState {
-  /// Class constructor
-  BleScanState({required super.previousState, required super.isScanActive});
-}
-
-/// Emitted when a new list of devices is received
-class BleUpdateDevicesState extends BleScannedDevicesState {
-  /// Class constructor
+  /// Copy the current state and update the scanned [devices] list
   ///
-  /// To fire a new display of the view, we copy the [devices] list given if it's equal to
-  /// [previousState] devices. Because we fire this state to rebuild the view with an updated list
-  BleUpdateDevicesState({required super.previousState, required List<BleScannedDevice> devices})
-    : super(devices: (previousState.devices == devices) ? List.from(devices) : devices);
-}
+  /// To fire a new display of the view, we copy the [devices] list given if it's equal to the
+  /// current devices list. Because we fire this state to rebuild the view with an updated list
+  BleScannedDevicesState copyWithDevices({required List<BleScannedDevice> devices}) =>
+      copyWith(devices: (this.devices == devices) ? List.from(devices) : devices);
 
-/// Emitted when the bluetooth phone state is updated
-class BluetoothEnableNewState extends BleScannedDevicesState {
-  /// Class constructor
-  BluetoothEnableNewState({required super.previousState, required bool super.isBluetoothActive});
+  /// Copy the current state and update the bluetooth activity
+  BleScannedDevicesState copyWithBluetoothActive({required bool isBluetoothActive}) =>
+      copyWith(isBluetoothActive: isBluetoothActive);
+
+  /// {@macro act_flutter_utility.BlocStateForMixin.props}
+  @override
+  List<Object?> get props => [...super.props, isScanActive, isBluetoothActive, devices];
 }
