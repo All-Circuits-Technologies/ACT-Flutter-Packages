@@ -106,15 +106,17 @@ void main() {
     test("asks Android for the notifications", () {
       runningOn(FakePlatformManager.android(version: 34));
 
-      expect(PermissionElementHelper.getPermissions(PermissionElement.notification),
-          [Permission.notification]);
+      expect(PermissionElementHelper.getPermissions(PermissionElement.notification), [
+        Permission.notification,
+      ]);
     });
 
     test("asks iOS for the notifications", () {
       runningOn(FakePlatformManager.ios());
 
-      expect(PermissionElementHelper.getPermissions(PermissionElement.notification),
-          [Permission.notification]);
+      expect(PermissionElementHelper.getPermissions(PermissionElement.notification), [
+        Permission.notification,
+      ]);
     });
 
     test("asks nothing of a device which is neither Android nor iOS for the notifications", () {

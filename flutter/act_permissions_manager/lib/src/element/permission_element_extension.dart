@@ -135,9 +135,7 @@ sealed class PermissionElementHelper {
       return const [];
     }
 
-    return [
-      permission_handler.Permission.notification,
-    ];
+    return [permission_handler.Permission.notification];
   }
 
   /// Get the list of permissions linked to user tracking
