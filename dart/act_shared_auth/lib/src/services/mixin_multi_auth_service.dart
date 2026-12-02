@@ -334,7 +334,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   /// Set the current provider key
   ///
   /// The method moves the storage service from the old provider to the new one. And clear the ids
-  /// and tokens from memory.
+  /// and tokens from memory, at every change of key, even when there is no old or no new provider.
   ///
   /// We only the storage service to one provider to be sure that the providers don't access or
   /// remove elements not linked with their processes.
@@ -354,17 +354,16 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
       return;
     }
 
-    if (_currentProviderKey != null) {
-      final provider = providers[oldKey];
-      if (provider != null) {
-        await provider.setStorageService(null);
-      }
+    final oldProvider = providers[oldKey];
+    if (oldProvider != null) {
+      await oldProvider.setStorageService(null);
+    }
 
-      // Clear storage values
-      await _storageService!.clearTokens();
-      if (await _storageService!.isUserIdsStorageSupported()) {
-        await _storageService!.clearUserIds();
-      }
+    // Clear storage values, so the new provider never gets what another one left
+    await _storageService!.clearTokens();
+    final isUserIdsStorageSupported = await _storageService!.isUserIdsStorageSupported();
+    if (isUserIdsStorageSupported) {
+      await _storageService!.clearUserIds();
     }
 
     if (value != null) {
