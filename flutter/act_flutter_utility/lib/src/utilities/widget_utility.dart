@@ -152,22 +152,6 @@ class WidgetUtility {
     );
   }
 
-  /// Get a widget to display an icon from the [IconData] given
-  static Widget getIconDataWidget({
-    required IconData icon,
-    required double size,
-    required Color color,
-  }) => Icon(icon, size: size, color: color);
-
-  /// Get a widget which contain an icon from an image asset, with the [iconAsset] given
-  ///
-  /// The image is contained in the [size] given
-  static Widget getElementsIconWidget({
-    required String iconAsset,
-    required double size,
-    Color? color,
-  }) => Image.asset(iconAsset, height: size, fit: BoxFit.contain, color: color);
-
   /// Tells if a global position falls over a given widget area.
   ///
   /// Global [position] can be the one of a touch event from [Listener],
@@ -191,16 +175,5 @@ class WidgetUtility {
     );
 
     return widgetGlobalRect.contains(position);
-  }
-
-  /// Helpful method to add conditionally a single child scroll view between two widgets
-  ///
-  /// If [addCondition] is equals to true, it will add a [SingleChildScrollView] before the [child]
-  static Widget addSingleChildScrollView({required Widget child, required bool addCondition}) {
-    if (!addCondition) {
-      return child;
-    }
-
-    return SingleChildScrollView(child: child);
   }
 }

@@ -7,12 +7,14 @@ import 'package:act_global_manager/act_global_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// This class is useful to add banner with the current environment used for the app.
+/// This widget is useful to add banner with the current environment used for the app.
 ///
 /// The banner is displayed at the top start of the the app bar (to not hide widgets in the bottom).
 ///
 /// The production banner is only displayed when the app is in debug.
-class EnvBanner extends Banner {
+///
+/// If the banner isn't needed, the [child] is directly displayed.
+class EnvBanner<ConfigManager extends AbstractConfigManager> extends StatelessWidget {
   /// This is the color used for the banner when we are in the development environment
   static const Color _devColor = Colors.red;
 
@@ -25,16 +27,17 @@ class EnvBanner extends Banner {
   /// This is the default color used for the banner
   static const Color _defaultColor = Color(0xA0B71C1C);
 
+  /// This is the widget to display below the banner
+  final Widget child;
+
   /// Class constructor
-  const EnvBanner._({required super.message, required super.color, required Widget super.child})
-    : super(location: BannerLocation.topStart);
+  const EnvBanner({super.key, required this.child});
 
   /// Build and display a Banner above the child if its needed.
   ///
   /// If the banner isn't needed, the child is directly returned
-  static Widget displayAppBarBanner<ConfigManager extends AbstractConfigManager>({
-    required Widget child,
-  }) {
+  @override
+  Widget build(BuildContext context) {
     final configManager = globalGetIt().get<ConfigManager>();
 
     final shortTxt = configManager.env.parsedString;
@@ -44,7 +47,12 @@ class EnvBanner extends Banner {
       return child;
     }
 
-    return EnvBanner._(message: shortTxt, color: _getColor(configManager.env), child: child);
+    return Banner(
+      message: shortTxt,
+      color: _getColor(configManager.env),
+      location: BannerLocation.topStart,
+      child: child,
+    );
   }
 
   /// Get the color linked to the given [env]
