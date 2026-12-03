@@ -62,10 +62,9 @@ class ContextualViewsManager extends AbsWithLifeCycle {
   /// Ask to display a view thanks to the [AbstractViewContext] parameter given
   ///
   /// The meaning and usage of the [doAction] method depends of the [context]. The method returns
-  /// two elements.
-  /// The first item is a boolean and it's used by the delegated view to know if everything is
-  /// alright.
-  /// The second item has to be returned in the [ViewDisplayResult]
+  /// a `ResultWithBoolStatus`.
+  /// Its status is used by the delegated view to know if everything is alright.
+  /// Its value has to be returned in the [ViewDisplayResult]
   Future<ViewDisplayResult<C>> display<C>({
     required AbstractViewContext context,
     DoActionDisplayCallback<C>? doAction,

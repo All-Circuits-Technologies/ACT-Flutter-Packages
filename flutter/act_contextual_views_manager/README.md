@@ -210,7 +210,10 @@ final result = await manager.display<bool>(
   doAction: () async {
     final isOk = await _agreeToTheTerms(version);
 
-    return (isOk, isOk);
+    return ResultWithBoolStatus(
+      status: isOk ? BoolResultStatus.success : BoolResultStatus.error,
+      value: isOk,
+    );
   },
 );
 
