@@ -118,40 +118,135 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
   }
 }
 
-/// The attributes of a device an application under test does not read.
+/// The attributes of a device, answered by the test.
+///
+/// It answers the errors the test lined up, one per call, and repeats the last one once they run
+/// out. That is what lets a test drive the retries of the manager.
 class FakeAttributeHardware extends AbstractHaloAttributeHardware {
+  /// The errors the device answers with, one per call.
+  final List<HaloErrorType> errors;
+
+  /// The values the device answers a read with, if it answers any.
+  final HaloPayloadPacket? result;
+
+  /// The calls the device received, in the order it received them, as `<method> <id>`.
+  final List<String> calls = [];
+
+  /// When true, the next call throws instead of answering, then the device answers again.
+  bool throwOnNextCall = false;
+
+  /// Class constructor
+  FakeAttributeHardware({List<HaloErrorType> errors = const [HaloErrorType.noError], this.result})
+    : errors = List<HaloErrorType>.from(errors);
+
+  /// Records the call and answers the error the test lined up for it.
+  HaloErrorType _answer(String method, HaloDataId dataId) {
+    final error = errors[calls.length < errors.length ? calls.length : errors.length - 1];
+    calls.add("$method ${dataId.id}");
+
+    if (throwOnNextCall) {
+      throwOnNextCall = false;
+      throw StateError("the hardware broke");
+    }
+
+    return error;
+  }
+
+  /// Tells the application that the device sent the new value [packet] of an attribute.
+  void tellNewValue(HaloPacket packet) => attributeNewValueCtrl.add(packet);
+
   @override
-  Future<HaloErrorType> writeAttribute({required HaloPacket packet}) async => HaloErrorType.noError;
+  Future<HaloErrorType> writeAttribute({required HaloPacket packet}) async =>
+      _answer("write", packet.dataId);
 
   @override
   Future<ResultWithRequiredValue<HaloErrorType, HaloPacket>> readAttribute({
     required HaloDataId dataId,
-  }) async => const ResultWithRequiredValue(status: HaloErrorType.genericError);
+  }) async {
+    final error = _answer("read", dataId);
+
+    if (error != HaloErrorType.noError || result == null) {
+      return ResultWithRequiredValue(status: error);
+    }
+
+    return ResultWithRequiredValue(
+      status: error,
+      value: HaloPacket(dataId: dataId, payload: result!),
+    );
+  }
 
   @override
-  Future<HaloErrorType> subAttribute({required HaloDataId dataId}) async => HaloErrorType.noError;
+  Future<HaloErrorType> subAttribute({required HaloDataId dataId}) async => _answer("sub", dataId);
 
   @override
-  Future<HaloErrorType> unSubAttribute({required HaloDataId dataId}) async => HaloErrorType.noError;
+  Future<HaloErrorType> unSubAttribute({required HaloDataId dataId}) async =>
+      _answer("unsub", dataId);
 }
 
-/// The instant data of a device an application under test does not read.
+/// The instant data of a device, answered by the test.
+///
+/// It answers the errors the test lined up, one per call, and repeats the last one once they run
+/// out. That is what lets a test drive the retries of the manager.
 class FakeInstantDataHardware extends AbstractHaloInstantDataHardware {
+  /// The errors the device answers with, one per call.
+  final List<HaloErrorType> errors;
+
+  /// The values the device answers a read with, if it answers any.
+  final HaloPayloadPacket? result;
+
+  /// The calls the device received, in the order it received them, as `<method> <id>`.
+  final List<String> calls = [];
+
+  /// When true, the next call throws instead of answering, then the device answers again.
+  bool throwOnNextCall = false;
+
+  /// Class constructor
+  FakeInstantDataHardware({List<HaloErrorType> errors = const [HaloErrorType.noError], this.result})
+    : errors = List<HaloErrorType>.from(errors);
+
+  /// Records the call and answers the error the test lined up for it.
+  HaloErrorType _answer(String method, HaloDataId dataId) {
+    final error = errors[calls.length < errors.length ? calls.length : errors.length - 1];
+    calls.add("$method ${dataId.id}");
+
+    if (throwOnNextCall) {
+      throwOnNextCall = false;
+      throw StateError("the hardware broke");
+    }
+
+    return error;
+  }
+
+  /// Tells the application that the device sent the new value [packet] of an instant data.
+  void tellNewValue(HaloPacket packet) => instantDataNewValueCtrl.add(packet);
+
   @override
   Future<HaloErrorType> writeInstantData({required HaloPacket packet}) async =>
-      HaloErrorType.noError;
+      _answer("write", packet.dataId);
 
   @override
   Future<ResultWithRequiredValue<HaloErrorType, HaloPacket>> readInstantData({
     required HaloDataId dataId,
-  }) async => const ResultWithRequiredValue(status: HaloErrorType.genericError);
+  }) async {
+    final error = _answer("read", dataId);
+
+    if (error != HaloErrorType.noError || result == null) {
+      return ResultWithRequiredValue(status: error);
+    }
+
+    return ResultWithRequiredValue(
+      status: error,
+      value: HaloPacket(dataId: dataId, payload: result!),
+    );
+  }
 
   @override
-  Future<HaloErrorType> subInstantData({required HaloDataId dataId}) async => HaloErrorType.noError;
+  Future<HaloErrorType> subInstantData({required HaloDataId dataId}) async =>
+      _answer("sub", dataId);
 
   @override
   Future<HaloErrorType> unSubInstantData({required HaloDataId dataId}) async =>
-      HaloErrorType.noError;
+      _answer("unsub", dataId);
 }
 
 /// The records of a device an application under test does not read.
@@ -187,14 +282,17 @@ class FakeRequestFromDeviceHardware extends AbstractHaloRequestFromDeviceHardwar
 /// One way of reaching the device of an application under test.
 class FakeHaloHardware extends AbstractHaloHardware {
   /// Class constructor
-  FakeHaloHardware({required FakeRequestToDeviceHardware requestToDevice})
-    : super(
-        attributeHardware: FakeAttributeHardware(),
-        instantDataHardware: FakeInstantDataHardware(),
-        recordDataHardware: FakeRecordDataHardware(),
-        requestFromDeviceHardware: FakeRequestFromDeviceHardware(),
-        requestToDeviceHardware: requestToDevice,
-      );
+  FakeHaloHardware({
+    required FakeRequestToDeviceHardware requestToDevice,
+    FakeAttributeHardware? attribute,
+    FakeInstantDataHardware? instantData,
+  }) : super(
+         attributeHardware: attribute ?? FakeAttributeHardware(),
+         instantDataHardware: instantData ?? FakeInstantDataHardware(),
+         recordDataHardware: FakeRecordDataHardware(),
+         requestFromDeviceHardware: FakeRequestFromDeviceHardware(),
+         requestToDeviceHardware: requestToDevice,
+       );
 }
 
 /// The ways an application under test reaches its device, and what answers on each of them.
@@ -206,11 +304,17 @@ class FakeHwTypeHelper extends AbstractHaloHwTypeHelper<FakeHwType> {
   factory FakeHwTypeHelper.only({
     required FakeHwType type,
     required FakeRequestToDeviceHardware requestToDevice,
+    FakeAttributeHardware? attribute,
+    FakeInstantDataHardware? instantData,
   }) => FakeHwTypeHelper(
     hardwareServices: {
       type: HaloHardwareType<FakeHwType>(
         type: type,
-        haloHardware: FakeHaloHardware(requestToDevice: requestToDevice),
+        haloHardware: FakeHaloHardware(
+          requestToDevice: requestToDevice,
+          attribute: attribute,
+          instantData: instantData,
+        ),
       ),
     },
   );
@@ -231,8 +335,19 @@ class FakeHaloManager extends AbstractHaloManager<FakeHwType> {
   /// The feature the manager builds, if the application builds one of its own.
   final HaloRequestToDeviceFeature<FakeHwType>? ownFeature;
 
+  /// The attribute feature the manager builds, if the application builds one of its own.
+  final HaloAttributeFeature<FakeHwType>? ownAttributeFeature;
+
+  /// The instant data feature the manager builds, if the application builds one of its own.
+  final HaloInstantDataFeature<FakeHwType>? ownInstantDataFeature;
+
   /// Class constructor
-  FakeHaloManager({this.config, this.ownFeature});
+  FakeHaloManager({
+    this.config,
+    this.ownFeature,
+    this.ownAttributeFeature,
+    this.ownInstantDataFeature,
+  });
 
   @override
   Future<HaloManagerConfig<FakeHwType>?> initHaloManagerConfig() async => config;
@@ -242,6 +357,18 @@ class FakeHaloManager extends AbstractHaloManager<FakeHwType> {
     required HaloManagerConfig<FakeHwType> haloManagerConfig,
   }) async =>
       ownFeature ?? super.createRequestToDeviceFeature(haloManagerConfig: haloManagerConfig);
+
+  @override
+  Future<HaloAttributeFeature<FakeHwType>> createAttributeFeature({
+    required HaloManagerConfig<FakeHwType> haloManagerConfig,
+  }) async =>
+      ownAttributeFeature ?? super.createAttributeFeature(haloManagerConfig: haloManagerConfig);
+
+  @override
+  Future<HaloInstantDataFeature<FakeHwType>> createInstantDataFeature({
+    required HaloManagerConfig<FakeHwType> haloManagerConfig,
+  }) async =>
+      ownInstantDataFeature ?? super.createInstantDataFeature(haloManagerConfig: haloManagerConfig);
 }
 
 /// The builder of the HALO manager of an application under test.
