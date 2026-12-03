@@ -155,12 +155,13 @@ class HaloBleCompanion {
   /// Returns false if a problem occurred in the process
   Future<bool> _subscribeToNotifs({required BleDevice bleDevice}) async {
     for (final charToSub in haloBleConfig.notifiableHaloCharacteristics) {
-      final (result, stream) = await bleManager.bleGattService.subscribeBleNotification(
+      final result = await bleManager.bleGattService.subscribeBleNotification(
         bleDevice,
         charToSub.uuid,
       );
+      final stream = result.value;
 
-      if (!result.isSuccess || stream == null) {
+      if (result.isError || stream == null) {
         appLogger().w(
           "A problem occurred when tried to subscribe to the characteristic: "
           "${charToSub.name} (uuid: ${charToSub.uuid}), in the device: ${bleDevice.name}",
