@@ -64,7 +64,7 @@ void main() {
     test("sends the request to the server on the route which was asked", () async {
       final response = await ask<String>(aRequester(), route: "items/7");
 
-      expect(response.status, RequestStatus.success);
+      expect(response.status, RequestStatus.ok);
       expect(server.received.single.method, "GET");
       expect(server.received.single.url.path, "/items/7");
     });
@@ -88,7 +88,7 @@ void main() {
         expectedMimeType: HttpMimeTypes.json,
       );
 
-      expect(response.castedBody, {"name": "a name"});
+      expect(response.value, {"name": "a name"});
     });
 
     test("gives back an error for a request the server refused", () async {
@@ -190,7 +190,7 @@ void main() {
 
       await requester.disposeLifeCycle();
 
-      expect((await ask<String>(requester)).status, RequestStatus.success);
+      expect((await ask<String>(requester)).status, RequestStatus.ok);
     });
   });
 }

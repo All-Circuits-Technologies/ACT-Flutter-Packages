@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
 import 'package:act_thingsboard_client/act_thingsboard_client.dart';
 import 'package:mocktail/mocktail.dart';
@@ -138,10 +139,10 @@ class FakeNoAuthReqManager extends TbNoAuthServerReqManager {
 
   /// Runs the request and answers its result as a success.
   @override
-  Future<TbRequestResponse<T>> request<T>(TbRequestToCall<T> requestToCall) async =>
-      TbRequestResponse<T>(
-        status: RequestStatus.success,
-        requestResponse: await requestToCall(client),
+  Future<ResultWithStatus<RequestStatus, T>> request<T>(TbRequestToCall<T> requestToCall) async =>
+      ResultWithStatus<RequestStatus, T>(
+        status: RequestStatus.ok,
+        value: await requestToCall(client),
       );
 
   /// The configuration a manager which is never initialized never reads.
@@ -164,13 +165,13 @@ class FakeTbReqManager extends AbsTbServerReqManager {
 
   /// {@macro act_thingsboard_client.AbsTbServerReqManager.request}
   @override
-  Future<TbRequestResponse<T>> request<T>(TbRequestToCall<T> requestToCall) async {
-    final answer = answers.isEmpty ? RequestStatus.success : answers.removeAt(0);
-    if (!answer.isOk) {
-      return TbRequestResponse<T>(status: answer);
+  Future<ResultWithStatus<RequestStatus, T>> request<T>(TbRequestToCall<T> requestToCall) async {
+    final answer = answers.isEmpty ? RequestStatus.ok : answers.removeAt(0);
+    if (answer.isError) {
+      return ResultWithStatus<RequestStatus, T>(status: answer);
     }
 
-    return TbRequestResponse<T>(status: answer, requestResponse: await requestToCall(tbClient));
+    return ResultWithStatus<RequestStatus, T>(status: answer, value: await requestToCall(tbClient));
   }
 }
 

@@ -107,8 +107,8 @@ void main() {
 
       final response = await manager.request((tbClient) async => "an answer");
 
-      expect(response.status, RequestStatus.success);
-      expect(response.requestResponse, "an answer");
+      expect(response.status, RequestStatus.ok);
+      expect(response.value, "an answer");
     });
 
     test("hands the tokens of the user to the client before it requests anything", () async {
@@ -135,7 +135,7 @@ void main() {
 
       final response = await manager.request((tbClient) async => "an answer");
 
-      expect(response.status, RequestStatus.success);
+      expect(response.status, RequestStatus.ok);
       expect(noAuthManager.requestCount, 2);
       expect(authManager.service.tokensCalls, 2);
     });

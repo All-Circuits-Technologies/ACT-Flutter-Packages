@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -68,8 +69,14 @@ abstract class AbsTbServerReqManager extends AbsWithLifeCycle {
   /// Encapsulate the request to the server.
   ///
   /// The method must manage the adding of tokens info in the given ThingsboardClient
+  ///
+  /// The result is a success with the value returned by [requestToCall] (which may be null) if the
+  /// request went through, or an error with its [RequestStatus] otherwise, in that case the value
+  /// is null.
   /// {@endtemplate}
-  Future<TbRequestResponse<T>> request<T>(tb_constants.TbRequestToCall<T> requestToCall);
+  Future<ResultWithStatus<RequestStatus, T>> request<T>(
+    tb_constants.TbRequestToCall<T> requestToCall,
+  );
 
   /// Manager dispose method
   @override

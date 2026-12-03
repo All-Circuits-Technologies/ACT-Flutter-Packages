@@ -64,6 +64,10 @@ dev_dependencies:
   # The client of the server the tests stand in for
   mocktail: ^1.0.4
 
+  # The results a request to the server answers
+  act_dart_result:
+    path: ../../dart/act_dart_result
+
   # The status a request to the server answers
   act_http_client_manager:
     path: ../../dart/act_http_client_manager

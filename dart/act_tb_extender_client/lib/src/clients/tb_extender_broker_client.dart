@@ -101,8 +101,8 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
       parseRespBody: BrokerLoginResponse.fromJson,
     );
 
-    final parsed = answer.castedBody;
-    if (answer.status == RequestStatus.success && parsed != null) {
+    final parsed = answer.value;
+    if (answer.status == RequestStatus.ok && parsed != null) {
       return ResultWithRequiredValue(status: BrokerAuthError.success, value: parsed);
     }
 
@@ -162,8 +162,8 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
       parseRespBody: (json) => _readString(json, _deviceIdKey),
     );
 
-    final deviceId = answer.castedBody;
-    if (answer.status == RequestStatus.success && deviceId != null) {
+    final deviceId = answer.value;
+    if (answer.status == RequestStatus.ok && deviceId != null) {
       return ResultWithRequiredValue(status: BrokerAuthError.success, value: deviceId);
     }
 
@@ -248,7 +248,7 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
   /// Return [BrokerAuthError.success] on a success, or the mapped [BrokerAuthError] otherwise.
   Future<BrokerAuthError> _requestWithoutAnswer(RequestParam requestParam, String callName) async {
     final answer = await executeRequest<Object, Object>(requestParam: requestParam);
-    if (answer.status == RequestStatus.success) {
+    if (answer.status == RequestStatus.ok) {
       return BrokerAuthError.success;
     }
 
