@@ -199,6 +199,9 @@ class FakeBlePlatform extends ReactiveBlePlatform {
   /// The number of times the Bluetooth was given up.
   int deinitCount;
 
+  /// The error the Bluetooth raises when it is given up, if it raises any.
+  Exception? deinitError;
+
   /// The scans which were asked for, in the order they were.
   final List<({ScanMode mode, List<Uuid> services})> scans;
 
@@ -285,6 +288,7 @@ class FakeBlePlatform extends ReactiveBlePlatform {
     subscribed.clear();
     services = [];
     error = null;
+    deinitError = null;
     runningScans = 0;
   }
 
@@ -348,7 +352,13 @@ class FakeBlePlatform extends ReactiveBlePlatform {
 
   /// Counts the deinitializations.
   @override
-  Future<void> deinitialize() async => deinitCount++;
+  Future<void> deinitialize() async {
+    deinitCount++;
+
+    if (deinitError != null) {
+      throw deinitError!;
+    }
+  }
 
   /// Records the scan asked for, and counts it as running as long as its stream is listened to.
   @override

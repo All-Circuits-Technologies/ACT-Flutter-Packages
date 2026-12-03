@@ -74,7 +74,12 @@ class BleGattFindDeviceService extends AbsWithLifeCycle {
       return device;
     }
 
-    final scannedDevice = await _scanUntilDeviceFound(id!);
+    if (id == null) {
+      // We can't search a device without identifier
+      return null;
+    }
+
+    final scannedDevice = await _scanUntilDeviceFound(id);
 
     if (scannedDevice == null) {
       return null;

@@ -149,6 +149,10 @@ class FakeGeolocatorPlatform extends GeolocatorPlatform {
   /// The error the device raises rather than answering a position, if it raises any.
   Exception? error;
 
+  /// The error the device raises rather than telling whether the service is switched on, if it
+  /// raises any.
+  Exception? serviceError;
+
   /// The settings the device was asked for a position with, in the order they were.
   final List<LocationSettings?> asked;
 
@@ -176,9 +180,16 @@ class FakeGeolocatorPlatform extends GeolocatorPlatform {
     return Future.delayed(Duration.zero);
   }
 
-  /// Tells whether the test switched the location service on.
+  /// Tells whether the test switched the location service on, or throws the error of the test when
+  /// it set one.
   @override
-  Future<bool> isLocationServiceEnabled() async => serviceEnabled;
+  Future<bool> isLocationServiceEnabled() async {
+    if (serviceError != null) {
+      throw serviceError!;
+    }
+
+    return serviceEnabled;
+  }
 
   /// Gives the stream the test tells the status of the location service on.
   @override

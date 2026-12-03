@@ -220,6 +220,17 @@ void main() {
       expect(views.displayed, isEmpty);
     });
 
+    test("considers the location as disabled when the device raises", () async {
+      final manager = await aManager();
+      device.serviceError = Exception("the device is confused");
+      lifeCycle.waitCount = 0;
+
+      final enabled = await manager.checkAndAskForEnabling();
+
+      expect(enabled, isFalse);
+      expect(views.displayed.single.uniqueKey, contains("enable_service"));
+    });
+
     test("sends the user to the settings of the device", () async {
       device.serviceEnabled = false;
       final manager = await aManager();
