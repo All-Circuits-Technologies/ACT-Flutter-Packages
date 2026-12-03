@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 void main() {
   group("RequestStatusExtAuth.signInStatus", () {
     test("says that a request which succeeded signed the user in", () {
-      expect(RequestStatus.success.signInStatus, AuthSignInStatus.done);
+      expect(RequestStatus.ok.signInStatus, AuthSignInStatus.done);
     });
 
     test("says that a request which was refused ended the session of the user", () {

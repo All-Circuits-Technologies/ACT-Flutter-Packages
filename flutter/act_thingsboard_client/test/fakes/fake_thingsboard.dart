@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:act_config_manager/act_config_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:act_thingsboard_client/act_thingsboard_client.dart';
@@ -233,7 +234,7 @@ class FakeDeviceService extends Mock implements DeviceService;
 /// A real manager builds its client from the configuration of the application and reaches the
 /// server through it. This one hands the client of the test over to every request, and answers the
 /// statuses the test lined up in [answers] without reaching anything: a status which is not
-/// [RequestStatus.success] means the request never happened, which is what the server answering
+/// [RequestStatus.ok] means the request never happened, which is what the server answering
 /// with an error looks like from the inside of the package.
 class FakeTbRequestManager extends AbsTbServerReqManager {
   /// The client the requests are handed.
@@ -260,15 +261,15 @@ class FakeTbRequestManager extends AbsTbServerReqManager {
 
   /// {@macro act_thingsboard_client.AbsTbServerReqManager.request}
   @override
-  Future<TbRequestResponse<T>> request<T>(TbRequestToCall<T> requestToCall) async {
+  Future<ResultWithStatus<RequestStatus, T>> request<T>(TbRequestToCall<T> requestToCall) async {
     requestCount++;
 
-    final answer = answers.isEmpty ? RequestStatus.success : answers.removeAt(0);
-    if (!answer.isOk) {
-      return TbRequestResponse<T>(status: answer);
+    final answer = answers.isEmpty ? RequestStatus.ok : answers.removeAt(0);
+    if (answer.isError) {
+      return ResultWithStatus<RequestStatus, T>(status: answer);
     }
 
-    return TbRequestResponse<T>(status: answer, requestResponse: await requestToCall(client));
+    return ResultWithStatus<RequestStatus, T>(status: answer, value: await requestToCall(client));
   }
 }
 
@@ -376,15 +377,15 @@ class FakeNoAuthReqManager extends TbNoAuthServerReqManager {
   /// Counts the request, then answers the next status the test lined up, and runs the request only
   /// when it is a success.
   @override
-  Future<TbRequestResponse<T>> request<T>(TbRequestToCall<T> requestToCall) async {
+  Future<ResultWithStatus<RequestStatus, T>> request<T>(TbRequestToCall<T> requestToCall) async {
     requestCount++;
 
-    final answer = answers.isEmpty ? RequestStatus.success : answers.removeAt(0);
-    if (!answer.isOk) {
-      return TbRequestResponse<T>(status: answer);
+    final answer = answers.isEmpty ? RequestStatus.ok : answers.removeAt(0);
+    if (answer.isError) {
+      return ResultWithStatus<RequestStatus, T>(status: answer);
     }
 
-    return TbRequestResponse<T>(status: answer, requestResponse: await requestToCall(client));
+    return ResultWithStatus<RequestStatus, T>(status: answer, value: await requestToCall(client));
   }
 
   /// The configuration a manager which is never initialized never reads.

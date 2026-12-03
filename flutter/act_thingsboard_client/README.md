@@ -123,9 +123,10 @@ application knows the difference between a user who left and a session which ran
 
 ### The request which is tried again
 
-Every request to the server answers a `TbRequestResponse`, which carries a `RequestStatus` and what
-the server answered. The error of the server is read as one of three things: the request went
-through, the session is over, or something else went wrong. Nothing is ever raised at the caller.
+Every request to the server answers a `ResultWithStatus<RequestStatus, T>` (from
+`act_dart_result`), which carries a `RequestStatus` and, in its `value`, what the server answered.
+The error of the server is read as one of three things: the request went through, the session is
+over, or something else went wrong. Nothing is ever raised at the caller.
 
 A request which needs a user asks the authentication for the tokens, hands them to the client, and
 requests the server. A session which is over has the whole thing done once more, and only once:
@@ -268,7 +269,7 @@ final response = await globalGetIt().get<TbStdAuthServerReqManager>().request(
   (tbClient) async => tbClient.getCustomerService().getCustomer(aCustomerId),
 );
 
-if (response.isOk) {
+if (response.isSuccess) {
   ...
 }
 ```

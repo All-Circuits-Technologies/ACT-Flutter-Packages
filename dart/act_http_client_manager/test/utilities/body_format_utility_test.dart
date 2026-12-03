@@ -352,8 +352,8 @@ void main() {
     test("answers a success for a server which answered nothing", () {
       final response = formatResponse<String, String>();
 
-      expect(response.status, RequestStatus.success);
-      expect(response.castedBody, isNull);
+      expect(response.status, RequestStatus.ok);
+      expect(response.value, isNull);
     });
 
     test("keeps the answer of the server, whatever it says", () {
@@ -387,8 +387,8 @@ void main() {
         expectedMimeType: HttpMimeTypes.json,
       );
 
-      expect(response.status, RequestStatus.success);
-      expect(response.castedBody, {"name": "a name"});
+      expect(response.status, RequestStatus.ok);
+      expect(response.value, {"name": "a name"});
     });
 
     test("reads the fields of a form body the request expected", () {
@@ -398,7 +398,7 @@ void main() {
         expectedMimeType: HttpMimeTypes.formUrlEncoded,
       );
 
-      expect(response.castedBody, {"name": "a name"});
+      expect(response.value, {"name": "a name"});
     });
 
     test("reads a text body the request expected", () {
@@ -408,7 +408,7 @@ void main() {
         expectedMimeType: HttpMimeTypes.plainText,
       );
 
-      expect(response.castedBody, "a body");
+      expect(response.value, "a body");
     });
 
     test("reads the bytes of a binary body the request expected", () {
@@ -418,7 +418,7 @@ void main() {
         expectedMimeType: HttpMimeTypes.applicationOctetStream,
       );
 
-      expect(response.castedBody, utf8.encode("abc"));
+      expect(response.value, utf8.encode("abc"));
     });
 
     test("reads the bytes of a zip body the request expected", () {
@@ -428,7 +428,7 @@ void main() {
         expectedMimeType: HttpMimeTypes.zip,
       );
 
-      expect(response.castedBody, utf8.encode("abc"));
+      expect(response.value, utf8.encode("abc"));
     });
 
     test("builds the value the request parses the body into", () {
@@ -439,7 +439,7 @@ void main() {
         parseRespBody: (body) => body["name"] as String,
       );
 
-      expect(response.castedBody, "a name");
+      expect(response.value, "a name");
     });
 
     test("reads nothing from a server which announced no MIME type", () {
@@ -448,8 +448,8 @@ void main() {
         expectedMimeType: HttpMimeTypes.json,
       );
 
-      expect(response.status, RequestStatus.success);
-      expect(response.castedBody, isNull);
+      expect(response.status, RequestStatus.ok);
+      expect(response.value, isNull);
     });
 
     test("answers an error for a body which is not what the request expected", () {
@@ -471,7 +471,7 @@ void main() {
       );
 
       expect(response.status, RequestStatus.globalError);
-      expect(response.castedBody, isNull);
+      expect(response.value, isNull);
       expect(warnings().single, contains("hasn't the same type as the parsed body"));
     });
   });

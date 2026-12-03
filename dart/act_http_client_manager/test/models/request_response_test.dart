@@ -6,30 +6,29 @@ import 'package:act_http_client_manager/act_http_client_manager.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group("RequestResponse.toPatterns", () {
-    test("gives back the status, the answer of the server and the parsed body", () {
+  group("RequestResponse", () {
+    test("keeps the status, the answer of the server and the parsed body", () {
       final serverResponse = Response("a body", 200);
       final response = RequestResponse<String>(
-        status: RequestStatus.success,
+        status: RequestStatus.ok,
         response: serverResponse,
-        castedBody: "a body",
+        value: "a body",
       );
 
-      final (status, received, body) = response.toPatterns();
-
-      expect(status, RequestStatus.success);
-      expect(received, serverResponse);
-      expect(body, "a body");
+      expect(response.status, RequestStatus.ok);
+      expect(response.isSuccess, isTrue);
+      expect(response.response, serverResponse);
+      expect(response.value, "a body");
     });
 
-    test("gives back nothing but the status of a request which never reached the server", () {
+    test("keeps nothing but the status of a request which never reached the server", () {
       const response = RequestResponse<String>(status: RequestStatus.timeoutError);
 
-      final (status, received, body) = response.toPatterns();
-
-      expect(status, RequestStatus.timeoutError);
-      expect(received, isNull);
-      expect(body, isNull);
+      expect(response.status, RequestStatus.timeoutError);
+      expect(response.isError, isTrue);
+      expect(response.canBeRetried, isTrue);
+      expect(response.response, isNull);
+      expect(response.value, isNull);
     });
   });
 }

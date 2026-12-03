@@ -51,7 +51,7 @@ void main() {
     RequesterConfig? config,
     bool withLogin = true,
     bool initResult = true,
-    RequestStatus loginResult = RequestStatus.success,
+    RequestStatus loginResult = RequestStatus.ok,
     LoginFailPolicy loginFailPolicy = LoginFailPolicy.errorIfLoginFails,
   }) async {
     final manager = FakeClientManager(
@@ -138,7 +138,7 @@ void main() {
       final manager = await aManager(withLogin: false);
 
       expect(manager.absServerLogin, isNull);
-      expect((await ask(manager)).status, RequestStatus.success);
+      expect((await ask(manager)).status, RequestStatus.ok);
     });
 
     test("logs under the category of the requester", () async {
@@ -166,7 +166,7 @@ void main() {
 
       final response = await ask(manager);
 
-      expect(response.status, RequestStatus.success);
+      expect(response.status, RequestStatus.ok);
       expect(manager.builtLogin!.signed.single.relativeRoute, "items");
     });
 
@@ -215,7 +215,7 @@ void main() {
 
       final response = await ask(manager, retryRequestIfErrorNb: 3);
 
-      expect(response.status, RequestStatus.success);
+      expect(response.status, RequestStatus.ok);
       expect(server.requestsNb, 2);
     });
 
@@ -245,7 +245,7 @@ void main() {
 
       final response = await ask(manager);
 
-      expect(response.status, RequestStatus.success);
+      expect(response.status, RequestStatus.ok);
       expect(server.requestsNb, 2);
       expect(manager.builtLogin!.clearCount, 1);
     });
@@ -281,7 +281,7 @@ void main() {
         ),
       );
 
-      expect(response.castedBody, "a body");
+      expect(response.value, "a body");
       expect(response.response?.statusCode, 200);
     });
   });
@@ -299,7 +299,7 @@ void main() {
         ),
       );
 
-      expect(response.castedBody, {"name": "a name"});
+      expect(response.value, {"name": "a name"});
     });
   });
 
@@ -313,7 +313,7 @@ void main() {
         parseRespBody: (body) => body["name"] as String,
       );
 
-      expect(response.castedBody, "a name");
+      expect(response.value, "a name");
     });
 
     test("expects a json body, whatever the request asked for", () async {
@@ -329,7 +329,7 @@ void main() {
         parseRespBody: (body) => body["name"] as String,
       );
 
-      expect(response.castedBody, "a name");
+      expect(response.value, "a name");
     });
   });
 
@@ -343,7 +343,7 @@ void main() {
         parseRespBody: (body) => body.length,
       );
 
-      expect(response.castedBody, 3);
+      expect(response.value, 3);
     });
   });
 
@@ -362,7 +362,7 @@ void main() {
         parseRespBody: (body) => body["name"] as String,
       );
 
-      expect(response.castedBody, ["a name", "another name"]);
+      expect(response.value, ["a name", "another name"]);
     });
 
     test("builds nothing when the array holds something else than json objects", () async {
@@ -374,7 +374,7 @@ void main() {
         parseRespBody: (body) => body["name"] as String,
       );
 
-      expect(response.castedBody, isNull);
+      expect(response.value, isNull);
     });
 
     test("builds nothing when one json object of the array cannot be parsed", () async {
@@ -391,7 +391,7 @@ void main() {
         parseRespBody: (body) => body["name"] as String?,
       );
 
-      expect(response.castedBody, isNull);
+      expect(response.value, isNull);
     });
   });
 
@@ -402,7 +402,7 @@ void main() {
 
       await manager.disposeLifeCycle();
 
-      expect((await ask(manager)).status, RequestStatus.success);
+      expect((await ask(manager)).status, RequestStatus.ok);
     });
   });
 }

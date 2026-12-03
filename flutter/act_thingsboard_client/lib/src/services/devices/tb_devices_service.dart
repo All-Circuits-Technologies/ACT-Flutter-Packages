@@ -55,9 +55,9 @@ class TbDevicesService extends AbsWithLifeCycle {
     final authUserResult = await _requestManager.request(
       (tbClient) async => tbClient.getAuthUser(),
     );
-    final authUser = authUserResult.requestResponse;
+    final authUser = authUserResult.value;
 
-    if (!authUserResult.isOk || authUser == null) {
+    if (authUserResult.isError || authUser == null) {
       _logsHelper.w("We aren't logged, we can't get the customer id");
       return null;
     }
@@ -96,7 +96,7 @@ class TbDevicesService extends AbsWithLifeCycle {
       ),
     );
 
-    if (!result.isOk) {
+    if (result.isError) {
       _logsHelper.w(
         "A problem occurred when tried to request the customer devices from the "
         "server",
@@ -104,7 +104,7 @@ class TbDevicesService extends AbsWithLifeCycle {
       return null;
     }
 
-    return result.requestResponse;
+    return result.value;
   }
 
   /// Get the devices of the current user, with the information the server adds to them, the user
@@ -132,7 +132,7 @@ class TbDevicesService extends AbsWithLifeCycle {
       ),
     );
 
-    if (!result.isOk) {
+    if (result.isError) {
       _logsHelper.w(
         "A problem occurred when tried to request the customer device infos from the "
         "server",
@@ -140,7 +140,7 @@ class TbDevicesService extends AbsWithLifeCycle {
       return null;
     }
 
-    return result.requestResponse;
+    return result.value;
   }
 
   /// Get a device by its name, the device has to be attached to the customer of the current user.
@@ -171,9 +171,9 @@ class TbDevicesService extends AbsWithLifeCycle {
             tbClient.getDeviceService().getCustomerDeviceInfos(customerId, pageLink),
       );
 
-      final pageData = result.requestResponse;
+      final pageData = result.value;
 
-      if (!result.isOk || pageData == null) {
+      if (result.isError || pageData == null) {
         _logsHelper.w(
           "A problem occurred when tried to request the customer devices from the "
           "server",

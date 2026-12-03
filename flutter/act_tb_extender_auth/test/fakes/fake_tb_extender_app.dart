@@ -320,13 +320,10 @@ class RecordingTbRefresher {
   RecordingTbRefresher() : failure = RequestStatus.loginError, callCount = 0;
 
   /// Refresh the ThingsBoard tokens with the given [tbRefreshToken].
-  Future<TbRequestResponse<AuthTokens>> call(String tbRefreshToken) async {
+  Future<ResultWithStatus<RequestStatus, AuthTokens>> call(String tbRefreshToken) async {
     callCount++;
     lastRefreshToken = tbRefreshToken;
 
-    return TbRequestResponse(
-      status: (result == null) ? failure : RequestStatus.success,
-      requestResponse: result,
-    );
+    return ResultWithStatus(status: (result == null) ? failure : RequestStatus.ok, value: result);
   }
 }
