@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:act_abs_peripherals_manager/act_abs_peripherals_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_enable_service_utility/act_enable_service_utility.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_location_manager/src/models/location_init_config.dart';
@@ -129,7 +130,10 @@ class LocationManager extends AbstractPeriphManager {
 
         final isLocationEnabled = (locationStatus == ServiceStatus.enabled);
 
-        return (isLocationEnabled, isLocationEnabled);
+        return ResultWithBoolStatus(
+          status: BoolResultStatus.convertBoolReturn(isLocationEnabled),
+          value: isLocationEnabled,
+        );
       },
     );
 

@@ -244,8 +244,8 @@ class FakePermViewBuilder extends AbstractViewBuilder {
     final result = await doAction?.call();
 
     return ViewDisplayResult<PermissionStatus>(
-      status: (result?.$1 ?? false) ? ViewDisplayStatus.yes : ViewDisplayStatus.no,
-      customResult: result?.$2 as PermissionStatus?,
+      status: (result?.isSuccess ?? false) ? ViewDisplayStatus.yes : ViewDisplayStatus.no,
+      customResult: result?.value as PermissionStatus?,
     );
   };
 

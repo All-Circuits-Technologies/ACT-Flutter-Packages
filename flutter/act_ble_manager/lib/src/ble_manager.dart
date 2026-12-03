@@ -9,6 +9,7 @@ import 'package:act_abs_peripherals_manager/act_abs_peripherals_manager.dart';
 import 'package:act_ble_manager/src/gap/ble_gap_service.dart';
 import 'package:act_ble_manager/src/gatt/ble_gatt_service.dart';
 import 'package:act_ble_manager/src/mixins/mixin_ble_conf.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_enable_service_utility/act_enable_service_utility.dart';
 import 'package:act_global_manager/act_global_manager.dart';
@@ -225,7 +226,10 @@ class BleManager extends AbstractPeriphManager {
           );
         }
 
-        return (tmpStatus == BleStatus.ready, tmpStatus);
+        return ResultWithBoolStatus(
+          status: BoolResultStatus.convertBoolReturn(tmpStatus == BleStatus.ready),
+          value: tmpStatus,
+        );
       },
     );
 

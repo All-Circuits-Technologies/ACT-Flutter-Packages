@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_permissions_manager/src/element/permission_element.dart';
@@ -218,7 +219,10 @@ class PermissionMonitorService {
           forceGoToSettings: forceGoToSettings,
         );
 
-        return (result.isGranted, result);
+        return ResultWithBoolStatus(
+          status: BoolResultStatus.convertBoolReturn(result.isGranted),
+          value: result,
+        );
       },
     );
 
@@ -252,7 +256,10 @@ class PermissionMonitorService {
               // Go to app settings if we are permanently denied
               final status = await _openAppSetting();
 
-              return (status.isGranted, status);
+              return ResultWithBoolStatus(
+                status: BoolResultStatus.convertBoolReturn(status.isGranted),
+                value: status,
+              );
             }
           : null,
     );
