@@ -78,7 +78,8 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
   /// [onProgress] callback is not supported and ignored.
   ///
   /// If the status is [StorageRequestResult.ok], the value is the downloaded file. Otherwise, the
-  /// status gives the cause of the failure and there is no value.
+  /// status gives the cause of the failure (for example [StorageRequestResult.ioError] if the
+  /// connection dropped while downloading) and there is no value.
   // TODO(aloiseau): handle credentials and custom headers
   // Note(aloiseau): This method is not called when caching is enabled, which sounds weird
   //                 and may duplicate credentials/custom headers support code if any.
@@ -166,26 +167,27 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
 
     final contentLength = closeResp.contentLength;
     var downloadedBytes = 0;
-    await for (final chunk in closeResp) {
-      dlFileWriteStream.add(chunk);
-
-      downloadedBytes += chunk.length;
-      onProgress?.call(
-        TransferProgress(
-          bytesTransferred: downloadedBytes,
-          totalBytes: contentLength, // Note: (-1) if unknown
-          transferStatus: TransferStatus.inProgress,
-        ),
-      );
-    }
-
-    // Free resources
     try {
-      // If an error occurred while opening or writing the file,
-      // then closing may throw an error
+      await for (final chunk in closeResp) {
+        dlFileWriteStream.add(chunk);
+
+        downloadedBytes += chunk.length;
+        onProgress?.call(
+          TransferProgress(
+            bytesTransferred: downloadedBytes,
+            totalBytes: contentLength, // Note: (-1) if unknown
+            transferStatus: TransferStatus.inProgress,
+          ),
+        );
+      }
+
+      // If an error occurred while opening or writing the file, then closing throws it
       await dlFileWriteStream.close();
       _logsHelper.d('File $fileId downloaded as $dlFilepath');
     } on Exception catch (e) {
+      // Free the file even if the connection dropped while downloading. The error of the close, if
+      // any, is ignored: the error logged below is the cause of the failure.
+      dlFileWriteStream.close().ignore();
       _logsHelper.e('Error while downloading file $fileId: $e');
 
       onProgress?.call(
@@ -221,7 +223,8 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
     return ResultWithStatus(status: StorageRequestResult.ok, value: dlFile);
   }
 
-  /// HTTP have no standard listing feature. Always throw an UnsupportedError.
+  /// HTTP have no standard listing feature. Always throw an UnsupportedError: calling it is a
+  /// development error, because this backend does not implement the operation.
   // If needed one day, a http-server-specific listFiles may be implemented in a subclass
   // such as Nginx JSON file listing support, but this is out of scope here.
   @override

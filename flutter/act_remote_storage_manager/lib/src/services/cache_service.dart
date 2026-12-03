@@ -73,7 +73,8 @@ class CacheService extends AbsWithLifeCycle {
     try {
       final file = await _cacheManager.getSingleFile(fileId);
       fileResult = ResultWithStatus(status: StorageRequestResult.ok, value: file);
-    } catch (e) {
+    } catch (error) {
+      _logsHelper.e('Failed to get the file $fileId: $error');
       fileResult = const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
@@ -107,7 +108,8 @@ class CacheService extends AbsWithLifeCycle {
       fileResponse = await _cacheManager
           .getImageFile(fileId, maxHeight: maxHeight, maxWidth: maxWidth)
           .last;
-    } catch (e) {
+    } catch (error) {
+      _logsHelper.e('Failed to get the image file $fileId: $error');
       fileResponse = null;
     }
 

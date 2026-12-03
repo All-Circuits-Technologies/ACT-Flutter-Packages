@@ -110,13 +110,28 @@ class StorageManagerImageProvider<S extends MixinImageCacheService> extends Imag
         ? ResizeImage(fileImage, width: tmpWidth, height: tmpHeight, policy: ResizeImagePolicy.fit)
         : fileImage as ImageProvider;
     final completer = Completer<ui.Image>();
-    tmpImage
-        .resolve(ImageConfiguration.empty)
-        .addListener(
-          ImageStreamListener((info, _) {
-            completer.complete(info.image);
-          }),
-        );
+    final imageStream = tmpImage.resolve(ImageConfiguration.empty);
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (info, _) {
+        // Each call gives the listener its own image, which it has to dispose when it doesn't keep
+        // it. An animated image calls the listener for each frame, we keep only the first one.
+        if (completer.isCompleted) {
+          info.dispose();
+        } else {
+          completer.complete(info.image);
+        }
+        imageStream.removeListener(listener);
+      },
+      onError: (error, stackTrace) {
+        // The decoding of the image failed, without this the method would never end.
+        if (!completer.isCompleted) {
+          completer.completeError(error, stackTrace);
+        }
+        imageStream.removeListener(listener);
+      },
+    );
+    imageStream.addListener(listener);
     final image = await completer.future;
     await tmpImage.evict();
     return ImageInfo(image: image);
