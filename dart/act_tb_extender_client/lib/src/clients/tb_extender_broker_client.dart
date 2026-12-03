@@ -108,7 +108,7 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
 
     final failure = _readFailure(answer, "login");
 
-    return ResultWithRequiredValue(status: failure.error, extraInfo: failure.message);
+    return ResultWithRequiredValue(status: failure.status, extraInfo: failure.extraInfo);
   }
 
   /// Erase the account behind the given [idpAccessToken], on the ThingsBoard side as well as
@@ -167,7 +167,7 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
       return ResultWithRequiredValue(status: BrokerAuthError.success, value: deviceId);
     }
 
-    return ResultWithRequiredValue(status: _readFailure(answer, "device claim").error);
+    return ResultWithRequiredValue(status: _readFailure(answer, "device claim").status);
   }
 
   /// Release the device named [serial] from the customer which holds it.
@@ -252,22 +252,25 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
       return BrokerAuthError.success;
     }
 
-    return _readFailure(answer, callName).error;
+    return _readFailure(answer, callName).status;
   }
 
   /// Read the error and the message of the broker [answer] to the [callName] call which didn't
   /// succeed.
   ///
+  /// The returned status is the error, and its extra info is the message of the broker, a
+  /// [String], when it gave one.
+  ///
   /// A call which got no answer at all, because of a transport error or a timeout, is read as
   /// [BrokerAuthError.network].
-  ({BrokerAuthError error, String? message}) _readFailure(
+  StatusWithExtraInfo<BrokerAuthError> _readFailure(
     RequestResponse<Object?> answer,
     String callName,
   ) {
     final response = answer.response;
     if (response == null) {
       _logsHelper.w("The $callName got no answer from the broker (${answer.status})");
-      return (error: BrokerAuthError.network, message: null);
+      return const StatusWithExtraInfo(status: BrokerAuthError.network);
     }
 
     final json = _tryDecodeBody(response);
@@ -278,7 +281,7 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
       "error: $error)",
     );
 
-    return (error: error, message: _readString(json, _messageKey));
+    return StatusWithExtraInfo(status: error, extraInfo: _readString(json, _messageKey));
   }
 
   /// Read the [key] of the [json] the broker answered, when it holds a string.
