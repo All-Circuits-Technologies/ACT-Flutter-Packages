@@ -97,11 +97,11 @@ class AuthToken extends Equatable {
     }
 
     final expResult = JwtParserUtility.getExpiration(jwt: jwt);
-    if (!expResult.isOk) {
+    if (expResult.isError) {
       return null;
     }
 
-    return AuthToken(raw: token, expiration: expResult.exp);
+    return AuthToken(raw: token, expiration: expResult.value);
   }
 
   /// Object properties
