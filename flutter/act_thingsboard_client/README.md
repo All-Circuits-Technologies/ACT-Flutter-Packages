@@ -252,15 +252,25 @@ final devices = globalGetIt().get<TbStdAuthServerReqManager>().devicesService;
 
 final page = await devices.getCurrentCustomerDevices();
 final infos = await devices.getCurrentCustomerDeviceInfos();
-final (success: found, deviceInfo: device) = await devices.getCustomerDeviceByName(
-  deviceName: "a device",
-);
+final byName = await devices.getCustomerDeviceByName(deviceName: "a device");
+
+if (byName.isSuccess) {
+  // The value is null when the device is unknown for the user
+  final device = byName.value;
+}
 ```
 
 `getCurrentCustomerDevices` answers `Device`, `getCurrentCustomerDeviceInfos` answers `DeviceInfo`,
 which is the same device plus what the server adds to it: whether it is active, the title of the
 customer it belongs to and the name of its profile. Both read the devices by pages of fifty unless
 they are handed a `PageLink` of their own.
+
+`getCurrentCustomerId`, `getCurrentCustomerDevices` and `getCurrentCustomerDeviceInfos` answer a
+`ResultWithStatus<RequestStatus, T>`. On a failure the value is null and the status says why:
+`RequestStatus.loginError` when nobody is signed in, `RequestStatus.globalError` when the user isn't
+linked to a customer, or the status of the failed request. `getCustomerDeviceByName` answers a
+`ResultWithBoolStatus<DeviceInfo>`: an error when a problem occurred, a success with a null value
+when the device is unknown for the user.
 
 Anything the server can be asked which this package does not offer is one call away:
 
