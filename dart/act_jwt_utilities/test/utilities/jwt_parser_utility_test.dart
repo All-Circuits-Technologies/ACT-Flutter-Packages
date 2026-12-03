@@ -56,35 +56,53 @@ void main() {
       final expiration = DateTime.utc(2030, 5, 17, 10, 30);
       final jwt = JWT.decode(_signExpiringAt(expiration));
 
-      expect(JwtParserUtility.getExpiration(jwt: jwt), (isOk: true, exp: expiration));
+      final result = JwtParserUtility.getExpiration(jwt: jwt);
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, expiration);
     });
 
     test("returns the expiration the token carries in milliseconds when asked to", () {
       final expiration = DateTime.utc(2030, 5, 17, 10, 30);
       final jwt = JWT.decode(_sign({"exp": expiration.millisecondsSinceEpoch}));
 
-      expect(JwtParserUtility.getExpiration(jwt: jwt, isTsInSeconds: false), (
-        isOk: true,
-        exp: expiration,
-      ));
+      final result = JwtParserUtility.getExpiration(jwt: jwt, isTsInSeconds: false);
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, expiration);
     });
 
     test("accepts a token which carries no expiration", () {
       final jwt = JWT.decode(_sign({"sub": "a user"}));
 
-      expect(JwtParserUtility.getExpiration(jwt: jwt), (isOk: true, exp: null));
+      final result = JwtParserUtility.getExpiration(jwt: jwt);
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
 
     test("refuses a token whose expiration is not a number", () {
       final jwt = JWT.decode(_sign({"exp": "tomorrow"}));
 
-      expect(JwtParserUtility.getExpiration(jwt: jwt), (isOk: false, exp: null));
+      final result = JwtParserUtility.getExpiration(jwt: jwt);
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("refuses a token whose expiration is out of the range of the dates", () {
+      final jwt = JWT.decode(_sign({"exp": 9000000000000}));
+
+      final result = JwtParserUtility.getExpiration(jwt: jwt);
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
     });
 
     test("refuses a token whose payload is not a map", () {
       final jwt = JWT.decode(JWT("a payload which is not a map").sign(_key));
 
-      expect(JwtParserUtility.getExpiration(jwt: jwt), (isOk: false, exp: null));
+      expect(JwtParserUtility.getExpiration(jwt: jwt).isError, isTrue);
     });
 
     test("warns about the token it refuses", () {
@@ -119,6 +137,12 @@ void main() {
 
     test("returns false when the expiration cannot be read", () {
       final jwt = JWT.decode(_sign({"exp": "tomorrow"}));
+
+      expect(JwtParserUtility.isTokenValid(jwt), isFalse);
+    });
+
+    test("returns false when the expiration is out of the range of the dates", () {
+      final jwt = JWT.decode(_sign({"exp": 9000000000000}));
 
       expect(JwtParserUtility.isTokenValid(jwt), isFalse);
     });
@@ -163,14 +187,17 @@ void main() {
     test("returns the expiration the token carries", () {
       final expiration = DateTime.utc(2030, 5, 17, 10, 30);
 
-      expect(JwtParserUtility.getExpirationFromString(_signExpiringAt(expiration)), (
-        isOk: true,
-        exp: expiration,
-      ));
+      final result = JwtParserUtility.getExpirationFromString(_signExpiringAt(expiration));
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, expiration);
     });
 
     test("refuses a string which is not a token", () {
-      expect(JwtParserUtility.getExpirationFromString("not a token"), (isOk: false, exp: null));
+      final result = JwtParserUtility.getExpirationFromString("not a token");
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
     });
   });
 
