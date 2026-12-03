@@ -99,62 +99,62 @@ void main() {
       final device = await aDevice();
       ble.readAnswer = const [4, 5, 6];
 
-      final (error, value) = await manager.bleGattService.readBleCharacteristic(
+      final result = await manager.bleGattService.readBleCharacteristic(
         device,
         aCharacteristicUuid.toString(),
       );
 
-      expect(error, CharacteristicsError.success);
-      expect(value, const [4, 5, 6]);
+      expect(result.status, CharacteristicsError.ok);
+      expect(result.value, const [4, 5, 6]);
     });
 
     test("refuses to read a device which is not connected", () async {
       final device = await aDevice(connected: false);
 
-      final (error, value) = await manager.bleGattService.readBleCharacteristic(
+      final result = await manager.bleGattService.readBleCharacteristic(
         device,
         aCharacteristicUuid.toString(),
       );
 
-      expect(error, CharacteristicsError.genericError);
-      expect(value, isNull);
+      expect(result.status, CharacteristicsError.genericError);
+      expect(result.value, isNull);
     });
 
     test("refuses to read a characteristic the device does not carry", () async {
       final device = await aDevice();
 
-      final (error, value) = await manager.bleGattService.readBleCharacteristic(
+      final result = await manager.bleGattService.readBleCharacteristic(
         device,
         _anUnknownCharacteristic,
       );
 
-      expect(error, CharacteristicsError.genericError);
-      expect(value, isNull);
+      expect(result.status, CharacteristicsError.genericError);
+      expect(result.value, isNull);
     });
 
     test("answers nothing when the device raises", () async {
       final device = await aDevice();
       ble.error = Exception("the device is confused");
 
-      final (error, value) = await manager.bleGattService.readBleCharacteristic(
+      final result = await manager.bleGattService.readBleCharacteristic(
         device,
         aCharacteristicUuid.toString(),
       );
 
-      expect(error, CharacteristicsError.genericError);
-      expect(value, isNull);
+      expect(result.status, CharacteristicsError.genericError);
+      expect(result.value, isNull);
     });
 
     test("says which permission is missing when the device refuses the reading", () async {
       final device = await aDevice();
       ble.error = Exception("GATT_INSUF_AUTHORIZATION or GATT_CONN_TIMEOUT");
 
-      final (error, _) = await manager.bleGattService.readBleCharacteristic(
+      final result = await manager.bleGattService.readBleCharacteristic(
         device,
         aCharacteristicUuid.toString(),
       );
 
-      expect(error, CharacteristicsError.missAuthorization);
+      expect(result.status, CharacteristicsError.missAuthorization);
     });
   });
 
@@ -168,7 +168,7 @@ void main() {
         const [1, 2, 3],
       );
 
-      expect(error, CharacteristicsError.success);
+      expect(error, CharacteristicsError.ok);
       expect(ble.written.single.value, const [1, 2, 3]);
       expect(ble.written.single.withResponse, isTrue);
     });
@@ -251,15 +251,15 @@ void main() {
     test("listens to the characteristic of the device", () async {
       final device = await aDevice();
 
-      final (error, stream) = await manager.bleGattService.subscribeBleNotification(
+      final result = await manager.bleGattService.subscribeBleNotification(
         device,
         aCharacteristicUuid.toString(),
       );
 
-      expect(error, CharacteristicsError.success);
-      expect(stream, isNotNull);
+      expect(result.status, CharacteristicsError.ok);
+      expect(result.value, isNotNull);
 
-      final subscription = stream!.listen(null);
+      final subscription = result.value!.listen(null);
       addTearDown(subscription.cancel);
       await pumpEventQueue();
 
@@ -269,24 +269,24 @@ void main() {
     test("refuses to listen to a device which is not connected", () async {
       final device = await aDevice(connected: false);
 
-      final (error, stream) = await manager.bleGattService.subscribeBleNotification(
+      final result = await manager.bleGattService.subscribeBleNotification(
         device,
         aCharacteristicUuid.toString(),
       );
 
-      expect(error, CharacteristicsError.genericError);
-      expect(stream, isNull);
+      expect(result.status, CharacteristicsError.genericError);
+      expect(result.value, isNull);
     });
 
     test("refuses to listen to a characteristic the device does not carry", () async {
       final device = await aDevice();
 
-      final (error, _) = await manager.bleGattService.subscribeBleNotification(
+      final result = await manager.bleGattService.subscribeBleNotification(
         device,
         _anUnknownCharacteristic,
       );
 
-      expect(error, CharacteristicsError.genericError);
+      expect(result.status, CharacteristicsError.genericError);
       expect(ble.subscribed, isEmpty);
     });
   });

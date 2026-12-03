@@ -370,9 +370,15 @@ void main() {
 
   group("CharacteristicsError", () {
     test("says which of its values are a success", () {
-      expect(CharacteristicsError.success.isSuccess, isTrue);
+      expect(CharacteristicsError.ok.isSuccess, isTrue);
       expect(CharacteristicsError.genericError.isSuccess, isFalse);
       expect(CharacteristicsError.missAuthorization.isSuccess, isFalse);
+    });
+
+    test("says which of its values can be tried again", () {
+      expect(CharacteristicsError.ok.canBeRetried, isTrue);
+      expect(CharacteristicsError.genericError.canBeRetried, isTrue);
+      expect(CharacteristicsError.missAuthorization.canBeRetried, isFalse);
     });
   });
 }
