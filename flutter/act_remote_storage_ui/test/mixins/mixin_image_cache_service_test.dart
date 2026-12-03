@@ -120,7 +120,7 @@ void main() {
 
       final result = await manager.getImageFile("aFile", useCache: false);
 
-      expect(result.result, StorageRequestResult.accessDenied);
+      expect(result.status, StorageRequestResult.accessDenied);
     });
   });
 

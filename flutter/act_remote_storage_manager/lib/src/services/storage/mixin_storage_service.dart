@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_remote_storage_manager/src/models/storage_page.dart';
 import 'package:act_remote_storage_manager/src/models/transfer_progress.dart';
@@ -24,17 +25,26 @@ mixin MixinStorageService on AbsWithLifeCycle {
   Map<String, String>? get headers => null;
 
   /// Get the download url of a file based on a [fileId].
-  Future<({StorageRequestResult result, String? downloadUrl})> getDownloadUrl(String fileId);
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the download url. Otherwise, the
+  /// status gives the cause of the failure and there is no value.
+  Future<ResultWithStatus<StorageRequestResult, String>> getDownloadUrl(String fileId);
 
   /// Download a file based on a [fileId] in a [directory].
-  Future<({StorageRequestResult result, File? file})> getFile(
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the downloaded file. Otherwise, the
+  /// status gives the cause of the failure and there is no value.
+  Future<ResultWithStatus<StorageRequestResult, File>> getFile(
     String fileId, {
     Directory? directory,
     OnProgressCallback? onProgress,
   });
 
   /// Get a [StoragePage] of files in a [searchPath] with a [pageSize] and a [nextToken].
-  Future<({StorageRequestResult result, StoragePage? page})> listFiles(
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the page of files. Otherwise, the
+  /// status gives the cause of the failure and there is no value.
+  Future<ResultWithStatus<StorageRequestResult, StoragePage>> listFiles(
     String searchPath, {
     int? pageSize,
     String? nextToken,

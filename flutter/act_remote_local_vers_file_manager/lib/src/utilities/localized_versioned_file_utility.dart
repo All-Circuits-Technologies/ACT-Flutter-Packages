@@ -53,7 +53,7 @@ sealed class LocalizedVersionedFileUtility {
       logsHelper: logsHelper,
     );
 
-    if (localizedVersionResult.result != StorageRequestResult.success) {
+    if (localizedVersionResult.result != StorageRequestResult.ok) {
       return (result: localizedVersionResult.result, data: null);
     }
 
@@ -70,12 +70,12 @@ sealed class LocalizedVersionedFileUtility {
       logsHelper: logsHelper,
     );
 
-    if (currentVersionResult.requestResult != StorageRequestResult.success) {
+    if (currentVersionResult.requestResult != StorageRequestResult.ok) {
       return (result: currentVersionResult.requestResult, data: null);
     }
 
     return (
-      result: StorageRequestResult.success,
+      result: StorageRequestResult.ok,
       data: (locale: localizedVersionResult.data!.locale, version: currentVersionResult.version!),
     );
   }
@@ -116,7 +116,7 @@ sealed class LocalizedVersionedFileUtility {
       logsHelper: logsHelper,
     );
 
-    if (localizedVersionResult.result != StorageRequestResult.success) {
+    if (localizedVersionResult.result != StorageRequestResult.ok) {
       return (result: localizedVersionResult.result, data: null);
     }
 
@@ -139,7 +139,7 @@ sealed class LocalizedVersionedFileUtility {
       logsHelper: logsHelper,
     );
 
-    if (versionedFileResult.result != StorageRequestResult.success) {
+    if (versionedFileResult.result != StorageRequestResult.ok) {
       return (result: versionedFileResult.result, data: null);
     }
 
@@ -150,7 +150,7 @@ sealed class LocalizedVersionedFileUtility {
     }
 
     return (
-      result: StorageRequestResult.success,
+      result: StorageRequestResult.ok,
       data: (
         locale: localizedVersionResult.data!.locale,
         version: versionedFileResult.data!.version,

@@ -100,11 +100,12 @@ class StorageManagerImageProvider<S extends MixinImageCacheService> extends Imag
       useCache: useCache,
     );
 
-    if (fileResult.result != StorageRequestResult.success || fileResult.file == null) {
+    final file = fileResult.value;
+    if (fileResult.isError || file == null) {
       return Future.error("A problem occurred when tried to load the image from file: $fileId");
     }
 
-    final fileImage = FileImage(fileResult.file!);
+    final fileImage = FileImage(file);
     final tmpImage = (tmpWidth != null || tmpHeight != null)
         ? ResizeImage(fileImage, width: tmpWidth, height: tmpHeight, policy: ResizeImagePolicy.fit)
         : fileImage as ImageProvider;

@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:act_config_manager/act_config_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -43,7 +44,7 @@ class FakeStorageService extends AbsWithLifeCycle with MixinStorageService {
   StorageRequestResult fileResult;
 
   /// The pages the storage answers with, one per call, in order.
-  final List<({StorageRequestResult result, StoragePage? page})> pages;
+  final List<ResultWithStatus<StorageRequestResult, StoragePage>> pages;
 
   /// The paths the storage has been asked to list, and the token each call carried.
   final List<({String searchPath, String? nextToken, bool recursiveSearch})> listedPaths;
@@ -58,34 +59,33 @@ class FakeStorageService extends AbsWithLifeCycle with MixinStorageService {
   /// Class constructor
   FakeStorageService()
     : downloadUrl = "https://storage.example/aFile",
-      downloadUrlResult = StorageRequestResult.success,
-      fileResult = StorageRequestResult.success,
+      downloadUrlResult = StorageRequestResult.ok,
+      fileResult = StorageRequestResult.ok,
       pages = [],
       listedPaths = [],
       askedFiles = [];
 
   /// Gives the URL and the result the test set.
   @override
-  Future<({StorageRequestResult result, String? downloadUrl})> getDownloadUrl(
-    String fileId,
-  ) async => (result: downloadUrlResult, downloadUrl: downloadUrl);
+  Future<ResultWithStatus<StorageRequestResult, String>> getDownloadUrl(String fileId) async =>
+      ResultWithStatus(status: downloadUrlResult, value: downloadUrl);
 
   /// Records the file asked for, then gives the file and the result the test set.
   @override
-  Future<({StorageRequestResult result, File? file})> getFile(
+  Future<ResultWithStatus<StorageRequestResult, File>> getFile(
     String fileId, {
     Directory? directory,
     OnProgressCallback? onProgress,
   }) async {
     askedFiles.add(fileId);
 
-    return (result: fileResult, file: file);
+    return ResultWithStatus(status: fileResult, value: file);
   }
 
   /// Records the path, the token and the page size of the listing, then gives the page and the
   /// result the test set.
   @override
-  Future<({StorageRequestResult result, StoragePage? page})> listFiles(
+  Future<ResultWithStatus<StorageRequestResult, StoragePage>> listFiles(
     String searchPath, {
     int? pageSize,
     String? nextToken,
@@ -98,7 +98,10 @@ class FakeStorageService extends AbsWithLifeCycle with MixinStorageService {
     ));
 
     if (pages.isEmpty) {
-      return (result: StorageRequestResult.success, page: StoragePage(items: const []));
+      return ResultWithStatus(
+        status: StorageRequestResult.ok,
+        value: StoragePage(items: const []),
+      );
     }
 
     return pages.removeAt(0);

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,17 +24,20 @@ void main() {
     test("builds the url of a file under the root of the server", () async {
       final service = await aService("https://files.example/root");
 
-      expect(await service.getDownloadUrl("a/file.txt"), (
-        result: StorageRequestResult.success,
-        downloadUrl: "https://files.example/root/a/file.txt",
-      ));
+      expect(
+        await service.getDownloadUrl("a/file.txt"),
+        const ResultWithStatus<StorageRequestResult, String>(
+          status: StorageRequestResult.ok,
+          value: "https://files.example/root/a/file.txt",
+        ),
+      );
     });
 
     test("builds the url of a file whose identifier starts with a separator", () async {
       final service = await aService("https://files.example/root");
 
       expect(
-        (await service.getDownloadUrl("/a/file.txt")).downloadUrl,
+        (await service.getDownloadUrl("/a/file.txt")).value,
         "https://files.example/root/a/file.txt",
       );
     });
@@ -42,7 +46,7 @@ void main() {
       final service = await aService("https://files.example/root/");
 
       expect(
-        (await service.getDownloadUrl("a/file.txt")).downloadUrl,
+        (await service.getDownloadUrl("a/file.txt")).value,
         "https://files.example/root/a/file.txt",
       );
     });
@@ -50,16 +54,18 @@ void main() {
     test("refuses a file which would climb out of the root of the server", () async {
       final service = await aService("https://files.example/root");
 
-      expect(await service.getDownloadUrl("../elsewhere/file.txt"), (
-        result: StorageRequestResult.genericError,
-        downloadUrl: null,
-      ));
+      expect(
+        await service.getDownloadUrl("../elsewhere/file.txt"),
+        const ResultWithStatus<StorageRequestResult, String>(
+          status: StorageRequestResult.genericError,
+        ),
+      );
     });
 
     test("refuses a file which is the root itself", () async {
       final service = await aService("https://files.example/root");
 
-      expect((await service.getDownloadUrl("")).downloadUrl, isNull);
+      expect((await service.getDownloadUrl("")).value, isNull);
     });
   });
 

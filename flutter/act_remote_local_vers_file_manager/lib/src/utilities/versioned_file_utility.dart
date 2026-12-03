@@ -58,7 +58,7 @@ sealed class VersionedFileUtility {
         logsHelper: logsHelper,
       );
 
-      if (versionRequestResult.requestResult != StorageRequestResult.success) {
+      if (versionRequestResult.requestResult != StorageRequestResult.ok) {
         return (result: versionRequestResult.requestResult, data: null);
       }
 
@@ -76,19 +76,20 @@ sealed class VersionedFileUtility {
     final versionedFilePath = [dirId, versionedFileName].join(storage.getPathSeparator());
     final fileFetchResult = await storage.getFile(versionedFilePath, useCache: cacheFile);
 
-    if (fileFetchResult.result != StorageRequestResult.success) {
-      return (result: fileFetchResult.result, data: null);
+    if (fileFetchResult.isError) {
+      return (result: fileFetchResult.status, data: null);
     }
 
-    if (fileFetchResult.file == null) {
+    final fetchedFile = fileFetchResult.value;
+    if (fetchedFile == null) {
       logsHelper.e("A successful storage download result should always have a file");
       assert(false, "Should never fire");
       return (result: StorageRequestResult.genericError, data: null);
     }
 
     return (
-      result: StorageRequestResult.success,
-      data: (version: versionToFetch, filePath: versionedFilePath, file: fileFetchResult.file!),
+      result: StorageRequestResult.ok,
+      data: (version: versionToFetch, filePath: versionedFilePath, file: fetchedFile),
     );
   }
 
@@ -111,24 +112,25 @@ sealed class VersionedFileUtility {
       useCache: cacheVersion,
     );
 
-    if (requestResult.result != StorageRequestResult.success) {
-      return (requestResult: requestResult.result, version: null);
+    if (requestResult.isError) {
+      return (requestResult: requestResult.status, version: null);
     }
 
-    if (requestResult.file == null) {
+    final currentFile = requestResult.value;
+    if (currentFile == null) {
       logsHelper.e("A successful storage download result should always have a file");
       assert(false, "Should never fire");
       return (requestResult: StorageRequestResult.genericError, version: null);
     }
 
     // Read "current" file, fail upon any issue
-    final version = (await requestResult.file!.readAsString()).trim();
+    final version = (await currentFile.readAsString()).trim();
 
     if (version.isEmpty) {
       return (requestResult: StorageRequestResult.genericError, version: null);
     }
 
     // Success
-    return (requestResult: StorageRequestResult.success, version: version);
+    return (requestResult: StorageRequestResult.ok, version: version);
   }
 }

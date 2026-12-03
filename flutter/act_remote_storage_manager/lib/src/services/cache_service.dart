@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_remote_storage_manager/src/models/cache_storage_config.dart';
@@ -63,22 +64,26 @@ class CacheService extends AbsWithLifeCycle {
     _logsHelper.i('Using cache service.');
   }
 
-  /// Get a file based on a [fileId] from the cache or download it if it is not present. If the
-  /// `result` is [StorageRequestResult.success], the `file` will be the downloaded file.
-  Future<({StorageRequestResult result, File? file})> getFile(String fileId) async {
-    ({StorageRequestResult result, File? file}) fileResult;
+  /// Get a file based on a [fileId] from the cache or download it if it is not present.
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the downloaded file. Otherwise, the
+  /// status is [StorageRequestResult.genericError] and there is no value.
+  Future<ResultWithStatus<StorageRequestResult, File>> getFile(String fileId) async {
+    ResultWithStatus<StorageRequestResult, File> fileResult;
     try {
       final file = await _cacheManager.getSingleFile(fileId);
-      fileResult = (result: StorageRequestResult.success, file: file);
+      fileResult = ResultWithStatus(status: StorageRequestResult.ok, value: file);
     } catch (e) {
-      fileResult = (result: StorageRequestResult.genericError, file: null);
+      fileResult = const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
     return fileResult;
   }
 
   /// Get an image file based on a [fileId] from the cache or download it if it is not present.
-  /// If the `result` is [StorageRequestResult.success], the `file` will be the downloaded file.
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the downloaded file. Otherwise, the
+  /// status is [StorageRequestResult.genericError] and there is no value.
   ///
   /// {@template act_remote_storage_manager.CacheService.getImageFile.size}
   /// In case we use the cache and [maxWidth] and [maxHeight] are not null, the image file is
@@ -92,7 +97,7 @@ class CacheService extends AbsWithLifeCycle {
   /// The [maxWidth] and [maxHeight] values given must have been multiplied with the device pixel
   /// ratio or you will get blurry images.
   /// {@endtemplate}
-  Future<({StorageRequestResult result, File? file})> getImageFile(
+  Future<ResultWithStatus<StorageRequestResult, File>> getImageFile(
     String fileId, {
     int? maxWidth,
     int? maxHeight,
@@ -107,15 +112,15 @@ class CacheService extends AbsWithLifeCycle {
     }
 
     if (fileResponse == null) {
-      return (result: StorageRequestResult.genericError, file: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
     if (fileResponse is! FileInfo) {
       _logsHelper.w("The image file response retrieved for: $fileId, is not a FileInfo");
-      return (result: StorageRequestResult.genericError, file: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
-    return (result: StorageRequestResult.success, file: fileResponse.file);
+    return ResultWithStatus(status: StorageRequestResult.ok, value: fileResponse.file);
   }
 
   /// Clear the file [fileId] from cache

@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -100,7 +101,10 @@ abstract class AbsRemoteStorageManager<C extends MixinStorageConfig> extends Abs
   String getPathSeparator() => globalGetIt().get<C>().storagePathSeparator.load();
 
   /// Get a file based on a [fileId]. Set [useCache] to true to use the cache if available.
-  Future<({StorageRequestResult result, File? file})> getFile(
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the file. Otherwise, the status gives
+  /// the cause of the failure and there is no value.
+  Future<ResultWithStatus<StorageRequestResult, File>> getFile(
     String fileId, {
     bool useCache = true,
   }) async {
@@ -123,7 +127,10 @@ abstract class AbsRemoteStorageManager<C extends MixinStorageConfig> extends Abs
   Future<void> clearFileFromCache(String fileId) async => _cacheService?.clearFileFromCache(fileId);
 
   /// List all the files in a given [searchPath].
-  Future<({StorageRequestResult result, StoragePage? page})> listFiles(
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the page of files. Otherwise, the
+  /// status gives the cause of the failure and there is no value.
+  Future<ResultWithStatus<StorageRequestResult, StoragePage>> listFiles(
     String searchPath, {
     int? pageSize,
     String? nextToken,
@@ -138,7 +145,7 @@ abstract class AbsRemoteStorageManager<C extends MixinStorageConfig> extends Abs
   /// List all the files in a given [searchPath].
   ///
   /// The method tried to get the files until it matches the expected conditions.
-  /// The `page` returned contains all the files retrieved.
+  /// The value returned contains all the files retrieved.
   ///
   /// If [matchUntil] and [matchUntilWithAll] are null, the method tries to get all.
   ///
@@ -153,7 +160,10 @@ abstract class AbsRemoteStorageManager<C extends MixinStorageConfig> extends Abs
   ///
   /// [matchUntil] and [matchUntilWithAll] can be both not null, in that case, [matchUntil] is
   /// called first.
-  Future<({StorageRequestResult result, StoragePage? page})> listFilesUntil(
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the page with all the files
+  /// retrieved. Otherwise, the status gives the cause of the failure and there is no value.
+  Future<ResultWithStatus<StorageRequestResult, StoragePage>> listFilesUntil(
     String searchPath, {
     bool Function(List<StorageFile> lastItemsRetrieved)? matchUntil,
     bool Function(List<StorageFile> items)? matchUntilWithAll,
@@ -173,27 +183,28 @@ abstract class AbsRemoteStorageManager<C extends MixinStorageConfig> extends Abs
       );
 
       // Check if the result is valid and if the page is not null
-      if (filesResult.result != StorageRequestResult.success || filesResult.page == null) {
-        return (result: filesResult.result, page: null);
+      final filesPage = filesResult.value;
+      if (filesResult.isError || filesPage == null) {
+        return ResultWithStatus(status: filesResult.status);
       }
 
-      page = filesResult.page!.prependPreviousPage(page);
+      page = filesPage.prependPreviousPage(page);
 
-      if (matchUntil != null && matchUntil(filesResult.page!.items)) {
+      if (matchUntil != null && matchUntil(filesPage.items)) {
         // We have match what we wanted, we can return
-        return (result: StorageRequestResult.success, page: page);
+        return ResultWithStatus(status: StorageRequestResult.ok, value: page);
       }
 
       if (matchUntilWithAll != null && matchUntilWithAll(page.items)) {
         // We have match what we wanted, we can return
-        return (result: StorageRequestResult.success, page: page);
+        return ResultWithStatus(status: StorageRequestResult.ok, value: page);
       }
 
       // Check if there are more files to get
     } while (page.hasNextPage);
 
     // Return the list of files in the directory
-    return (result: StorageRequestResult.success, page: page);
+    return ResultWithStatus(status: StorageRequestResult.ok, value: page);
   }
 
   /// {@template act_remote_storage_manager.AbsRemoteStorageManager.getStorageService}

@@ -35,17 +35,18 @@ sealed class VariantFileUtility {
       final variantPath = variantToFilePath(variant);
       final fetchResult = await storage.getFile(variantPath, useCache: useCache);
 
-      if (fetchResult.result == StorageRequestResult.success && fetchResult.file != null) {
+      final fetchedFile = fetchResult.value;
+      if (fetchResult.isSuccess && fetchedFile != null) {
         // File found, no need to go further
         return (
-          result: fetchResult.result,
-          data: (variant: variant, filePath: variantPath, file: fetchResult.file!),
+          result: fetchResult.status,
+          data: (variant: variant, filePath: variantPath, file: fetchedFile),
         );
       }
 
       // First/best attempt error might be useful later as global error,
       // if file can't be found from any variant
-      firstError ??= fetchResult.result;
+      firstError ??= fetchResult.status;
     }
 
     // Failed to find file from any variant
