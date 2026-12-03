@@ -78,7 +78,7 @@ class BrokerLoginResponse extends Equatable {
     if (tbToken == null ||
         tbRefreshToken == null ||
         expiresIn == null ||
-        !userResult.isOk ||
+        userResult.isError ||
         userResult.value == null) {
       logger.w("Can't parse the broker login response, a mandatory field is missing in the JSON");
       return null;

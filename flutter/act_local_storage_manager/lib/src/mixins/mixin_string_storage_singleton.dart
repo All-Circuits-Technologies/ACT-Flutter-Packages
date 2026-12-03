@@ -72,7 +72,7 @@ mixin MixinStringStorageSingleton on MixinStorageSingleton {
   /// This is the method used to cast the value to be stored in storage
   static String? _castTo<T>(String key, T value) {
     final valueStrResult = StringUtility.castToString<T>(value);
-    if (!valueStrResult.isOk) {
+    if (valueStrResult.isError) {
       // A _SecretItem<unsupported T> member was added to SecretsManager.
       // Dear developer, please add the support for your specific T.
       appLogger().e('Unsupported type $T');

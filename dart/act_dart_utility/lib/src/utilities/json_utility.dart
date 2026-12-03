@@ -5,6 +5,7 @@
 
 import 'dart:convert';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
 
 /// Contains useful methods to manage JSON object
@@ -17,8 +18,10 @@ sealed class JsonUtility {
   /// A cast function can be given: [castValueFunc] to transform the value retrieved to the expected
   /// type
   ///
-  /// Returns true in `isOk` parameter if no problem occurred
-  static ({bool isOk, T? value}) getOneElement<T, Y>({
+  /// Returns a success if no problem occurred. Its value is null when the element is absent and
+  /// [canBeUndefined] is true. Returns an error if the element is absent and [canBeUndefined] is
+  /// false, or if it hasn't the right type.
+  static ResultWithBoolStatus<T> getOneElement<T, Y>({
     required Map<String, dynamic> json,
     required String key,
     bool canBeUndefined = false,
@@ -32,7 +35,9 @@ sealed class JsonUtility {
         logger.w("The element you want to get from JSON isn't present: $key");
       }
 
-      return (isOk: canBeUndefined, value: null);
+      return ResultWithBoolStatus(
+        status: BoolResultStatus.convertBoolReturn(canBeUndefined),
+      );
     }
 
     final result = _castValueIfNeeded<T, Y>(
@@ -41,12 +46,12 @@ sealed class JsonUtility {
       logger: logger,
     );
 
-    if (!result.isOk || result.value == null) {
+    if (result.isError || result.value == null) {
       logger.w("The cast of the JSON element: $key, failed");
-      return (isOk: false, value: null);
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
-    return (isOk: true, value: result.value);
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: result.value);
   }
 
   /// Get one primary element (number, String or boolean) from JSON object
@@ -54,8 +59,10 @@ sealed class JsonUtility {
   /// Find the element thanks to the [key] given. If the element can be not present in the JSON set
   /// [canBeUndefined] to true.
   ///
-  /// Returns true in `isOk` parameter if no problem occurred
-  static ({bool isOk, T? value}) getOnePrimaryElement<T>({
+  /// Returns a success if no problem occurred. Its value is null when the element is absent and
+  /// [canBeUndefined] is true. Returns an error if the element is absent and [canBeUndefined] is
+  /// false, or if it hasn't the right type.
+  static ResultWithBoolStatus<T> getOnePrimaryElement<T>({
     required Map<String, dynamic> json,
     required String key,
     bool canBeUndefined = false,
@@ -84,7 +91,7 @@ sealed class JsonUtility {
       logger: logger,
     );
 
-    if (!result.isOk) {
+    if (result.isError) {
       return null;
     }
 
@@ -111,8 +118,10 @@ sealed class JsonUtility {
   /// A cast function can be given: [castElemValueFunc] to transform the elements list retrieved to
   /// the expected type.
   ///
-  /// Returns true in `isOk` parameter if no problem occurred
-  static ({bool isOk, List<T>? value}) getElementsList<T, Y>({
+  /// Returns a success if no problem occurred. Its value is null when the element is absent and
+  /// [canBeUndefined] is true. Returns an error if the element is absent and [canBeUndefined] is
+  /// false, or if it hasn't the right type.
+  static ResultWithBoolStatus<List<T>> getElementsList<T, Y>({
     required Map<String, dynamic> json,
     required String key,
     bool canBeUndefined = false,
@@ -133,7 +142,7 @@ sealed class JsonUtility {
         );
 
         final value = result.value;
-        if (!result.isOk || value == null) {
+        if (result.isError || value == null) {
           return null;
         }
 
@@ -149,8 +158,10 @@ sealed class JsonUtility {
   /// Find the list thanks to the [key] given. If the element can be not present in the JSON set
   /// [canBeUndefined] to true.
   ///
-  /// Returns true in `isOk` parameter if no problem occurred
-  static ({bool isOk, List<T>? value}) getPrimaryElementsList<T>({
+  /// Returns a success if no problem occurred. Its value is null when the element is absent and
+  /// [canBeUndefined] is true. Returns an error if the element is absent and [canBeUndefined] is
+  /// false, or if it hasn't the right type.
+  static ResultWithBoolStatus<List<T>> getPrimaryElementsList<T>({
     required Map<String, dynamic> json,
     required String key,
     bool canBeUndefined = false,
@@ -179,7 +190,7 @@ sealed class JsonUtility {
       logger: logger,
     );
 
-    if (!result.isOk) {
+    if (result.isError) {
       return null;
     }
 
@@ -203,8 +214,10 @@ sealed class JsonUtility {
   /// Find the JSON object thanks to the [key] given. If the JSON object can be not present in the
   /// JSON set [canBeUndefined] to true.
   ///
-  /// Returns true in `isOk` parameter if no problem occurred
-  static ({bool isOk, Map<String, dynamic>? value}) getJsonObject({
+  /// Returns a success if no problem occurred. Its value is null when the element is absent and
+  /// [canBeUndefined] is true. Returns an error if the element is absent and [canBeUndefined] is
+  /// false, or if it hasn't the right type.
+  static ResultWithBoolStatus<Map<String, dynamic>> getJsonObject({
     required Map<String, dynamic> json,
     required String key,
     bool canBeUndefined = false,
@@ -233,7 +246,7 @@ sealed class JsonUtility {
       logger: logger,
     );
 
-    if (!result.isOk) {
+    if (result.isError) {
       return null;
     }
 
@@ -245,8 +258,10 @@ sealed class JsonUtility {
   /// Find the list thanks to the [key] given. If the element can be not present in the JSON set
   /// [canBeUndefined] to true.
   ///
-  /// Returns true in `isOk` parameter if no problem occurred
-  static ({bool isOk, List<Map<String, dynamic>>? value}) getJsonObjectsList({
+  /// Returns a success if no problem occurred. Its value is null when the element is absent and
+  /// [canBeUndefined] is true. Returns an error if the element is absent and [canBeUndefined] is
+  /// false, or if it hasn't the right type.
+  static ResultWithBoolStatus<List<Map<String, dynamic>>> getJsonObjectsList({
     required Map<String, dynamic> json,
     required String key,
     bool canBeUndefined = false,
@@ -275,7 +290,7 @@ sealed class JsonUtility {
       logger: logger,
     );
 
-    if (!result.isOk) {
+    if (result.isError) {
       return null;
     }
 
@@ -390,8 +405,8 @@ sealed class JsonUtility {
 
   /// Cast the given [value] with the [castValueFunc] method, if the method is not null.
   ///
-  /// Returns true in `isOk` parameter if no problem occurred
-  static ({bool isOk, T? value}) _castValueIfNeeded<T, Y>({
+  /// Returns a success with the cast value if no problem occurred, an error otherwise
+  static ResultWithBoolStatus<T> _castValueIfNeeded<T, Y>({
     // This method manipulates JSON value; therefore, it's ok to have dynamic here
     // ignore: avoid_annotating_with_dynamic
     required dynamic value,
@@ -401,10 +416,10 @@ sealed class JsonUtility {
     if (castValueFunc == null) {
       if (value is! T) {
         logger.w("The JSON element hasn't been stored in the $T type");
-        return const (isOk: false, value: null);
+        return const ResultWithBoolStatus(status: BoolResultStatus.error);
       }
 
-      return (isOk: true, value: value);
+      return ResultWithBoolStatus(status: BoolResultStatus.success, value: value);
     }
 
     if (value is! Y) {
@@ -412,15 +427,15 @@ sealed class JsonUtility {
         "The JSON element hasn't been stored in the $Y type, it can't "
         "be casted",
       );
-      return const (isOk: false, value: null);
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
     final castValue = castValueFunc(value);
     if (castValue == null) {
       logger.w("The cast of the JSON element failed");
-      return const (isOk: false, value: null);
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
-    return (isOk: true, value: castValue);
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: castValue);
   }
 }

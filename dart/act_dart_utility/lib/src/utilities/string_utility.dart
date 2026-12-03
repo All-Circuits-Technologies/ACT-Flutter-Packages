@@ -5,6 +5,7 @@
 
 import 'dart:typed_data' show Uint16List, Uint8List;
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/src/utilities/bool_utility.dart';
 import 'package:act_dart_utility/src/utilities/byte_utility.dart';
 import 'package:act_foundation/act_foundation.dart';
@@ -113,15 +114,14 @@ sealed class StringUtility {
 
   /// Useful method to cast a value to a string
   ///
-  /// Returns a record with:
-  /// - isOk: true if the cast succeeded, false otherwise
-  /// - value: the string value if the cast succeeded, null otherwise
+  /// Returns a success with the string value if the cast succeeded, or a success with a null value
+  /// if the given [value] is null. Returns an error if the type isn't supported.
   ///
   /// The supported types are: `double`, `int`, `String` and `bool`.
-  static ({bool isOk, String? value}) castToString<T>(T? value) {
+  static ResultWithBoolStatus<String> castToString<T>(T? value) {
     if (value == null) {
       // Nothing more to do than return a null element
-      return (isOk: true, value: null);
+      return const ResultWithBoolStatus(status: BoolResultStatus.success);
     }
 
     String? valueStr;
@@ -146,10 +146,10 @@ sealed class StringUtility {
 
     if (valueStr == null) {
       // A problem occurred
-      return (isOk: false, value: null);
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
-    return (isOk: true, value: valueStr);
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: valueStr);
   }
 
   /// {@template act_dart_utility.StringUtility.splitWithoutEmpty}

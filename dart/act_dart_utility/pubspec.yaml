@@ -21,6 +21,9 @@ dependencies:
 
   path: ^1.9.1
 
+  act_dart_result:
+    path: ../act_dart_result
+
   act_foundation:
     path: ../act_foundation
 
