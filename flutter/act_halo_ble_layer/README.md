@@ -14,6 +14,8 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
   - [What the layer is made of](#what-the-layer-is-made-of)
   - [The thirteen characteristics](#the-thirteen-characteristics)
   - [The device which is reached](#the-device-which-is-reached)
+  - [The size of the packets](#the-size-of-the-packets)
+  - [The trace of the exchanges](#the-trace-of-the-exchanges)
   - [Waiting for a device](#waiting-for-a-device)
   - [Calling a request](#calling-a-request)
   - [Reading the result of a request](#reading-the-result-of-a-request)
@@ -97,6 +99,30 @@ disconnects by itself is the same thing as a device which is taken away.
 Nothing is written while there is no device: the writing is answered as a communication error rather
 than raised.
 
+`onNewHaloBleDevice` answers false when one of the subscriptions fails: the device is then given up
+at once, as if it had been taken away, so that the companion never holds a device it only half
+hears.
+
+### The size of the packets
+
+What is written to the device is cut in packets of `HaloBleCompanion.packetSize`: the size
+negotiated with the device the companion holds (`BleDevice.packetSize`, see the
+[ACT BLE manager package](../act_ble_manager/README.md)), capped by `maxCharacteristicByteSize` of
+the configuration. The cap is what lets a firmware which cannot take bigger packets keep its size
+whatever the MTU says. With no device, the size is the one of the smallest MTU, 20 bytes.
+
+### The trace of the exchanges
+
+Every writing and every notification is traced at the debug level, in the logs category
+`HaloBleCompanion.traceLogsCategory` (`haloTrace`), so that a logger can keep the trace apart from
+the other logs. A line names the direction (`>` for a writing, `<` for a notification), the letter
+of the characteristic and the bytes in hexadecimal:
+
+```text
+[HALO] > B 00 00 04
+[HALO] < B 00 01 04
+```
+
 ### Waiting for a device
 
 A characteristic which is notified over hands out waiters. A waiter is asked for before the writing
@@ -166,7 +192,8 @@ final haloConfig = HaloBleConfig(
   charAAttrNotifyUuid: UuidValue.fromString("0000ff01-0000-1000-8000-00805f9b34fb"),
   charBAttrCmdUuid: UuidValue.fromString("0000ff02-0000-1000-8000-00805f9b34fb"),
   // ... one per characteristic of the protocol
-  maxCharacteristicByteSize: 20,
+  // The most the firmware takes in one packet, whatever the MTU negotiated
+  maxCharacteristicByteSize: 244,
 );
 ```
 
@@ -247,6 +274,10 @@ parameters which are handed over after the request and cut in several packets, o
 is read in several packets, on the result which carries several values, on the answer which cannot
 be read, on the answer about another request, on the request the device turns down, on the writing
 which fails at each step, and on the request whose kind is not the one which was called.
+
+The companion is covered on the size of the packets with no device, capped by the configuration
+and left as the device negotiated it, on the subscription which fails and has the device given up,
+and on the trace of a writing and of a notification in its own category.
 
 What is out of reach is the scanning and the connecting of a device, which belong to the manager of
 the Bluetooth, and the equality of a configuration, whose characteristics are told apart by instance
