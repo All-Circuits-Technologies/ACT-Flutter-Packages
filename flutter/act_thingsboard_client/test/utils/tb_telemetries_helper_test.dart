@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../fakes/fake_thingsboard.dart';
 
 /// An attribute of a device, read in the scope the tests use.
-TbExtAttributeData _attribute({int ts = 42, String? value}) => TbExtAttributeData(
+TbExtAttributeData _attribute({int ts = 42, Object? value}) => TbExtAttributeData(
   data: anAttribute(key: "a key", ts: ts, value: value),
   scope: AttributeScope.SHARED_SCOPE,
 );
@@ -28,6 +28,13 @@ void main() {
 
     test("answers nothing when the value cannot be read as the type which is asked for", () {
       expect(TbTelemetriesHelper.getAttributeValue<int>(_attribute(value: "a value")), isNull);
+    });
+
+    test("reads the value of an attribute the server typed as a JSON number or boolean", () {
+      expect(TbTelemetriesHelper.getAttributeValue<int>(_attribute(value: 12)), 12);
+      expect(TbTelemetriesHelper.getAttributeValue<double>(_attribute(value: 1.5)), 1.5);
+      expect(TbTelemetriesHelper.getAttributeValue<bool>(_attribute(value: true)), isTrue);
+      expect(TbTelemetriesHelper.getAttributeValue<String>(_attribute(value: 12)), "12");
     });
 
     test("answers nothing when the attribute holds no value", () {
@@ -81,6 +88,14 @@ void main() {
     test("answers nothing when there is no value at all", () {
       expect(TbTelemetriesHelper.getTsLastUtcReceptionTime(null), isNull);
     });
+
+    test("answers nothing when the timestamp is out of the range of the dates", () {
+      final time = TbTelemetriesHelper.getTsLastUtcReceptionTime(
+        const TbTsValue(ts: 9000000000000000, value: "a value"),
+      );
+
+      expect(time, isNull);
+    });
   });
 
   group("TbTelemetriesHelper.getAttributeLastUtcReceptionTime", () {
@@ -95,6 +110,14 @@ void main() {
 
     test("answers nothing when there is no attribute at all", () {
       expect(TbTelemetriesHelper.getAttributeLastUtcReceptionTime(null), isNull);
+    });
+
+    test("answers nothing when the timestamp is out of the range of the dates", () {
+      final time = TbTelemetriesHelper.getAttributeLastUtcReceptionTime(
+        _attribute(ts: 9000000000000000, value: "a value"),
+      );
+
+      expect(time, isNull);
     });
   });
 }
