@@ -14,6 +14,7 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
   - [The manager and its configuration](#the-manager-and-its-configuration)
   - [Asking the device](#asking-the-device)
   - [Exchanging the data of the device](#exchanging-the-data-of-the-device)
+  - [Emptying the records](#emptying-the-records)
   - [One request at a time](#one-request-at-a-time)
   - [Asking again](#asking-again)
   - [How long a request may take](#how-long-a-request-may-take)
@@ -38,9 +39,9 @@ offers on top.
 ### The manager and its configuration
 
 `AbstractHaloManager` is the manager an application registers. It asks the application for its
-configuration when it starts, and builds its three features out of it: `requestToDeviceFeature`,
-`attributeFeature` and `instantDataFeature`. Each of them is built by a `create...Feature` method an
-application may override to give a derived feature.
+configuration when it starts, and builds its four features out of it: `requestToDeviceFeature`,
+`attributeFeature`, `instantDataFeature` and `recordDataFeature`. Each of them is built by a
+`create...Feature` method an application may override to give a derived feature.
 
 The configuration names three things: the ways the application can reach its device, the requests
 it knows of, and how many times a request is worth asking again.
@@ -73,17 +74,32 @@ an error, and nothing is sent.
 
 ### Exchanging the data of the device
 
-Two features exchange the data the device holds, each one over a part of the protocol:
+Three features exchange the data the device holds, each one over a part of the protocol:
 
 - `HaloAttributeFeature` reads, writes and subscribes to the attributes;
-- `HaloInstantDataFeature` reads and subscribes to the instant data.
+- `HaloInstantDataFeature` reads and subscribes to the instant data;
+- `HaloRecordDataFeature` lists, reads, acknowledges and subscribes to the records, the archives of
+  the historical data.
 
 A read gives back a `ResultWithRequiredValue<HaloErrorType, T>`, whose `value` is the payload of
-the data on success; the other calls give back the `HaloErrorType` of the call. As for the
-requests, the way to the device is named on every call.
+the data, the record or the list of the keys on success; the other calls give back the
+`HaloErrorType` of the call. As for the requests, the way to the device is named on every call.
 
-What the device sends by itself is given on a stream of each feature: `attrNewValueStream` and
-`instDataNewValueStream`. A stream for a way the configuration does not know is empty.
+What the device sends by itself is given on a stream of each feature: `attrNewValueStream`,
+`instDataNewValueStream` and `recordKeysNewValueStream`. A stream for a way the configuration does
+not know is empty.
+
+### Emptying the records
+
+A device may expose only a window of its records, which moves each time one is acknowledged.
+`HaloRecordDataFeature.drainRecords` empties the records of a data: it lists the keys, reads each
+record and gives it to the application, acknowledges the record once the application says it is
+saved, and starts again until the device lists no key.
+
+A record the application does not save is not acknowledged: the device keeps it in its window, it is
+not given again, and the loop ends once the window only holds such records. The first error stops
+the loop and is given back. Every step is a call of its own, so the application may call the other
+features while it saves a record.
 
 ### One request at a time
 
@@ -189,6 +205,12 @@ final battery = await manager.attributeFeature!.readAttribute(
 if (battery.isSuccess) {
   print("The battery is at ${battery.value!.getUInt(0).data}%");
 }
+
+final error = await manager.recordDataFeature!.drainRecords(
+  hardwareType: MyHwType.ble,
+  dataId: MyDataId.temperatureHistory,
+  onRecord: (record) => myStorage.save(record),
+);
 ```
 
 ## Testing
@@ -201,10 +223,13 @@ device the configuration does not know, the errors which are asked again and the
 not, the number of times the application allows, the four ways the waiting time is decided, and
 the ways to the device being closed with the manager.
 
-The features of the attributes and of the instant data are covered on the read which answers the
-payload, on the errors which are asked again and the ones which are not, on the way to the device
-the configuration does not know, on the hardware which threw and the lock which is released all
-the same, on the write, the subscription and the streams of what the device sends.
+The three features of the data are covered on the read which answers the payload, on the errors
+which are asked again and the ones which are not, on the way to the device the configuration does
+not know, on the hardware which threw and the lock which is released all the same, on the write, the
+subscription and the streams of what the device sends. Emptying the records is covered on a device
+which exposes its records two at a time, on a device which holds none, on the records the
+application does not save, on the error of a read, of an acknowledgment and of the list, and on the
+application which calls the device while it saves a record.
 
 The application which cannot build a configuration is covered too: the manager keeps none, warns,
 and builds no feature.
