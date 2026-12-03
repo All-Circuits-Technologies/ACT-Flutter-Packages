@@ -100,8 +100,8 @@ class BrokerUser extends Equatable {
     if (tbUserId == null ||
         customerId == null ||
         email == null ||
-        !firstNameResult.isOk ||
-        !lastNameResult.isOk) {
+        firstNameResult.isError ||
+        lastNameResult.isError) {
       logger.w("Can't parse the broker user, a mandatory field is missing in the given JSON");
       return null;
     }
