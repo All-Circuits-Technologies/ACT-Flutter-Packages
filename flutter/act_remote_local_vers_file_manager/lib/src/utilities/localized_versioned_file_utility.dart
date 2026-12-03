@@ -144,14 +144,31 @@ sealed class LocalizedVersionedFileUtility {
 
     // Note that we always override version in order to save a useless fetch call since
     // current version file is already fetched just above.
+    var versionToFetch = explicitVersion;
+    if (versionToFetch == null) {
+      String? currentContent;
+      try {
+        currentContent = await localizedVersion.file.readAsString();
+      } catch (error) {
+        logsHelper.e(
+          "Failed to read the current version file ${localizedVersion.filePath}: $error",
+        );
+      }
+
+      if (currentContent == null) {
+        return const ResultWithStatus(status: StorageRequestResult.ioError);
+      }
+
+      versionToFetch = currentContent.trim();
+    }
+
     final versionedFileResult = await VersionedFileUtility.getVersionedFile(
       storage: storage,
       dirId: path.dirname(localizedVersion.filePath),
       versionToFileName: versionToFileName,
       cacheVersion: cacheVersion,
       cacheFile: cacheFile,
-      versionOverride:
-          explicitVersion ?? (await localizedVersion.file.readAsString()).trim(),
+      versionOverride: versionToFetch,
       logsHelper: logsHelper,
     );
 

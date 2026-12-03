@@ -103,7 +103,8 @@ sealed class VersionedFileUtility {
   /// using [cacheVersion].
   ///
   /// If the status is [StorageRequestResult.ok], the value is the current version. Otherwise, there
-  /// is no value.
+  /// is no value. The status is [StorageRequestResult.ioError] if the "current" file can't be read
+  /// and [StorageRequestResult.genericError] if it is empty.
   static Future<ResultWithStatus<StorageRequestResult, String>> getFileCurrentVersion({
     required AbsRemoteStorageManager storage,
     required String dirId,
@@ -131,8 +132,18 @@ sealed class VersionedFileUtility {
     }
 
     // Read "current" file, fail upon any issue
-    final version = (await currentFile.readAsString()).trim();
+    String? currentContent;
+    try {
+      currentContent = await currentFile.readAsString();
+    } catch (error) {
+      logsHelper.e("Failed to read the current version file ${currentFile.path}: $error");
+    }
 
+    if (currentContent == null) {
+      return const ResultWithStatus(status: StorageRequestResult.ioError);
+    }
+
+    final version = currentContent.trim();
     if (version.isEmpty) {
       return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
