@@ -55,7 +55,7 @@ class TbDevicesService extends AbsWithLifeCycle {
   /// The status is [RequestStatus.ok] and the value is the customer id when it succeeds. Otherwise
   /// the value is null and the status is:
   /// - [RequestStatus.loginError] if nobody is logged;
-  /// - [RequestStatus.globalError] if the logged user isn't linked to a customer;
+  /// - [RequestStatus.forbiddenError] if the logged user isn't linked to a customer;
   /// - the status of the failed request if the server could not be reached.
   Future<ResultWithStatus<RequestStatus, String>> getCurrentCustomerId() async {
     final authUserResult = await _requestManager.request(
@@ -80,7 +80,7 @@ class TbDevicesService extends AbsWithLifeCycle {
         "We aren't logged with a customer user account; therefore we can't get its "
         "customer id",
       );
-      return const ResultWithStatus(status: RequestStatus.globalError);
+      return const ResultWithStatus(status: RequestStatus.forbiddenError);
     }
 
     return ResultWithStatus(status: RequestStatus.ok, value: customerId);

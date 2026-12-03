@@ -109,8 +109,9 @@ The status of the answer is the one thing every call gives back:
 
 | Status               | What happened                                                    |
 | -------------------- | ---------------------------------------------------------------- |
-| `success`            | The server answered between 200 and 299                          |
+| `ok`                 | The server answered between 200 and 299                          |
 | `loginError`         | The server answered 401, or the credentials were refused         |
+| `forbiddenError`     | The server answered 403: the user isn't allowed to do it         |
 | `timeoutError`       | The server did not answer in time                                |
 | `failedToFetchError` | The browser refused the request, which only happens on the web   |
 | `globalError`        | Anything else: another status, no answer, a body which is refused |
