@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_remote_local_vers_file_manager/src/utilities/versioned_file_utility.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -65,6 +66,22 @@ void main() {
 
       expect(result.status, StorageRequestResult.ioError);
       expect(result.value, isNull);
+    });
+
+    test("says the stamp file could not be read, and logs it, when the disk fails", () async {
+      final storage = aStorage({"terms/current.txt": "v2"})
+        ..unreadablePaths.add("terms/current.txt");
+
+      final result = await VersionedFileUtility.getFileCurrentVersion(
+        storage: storage,
+        dirId: "terms",
+        cacheVersion: false,
+        logsHelper: logs.buildHelper(),
+      );
+
+      expect(result.status, StorageRequestResult.ioError);
+      expect(result.value, isNull);
+      expect(logs.recordsAtLevel(LogsLevel.error), isNotEmpty);
     });
 
     test("gives up on a stamp file which names no version", () async {

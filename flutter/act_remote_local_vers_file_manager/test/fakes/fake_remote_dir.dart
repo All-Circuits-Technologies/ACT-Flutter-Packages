@@ -54,6 +54,9 @@ class FakeStorage extends AbsRemoteStorageManager<FakeStorageConfig> {
   /// The content of the files the storage holds, one per path.
   final Map<String, String> files;
 
+  /// The paths of the files the storage answers with, but which can't be read from the disk.
+  final Set<String> unreadablePaths;
+
   /// The paths the storage was asked for, and whether the cache was allowed each time.
   final List<({String path, bool useCache})> requests;
 
@@ -66,6 +69,7 @@ class FakeStorage extends AbsRemoteStorageManager<FakeStorageConfig> {
   /// Class constructor
   FakeStorage({required this.root, Map<String, String> files = const {}})
     : requests = [],
+      unreadablePaths = {},
       missingFileResult = StorageRequestResult.ioError,
       files = Map<String, String>.from(files);
 
@@ -87,7 +91,9 @@ class FakeStorage extends AbsRemoteStorageManager<FakeStorageConfig> {
     }
 
     final file = File("${root.path}/${fileId.replaceAll("/", "_")}");
-    await file.writeAsString(content);
+    if (!unreadablePaths.contains(fileId)) {
+      await file.writeAsString(content);
+    }
 
     return ResultWithStatus(status: StorageRequestResult.ok, value: file);
   }

@@ -5,6 +5,7 @@
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_remote_local_vers_file_manager/src/utilities/localized_versioned_file_utility.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -158,6 +159,25 @@ void main() {
 
       expect(result.status, StorageRequestResult.ioError);
       expect(result.value, isNull);
+    });
+
+    test("says the stamp file could not be read, and logs it, when the disk fails", () async {
+      final storage = FakeStorage(root: root, files: _files)
+        ..unreadablePaths.add("terms/fr_fr/current.txt");
+
+      final result = await LocalizedVersionedFileUtility.getLocalizedVersionedFile(
+        storage: storage,
+        dirId: "terms",
+        versionToFileName: (version) => "$version.md",
+        locales: _locales,
+        cacheVersion: false,
+        cacheFile: true,
+        logsHelper: logs.buildHelper(),
+      );
+
+      expect(result.status, StorageRequestResult.ioError);
+      expect(result.value, isNull);
+      expect(logs.recordsAtLevel(LogsLevel.error), isNotEmpty);
     });
 
     test("gives up when the version names a file which is not there", () async {
