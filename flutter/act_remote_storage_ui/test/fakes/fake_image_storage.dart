@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:act_config_manager/act_config_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:act_remote_storage_ui/act_remote_storage_ui.dart';
@@ -48,34 +49,36 @@ class FakeImageStorageService extends AbsWithLifeCycle with MixinStorageService 
   StorageRequestResult fileResult;
 
   /// Class constructor
-  FakeImageStorageService() : askedFiles = [], fileResult = StorageRequestResult.success;
+  FakeImageStorageService() : askedFiles = [], fileResult = StorageRequestResult.ok;
 
   /// Gives a successful result and a URL built from the file identifier.
   @override
-  Future<({StorageRequestResult result, String? downloadUrl})> getDownloadUrl(
-    String fileId,
-  ) async => (result: StorageRequestResult.success, downloadUrl: "https://a.storage/$fileId");
+  Future<ResultWithStatus<StorageRequestResult, String>> getDownloadUrl(String fileId) async =>
+      ResultWithStatus(status: StorageRequestResult.ok, value: "https://a.storage/$fileId");
 
   /// Records the file asked for, then gives the file and the result the test set.
   @override
-  Future<({StorageRequestResult result, File? file})> getFile(
+  Future<ResultWithStatus<StorageRequestResult, File>> getFile(
     String fileId, {
     Directory? directory,
     OnProgressCallback? onProgress,
   }) async {
     askedFiles.add(fileId);
 
-    return (result: fileResult, file: file);
+    return ResultWithStatus(status: fileResult, value: file);
   }
 
   /// Gives a successful result and an empty page.
   @override
-  Future<({StorageRequestResult result, StoragePage? page})> listFiles(
+  Future<ResultWithStatus<StorageRequestResult, StoragePage>> listFiles(
     String searchPath, {
     int? pageSize,
     String? nextToken,
     bool recursiveSearch = false,
-  }) async => (result: StorageRequestResult.success, page: StoragePage(items: const []));
+  }) async => ResultWithStatus(
+    status: StorageRequestResult.ok,
+    value: StoragePage(items: const []),
+  );
 }
 
 /// The storage manager of an application which displays the images it downloads.

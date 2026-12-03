@@ -41,7 +41,7 @@ void main() {
     test("answers the file of the first variant which has one", () async {
       final result = await aSearch(files: {"terms/fr_fr/terms.md": "les conditions"});
 
-      expect(result.result, StorageRequestResult.success);
+      expect(result.result, StorageRequestResult.ok);
       expect(result.data?.variant, "fr_fr");
       expect(result.data?.filePath, "terms/fr_fr/terms.md");
       expect(await result.data?.file.readAsString(), "les conditions");

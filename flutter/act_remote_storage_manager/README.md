@@ -52,9 +52,9 @@ flowchart LR
 ```
 
 A service answers three questions: where a file can be downloaded from, the file itself, and the
-files under a path. Every answer carries a `StorageRequestResult` alongside the value, so a caller
-knows whether nothing came back because the file is missing, because it is not allowed to read it,
-or because the device could not write it down.
+files under a path. Every answer is a `ResultWithStatus<StorageRequestResult, ...>`: the status
+tells whether nothing came back because the file is not allowed to be read, because the device could
+not write it down or for another reason, and the value is only there when the status is `ok`.
 
 ### The cache
 
@@ -104,12 +104,12 @@ A service is a manager of its own, which the application registers and the stora
 ```dart
 class MyStorageService extends AbsWithLifeCycle with MixinStorageService {
   @override
-  Future<({StorageRequestResult result, String? downloadUrl})> getDownloadUrl(String fileId) async {
+  Future<ResultWithStatus<StorageRequestResult, String>> getDownloadUrl(String fileId) async {
     // Ask the storage where the file can be downloaded from
   }
 
   @override
-  Future<({StorageRequestResult result, File? file})> getFile(
+  Future<ResultWithStatus<StorageRequestResult, File>> getFile(
     String fileId, {
     Directory? directory,
     OnProgressCallback? onProgress,
@@ -118,7 +118,7 @@ class MyStorageService extends AbsWithLifeCycle with MixinStorageService {
   }
 
   @override
-  Future<({StorageRequestResult result, StoragePage? page})> listFiles(
+  Future<ResultWithStatus<StorageRequestResult, StoragePage>> listFiles(
     String searchPath, {
     int? pageSize,
     String? nextToken,
@@ -170,8 +170,9 @@ has to be declared in `dependsOn`, otherwise it may not be built yet.
 ```dart
 final manager = globalGetIt().get<AppStorageManager>();
 
-final (:result, :file) = await manager.getFile("images/logo.png");
-if (result == StorageRequestResult.success) {
+final fileResult = await manager.getFile("images/logo.png");
+final file = fileResult.value;
+if (fileResult.status.isSuccess && file != null) {
   // The file is on the device
 }
 
@@ -182,10 +183,11 @@ await manager.clearFileFromCache("images/logo.png");
 Listing the files of a folder, following the pages until enough of them are known:
 
 ```dart
-final (:result, :page) = await manager.listFilesUntil(
+final listResult = await manager.listFilesUntil(
   "images",
   matchUntilWithAll: (items) => items.length >= 20,
 );
+final page = listResult.value; // Null if the status is not ok
 ```
 
 ## Configuration

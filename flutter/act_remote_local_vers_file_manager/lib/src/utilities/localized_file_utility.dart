@@ -64,7 +64,7 @@ sealed class LocalizedFileUtility {
       logsHelper: logsHelper,
     );
 
-    if (variantUtilityResult.result != StorageRequestResult.success) {
+    if (variantUtilityResult.result != StorageRequestResult.ok) {
       return (result: variantUtilityResult.result, data: null);
     }
 
