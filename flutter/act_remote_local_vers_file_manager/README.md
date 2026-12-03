@@ -222,9 +222,10 @@ final manager = globalGetIt().get<AppFilesManager>();
 
 final result = await manager.getLocalizedVersionedFile(dirType: AppDirType.terms);
 
-if (result.result == StorageRequestResult.ok) {
-  _showTheTerms(await result.data!.file.readAsString());
-  _rememberTheVersionTheUserAgreedTo(result.data!.version);
+final terms = result.value;
+if (result.isSuccess && terms != null) {
+  _showTheTerms(await terms.file.readAsString());
+  _rememberTheVersionTheUserAgreedTo(terms.version);
 }
 ```
 
@@ -233,7 +234,7 @@ the user has to agree again:
 
 ```dart
 final current = await manager.getFileLocalizedCurrentVersion(dirType: AppDirType.terms);
-final hasToAgree = current.data?.version != agreedVersion;
+final hasToAgree = current.value?.version != agreedVersion;
 ```
 
 ## Configuration

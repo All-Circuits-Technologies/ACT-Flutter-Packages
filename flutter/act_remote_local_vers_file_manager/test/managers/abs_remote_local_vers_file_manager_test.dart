@@ -86,8 +86,8 @@ void main() {
         fileName: "terms.md",
       );
 
-      expect(result.result, StorageRequestResult.ok);
-      expect(result.data?.locale, const Locale("fr", "FR"));
+      expect(result.status, StorageRequestResult.ok);
+      expect(result.value?.locale, const Locale("fr", "FR"));
     });
 
     test("reads the file of the locales the caller asked for", () async {
@@ -99,7 +99,7 @@ void main() {
         locales: const [Locale("de", "DE")],
       );
 
-      expect(result.data?.locale, const Locale("de", "DE"));
+      expect(result.value?.locale, const Locale("de", "DE"));
     });
 
     test("reads the file of the locales the configuration of the folder names", () async {
@@ -113,7 +113,7 @@ void main() {
         fileName: "terms.md",
       );
 
-      expect(result.data?.locale, const Locale("de", "DE"));
+      expect(result.value?.locale, const Locale("de", "DE"));
     });
 
     test("lets the storage keep the file it read", () async {
@@ -143,8 +143,8 @@ void main() {
 
       final result = await manager.getVersionedFile(dirType: FakeDirType.terms);
 
-      expect(result.data?.version, "v2");
-      expect(result.data?.filePath, "terms/v2");
+      expect(result.value?.version, "v2");
+      expect(result.value?.filePath, "terms/v2");
     });
 
     test("names the file of a version the way the caller asks", () async {
@@ -157,7 +157,7 @@ void main() {
         versionToFileName: (version) => "$version.md",
       );
 
-      expect(result.data?.filePath, "terms/v2.md");
+      expect(result.value?.filePath, "terms/v2.md");
     });
 
     test("names the file of a version the way the application decided", () async {
@@ -170,7 +170,7 @@ void main() {
 
       final result = await manager.getVersionedFile(dirType: FakeDirType.terms);
 
-      expect(result.data?.filePath, "terms/v2.md");
+      expect(result.value?.filePath, "terms/v2.md");
     });
 
     test("asks the storage not to keep the version and to keep the file", () async {
@@ -200,8 +200,8 @@ void main() {
 
       final result = await manager.getFileCurrentVersion(dirType: FakeDirType.terms);
 
-      expect(result.requestResult, StorageRequestResult.ok);
-      expect(result.version, "v2");
+      expect(result.status, StorageRequestResult.ok);
+      expect(result.value, "v2");
     });
 
     test("reads the version of the folder of the type it was asked for", () async {
@@ -211,7 +211,7 @@ void main() {
 
       final result = await manager.getFileCurrentVersion(dirType: FakeDirType.releaseNotes);
 
-      expect(result.version, "v7");
+      expect(result.value, "v7");
     });
   });
 
@@ -224,9 +224,9 @@ void main() {
         versionToFileName: (version) => "$version.md",
       );
 
-      expect(result.data?.locale, const Locale("fr", "FR"));
-      expect(result.data?.version, "v2");
-      expect(await result.data?.file.readAsString(), "les conditions");
+      expect(result.value?.locale, const Locale("fr", "FR"));
+      expect(result.value?.version, "v2");
+      expect(await result.value?.file.readAsString(), "les conditions");
     });
 
     test("reads the file of the version the caller asked for", () async {
@@ -238,7 +238,7 @@ void main() {
         explicitVersion: "v1",
       );
 
-      expect(result.data?.version, "v1");
+      expect(result.value?.version, "v1");
     });
   });
 
@@ -248,8 +248,8 @@ void main() {
 
       final result = await manager.getFileLocalizedCurrentVersion(dirType: FakeDirType.terms);
 
-      expect(result.data?.locale, const Locale("fr", "FR"));
-      expect(result.data?.version, "v2");
+      expect(result.value?.locale, const Locale("fr", "FR"));
+      expect(result.value?.version, "v2");
     });
   });
 
@@ -268,7 +268,7 @@ void main() {
         fileName: "terms.md",
       );
 
-      expect(result.data?.locale, const Locale("de", "DE"));
+      expect(result.value?.locale, const Locale("de", "DE"));
     });
 
     test("keeps the options of the configuration the application says nothing about", () async {
@@ -282,7 +282,7 @@ void main() {
 
       final result = await manager.getVersionedFile(dirType: FakeDirType.terms);
 
-      expect(result.data?.filePath, "terms/v2.md");
+      expect(result.value?.filePath, "terms/v2.md");
       expect(storage.requests.first.useCache, isTrue);
     });
 
@@ -294,7 +294,7 @@ void main() {
 
       final result = await manager.getFileCurrentVersion(dirType: FakeDirType.releaseNotes);
 
-      expect(result.version, "v7");
+      expect(result.value, "v7");
     });
   });
 }
