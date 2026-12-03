@@ -22,10 +22,17 @@ import 'package:thingsboard_client/thingsboard_client.dart';
 class TbNoAuthServerReqBuilder<C extends MixinThingsboardConf, A extends AbsAuthManager>
     extends AbsLifeCycleFactory<TbNoAuthServerReqManager> {
   /// Class constructor
-  TbNoAuthServerReqBuilder()
+  ///
+  /// [withTokensStorage] is false when the auth service of [A] keeps the ThingsBoard tokens in
+  /// its storage itself: the client then keeps its tokens in memory only. Otherwise the client
+  /// writes in the same storage, and forgets the tokens there each time a refresh fails, even when
+  /// the network is only down.
+  TbNoAuthServerReqBuilder({bool withTokensStorage = true})
     : super(
         () => TbNoAuthServerReqManager(
-          storageServiceGetter: () => globalGetIt().get<A>().storageService,
+          storageServiceGetter: withTokensStorage
+              ? () => globalGetIt().get<A>().storageService
+              : null,
           confGetter: globalGetIt().get<C>,
         ),
       );
