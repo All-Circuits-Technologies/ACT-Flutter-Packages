@@ -5,6 +5,7 @@
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_remote_local_vers_file_manager/src/constants/remote_local_vers_file_constants.dart'
     as server_local_vers_file_constants;
@@ -34,7 +35,10 @@ sealed class LocalizedVersionedFileUtility {
   ///
   /// That is, read "version" file within [storage] [dirId] $locale folder, optionally caching
   /// result using [cacheVersion].
-  static Future<({StorageRequestResult result, ({Locale locale, String version})? data})>
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the locale found with the current
+  /// version. Otherwise, there is no value.
+  static Future<ResultWithStatus<StorageRequestResult, ({Locale locale, String version})>>
   getFileLocalizedCurrentVersion({
     required AbsRemoteStorageManager storage,
     required String dirId,
@@ -53,30 +57,38 @@ sealed class LocalizedVersionedFileUtility {
       logsHelper: logsHelper,
     );
 
-    if (localizedVersionResult.result != StorageRequestResult.ok) {
-      return (result: localizedVersionResult.result, data: null);
+    if (localizedVersionResult.isError) {
+      return ResultWithStatus(status: localizedVersionResult.status);
     }
 
-    if (localizedVersionResult.data == null) {
-      logsHelper.e("A successful localized file utility result should always have a valid data");
+    final localizedVersion = localizedVersionResult.value;
+    if (localizedVersion == null) {
+      logsHelper.e("A successful localized file utility result should always have a valid value");
       assert(false, "Should never fire");
-      return (result: StorageRequestResult.genericError, data: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
     final currentVersionResult = await VersionedFileUtility.getFileCurrentVersion(
       storage: storage,
-      dirId: path.dirname(localizedVersionResult.data!.filePath),
+      dirId: path.dirname(localizedVersion.filePath),
       cacheVersion: cacheVersion,
       logsHelper: logsHelper,
     );
 
-    if (currentVersionResult.requestResult != StorageRequestResult.ok) {
-      return (result: currentVersionResult.requestResult, data: null);
+    if (currentVersionResult.isError) {
+      return ResultWithStatus(status: currentVersionResult.status);
     }
 
-    return (
-      result: StorageRequestResult.ok,
-      data: (locale: localizedVersionResult.data!.locale, version: currentVersionResult.version!),
+    final currentVersion = currentVersionResult.value;
+    if (currentVersion == null) {
+      logsHelper.e("A successful current version result should always have a valid value");
+      assert(false, "Should never fire");
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
+    }
+
+    return ResultWithStatus(
+      status: StorageRequestResult.ok,
+      value: (locale: localizedVersion.locale, version: currentVersion),
     );
   }
 
@@ -89,11 +101,14 @@ sealed class LocalizedVersionedFileUtility {
   /// - find sibling versioned file, from [explicitVersion] or from "current" version
   ///
   /// Sibling file name is computed from version to fetch using [versionToFileName].
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the locale found with the version,
+  /// the path and the file of the versioned file. Otherwise, there is no value.
   static Future<
-    ({
-      StorageRequestResult result,
-      ({Locale locale, String version, String filePath, File file})? data,
-    })
+    ResultWithStatus<
+      StorageRequestResult,
+      ({Locale locale, String version, String filePath, File file})
+    >
   >
   getLocalizedVersionedFile({
     required AbsRemoteStorageManager storage,
@@ -116,46 +131,48 @@ sealed class LocalizedVersionedFileUtility {
       logsHelper: logsHelper,
     );
 
-    if (localizedVersionResult.result != StorageRequestResult.ok) {
-      return (result: localizedVersionResult.result, data: null);
+    if (localizedVersionResult.isError) {
+      return ResultWithStatus(status: localizedVersionResult.status);
     }
 
-    if (localizedVersionResult.data == null) {
-      logsHelper.e("A successful localized file utility result should always have a valid data");
+    final localizedVersion = localizedVersionResult.value;
+    if (localizedVersion == null) {
+      logsHelper.e("A successful localized file utility result should always have a valid value");
       assert(false, "Should never fire");
-      return (result: StorageRequestResult.genericError, data: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
     // Note that we always override version in order to save a useless fetch call since
     // current version file is already fetched just above.
     final versionedFileResult = await VersionedFileUtility.getVersionedFile(
       storage: storage,
-      dirId: path.dirname(localizedVersionResult.data!.filePath),
+      dirId: path.dirname(localizedVersion.filePath),
       versionToFileName: versionToFileName,
       cacheVersion: cacheVersion,
       cacheFile: cacheFile,
       versionOverride:
-          explicitVersion ?? (await localizedVersionResult.data!.file.readAsString()).trim(),
+          explicitVersion ?? (await localizedVersion.file.readAsString()).trim(),
       logsHelper: logsHelper,
     );
 
-    if (versionedFileResult.result != StorageRequestResult.ok) {
-      return (result: versionedFileResult.result, data: null);
+    if (versionedFileResult.isError) {
+      return ResultWithStatus(status: versionedFileResult.status);
     }
 
-    if (versionedFileResult.data == null) {
-      logsHelper.e("A successful versioned file utility result should always have a valid data");
+    final versionedFile = versionedFileResult.value;
+    if (versionedFile == null) {
+      logsHelper.e("A successful versioned file utility result should always have a valid value");
       assert(false, "Should never fire");
-      return (result: StorageRequestResult.genericError, data: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
-    return (
-      result: StorageRequestResult.ok,
-      data: (
-        locale: localizedVersionResult.data!.locale,
-        version: versionedFileResult.data!.version,
-        filePath: versionedFileResult.data!.filePath,
-        file: versionedFileResult.data!.file,
+    return ResultWithStatus(
+      status: StorageRequestResult.ok,
+      value: (
+        locale: localizedVersion.locale,
+        version: versionedFile.version,
+        filePath: versionedFile.filePath,
+        file: versionedFile.file,
       ),
     );
   }

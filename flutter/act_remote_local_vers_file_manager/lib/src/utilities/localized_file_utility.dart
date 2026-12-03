@@ -5,6 +5,7 @@
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_intl/act_intl.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_remote_local_vers_file_manager/src/constants/remote_local_vers_file_constants.dart'
@@ -31,8 +32,11 @@ sealed class LocalizedFileUtility {
   ///
   /// That is, find first [dirId]/$locale/[fileName] based on sorted [locales],
   /// with $locale in "en_us" format (underscore, lowercase).
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the locale found with its file path
+  /// and its file. Otherwise, there is no value.
   static Future<
-    ({StorageRequestResult result, ({Locale locale, String filePath, File file})? data})
+    ResultWithStatus<StorageRequestResult, ({Locale locale, String filePath, File file})>
   >
   getLocalizedFile({
     required AbsRemoteStorageManager storage,
@@ -64,18 +68,19 @@ sealed class LocalizedFileUtility {
       logsHelper: logsHelper,
     );
 
-    if (variantUtilityResult.result != StorageRequestResult.ok) {
-      return (result: variantUtilityResult.result, data: null);
+    if (variantUtilityResult.isError) {
+      return ResultWithStatus(status: variantUtilityResult.status);
     }
 
-    if (variantUtilityResult.data == null) {
-      logsHelper.e("A successful variant file utility result should always have a valid data");
+    final variantFile = variantUtilityResult.value;
+    if (variantFile == null) {
+      logsHelper.e("A successful variant file utility result should always have a valid value");
       assert(false, "Should never fire");
-      return (result: StorageRequestResult.genericError, data: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
     // Transform result back to locales
-    final foundVariant = variantUtilityResult.data!.variant;
+    final foundVariant = variantFile.variant;
     final foundLocale = localesByVariant[foundVariant];
 
     if (foundLocale == null) {
@@ -84,16 +89,12 @@ sealed class LocalizedFileUtility {
       // We do not expect any issue here.
       logsHelper.e("Variants are stringified locales, so should be known as locales again");
       assert(false, "Should never fire");
-      return (result: StorageRequestResult.genericError, data: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
-    return (
-      result: variantUtilityResult.result,
-      data: (
-        locale: foundLocale,
-        filePath: variantUtilityResult.data!.filePath,
-        file: variantUtilityResult.data!.file,
-      ),
+    return ResultWithStatus(
+      status: variantUtilityResult.status,
+      value: (locale: foundLocale, filePath: variantFile.filePath, file: variantFile.file),
     );
   }
 }
