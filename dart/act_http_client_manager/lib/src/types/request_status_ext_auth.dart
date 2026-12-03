@@ -11,6 +11,7 @@ extension RequestStatusExtAuth on RequestStatus {
   AuthSignInStatus get signInStatus => switch (this) {
     RequestStatus.ok => AuthSignInStatus.done,
     RequestStatus.loginError => AuthSignInStatus.sessionExpired,
+    RequestStatus.forbiddenError => AuthSignInStatus.genericError,
     RequestStatus.failedToFetchError => AuthSignInStatus.genericError,
     RequestStatus.timeoutError => AuthSignInStatus.genericError,
     RequestStatus.globalError => AuthSignInStatus.genericError,

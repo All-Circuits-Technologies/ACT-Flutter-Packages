@@ -180,6 +180,17 @@ void main() {
       expect(response.status, RequestStatus.loginError);
     });
 
+    test("answers a forbidden error when the server refuses the action to the user", () async {
+      final manager = await aManager();
+
+      final response = await manager.request<String>(
+        (tbClient) async =>
+            throw ThingsboardError(errorCode: ThingsBoardErrorCode.permissionDenied),
+      );
+
+      expect(response.status, RequestStatus.forbiddenError);
+    });
+
     test("answers a global error when the server raises a generic error", () async {
       final manager = await aManager();
 

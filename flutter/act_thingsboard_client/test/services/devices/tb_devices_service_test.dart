@@ -56,12 +56,12 @@ void main() {
       expect(result.value, isNull);
     });
 
-    test("answers a global error when the user belongs to no customer", () async {
+    test("answers a forbidden error when the user belongs to no customer", () async {
       signedInAs(customerId: null);
 
       final result = await service.getCurrentCustomerId();
 
-      expect(result.status, RequestStatus.globalError);
+      expect(result.status, RequestStatus.forbiddenError);
       expect(result.value, isNull);
     });
 

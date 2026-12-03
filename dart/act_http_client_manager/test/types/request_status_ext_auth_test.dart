@@ -17,6 +17,7 @@ void main() {
     });
 
     test("says that a request which failed for any other reason is an error", () {
+      expect(RequestStatus.forbiddenError.signInStatus, AuthSignInStatus.genericError);
       expect(RequestStatus.timeoutError.signInStatus, AuthSignInStatus.genericError);
       expect(RequestStatus.failedToFetchError.signInStatus, AuthSignInStatus.genericError);
       expect(RequestStatus.globalError.signInStatus, AuthSignInStatus.genericError);

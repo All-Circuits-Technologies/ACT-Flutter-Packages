@@ -136,6 +136,8 @@ class TbNoAuthServerReqManager extends AbsWithLifeCycle {
       if (error.errorCode == ThingsBoardErrorCode.jwtTokenExpired ||
           error.errorCode == ThingsBoardErrorCode.authentication) {
         status = RequestStatus.loginError;
+      } else if (error.errorCode == ThingsBoardErrorCode.permissionDenied) {
+        status = RequestStatus.forbiddenError;
       }
 
       _logsHelper.w(
