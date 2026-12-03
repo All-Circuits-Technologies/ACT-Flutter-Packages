@@ -204,9 +204,23 @@ void main() {
       final manager = await aManager();
       final before = ble.deinitCount;
 
-      await manager.reInitFlutterBle();
+      final reInitialized = await manager.reInitFlutterBle();
 
+      expect(reInitialized, isTrue);
       expect(ble.deinitCount, before + 1);
+    });
+
+    test("answers false and tells nothing when the Bluetooth cannot be given up", () async {
+      final manager = await aManager();
+      var told = 0;
+      manager.libReInitStream.listen((_) => told++);
+      ble.deinitError = Exception("the Bluetooth is stuck");
+
+      final reInitialized = await manager.reInitFlutterBle();
+      await pumpEventQueue();
+
+      expect(reInitialized, isFalse);
+      expect(told, 0);
     });
 
     test("tells the application that the Bluetooth was taken again", () async {

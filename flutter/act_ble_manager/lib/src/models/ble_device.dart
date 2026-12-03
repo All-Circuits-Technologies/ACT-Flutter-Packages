@@ -128,7 +128,10 @@ class BleDevice {
   Future<void> setConnectionStream(Stream<ConnectionStateUpdate> connectedStream) async {
     await disconnect();
 
-    _connectionSub = connectedStream.listen(_onConnectionStateUpdated);
+    _connectionSub = connectedStream.listen(
+      _onConnectionStateUpdated,
+      onError: _onConnectionStreamError,
+    );
   }
 
   /// Call to disconnect the device from the smartphone
@@ -185,6 +188,13 @@ class BleDevice {
     if (stateUpdate.connectionState != connectionState) {
       _setConnectionState(stateUpdate.connectionState);
     }
+  }
+
+  /// Called when an error occurred in the connection stream of the BLE lib, the device is then
+  /// considered as disconnected
+  void _onConnectionStreamError(Object error) {
+    _logsHelper.w("An error occurred in the connection stream of the device: $id: $error");
+    _setConnectionState(DeviceConnectionState.disconnected);
   }
 
   /// Close stream on remove device

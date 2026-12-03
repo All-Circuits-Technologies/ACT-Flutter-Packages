@@ -301,6 +301,13 @@ void main() {
     });
   });
 
+  group("BleGattService.findDeviceByMac", () {
+    test("finds nothing for a device which has no identifier at all", () async {
+      expect(await manager.bleGattService.findDeviceByMac(null), isNull);
+      expect(ble.scans, isEmpty);
+    });
+  });
+
   group("BleGattService.isScannedDevice", () {
     test("says that a device which was never scanned is unknown", () {
       expect(manager.bleGattService.isScannedDevice(aDeviceId), isFalse);

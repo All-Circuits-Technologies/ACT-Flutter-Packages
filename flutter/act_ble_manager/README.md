@@ -112,7 +112,8 @@ the plugin cannot be used afterwards otherwise.
 ### The Bluetooth which is taken again
 
 `reInitFlutterBle` gives the Bluetooth up and takes it again. It is what a device which raised is
-answered with, and it is told on a stream so that the scanning starts again by itself.
+answered with, and it is told on a stream so that the scanning starts again by itself. It answers
+`false` when the Bluetooth could not be taken again.
 
 ## How to use
 

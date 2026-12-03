@@ -21,7 +21,7 @@ mixin MixinBleConnectionRedirectService<T extends MixinBleConnectionRoute<T>>
   BleDevice? connectedDevice;
 
   /// Subscription controller to connected Ble Device
-  late final StreamSubscription<BleDevice?> _onConnectedDevice;
+  StreamSubscription<BleDevice?>? _onConnectedDevice;
 
   /// This method has to be called to initialize the redirect service.
   /// When the class is no more used don't forget to call [closeRedirectService] method.
@@ -76,7 +76,8 @@ mixin MixinBleConnectionRedirectService<T extends MixinBleConnectionRoute<T>>
   Future<void> closeRedirectService() async {
     await super.closeRedirectService();
 
-    await _onConnectedDevice.cancel();
+    await _onConnectedDevice?.cancel();
+    _onConnectedDevice = null;
   }
 
   /// Called when we are connected to a new BLE device or null if we are disconnected from a BLE

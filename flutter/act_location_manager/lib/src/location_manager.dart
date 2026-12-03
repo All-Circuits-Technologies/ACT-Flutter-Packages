@@ -107,7 +107,7 @@ class LocationManager extends AbstractPeriphManager {
     bool isAcceptanceCompulsory = false,
     bool displayContextualIfNeeded = true,
   }) async {
-    if (await Geolocator.isLocationServiceEnabled()) {
+    if (await _isLocationServiceEnabled()) {
       // Nothing to do more
       // We set to true, in case the status hasn't been received correctly
       setEnabled(true);
@@ -121,7 +121,7 @@ class LocationManager extends AbstractPeriphManager {
         final locationStatus = await MEnableService.openAppSettingAndWaitForUpdate<ServiceStatus>(
           isExpectedStatus: (status) => status == ServiceStatus.enabled,
           valueGetter: () async {
-            final enabled = await Geolocator.isLocationServiceEnabled();
+            final enabled = await _isLocationServiceEnabled();
 
             return enabled ? ServiceStatus.enabled : ServiceStatus.disabled;
           },
@@ -204,14 +204,17 @@ class LocationManager extends AbstractPeriphManager {
       return ResultWithStatus(status: _getUnavailableStatus());
     }
 
+    ResultWithStatus<LocationRequestStatus, Position> result;
     try {
       final position = await Geolocator.getLastKnownPosition();
 
-      return ResultWithStatus(status: LocationRequestStatus.ok, value: position);
+      result = ResultWithStatus(status: LocationRequestStatus.ok, value: position);
     } catch (error) {
       _logsHelper.e('We failed to get the last known position: $error');
-      return ResultWithStatus(status: _getStatusFromError(error));
+      result = ResultWithStatus(status: _getStatusFromError(error));
     }
+
+    return result;
   }
 
   /// Allows to get the init config
@@ -240,6 +243,21 @@ class LocationManager extends AbstractPeriphManager {
   @mustCallSuper
   Future<void> onLocationError(Object error) async {
     _logsHelper.e("An error occurred in the location library: $error");
+  }
+
+  /// Tell if the location service is enabled
+  ///
+  /// If the library fails to answer, the service is considered as disabled
+  Future<bool> _isLocationServiceEnabled() async {
+    var isEnabled = false;
+    try {
+      isEnabled = await Geolocator.isLocationServiceEnabled();
+    } catch (error) {
+      _logsHelper.e('We failed to know if the location service is enabled: $error');
+      isEnabled = false;
+    }
+
+    return isEnabled;
   }
 
   /// Get the status to answer when the permissions and services aren't all activated
