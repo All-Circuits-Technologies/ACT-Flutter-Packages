@@ -15,7 +15,7 @@ sealed class TbTelemetriesHelper {
   ///
   /// The method raises an exception if the wanted type is unknown
   static T? getAttributeValue<T>(TbExtAttributeData? extAttr) =>
-      StringUtility.parseStrValue<T>(extAttr?.data.value as String?);
+      StringUtility.parseStrValue<T>(_valueToString(extAttr?.data.value));
 
   /// Get the time series value from a given [TsValue]
   ///
@@ -36,11 +36,19 @@ sealed class TbTelemetriesHelper {
       _parseUtcDateTime(extAttr?.data.lastUpdateTs);
 
   /// Useful method to parse an UTC millisecond timestamp to [DateTime]
+  ///
+  /// Returns null if the timestamp is null or out of the range of the dates
   static DateTime? _parseUtcDateTime(int? tsInMs) {
     if (tsInMs == null) {
       return null;
     }
 
-    return DateTime.fromMillisecondsSinceEpoch(tsInMs, isUtc: true);
+    return DateTimeUtility.fromMillisecondsSinceEpochUtc(tsInMs);
   }
+
+  /// Read the [value] of an attribute as a string, the server giving the JSON type of the
+  /// attribute: a number or a boolean is converted to its string form.
+  ///
+  /// Returns null if the [value] is null
+  static String? _valueToString(Object? value) => (value is String) ? value : value?.toString();
 }

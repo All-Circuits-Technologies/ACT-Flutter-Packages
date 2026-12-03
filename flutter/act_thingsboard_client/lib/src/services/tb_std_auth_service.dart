@@ -83,7 +83,13 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// {@macro act_shared_auth.MixinAuthService.signOut}
   @override
   Future<bool> signOut() => _mutex.protect(() async {
-    await _noAuthReqManager.tbClient.logout();
+    final logoutResult = await _noAuthReqManager.request((tbClient) async => tbClient.logout());
+    if (logoutResult.isError) {
+      _logsHelper.w(
+        "The logout request to Thingsboard failed (${logoutResult.status}), we only sign out "
+        "locally",
+      );
+    }
 
     final storageService = _storageService;
     if (storageService != null) {

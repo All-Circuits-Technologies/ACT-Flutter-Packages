@@ -120,6 +120,18 @@ void main() {
           .called(1);
     });
 
+    test("answers a login error when the client fails to read the tokens", () async {
+      final manager = await aManager();
+      when(() => noAuthManager.client.setUserFromJwtToken(any(), any(), any()))
+          .thenThrow(const FormatException("not a JWT"));
+
+      final response = await manager.request((tbClient) async => "an answer");
+
+      expect(response.status, RequestStatus.loginError);
+      expect(response.value, isNull);
+      expect(noAuthManager.requestCount, 0);
+    });
+
     test("answers a login error when the user has no token", () async {
       final manager = await aManager(userTokens: null);
 
