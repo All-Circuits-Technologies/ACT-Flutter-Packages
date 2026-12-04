@@ -30,6 +30,9 @@ class DesktopSplashScreenManager extends AbsSplashScreenManager {
   DesktopSplashScreenManager({MixinActLogger? logger}) : _givenLogger = logger;
 
   /// {@macro act_splash_screen_manager.AbsSplashScreenManager.hideNativeSplashScreen}
+  ///
+  /// The application has to start anyway: a runner which draws no splash screen, or which fails to
+  /// remove it, is logged and the splash screen is left as it is.
   @override
   Future<void> hideNativeSplashScreen() async {
     try {
@@ -40,6 +43,10 @@ class DesktopSplashScreenManager extends AbsSplashScreenManager {
       // when there is something to say.
       final logger = _givenLogger ?? LogsHelper(category: _logsCategory);
       logger.w("The runner of the application draws no splash screen to remove");
+    } on PlatformException catch (error) {
+      // The runner failed to remove its splash screen: the application has to start anyway
+      final logger = _givenLogger ?? LogsHelper(category: _logsCategory);
+      logger.e("The runner of the application failed to remove the splash screen: $error");
     }
   }
 }

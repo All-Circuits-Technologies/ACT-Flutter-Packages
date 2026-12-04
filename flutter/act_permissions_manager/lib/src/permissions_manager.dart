@@ -28,6 +28,9 @@ class PermissionsBuilder extends AbsLifeCycleFactory<PermissionsManager> {
 
 /// The WiFi manager allows to manage the WiFi features of the mobile
 class PermissionsManager extends AbsWithLifeCycle {
+  /// This is the logs category of the permissions manager
+  static const logsCategory = "permissions";
+
   /// Sometimes a permission request returns "denied" even though we have accepted the permission
   /// (it's a problem with the library). To compensate the problem we try to get the status
   /// multiple times after the request.
@@ -43,15 +46,27 @@ class PermissionsManager extends AbsWithLifeCycle {
   /// This map contains all the permission watchers
   late final Map<PermissionElement, PermissionWatcher> _watchers;
 
+  /// This is the logs helper of the permissions manager
+  final LogsHelper _logsHelper;
+
   /// Class constructor
-  PermissionsManager() : super() {
+  PermissionsManager() : _logsHelper = LogsHelper(category: logsCategory), super() {
     _watchers = _initWatchers(this);
   }
 
   /// Has the user already denied the request
+  ///
+  /// If the permission plugin fails to answer, the error is logged and the permission is
+  /// considered as not already denied.
   Future<bool> shouldShowRationale(PermissionElement permElem) async {
     for (final permission in permElem.permissions) {
-      final shouldShowRationale = await permission.shouldShowRequestRationale;
+      var shouldShowRationale = false;
+      try {
+        shouldShowRationale = await permission.shouldShowRequestRationale;
+      } catch (error) {
+        _logsHelper.e("Failed to know if we should show the rationale of $permission: $error");
+      }
+
       if (shouldShowRationale) {
         // User has already denied this request
         return true;
@@ -65,6 +80,9 @@ class PermissionsManager extends AbsWithLifeCycle {
   ///
   /// If the permission is granted or permanentlyDenied, the method returns
   /// straight away
+  ///
+  /// If the permission plugin fails to answer, the error is logged and the permission is
+  /// considered as denied.
   Future<permission_handler.PermissionStatus> requestPermission(
     PermissionElement permElem, {
     bool checkRationale = false,
@@ -72,7 +90,7 @@ class PermissionsManager extends AbsWithLifeCycle {
     var status = permission_handler.PermissionStatus.granted;
 
     for (final permission in permElem.permissions) {
-      var tmpStatus = await permission.status;
+      var tmpStatus = await _getPermissionStatus(permission);
 
       switch (tmpStatus) {
         case permission_handler.PermissionStatus.permanentlyDenied:
@@ -83,7 +101,12 @@ class PermissionsManager extends AbsWithLifeCycle {
           // Nothing can be done
           break;
         case permission_handler.PermissionStatus.denied:
-          tmpStatus = await permission.request();
+          try {
+            tmpStatus = await permission.request();
+          } catch (error) {
+            _logsHelper.e("Failed to request the permission $permission: $error");
+            tmpStatus = permission_handler.PermissionStatus.denied;
+          }
           break;
       }
 
@@ -93,7 +116,7 @@ class PermissionsManager extends AbsWithLifeCycle {
         // For some permissions the lib doesn't return right away the correct answer from the
         // request. Therefore, We have to get the status again to have the right answer.
         await Future.delayed(deniedRequestGetStatusDuration);
-        tmpStatus = await permission.status;
+        tmpStatus = await _getPermissionStatus(permission);
         ++idx;
       }
 
@@ -123,11 +146,14 @@ class PermissionsManager extends AbsWithLifeCycle {
   }
 
   /// Return the current status of the permission
+  ///
+  /// If the permission plugin fails to answer, the error is logged and the permission is
+  /// considered as denied.
   Future<permission_handler.PermissionStatus> getPermission(PermissionElement permElem) async {
     var status = permission_handler.PermissionStatus.granted;
 
     for (final permission in permElem.permissions) {
-      final tmpStatus = await permission.status;
+      final tmpStatus = await _getPermissionStatus(permission);
       status = _filterPermissions(status, tmpStatus);
 
       if (status == permission_handler.PermissionStatus.permanentlyDenied) {
@@ -146,6 +172,24 @@ class PermissionsManager extends AbsWithLifeCycle {
   /// Return a [PermissionHandler] to observe and manage more easily the
   /// permission modifications
   PermissionHandler getAHandler(PermissionElement element) => _watchers[element]!.generateHandler();
+
+  /// Read the status of the [permission] from the permission plugin.
+  ///
+  /// If the plugin fails to answer, the error is logged and `PermissionStatus.denied` is
+  /// returned.
+  Future<permission_handler.PermissionStatus> _getPermissionStatus(
+    permission_handler.Permission permission,
+  ) async {
+    var status = permission_handler.PermissionStatus.denied;
+    try {
+      status = await permission.status;
+    } catch (error) {
+      _logsHelper.e("Failed to get the status of the permission $permission: $error");
+      status = permission_handler.PermissionStatus.denied;
+    }
+
+    return status;
+  }
 
   /// Merge two statuses of permission into the most restrictive one.
   ///

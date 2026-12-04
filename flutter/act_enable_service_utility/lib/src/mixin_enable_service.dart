@@ -144,6 +144,9 @@ mixin MEnableService on AbsWithLifeCycle {
   /// updated.
   /// If the value hasn't been updated by the user we wait the [timeout]
   ///
+  /// If the settings can't be opened, the error is logged and the method waits for the [timeout]
+  /// all the same.
+  ///
   /// See the method [WaitUtility.waitForStatus] for the parameters details.
   @protected
   static Future<T> openAppSettingAndWaitForUpdate<T>({
@@ -159,8 +162,15 @@ mixin MEnableService on AbsWithLifeCycle {
     doAction: () async {
       await globalGetIt().get<AppLifeCycleManager>().waitForegroundApp(
         leaveTheApp: () async {
-          await AppSettings.openAppSettings(type: settingsType);
-          return true;
+          var isOpened = true;
+          try {
+            await AppSettings.openAppSettings(type: settingsType);
+          } catch (error) {
+            appLogger().e("Failed to open the app settings $settingsType: $error");
+            isOpened = false;
+          }
+
+          return isOpened;
         },
       );
       return true;

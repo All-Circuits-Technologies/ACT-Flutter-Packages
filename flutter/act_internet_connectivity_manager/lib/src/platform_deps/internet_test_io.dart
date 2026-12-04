@@ -6,6 +6,7 @@ library;
 
 import 'dart:io' show InternetAddress;
 
+import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_internet_connectivity_manager/src/constants/internet_constants.dart'
     as internet_constants;
 
@@ -20,7 +21,8 @@ Future<bool> requestUriAndTestIfConnectionOk({required Uri uri}) async {
     listAddresses = await InternetAddress.lookup(uri.host)
         .timeout(internet_constants.requestTimeout);
   } catch (error) {
-    // An error occurred
+    // An error occurred, which is normal when the device is offline
+    appLogger().d("An error occurred when tried to test internet: $error");
   }
 
   if (listAddresses.isNotEmpty && listAddresses[0].rawAddress.isNotEmpty) {

@@ -235,7 +235,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
       try {
         await help.audioPlayer.stop();
       } catch (error) {
-        appLogger().e("An error occurred when tried to stop the audio player: $filePath");
+        appLogger().e("An error occurred when tried to stop the audio player: $filePath, $error");
       }
 
       if (help.audioPlayer.state != PlayerState.stopped) {
@@ -248,7 +248,14 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
       help.elapsedTimer.stop();
 
       if (help.audioPlayer.releaseMode != ReleaseMode.stop) {
-        await help.audioPlayer.setReleaseMode(ReleaseMode.stop);
+        try {
+          await help.audioPlayer.setReleaseMode(ReleaseMode.stop);
+        } catch (error) {
+          appLogger().e(
+            "An error occurred when tried to set the release mode of the audio player: "
+            "$filePath, $error",
+          );
+        }
       }
     }
   }

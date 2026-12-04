@@ -10,6 +10,7 @@ import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_permissions_manager/src/element/permission_element.dart';
 import 'package:act_permissions_manager/src/handlers/permission_handler.dart';
 import 'package:act_permissions_manager/src/permissions_manager.dart';
@@ -29,6 +30,9 @@ class PermissionMonitorService {
 
   /// The permission handler attached to this service monitor
   final PermissionHandler _permissionHandler;
+
+  /// This is the logs helper of the permission monitor service
+  final LogsHelper _logsHelper;
 
   /// The lock utility linked to the process of this monitor
   final Mutex _verifyMutex;
@@ -52,6 +56,7 @@ class PermissionMonitorService {
   }) : _permissionElement = permissionElement,
        _permissionHandler = permissionsManager.getAHandler(permissionElement),
        _isGranted = false,
+       _logsHelper = LogsHelper(category: PermissionsManager.logsCategory),
        _verifyMutex = Mutex(),
        _permissionCtrl = StreamController<bool>.broadcast() {
     _hasPermissionSub = _permissionHandler.statusStream.listen(_onPermission);
@@ -279,12 +284,27 @@ class PermissionMonitorService {
     statusEmitter: _permissionHandler.statusStream,
     doAction: () async {
       await globalGetIt().get<AppLifeCycleManager>().waitForegroundApp(
-        leaveTheApp: openAppSettings,
+        leaveTheApp: _leaveToAppSettings,
       );
       return true;
     },
     timeout: openAppSettingGetStatusTimeout,
   );
+
+  /// Open the settings of the application.
+  ///
+  /// Returns false, after having logged the error, if the permission plugin failed to open them.
+  Future<bool> _leaveToAppSettings() async {
+    var isOpened = false;
+    try {
+      isOpened = await openAppSettings();
+    } catch (error) {
+      _logsHelper.e("Failed to open the app settings: $error");
+      isOpened = false;
+    }
+
+    return isOpened;
+  }
 
   /// Useful to create a [PermissionMonitorService] which allows to watch a particular permission
   static PermissionMonitorService monitorService({

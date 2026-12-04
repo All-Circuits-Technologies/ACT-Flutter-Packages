@@ -9,6 +9,7 @@ import 'package:act_permissions_manager/act_permissions_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler_platform_interface/permission_handler_platform_interface.dart';
 
@@ -67,6 +68,14 @@ void main() {
         await PermissionsManager().getPermission(PermissionElement.wifi),
         PermissionStatus.granted,
       );
+    });
+
+    test("answers that a permission is denied when the plugin fails to answer", () async {
+      permissions.statusError = PlatformException(code: "failed");
+
+      final status = await PermissionsManager().getPermission(PermissionElement.locationWhenInUse);
+
+      expect(status, PermissionStatus.denied);
     });
 
     test("answers the worst status of the permissions an element asks for", () async {
@@ -170,6 +179,15 @@ void main() {
 
       expect(await PermissionsManager().shouldShowRationale(PermissionElement.ble), isTrue);
     });
+
+    test("needs no explanation when the plugin fails to answer", () async {
+      permissions.rationaleError = PlatformException(code: "failed");
+
+      expect(
+        await PermissionsManager().shouldShowRationale(PermissionElement.locationWhenInUse),
+        isFalse,
+      );
+    });
   });
 
   group("PermissionsManager.requestPermission", () {
@@ -249,6 +267,29 @@ void main() {
       );
 
       expect(status, PermissionStatus.denied);
+    });
+
+    test("answers denied when the plugin fails to request the permission", () async {
+      permissions.statuses[Permission.locationWhenInUse] = PermissionStatus.denied;
+      permissions.requestError = PlatformException(code: "failed");
+
+      final status = await PermissionsManager().requestPermission(
+        PermissionElement.locationWhenInUse,
+      );
+
+      expect(status, PermissionStatus.denied);
+    });
+
+    test("answers denied when the plugin fails to read the status", () async {
+      permissions.statusError = PlatformException(code: "failed");
+      permissions.requestError = PlatformException(code: "failed");
+
+      final status = await PermissionsManager().requestPermission(
+        PermissionElement.locationWhenInUse,
+      );
+
+      expect(status, PermissionStatus.denied);
+      expect(permissions.requested, isEmpty);
     });
 
     test("tells the watcher of the element which status it ended on", () async {

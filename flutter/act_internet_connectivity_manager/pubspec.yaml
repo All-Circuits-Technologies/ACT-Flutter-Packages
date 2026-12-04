@@ -51,7 +51,14 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+  # The platform side of the connectivity plugin, answered by the tests
+  connectivity_plus_platform_interface: ^2.0.1
+
   flutter_lints: ^6.0.0
+
+  # Lets the tests answer for a plugin without going through its channel
+  plugin_platform_interface: ^2.1.8
 
   # Fakes shared by the tests of the ACT packages
   act_test_utility:

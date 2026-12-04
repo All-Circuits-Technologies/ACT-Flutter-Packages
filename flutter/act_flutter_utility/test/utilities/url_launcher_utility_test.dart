@@ -5,6 +5,7 @@
 import 'package:act_flutter_utility/act_flutter_utility.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_test_utility/act_test_utility.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_url_launcher.dart';
@@ -66,6 +67,13 @@ void main() {
       FakeUrlLauncher.install(launchAnswer: false);
 
       expect(await UrlLauncherUtility.openUrlInBrowser(uri), isFalse);
+    });
+
+    test("says the url was not opened and logs the error when the platform fails", () async {
+      FakeUrlLauncher.install(error: PlatformException(code: "failed"));
+
+      expect(await UrlLauncherUtility.openUrlInBrowser(uri), isFalse);
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });
 }
