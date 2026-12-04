@@ -13,9 +13,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late SecretsSingleton secrets;
+  late FakeLogger logger;
 
   setUp(() {
-    FakeGlobalManager.install();
+    logger = FakeLogger();
+    FakeGlobalManager.install(logger: logger);
     FlutterSecureStorage.setMockInitialValues({});
     secrets = SecretsSingleton.createInstance();
   });
@@ -34,25 +36,25 @@ void main() {
     test("keeps a boolean", () async {
       await secrets.store<bool>(key: "aKey", value: true);
 
-      expect(await secrets.load<bool>(key: "aKey"), isTrue);
+      expect((await secrets.load<bool>(key: "aKey")).value, isTrue);
     });
 
     test("keeps an integer", () async {
       await secrets.store<int>(key: "aKey", value: 42);
 
-      expect(await secrets.load<int>(key: "aKey"), 42);
+      expect((await secrets.load<int>(key: "aKey")).value, 42);
     });
 
     test("keeps a double", () async {
       await secrets.store<double>(key: "aKey", value: 4.2);
 
-      expect(await secrets.load<double>(key: "aKey"), 4.2);
+      expect((await secrets.load<double>(key: "aKey")).value, 4.2);
     });
 
     test("keeps a string", () async {
       await secrets.store<String>(key: "aKey", value: "a value");
 
-      expect(await secrets.load<String>(key: "aKey"), "a value");
+      expect((await secrets.load<String>(key: "aKey")).value, "a value");
     });
 
     test("returns true once the secret is kept", () async {
@@ -64,7 +66,7 @@ void main() {
 
       await secrets.store<String>(key: "aKey", value: null);
 
-      expect(await secrets.load<String>(key: "aKey"), isNull);
+      expect((await secrets.load<String>(key: "aKey")).value, isNull);
     });
 
     test("replaces the secret which was kept under the same key", () async {
@@ -72,7 +74,7 @@ void main() {
 
       await secrets.store<String>(key: "aKey", value: "another value");
 
-      expect(await secrets.load<String>(key: "aKey"), "another value");
+      expect((await secrets.load<String>(key: "aKey")).value, "another value");
     });
 
     test("refuses a type it cannot keep", () async {
@@ -84,14 +86,20 @@ void main() {
   });
 
   group("SecretsSingleton.load", () {
-    test("returns null for a key which was never stored", () async {
-      expect(await secrets.load<String>(key: "aKey"), isNull);
+    test("succeeds with a null value for a key which was never stored", () async {
+      final result = await secrets.load<String>(key: "aKey");
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
 
-    test("returns null when the secret cannot be read as the type asked for", () async {
+    test("fails when the secret cannot be read as the type asked for", () async {
       await secrets.store<String>(key: "aKey", value: "a value");
 
-      expect(await secrets.load<int>(key: "aKey"), isNull);
+      final result = await secrets.load<int>(key: "aKey");
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
     });
   });
 
@@ -101,7 +109,11 @@ void main() {
 
       await secrets.delete(key: "aKey");
 
-      expect(await secrets.load<String>(key: "aKey"), isNull);
+      expect((await secrets.load<String>(key: "aKey")).value, isNull);
+    });
+
+    test("returns true once the secret is forgotten", () async {
+      expect(await secrets.delete(key: "aKey"), isTrue);
     });
   });
 
@@ -118,8 +130,8 @@ void main() {
 
       await secrets.deleteAll();
 
-      expect(await secrets.load<String>(key: "aKey"), isNull);
-      expect(await secrets.load<int>(key: "anotherKey"), isNull);
+      expect((await secrets.load<String>(key: "aKey")).value, isNull);
+      expect((await secrets.load<int>(key: "anotherKey")).value, isNull);
     });
   });
 

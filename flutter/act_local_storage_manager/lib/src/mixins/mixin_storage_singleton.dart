@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_local_storage_manager/src/models/storage_write_event.dart';
 import 'package:flutter/foundation.dart';
@@ -19,34 +20,35 @@ mixin MixinStorageSingleton on AbsWithLifeCycle {
   /// {@template act_local_storage_manager.MixinStorageSingleton.eventStream}
   /// The stream of the writes made to the storage.
   ///
-  /// It emits a [StorageValueEvent] for each [store] and each [delete], even when the stored value
-  /// does not change, and a [StorageClearedEvent] when [deleteAll] clears the storage. It only
-  /// emits the writes made through this singleton, in this process.
+  /// It emits a [StorageValueEvent] for each [store] and each [delete] which succeeds, even when
+  /// the stored value does not change, and a [StorageClearedEvent] when [deleteAll] clears the
+  /// storage.
+  /// It only emits the writes made through this singleton, in this process.
   /// {@endtemplate}
   Stream<StorageWriteEvent> get eventStream => _eventCtrl.stream;
 
   /// {@template act_local_storage_manager.MixinStorageSingleton.load}
   /// Load value from storage.
   ///
-  /// Returns null if preference item is not found (if it has never been stored
-  /// or if it has been deleted meanwhile).
+  /// If the status is a success, the value is the one stored under [key], or null if the key is
+  /// absent (if it has never been stored or if it has been deleted meanwhile). The status is an
+  /// error if the read failed, or if the value stored cannot be read as a T.
   ///
   /// If T isn't known, this will raise an [UnsupportedError] error.
   /// {@endtemplate}
-  Future<T?> load<T>({required String key, Object? extra});
+  Future<ResultWithBoolStatus<T>> load<T>({required String key, Object? extra});
 
   /// {@template act_local_storage_manager.MixinStorageSingleton.store}
   /// Store value to underlying storage, then emit it on [eventStream] if it has been stored.
   ///
   /// If T isn't known, this will raise an [UnsupportedError] error.
   ///
-  /// If the value is null, we [delete] the key.
+  /// If the value is null, we [delete] the key and return its result.
   /// {@endtemplate}
   @nonVirtual
   Future<bool> store<T>({required String key, required T? value, Object? extra}) async {
     if (value == null) {
-      await delete(key: key, extra: extra);
-      return true;
+      return delete(key: key, extra: extra);
     }
 
     final success = await storeImpl<T>(key: key, value: value, extra: extra);
@@ -58,14 +60,20 @@ mixin MixinStorageSingleton on AbsWithLifeCycle {
   }
 
   /// {@template act_local_storage_manager.MixinStorageSingleton.delete}
-  /// Remove value from storage, then emit a null value on [eventStream].
+  /// Remove value from storage, then emit a null value on [eventStream] if it has been removed.
   ///
   /// This is actually equivalent to storing a null value.
+  ///
+  /// Returns false if the value has not been removed.
   /// {@endtemplate}
   @nonVirtual
-  Future<void> delete({required String key, Object? extra}) async {
-    await deleteImpl(key: key, extra: extra);
-    _emit(StorageValueEvent(key: key, value: null));
+  Future<bool> delete({required String key, Object? extra}) async {
+    final deleted = await deleteImpl(key: key, extra: extra);
+    if (deleted) {
+      _emit(StorageValueEvent(key: key, value: null));
+    }
+
+    return deleted;
   }
 
   /// {@template act_local_storage_manager.MixinStorageSingleton.deleteAll}
@@ -92,9 +100,11 @@ mixin MixinStorageSingleton on AbsWithLifeCycle {
 
   /// {@template act_local_storage_manager.MixinStorageSingleton.deleteImpl}
   /// Remove the value of [key] from the underlying storage.
+  ///
+  /// Returns false if the value has not been removed.
   /// {@endtemplate}
   @protected
-  Future<void> deleteImpl({required String key, Object? extra});
+  Future<bool> deleteImpl({required String key, Object? extra});
 
   /// {@template act_local_storage_manager.MixinStorageSingleton.deleteAllImpl}
   /// Remove all the values from the underlying storage.

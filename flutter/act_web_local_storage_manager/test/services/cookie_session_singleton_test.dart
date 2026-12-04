@@ -56,7 +56,7 @@ void main() {
 
       await cookies.store<String>(key: key, value: "a value");
 
-      expect(await cookies.load<String>(key: key), "a value");
+      expect((await cookies.load<String>(key: key)).value, "a value");
     });
 
     test("reads back the number it wrote", () async {
@@ -64,7 +64,7 @@ void main() {
 
       await cookies.store<int>(key: key, value: 42);
 
-      expect(await cookies.load<int>(key: key), 42);
+      expect((await cookies.load<int>(key: key)).value, 42);
     });
 
     test("reads back the boolean it wrote", () async {
@@ -72,11 +72,28 @@ void main() {
 
       await cookies.store<bool>(key: key, value: true);
 
-      expect(await cookies.load<bool>(key: key), isTrue);
+      expect((await cookies.load<bool>(key: key)).value, isTrue);
     });
 
     test("reads nothing under a key nobody wrote to", () async {
-      expect(await cookies.load<String>(key: aKey()), isNull);
+      final result = await cookies.load<String>(key: aKey());
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("fails to read a value which is not of the type asked for", () async {
+      final key = aKey();
+      await cookies.store<String>(key: key, value: "a value");
+
+      final result = await cookies.load<int>(key: key);
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("tells that the value is deleted", () async {
+      expect(await cookies.delete(key: aKey()), isTrue);
     });
 
     test("reads nothing under a key it deleted", () async {
@@ -85,7 +102,7 @@ void main() {
 
       await cookies.delete(key: key);
 
-      expect(await cookies.load<String>(key: key), isNull);
+      expect((await cookies.load<String>(key: key)).value, isNull);
     });
 
     test("deletes the value when the application writes nothing under the key", () async {
@@ -94,7 +111,7 @@ void main() {
 
       await cookies.store<String>(key: key, value: null);
 
-      expect(await cookies.load<String>(key: key), isNull);
+      expect((await cookies.load<String>(key: key)).value, isNull);
     });
 
     test("tells the values of two keys apart", () async {
@@ -104,8 +121,8 @@ void main() {
       await cookies.store<String>(key: first, value: "the first");
       await cookies.store<String>(key: second, value: "the second");
 
-      expect(await cookies.load<String>(key: first), "the first");
-      expect(await cookies.load<String>(key: second), "the second");
+      expect((await cookies.load<String>(key: first)).value, "the first");
+      expect((await cookies.load<String>(key: second)).value, "the second");
     });
 
     test("reads back a value which holds the separator of a cookie", () async {
@@ -113,7 +130,7 @@ void main() {
 
       await cookies.store<String>(key: key, value: "YWJjZA==");
 
-      expect(await cookies.load<String>(key: key), "YWJjZA==");
+      expect((await cookies.load<String>(key: key)).value, "YWJjZA==");
     });
 
     test("refuses a value of a type the cookies cannot hold", () async {
@@ -132,7 +149,7 @@ void main() {
 
       await cookies.deleteAll();
 
-      expect(await cookies.load<String>(key: key), "a value");
+      expect((await cookies.load<String>(key: key)).value, "a value");
       expect(document.cookie, contains(key));
     });
 

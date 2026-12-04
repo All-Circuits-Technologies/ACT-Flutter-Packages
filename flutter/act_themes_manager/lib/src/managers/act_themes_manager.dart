@@ -139,7 +139,9 @@ class ActThemesManager extends AbsWithLifeCycleAndUi {
     final forceThemeInDev = config.env == Environment.development && config.forceThemeInDev.load();
 
     if (defaultThemeStr == null || !forceThemeInDev) {
-      final tmpStoredTheme = await _propertiesGetter().currentTheme.load();
+      // If the read failed, the storage logged it and we use the default theme
+      final tmpStoredThemeResult = await _propertiesGetter().currentTheme.load();
+      final tmpStoredTheme = tmpStoredThemeResult.value;
       if (tmpStoredTheme != null) {
         // If there is no stored theme, we want to use the default theme defined in the config
         defaultThemeStr = tmpStoredTheme;
@@ -188,7 +190,9 @@ class ActThemesManager extends AbsWithLifeCycleAndUi {
       return forceLightModeInDevValue ? Brightness.light : Brightness.dark;
     }
 
-    final isLightMode = await _propertiesGetter().currentThemeLightMode.load();
+    // If the read failed, the storage logged it and we use the system default brightness
+    final isLightModeResult = await _propertiesGetter().currentThemeLightMode.load();
+    final isLightMode = isLightModeResult.value;
     if (isLightMode == null) {
       _logsHelper.d(
         "No light mode value defined in the local storage, using the system default brightness.",

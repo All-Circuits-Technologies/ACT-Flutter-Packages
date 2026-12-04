@@ -6,7 +6,6 @@
 
 import 'dart:async';
 
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_local_storage_manager/src/models/shared_preferences_item.dart';
 import 'package:act_local_storage_manager/src/services/properties_singleton.dart';
@@ -52,11 +51,9 @@ abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
     await super.initLifeCycle();
     PropertiesSingleton.createInstance();
 
-    try {
-      isFirstStart = (await _isFirstStart.load()) ?? isFirstStart;
-    } catch (error) {
-      appLogger().e("An error occurred when trying to get isFirstStart properties : $error");
-    }
+    // If the read failed, the singleton logged it and we keep the first start
+    final isFirstStartResult = await _isFirstStart.load();
+    isFirstStart = isFirstStartResult.value ?? isFirstStart;
 
     // Check if app has already been run
     if (isFirstStart) {
