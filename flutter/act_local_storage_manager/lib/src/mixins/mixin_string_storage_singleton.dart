@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
@@ -21,13 +22,24 @@ import 'package:flutter/foundation.dart';
 mixin MixinStringStorageSingleton on MixinStorageSingleton {
   /// {@macro act_local_storage_manager.MixinStorageSingleton.load}
   @override
-  Future<T?> load<T>({required String key, Object? extra}) async {
-    final value = await readValueFromExternalService(key: key, extra: extra);
-    if (!isReadValueValid(value: value)) {
-      return null;
+  Future<ResultWithBoolStatus<T>> load<T>({required String key, Object? extra}) async {
+    final readResult = await readValueFromExternalService(key: key, extra: extra);
+    if (readResult.isError) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
-    return StringUtility.parseStrValue<T>(value);
+    final value = readResult.value;
+    if (!isReadValueValid(value: value)) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.success);
+    }
+
+    final parsedValue = StringUtility.parseStrValue<T>(value);
+    if (parsedValue == null) {
+      appLogger().e("Key $key loaded as $value, which cannot be parsed as type $T");
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
+
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: parsedValue);
   }
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.storeImpl}
@@ -49,9 +61,15 @@ mixin MixinStringStorageSingleton on MixinStorageSingleton {
 
   /// {@template act_local_storage_manager.MixinStringStorageSingleton.readValueFromExternalService}
   /// Read value from external service.
+  ///
+  /// If the status is a success, the value is the one read, or null if there is none. The status is
+  /// an error if the read failed.
   /// {@endtemplate}
   @protected
-  Future<String?> readValueFromExternalService({required String key, Object? extra});
+  Future<ResultWithBoolStatus<String>> readValueFromExternalService({
+    required String key,
+    Object? extra,
+  });
 
   /// {@template act_local_storage_manager.MixinStringStorageSingleton.isReadValueValid}
   /// Check if the read value is valid.

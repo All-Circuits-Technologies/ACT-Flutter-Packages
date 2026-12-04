@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
-import 'package:act_local_storage_manager/src/errors/act_type_not_matching_target_error.dart';
 import 'package:act_local_storage_manager/src/mixins/mixin_storage_singleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -69,21 +69,25 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.load}
   @override
-  Future<T?> load<T>({required String key, Object? extra}) async {
+  Future<ResultWithBoolStatus<T>> load<T>({required String key, Object? extra}) async {
     switch (T) {
       case const (bool):
-        return (await _getElement<bool, bool>(key: key, prefsGetter: _prefs.getBool)) as T?;
+        return (await _getElement<bool, bool>(key: key, prefsGetter: _prefs.getBool))
+            as ResultWithBoolStatus<T>;
       case const (int):
-        return (await _getElement<int, int>(key: key, prefsGetter: _prefs.getInt)) as T?;
+        return (await _getElement<int, int>(key: key, prefsGetter: _prefs.getInt))
+            as ResultWithBoolStatus<T>;
       case const (double):
-        return (await _getElement<double, double>(key: key, prefsGetter: _prefs.getDouble)) as T?;
+        return (await _getElement<double, double>(key: key, prefsGetter: _prefs.getDouble))
+            as ResultWithBoolStatus<T>;
       case const (String):
-        return (await _getElement<String, String>(key: key, prefsGetter: _prefs.getString)) as T?;
+        return (await _getElement<String, String>(key: key, prefsGetter: _prefs.getString))
+            as ResultWithBoolStatus<T>;
       case const (List<String>):
         return (await _getElement<List<String>, List<String>>(
           key: key,
           prefsGetter: _prefs.getStringList,
-        )) as T?;
+        )) as ResultWithBoolStatus<T>;
 
       default:
         // An unsupported T item was added to PropertiesManager.
@@ -138,7 +142,10 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteImpl}
   @override
-  Future<void> deleteImpl({required String key, Object? extra}) async => _prefs.remove(key);
+  Future<bool> deleteImpl({required String key, Object? extra}) async {
+    await _prefs.remove(key);
+    return true;
+  }
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteAllImpl}
   @override
@@ -157,37 +164,46 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
   ///
   /// If the [castMethod] param is set, this allows to cast a value from the one retrieved from
   /// memory to the expected type
-  static Future<ResultType?> _getElement<ResultType, RetrievedFromPrefsType>({
+  ///
+  /// The status is a success, with a null value if there is no element for [key]. It is an error
+  /// if the read failed or if the element has not the expected type.
+  static Future<ResultWithBoolStatus<ResultType>> _getElement<ResultType, RetrievedFromPrefsType>({
     required String key,
     required Future<RetrievedFromPrefsType?> Function(String key) prefsGetter,
     ResultType Function(RetrievedFromPrefsType)? castMethod,
   }) async {
     RetrievedFromPrefsType? result;
+    var hasFailed = false;
     try {
       result = await prefsGetter(key);
     } catch (error) {
       appLogger().e(
-        "An error occurred when tried to get the shared preferences from key: $key"
+        "An error occurred when tried to get the shared preferences from key: $key, "
         "the error: $error",
       );
+      hasFailed = true;
+    }
+
+    if (hasFailed) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
     // We need to test if value is equals to null, because the test:
     // value is T, isn't right when the value is equal to null
     if (result == null) {
-      return null;
+      return const ResultWithBoolStatus(status: BoolResultStatus.success);
     }
 
     if (castMethod == null) {
       if (result is! ResultType) {
         appLogger().e("Key $key loaded as $result instead of type $ResultType");
-        throw ActTypeNotMatchingTargetError<ResultType>(key: key, value: result);
+        return const ResultWithBoolStatus(status: BoolResultStatus.error);
       }
 
-      return result as ResultType;
+      return ResultWithBoolStatus(status: BoolResultStatus.success, value: result as ResultType);
     }
 
-    return castMethod(result);
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: castMethod(result));
   }
 
   /// Useful method to set an element to memory

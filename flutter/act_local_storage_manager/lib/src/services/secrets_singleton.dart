@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_local_storage_manager/src/mixins/mixin_storage_singleton.dart';
@@ -57,8 +58,10 @@ class SecretsSingleton extends AbsWithLifeCycle
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteImpl}
   @override
-  Future<void> deleteImpl({required String key, Object? extra}) async =>
-      _secureStorage.delete(key: key, iOptions: deleteIOSOptions);
+  Future<bool> deleteImpl({required String key, Object? extra}) async {
+    await _secureStorage.delete(key: key, iOptions: deleteIOSOptions);
+    return true;
+  }
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteAllImpl}
   @override
@@ -69,8 +72,13 @@ class SecretsSingleton extends AbsWithLifeCycle
 
   /// {@macro act_local_storage_manager.MixinStringStorageSingleton.readValueFromExternalService}
   @override
-  Future<String?> readValueFromExternalService({required String key, Object? extra}) async =>
-      _secureStorage.read(key: key);
+  Future<ResultWithBoolStatus<String>> readValueFromExternalService({
+    required String key,
+    Object? extra,
+  }) async {
+    final value = await _secureStorage.read(key: key);
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: value);
+  }
 
   /// {@macro act_local_storage_manager.MixinStringStorageSingleton.writeValueToExternalService}
   ///

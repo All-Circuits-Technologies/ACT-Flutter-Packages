@@ -137,7 +137,7 @@ void main() {
         confGetter: () => config,
       ).initLifeCycle();
 
-      expect(await const SecretItem<String>("aKey").load(), isNull);
+      expect((await const SecretItem<String>("aKey").load()).value, isNull);
     });
 
     test("keeps the secrets when the application has already been started", () async {
@@ -152,7 +152,7 @@ void main() {
         confGetter: () => config,
       ).initLifeCycle();
 
-      expect(await const SecretItem<String>("aKey").load(), "a value");
+      expect((await const SecretItem<String>("aKey").load()).value, "a value");
     });
 
     test("keeps the secrets when the configuration asks it to", () async {
@@ -166,7 +166,7 @@ void main() {
         confGetter: () => config,
       ).initLifeCycle();
 
-      expect(await const SecretItem<String>("aKey").load(), "a value");
+      expect((await const SecretItem<String>("aKey").load()).value, "a value");
     });
 
     test("forgets every secret when it is asked to", () async {
@@ -179,7 +179,7 @@ void main() {
 
       await manager.deleteAll();
 
-      expect(await const SecretItem<String>("aKey").load(), isNull);
+      expect((await const SecretItem<String>("aKey").load()).value, isNull);
     });
   });
 

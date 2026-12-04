@@ -83,7 +83,7 @@ void main() {
 
       await storage.storeTokens(tokens: _tokens);
 
-      expect(await secrets.authTokens.load(), _tokens);
+      expect((await secrets.authTokens.load()).value, _tokens);
     });
 
     test("replaces the tokens which were kept", () async {
@@ -171,7 +171,7 @@ void main() {
       final storage = await aStorage(saveUserIds: false);
 
       expect(await storage.storeUserIds(username: "a user", password: "a password"), isFalse);
-      expect(await secrets.authIds.load(), isNull);
+      expect((await secrets.authIds.load()).value, isNull);
     });
   });
 
@@ -206,7 +206,7 @@ void main() {
 
       await storage.clearUserIds();
 
-      expect(await secrets.authIds.load(), isNotNull);
+      expect((await secrets.authIds.load()).value, isNotNull);
     });
   });
 }

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
@@ -51,9 +52,10 @@ class CookieSessionSingleton extends AbsWithLifeCycle
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteImpl}
   @override
-  Future<void> deleteImpl({required String key, Object? extra}) async {
+  Future<bool> deleteImpl({required String key, Object? extra}) async {
     // We set an empty value
     _setCookieValue(name: key, value: "");
+    return true;
   }
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteAllImpl}
@@ -69,8 +71,13 @@ class CookieSessionSingleton extends AbsWithLifeCycle
 
   /// {@macro act_local_storage_manager.MixinStringStorageSingleton.readValueFromExternalService}
   @override
-  Future<String?> readValueFromExternalService({required String key, Object? extra}) async =>
-      _getCookieValue(name: key);
+  Future<ResultWithBoolStatus<String>> readValueFromExternalService({
+    required String key,
+    Object? extra,
+  }) async => ResultWithBoolStatus(
+    status: BoolResultStatus.success,
+    value: _getCookieValue(name: key),
+  );
 
   /// {@macro act_local_storage_manager.MixinStringStorageSingleton.writeValueToExternalService}
   @override

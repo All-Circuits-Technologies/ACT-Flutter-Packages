@@ -62,7 +62,7 @@ void main() {
 
       await storage.storeTokens(tokens: _tokens);
 
-      expect(await properties.authTokens.load(), _tokens);
+      expect((await properties.authTokens.load()).value, _tokens);
     });
 
     test("replaces the tokens which were kept", () async {

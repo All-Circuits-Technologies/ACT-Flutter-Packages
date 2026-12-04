@@ -281,7 +281,7 @@ void main() {
       manager.wantedLocale = const Locale("fr", "FR");
       await pumpEventQueue();
 
-      expect(await properties.wantedLocale.load(), "fr-FR");
+      expect((await properties.wantedLocale.load()).value, "fr-FR");
     });
 
     test("refuses a locale the application is not translated in", () async {
@@ -311,7 +311,7 @@ void main() {
       await pumpEventQueue();
 
       expect(manager.wantedLocale, isNull);
-      expect(await properties.wantedLocale.load(), isNull);
+      expect((await properties.wantedLocale.load()).value, isNull);
     });
 
     test(

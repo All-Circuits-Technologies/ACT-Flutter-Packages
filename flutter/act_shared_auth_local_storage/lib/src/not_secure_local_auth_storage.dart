@@ -31,9 +31,16 @@ class NotSecureLocalAuthStorage<P extends MixinAuthNotSecuredSecrets> with Mixin
 
   /// {@macro act_shared_auth.MixinAuthStorageService.loadTokens}
   @override
-  Future<AuthTokens?> loadTokens() async => _propertiesManager.authTokens.load();
+  Future<AuthTokens?> loadTokens() async {
+    // If the read failed, the storage logged it and we have no tokens
+    final tokensResult = await _propertiesManager.authTokens.load();
+    return tokensResult.value;
+  }
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearTokens}
   @override
-  Future<void> clearTokens() async => _propertiesManager.authTokens.delete();
+  Future<void> clearTokens() async {
+    // If the delete failed, the storage logged it
+    await _propertiesManager.authTokens.delete();
+  }
 }
