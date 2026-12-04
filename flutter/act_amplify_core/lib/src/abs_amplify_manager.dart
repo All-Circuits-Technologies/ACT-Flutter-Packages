@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:act_amplify_core/src/abs_amplify_service.dart';
+import 'package:act_amplify_core/src/errors/act_amplify_init_exception.dart';
 import 'package:act_amplify_core/src/models/amplify_manager_config.dart';
 import 'package:act_config_manager/act_config_manager.dart';
 import 'package:act_foundation/act_foundation.dart';
@@ -36,6 +37,9 @@ abstract class AbsAmplifyManager extends AbsWithLifeCycle {
   late final List<AbsAmplifyService> _services;
 
   /// Init manager method
+  ///
+  /// Throws an [ActAmplifyInitException] if the Amplify configuration can't be decoded, updated by
+  /// the services or applied: the services can't work without it.
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
@@ -50,10 +54,9 @@ abstract class AbsAmplifyManager extends AbsWithLifeCycle {
     final updatedAmplifyConfig = await _manageAmplifyConfigUpdate(config);
 
     if (updatedAmplifyConfig == null) {
-      return;
+      throw ActAmplifyInitException("The Amplify configuration can't be decoded or updated");
     }
 
-    var isAmplifyConfigured = false;
     try {
       // Add plugins needed by the services.
       //
@@ -66,13 +69,9 @@ abstract class AbsAmplifyManager extends AbsWithLifeCycle {
       }
 
       await Amplify.configure(updatedAmplifyConfig);
-      isAmplifyConfigured = true;
     } catch (error) {
       _logsHelper.e("An error occurred while configuring Amplify: $error");
-    }
-
-    if (!isAmplifyConfigured) {
-      return;
+      throw ActAmplifyInitException("Amplify can't be configured: $error");
     }
 
     for (final service in _services) {

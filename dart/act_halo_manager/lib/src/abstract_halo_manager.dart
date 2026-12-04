@@ -4,6 +4,7 @@
 
 import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_life_cycle/act_dart_life_cycle.dart';
+import 'package:act_halo_manager/src/errors/act_halo_manager_init_exception.dart';
 import 'package:act_halo_manager/src/features/halo_request_to_device_feature.dart';
 import 'package:act_halo_manager/src/models/halo_manager_config.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -24,32 +25,43 @@ abstract class AbstractHaloBuilder<T extends AbstractHaloManager> extends AbsLif
 /// exchange information with the device
 abstract class AbstractHaloManager<HardwareType> extends AbsWithLifeCycle {
   /// The config needed by the HALO manager
-  late final HaloManagerConfig<HardwareType>? haloManagerConfig;
+  ///
+  /// It is available once [initLifeCycle] is over
+  late final HaloManagerConfig<HardwareType> haloManagerConfig;
 
   /// The request to device feature
-  late final HaloRequestToDeviceFeature<HardwareType>? requestToDeviceFeature;
+  ///
+  /// It is available once [initLifeCycle] is over
+  late final HaloRequestToDeviceFeature<HardwareType> requestToDeviceFeature;
+
+  /// Whether [haloManagerConfig] has been assigned
+  bool _isConfigAssigned;
 
   /// Class constructor
-  AbstractHaloManager() : super();
+  AbstractHaloManager() : _isConfigAssigned = false, super();
 
   /// The init manager, the [initHaloManagerConfig] and [createRequestToDeviceFeature] are called
   /// in it
+  ///
+  /// Throws an [ActHaloManagerInitException] if the application could not build the configuration:
+  /// the HALO features can't work without it.
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
-    haloManagerConfig = await initHaloManagerConfig();
+    final config = await initHaloManagerConfig();
 
-    if (haloManagerConfig == null) {
-      appLogger().w(
-        "A problem occurred when initializing the HALO manager and trying to get the "
-        "configuration",
-      );
-      return;
+    if (config == null) {
+      const message =
+          "A problem occurred when initializing the HALO manager and trying to get the "
+          "configuration";
+      appLogger().e(message);
+      throw ActHaloManagerInitException(message);
     }
 
-    requestToDeviceFeature = await createRequestToDeviceFeature(
-      haloManagerConfig: haloManagerConfig!,
-    );
+    haloManagerConfig = config;
+    _isConfigAssigned = true;
+
+    requestToDeviceFeature = await createRequestToDeviceFeature(haloManagerConfig: config);
   }
 
   /// This method is helpful to define the Halo Manager config, if a problem occurred, the method
@@ -69,8 +81,8 @@ abstract class AbstractHaloManager<HardwareType> extends AbsWithLifeCycle {
   Future<void> disposeLifeCycle() async {
     final futures = <Future>[];
 
-    if (haloManagerConfig != null) {
-      futures.add(haloManagerConfig!.hardwareLayer.close());
+    if (_isConfigAssigned) {
+      futures.add(haloManagerConfig.hardwareLayer.close());
     }
 
     await Future.wait(futures);

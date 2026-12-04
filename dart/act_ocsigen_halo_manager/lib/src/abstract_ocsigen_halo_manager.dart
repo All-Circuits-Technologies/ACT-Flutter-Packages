@@ -16,7 +16,7 @@ abstract class AbstractOcsigenHaloBuilder<T extends AbstractOcsigenHaloManager>
 abstract class AbstractOcsigenHaloManager<MaterialType> extends AbstractHaloManager<MaterialType> {
   /// Get the requests feature linked to OCSIGEN
   OcsigenRequestToDeviceFeature<MaterialType> get ocsigenRequestToDevice =>
-      requestToDeviceFeature! as OcsigenRequestToDeviceFeature<MaterialType>;
+      requestToDeviceFeature as OcsigenRequestToDeviceFeature<MaterialType>;
 
   /// Class constructor
   AbstractOcsigenHaloManager() : super();

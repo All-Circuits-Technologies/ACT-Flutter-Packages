@@ -135,10 +135,13 @@ class MyHaloBuilder extends AbstractHaloBuilder<MyHaloManager> {
 registerManagerAsync(MyHaloBuilder(MyHaloManager.new));
 ```
 
+When `initHaloManagerConfig` returns `null`, the initialization of the manager throws an
+`ActHaloManagerInitException`: the HALO features can't work without the configuration.
+
 ### Ask the device
 
 ```dart
-final feature = globalGetIt().get<MyHaloManager>().requestToDeviceFeature!;
+final feature = globalGetIt().get<MyHaloManager>().requestToDeviceFeature;
 
 final temperature = await feature.callIntFunction(
   hardwareType: MyHwType.ble,
