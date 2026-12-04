@@ -22,6 +22,10 @@ dependencies:
   act_dart_life_cycle:
     path: ../act_dart_life_cycle
 
+  # Results and statuses of the requests
+  act_dart_result:
+    path: ../act_dart_result
+
   act_dart_utility:
     path: ../act_dart_utility
 

@@ -73,7 +73,11 @@ void main() {
       keycloakConfLoader: () => null,
     );
     await service.setStorageService(storage);
-    expect(await service.getCurrentUserId(), "user-A", reason: "the setup must know its user");
+    expect(
+      (await service.getCurrentUserId()).value,
+      "user-A",
+      reason: "the setup must know its user",
+    );
 
     return service;
   }

@@ -75,7 +75,12 @@ made.
 1. The ThingsBoard access token held in memory, when it is still valid.
 2. A refresh against ThingsBoard itself, with the ThingsBoard refresh token.
 3. A refresh of the Keycloak token, followed by a new login at the broker.
-4. Nothing left to refresh with: the status becomes `sessionExpired` and `null` is answered.
+4. Nothing left to refresh with: the status becomes `sessionExpired` and a success with no tokens
+   (`null`) is answered.
+
+A step which fails for a reason which may not last (ThingsBoard, the broker or Keycloak could not be
+reached) makes `getTokens` answer an error instead, so that the caller can tell a session which is
+over from a refresh which may work the next time.
 
 The first two steps are what the day of a signed in user is made of, and neither of them reaches
 Keycloak. The third is the one which survives a ThingsBoard refresh token that expired or was

@@ -215,8 +215,13 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   }) => _mutex.protect(() => _unsafeRedirectToExternalUserSignIn(additionalParameters));
 
   /// {@macro act_shared_auth.MixinAuthService.getTokens}
+  ///
+  /// The value is `null`, with a success, when the session is over: no refresh is possible any more
+  /// and the status becomes [AuthStatus.sessionExpired]. The status of the result is an error when
+  /// a refresh failed for a reason which may not last (ThingsBoard, the broker or Keycloak could
+  /// not be reached or failed).
   @override
-  Future<AuthTokens?> getTokens() => _mutex.protect(_unsafeGetTokens);
+  Future<ResultWithBoolStatus<AuthTokens>> getTokens() => _mutex.protect(_unsafeGetTokens);
 
   /// Get the raw access token delivered by the identity provider.
   ///
@@ -227,8 +232,8 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// deletion of an account, and the claims an application reads, such as the date its terms were
   /// accepted on.
   Future<String?> getIdpAccessToken() async {
-    final tokens = await _provider.getTokens();
-    final accessToken = tokens?.accessToken;
+    final tokensResult = await _provider.getTokens();
+    final accessToken = tokensResult.value?.accessToken;
 
     return (accessToken?.isValid() ?? false) ? accessToken!.raw : null;
   }
@@ -241,7 +246,8 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// refreshed so that the claim in hand says the same. A refresh which fails isn't an error:
   /// the account is right, and the next refresh will carry the claim.
   Future<bool> acceptTerms({required String version}) => _mutex.protect(() async {
-    final kcAccessToken = await _validKeycloakAccessToken();
+    final kcTokenResult = await _validKeycloakAccessToken();
+    final kcAccessToken = kcTokenResult.value;
     if (kcAccessToken == null) {
       _logsHelper.w("No valid Keycloak session in hand, the terms can't be recorded");
       return false;
@@ -253,7 +259,8 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
       return false;
     }
 
-    if (await _provider.getTokens(forceRefresh: true) == null) {
+    final refreshedTokens = await _provider.getTokens(forceRefresh: true);
+    if (refreshedTokens.value == null) {
       _logsHelper.i(
         "The terms are recorded but the tokens couldn't be refreshed yet, the claim "
         "will follow at the next refresh",
@@ -327,7 +334,8 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   Future<AuthDeleteResult?> deleteAccountAfterRecentSignIn({
     Duration maxSignInAge = defaultDeletionMaxSignInAge,
   }) async {
-    final user = await getCurrentUserId();
+    final userResult = await getCurrentUserId();
+    final user = userResult.value;
     AuthDeleteResult? result;
 
     for (var attempt = 0; attempt < 2; attempt++) {
@@ -348,7 +356,8 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
         );
       }
 
-      if (await getCurrentUserId() != user) {
+      final currentUserResult = await getCurrentUserId();
+      if (currentUserResult.value != user) {
         await signOut();
         return const AuthDeleteResult(
           status: AuthDeleteStatus.genericError,
@@ -382,7 +391,8 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   ///
   /// Not under the mutex: the methods it chains take it, and the mutex is not reentrant.
   Future<AuthSignInStatus?> redirectToExternalPasswordUpdate() async {
-    final user = await getCurrentUserId();
+    final userResult = await getCurrentUserId();
+    final user = userResult.value;
 
     final signIn = await redirectToExternalUserSignIn(
       additionalParameters: {"kc_action": "UPDATE_PASSWORD"},
@@ -393,9 +403,12 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
       return null;
     }
 
-    if (signIn.status.isSuccess && await getCurrentUserId() != user) {
-      await signOut();
-      return AuthSignInStatus.genericError;
+    if (signIn.status.isSuccess) {
+      final currentUserResult = await getCurrentUserId();
+      if (currentUserResult.value != user) {
+        await signOut();
+        return AuthSignInStatus.genericError;
+      }
     }
 
     return signIn.status;
@@ -406,8 +419,12 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   Future<bool> isUserSigned() => _mutex.protect(() async => _hasUsableTbTokens());
 
   /// {@macro act_shared_auth.MixinAuthService.getCurrentUserId}
+  ///
+  /// The identifier is the one the broker named at the last login, so this never fails: the
+  /// status is always a success.
   @override
-  Future<String?> getCurrentUserId() async => _brokerUser?.tbUserId;
+  Future<ResultWithBoolStatus<String>> getCurrentUserId() async =>
+      ResultWithBoolStatus(status: BoolResultStatus.success, value: _brokerUser?.tbUserId);
 
   /// {@macro act_shared_auth.MixinAuthService.getEmailAddress}
   @override
@@ -460,7 +477,8 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// Return [BrokerAuthError.success] when the account is gone, or the error which stopped the
   /// deletion.
   Future<BrokerAuthError> _unsafeDeleteAccount() async {
-    final kcAccessToken = await _validKeycloakAccessToken();
+    final kcTokenResult = await _validKeycloakAccessToken();
+    final kcAccessToken = kcTokenResult.value;
     if (kcAccessToken == null) {
       _logsHelper.w("No valid Keycloak session in hand, the account can't be deleted");
       return BrokerAuthError.invalidToken;
@@ -481,7 +499,8 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
       return providerResult;
     }
 
-    final kcAccessToken = await _validKeycloakAccessToken();
+    final kcTokenResult = await _validKeycloakAccessToken();
+    final kcAccessToken = kcTokenResult.value;
     if (kcAccessToken == null) {
       _logsHelper.w("The Keycloak sign in succeeded but answered no valid access token");
       return const AuthSignInResult(status: AuthSignInStatus.genericError);
@@ -509,11 +528,15 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
 
   /// Get valid ThingsBoard tokens without the protection of the mutex, climbing the four steps of
   /// the refresh ladder.
-  Future<AuthTokens?> _unsafeGetTokens() async {
+  ///
+  /// The value is null, with a success, when the session is over. The status is an error when a
+  /// step failed for a reason which may not last: ThingsBoard couldn't be reached, or the Keycloak
+  /// provider failed or the broker answered a failure which can be retried.
+  Future<ResultWithBoolStatus<AuthTokens>> _unsafeGetTokens() async {
     // 1. A ThingsBoard access token which is still valid is answered as it is.
     final current = _tbTokens;
-    if (current?.accessToken?.isValid() ?? false) {
-      return current;
+    if (current != null && (current.accessToken?.isValid() ?? false)) {
+      return ResultWithBoolStatus(status: BoolResultStatus.success, value: current);
     }
 
     // 2. The refresh is asked of ThingsBoard itself, with the ThingsBoard refresh token.
@@ -521,11 +544,11 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
     if (tbRefreshToken != null && tbRefreshToken.isValid()) {
       final response = await _tbTokenRefresher(tbRefreshToken.raw);
       final refreshed = response.value;
-      if (refreshed?.accessToken?.isValid() ?? false) {
+      if (refreshed != null && (refreshed.accessToken?.isValid() ?? false)) {
         _tbTokens = refreshed;
-        await _storageService?.storeTokens(tokens: refreshed!);
+        await _storageService?.storeTokens(tokens: refreshed);
         _setAuthStatus(AuthStatus.signedIn);
-        return refreshed;
+        return ResultWithBoolStatus(status: BoolResultStatus.success, value: refreshed);
       }
 
       if (response.status != RequestStatus.loginError) {
@@ -534,7 +557,7 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
         // The Keycloak step below still reads a network error as an expired session; it is only
         // reached once the ThingsBoard refresh token expired or was refused.
         _logsHelper.w("The ThingsBoard refresh failed (${response.status}), the session is kept");
-        return null;
+        return const ResultWithBoolStatus(status: BoolResultStatus.error);
       }
 
       _logsHelper.i("ThingsBoard refused the refresh token, falling back to the Keycloak one");
@@ -542,33 +565,47 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
 
     // 3. The Keycloak token is refreshed, and the broker is called again: it holds no state, so
     //    the call is the very same one the sign in made.
-    final kcAccessToken = await _validKeycloakAccessToken();
-    if (kcAccessToken != null) {
+    var failureMayNotLast = false;
+    final kcResult = await _validKeycloakAccessToken();
+    final kcAccessToken = kcResult.value;
+    if (kcResult.isError) {
+      failureMayNotLast = true;
+    } else if (kcAccessToken != null) {
       final loginResult = await _brokerClient.login(kcAccessToken);
       final response = loginResult.value;
       if (loginResult.isSuccess && response != null) {
         final tokens = await _applyBrokerSuccess(response);
         _setAuthStatus(AuthStatus.signedIn);
-        return tokens;
+        return ResultWithBoolStatus(status: BoolResultStatus.success, value: tokens);
       }
 
-      _logsHelper.w("The broker login failed after the Keycloak refresh");
+      _logsHelper.w("The broker login failed after the Keycloak refresh: ${loginResult.status}");
+      failureMayNotLast = loginResult.status.canBeRetried;
     }
 
     // 4. Nothing is left to refresh with, the session has expired.
     _setAuthStatus(AuthStatus.sessionExpired);
 
-    return null;
+    return ResultWithBoolStatus(
+      status: failureMayNotLast ? BoolResultStatus.error : BoolResultStatus.success,
+    );
   }
 
   /// Get the raw Keycloak access token of the provider, refreshed when it needed to be.
   ///
-  /// Return null when the Keycloak session is gone.
-  Future<String?> _validKeycloakAccessToken() async {
-    final kcTokens = await _provider.getTokens();
-    final accessToken = kcTokens?.accessToken;
+  /// The value is null, with a success, when the Keycloak session is gone. The status is an error
+  /// when the provider failed to answer.
+  Future<ResultWithBoolStatus<String>> _validKeycloakAccessToken() async {
+    final kcResult = await _provider.getTokens();
+    if (kcResult.isError) {
+      _logsHelper.w("The Keycloak provider failed to answer its tokens");
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
 
-    return (accessToken != null && accessToken.isValid()) ? accessToken.raw : null;
+    final accessToken = kcResult.value?.accessToken;
+    final validToken = (accessToken != null && accessToken.isValid()) ? accessToken.raw : null;
+
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: validToken);
   }
 
   /// Build the [AuthTokens] out of a [response] of the broker, keep them and remember the user.

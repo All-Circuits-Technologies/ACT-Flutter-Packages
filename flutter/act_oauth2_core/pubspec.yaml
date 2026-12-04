@@ -30,6 +30,10 @@ dependencies:
 
   mutex: ^3.1.0
 
+  # Results and statuses of the requests
+  act_dart_result:
+    path: ../../dart/act_dart_result
+
   act_dart_utility:
     path: ../../dart/act_dart_utility
 

@@ -10,6 +10,7 @@ import 'package:act_amplify_cognito/src/cognito_sign_in_service.dart';
 import 'package:act_amplify_cognito/src/cognito_sign_up_service.dart';
 import 'package:act_amplify_cognito/src/cognito_user_service.dart';
 import 'package:act_amplify_core/act_amplify_core.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
@@ -218,11 +219,12 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
   ///
   /// By default, we don't include the region in the returned id
   @override
-  Future<String?> getCurrentUserId() => _userService.getCurrentUserId(includeRegion: false);
+  Future<ResultWithBoolStatus<String>> getCurrentUserId() =>
+      _userService.getCurrentUserId(includeRegion: false);
 
   /// {@macro act_shared_auth.MixinAuthService.getTokens}
   @override
-  Future<AuthTokens?> getTokens() => _userService.getTokens();
+  Future<ResultWithBoolStatus<AuthTokens>> getTokens() => _userService.getTokens();
 
   /// This method allows to confirm the sign in.
   /// In case, an admin creates an user with a temporary password, this method is used to send the

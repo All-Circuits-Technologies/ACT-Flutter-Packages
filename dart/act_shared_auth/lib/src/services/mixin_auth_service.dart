@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:meta/meta.dart';
@@ -134,14 +135,18 @@ mixin MixinAuthService {
   /// {@template act_shared_auth.MixinAuthService.getCurrentUserId}
   /// Get the current user id
   ///
-  /// Return null if no user is logged or if a problem occurred
+  /// On success, the value is the id of the current user, or `null` if no user is logged. The
+  /// status is an error when the provider failed to answer (the value is then `null`).
   ///
   /// DO NOT USE THIS METHOD IF THE THIRD PARTY PACKAGE SERVICE DOESN'T OVERRIDE IT
   /// {@endtemplate}
-  Future<String?> getCurrentUserId() async => crashUnimplemented("getUserCurrentId");
+  Future<ResultWithBoolStatus<String>> getCurrentUserId() async =>
+      crashUnimplemented("getUserCurrentId");
 
   /// {@template act_shared_auth.MixinAuthService.getTokens}
-  /// Get the tokens of the logged user. If not null, the object:
+  /// Get the tokens of the logged user. On success, the value is the tokens of the logged user,
+  /// or `null` if no user is logged. The status is an error when the provider failed to answer
+  /// (the value is then `null`). When the tokens are not null, the object:
   ///
   /// - must contain an `access token`,
   /// - could contain a `refresh token`,
@@ -151,11 +156,9 @@ mixin MixinAuthService {
   /// auth service stores a refresh token and/or the username and password, the method will try to
   /// use them to get a valid access token when calling this method.
   ///
-  /// Return null if no user is logged or if a problem occurred
-  ///
   /// DO NOT USE THIS METHOD IF THE THIRD PARTY PACKAGE SERVICE DOESN'T OVERRIDE IT
   /// {@endtemplate}
-  Future<AuthTokens?> getTokens() async => crashUnimplemented("getTokens");
+  Future<ResultWithBoolStatus<AuthTokens>> getTokens() async => crashUnimplemented("getTokens");
 
   /// {@template act_shared_auth.MixinAuthService.resetPassword}
   /// This method fires the password resets. A confirmation code could be sent.

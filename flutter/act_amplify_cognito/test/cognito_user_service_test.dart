@@ -156,14 +156,50 @@ void main() {
   });
 
   group("CognitoUserService.getTokens", () {
-    test("reads no token from a session which carries none", () async {
-      expect(await service.getTokens(), isNull);
+    test("reads no token, with a success, from a session of a user who is signed out", () async {
+      cloud.isSignedIn = false;
+
+      final result = await service.getTokens();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("says that the tokens could not be read when the session carries none", () async {
+      final result = await service.getTokens();
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("says that the tokens could not be read when the cloud cannot be reached", () async {
+      cloud.exception = const NetworkException("no network");
+
+      expect((await service.getTokens()).isError, isTrue);
     });
   });
 
   group("CognitoUserService.getCurrentUserId", () {
-    test("reads no identity from a session which carries none", () async {
-      expect(await service.getCurrentUserId(), isNull);
+    test("reads no identity, with a success, from a session of a user who is signed out", () async {
+      cloud.isSignedIn = false;
+
+      final result = await service.getCurrentUserId();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("says that the identity could not be read when the session carries none", () async {
+      final result = await service.getCurrentUserId();
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("says that the identity could not be read when the cloud cannot be reached", () async {
+      cloud.exception = const NetworkException("no network");
+
+      expect((await service.getCurrentUserId()).isError, isTrue);
     });
   });
 }

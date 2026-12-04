@@ -171,7 +171,7 @@ void main() {
 
       final service = await aSignedInService(tokens: AuthTokens(accessToken: _validToken(kept)));
 
-      expect(await service.getCurrentUserId(), "kept-user");
+      expect((await service.getCurrentUserId()).value, "kept-user");
       expect(await service.getEmailAddress(), "kept@example.test");
     });
   });
@@ -198,7 +198,7 @@ void main() {
       expect(broker.lastToken, "kc-access");
       expect(storage.stored?.accessToken?.raw, "tb-access");
       expect(storage.stored?.refreshToken?.raw, "tb-refresh");
-      expect(await service.getCurrentUserId(), "user-id");
+      expect((await service.getCurrentUserId()).value, "user-id");
       expect(await service.getEmailAddress(), "ada@example.test");
     });
 
@@ -288,9 +288,9 @@ void main() {
         ),
       );
 
-      final tokens = await service.getTokens();
+      final result = await service.getTokens();
 
-      expect(tokens?.accessToken?.raw, "cached-access");
+      expect(result.value?.accessToken?.raw, "cached-access");
       expect(refresher.callCount, 0);
       expect(broker.loginCallCount, 0);
     });
@@ -307,9 +307,9 @@ void main() {
         ),
       );
 
-      final tokens = await service.getTokens();
+      final result = await service.getTokens();
 
-      expect(tokens?.accessToken?.raw, "fresh-access");
+      expect(result.value?.accessToken?.raw, "fresh-access");
       expect(refresher.lastRefreshToken, "tb-refresh");
       expect(broker.loginCallCount, 0);
       expect(service.authStatus, AuthStatus.signedIn);
@@ -327,9 +327,9 @@ void main() {
         ),
       );
 
-      final tokens = await service.getTokens();
+      final result = await service.getTokens();
 
-      expect(tokens?.accessToken?.raw, "tb-access");
+      expect(result.value?.accessToken?.raw, "tb-access");
       expect(refresher.callCount, 1);
       expect(broker.lastToken, "kc-fresh");
       expect(service.authStatus, AuthStatus.signedIn);
@@ -346,9 +346,10 @@ void main() {
         ),
       );
 
-      final tokens = await service.getTokens();
+      final result = await service.getTokens();
 
-      expect(tokens, isNull);
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
       expect(service.authStatus, AuthStatus.signedIn);
       expect(broker.loginCallCount, 0);
       expect(storage.stored?.refreshToken?.raw, "tb-refresh");
@@ -364,13 +365,32 @@ void main() {
         ),
       );
 
-      final tokens = await service.getTokens();
+      final result = await service.getTokens();
 
-      expect(tokens, isNull);
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
       expect(service.authStatus, AuthStatus.sessionExpired);
     });
 
     test("reports an expired session when the broker refuses the new login", () async {
+      refresher.result = null;
+      provider.tokens = AuthTokens(accessToken: _validToken("kc-fresh"));
+      broker.onLogin = (_) => _loginFailure(BrokerAuthError.invalidToken);
+      final service = await aSignedInService(
+        tokens: AuthTokens(
+          accessToken: _expiredToken("old-access"),
+          refreshToken: _validToken("tb-refresh"),
+        ),
+      );
+
+      final result = await service.getTokens();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
+      expect(service.authStatus, AuthStatus.sessionExpired);
+    });
+
+    test("answers an error when the broker fails for a reason which may not last", () async {
       refresher.result = null;
       provider.tokens = AuthTokens(accessToken: _validToken("kc-fresh"));
       broker.onLogin = (_) => _loginFailure(BrokerAuthError.thingsboardUnavailable);
@@ -381,10 +401,34 @@ void main() {
         ),
       );
 
-      final tokens = await service.getTokens();
+      final result = await service.getTokens();
 
-      expect(tokens, isNull);
-      expect(service.authStatus, AuthStatus.sessionExpired);
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("answers an error when the Keycloak provider fails to answer its tokens", () async {
+      refresher.result = null;
+      provider.providerFails = true;
+      final service = await aSignedInService(
+        tokens: AuthTokens(
+          accessToken: _expiredToken("old-access"),
+          refreshToken: _validToken("tb-refresh"),
+        ),
+      );
+
+      final result = await service.getTokens();
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+      expect(broker.loginCallCount, 0);
+    });
+
+    test("answers a success without tokens when nobody signed in", () async {
+      final result = await (await aSignedInService()).getTokens();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
   });
 
@@ -450,7 +494,7 @@ void main() {
       expect(await service.signOut(), isTrue);
       expect(service.authStatus, AuthStatus.signedOut);
 
-      expect(await service.getTokens(), isNull);
+      expect((await service.getTokens()).value, isNull);
       expect(broker.loginCallCount, 0);
     });
 
