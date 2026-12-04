@@ -52,11 +52,9 @@ class CookieSessionSingleton extends AbsWithLifeCycle
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteImpl}
   @override
-  Future<bool> deleteImpl({required String key, Object? extra}) async {
-    // We set an empty value
-    _setCookieValue(name: key, value: "");
-    return true;
-  }
+  Future<bool> deleteImpl({required String key, Object? extra}) async =>
+      // We set an empty value
+      _setCookieValue(name: key, value: "");
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteAllImpl}
   ///
@@ -74,10 +72,19 @@ class CookieSessionSingleton extends AbsWithLifeCycle
   Future<ResultWithBoolStatus<String>> readValueFromExternalService({
     required String key,
     Object? extra,
-  }) async => ResultWithBoolStatus(
-    status: BoolResultStatus.success,
-    value: _getCookieValue(name: key),
-  );
+  }) async {
+    ResultWithBoolStatus<String> result;
+    try {
+      final value = _getCookieValue(name: key);
+      result = ResultWithBoolStatus(status: BoolResultStatus.success, value: value);
+    } catch (error) {
+      // The browser refuses the access to the cookies of a document in a sandbox
+      appLogger().e("An error occurred when tried to read the cookie: $key: $error");
+      result = const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
+
+    return result;
+  }
 
   /// {@macro act_local_storage_manager.MixinStringStorageSingleton.writeValueToExternalService}
   @override
@@ -85,10 +92,7 @@ class CookieSessionSingleton extends AbsWithLifeCycle
     required String key,
     required String value,
     Object? extra,
-  }) async {
-    _setCookieValue(name: key, value: value);
-    return true;
-  }
+  }) async => _setCookieValue(name: key, value: value);
 
   /// Get the value of the cookie named: [name]
   String? _getCookieValue({required String name}) {
@@ -118,8 +122,19 @@ class CookieSessionSingleton extends AbsWithLifeCycle
   /// Set the value of the cookie.
   ///
   /// If we set an empty value, it means that the cookie doesn't exist.
-  void _setCookieValue({required String name, required String value}) {
-    document.cookie = "$name$_cookieValueSeparator$value";
+  ///
+  /// Returns false if the browser refused to set the cookie.
+  bool _setCookieValue({required String name, required String value}) {
+    var isSet = false;
+    try {
+      document.cookie = "$name$_cookieValueSeparator$value";
+      isSet = true;
+    } catch (error) {
+      // The browser refuses the access to the cookies of a document in a sandbox
+      appLogger().e("An error occurred when tried to set the cookie: $name: $error");
+    }
+
+    return isSet;
   }
 
   /// Create the [CookieSessionSingleton] singleton.

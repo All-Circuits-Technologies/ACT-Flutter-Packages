@@ -6,6 +6,7 @@
 
 import 'dart:async';
 
+import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_local_storage_manager/src/models/shared_preferences_item.dart';
 import 'package:act_local_storage_manager/src/services/properties_singleton.dart';
@@ -59,7 +60,13 @@ abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
     if (isFirstStart) {
       // Next app start will no more be first one.
       // We keep isFirstStart true so app can say we are currently in the first start
-      await _isFirstStart.store(false);
+      final isStored = await _isFirstStart.store(false);
+      if (!isStored) {
+        appLogger().w(
+          "The first start couldn't be stored, the next start of the application will be "
+          "considered as a first start too",
+        );
+      }
     }
   }
 

@@ -189,9 +189,42 @@ void main() {
     test("accepts to forget a key which was never stored", () async {
       expect(await properties.delete(key: "aKey"), isTrue);
     });
+
+    test(
+      "returns false and logs the error when the preferences refuse to remove the key",
+      () async {
+        platform.isFailing = true;
+
+        expect(await properties.delete(key: "aKey"), isFalse);
+        expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+      },
+    );
+
+    test("emits nothing when the key could not be removed", () async {
+      final events = <StorageWriteEvent>[];
+      properties.eventStream.listen(events.add);
+      platform.isFailing = true;
+
+      await properties.delete(key: "aKey");
+      await pumpEventQueue();
+
+      expect(events, isEmpty);
+    });
   });
 
   group("PropertiesSingleton.deleteAll", () {
+    test("logs the error and emits nothing when the preferences refuse to clear", () async {
+      final events = <StorageWriteEvent>[];
+      properties.eventStream.listen(events.add);
+      platform.isFailing = true;
+
+      await properties.deleteAll();
+      await pumpEventQueue();
+
+      expect(events, isEmpty);
+      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+    });
+
     test("forgets every value which was kept", () async {
       await properties.store<int>(key: "aKey", value: 42);
       await properties.store<String>(key: "anotherKey", value: "a value");
