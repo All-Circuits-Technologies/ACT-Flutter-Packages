@@ -281,6 +281,9 @@ class FakeTokensAuthService with MixinAuthService {
   /// The number of times the tokens were asked for.
   int tokensCalls;
 
+  /// Whether the service fails to answer when it is asked for the tokens.
+  bool providerFails;
+
   /// The stream the service tells the application about its status through.
   final StreamController<AuthStatus> _statusCtrl;
 
@@ -295,14 +298,19 @@ class FakeTokensAuthService with MixinAuthService {
   /// Class constructor
   FakeTokensAuthService({this.tokens})
     : _statusCtrl = StreamController<AuthStatus>.broadcast(),
-      tokensCalls = 0;
+      tokensCalls = 0,
+      providerFails = false;
 
   /// {@macro act_shared_auth.MixinAuthService.getTokens}
   @override
-  Future<AuthTokens?> getTokens() async {
+  Future<ResultWithBoolStatus<AuthTokens>> getTokens() async {
     tokensCalls++;
 
-    return tokens;
+    if (providerFails) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
+
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: tokens);
   }
 
   /// {@macro act_shared_auth.MixinAuthService.setStorageService}
