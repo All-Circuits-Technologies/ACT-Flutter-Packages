@@ -181,9 +181,9 @@ manager, the secrets manager and the `TbNoAuthServerReqManager` out of the servi
 builder of the authentication manager names the three in its `dependsOn`.
 
 The service is the only one to keep the ThingsBoard tokens in that storage: register the
-`TbNoAuthServerReqManager` with `TbNoAuthServerReqBuilder(withTokensStorage: false)`. Otherwise its
-client writes in the same storage, and forgets the tokens there each time a refresh fails, even
-when the network is only down: the next start of the application finds no session.
+`TbNoAuthServerReqManager` with `TbNoAuthServerReqInMemoryBuilder`, not `TbNoAuthServerReqBuilder`.
+Otherwise its client writes in the same storage, and forgets the tokens there each time a refresh
+fails, even when the network is only down: the next start of the application finds no session.
 
 The `redirectUrl` is the URI registered on the Keycloak client, and `postLogoutRedirectUrl` is only
 given when the realm registered another one for the sign out. `onSignOut` is what the application

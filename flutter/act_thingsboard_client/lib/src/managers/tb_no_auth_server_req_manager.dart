@@ -15,24 +15,19 @@ import 'package:act_thingsboard_client/src/mixins/mixin_thingsboard_conf.dart';
 import 'package:act_thingsboard_client/src/models/tb_request_response.dart';
 import 'package:thingsboard_client/thingsboard_client.dart';
 
-/// This is the builder of the [TbNoAuthServerReqManager] class
+/// The base of the builders of the [TbNoAuthServerReqManager] class
 ///
-/// The [TbNoAuthServerReqManager] doesn't depend on [AbsAuthManager], it only passes the
-/// `storageService` to the created ThingsboardClient.
-class TbNoAuthServerReqBuilder<C extends MixinThingsboardConf, A extends AbsAuthManager>
+/// It builds the manager with the `storageServiceGetter` its subclass gives.
+abstract class _AbsTbNoAuthServerReqBuilder<C extends MixinThingsboardConf>
     extends AbsLifeCycleFactory<TbNoAuthServerReqManager> {
   /// Class constructor
   ///
-  /// [withTokensStorage] is false when the auth service of [A] keeps the ThingsBoard tokens in
-  /// its storage itself: the client then keeps its tokens in memory only. Otherwise the client
-  /// writes in the same storage, and forgets the tokens there each time a refresh fails, even when
-  /// the network is only down.
-  TbNoAuthServerReqBuilder({bool withTokensStorage = true})
+  /// [storageServiceGetter] is where the created ThingsboardClient keeps its tokens; when it's
+  /// null, the client keeps them in memory only.
+  _AbsTbNoAuthServerReqBuilder({required MixinAuthStorageService? Function()? storageServiceGetter})
     : super(
         () => TbNoAuthServerReqManager(
-          storageServiceGetter: withTokensStorage
-              ? () => globalGetIt().get<A>().storageService
-              : null,
+          storageServiceGetter: storageServiceGetter,
           confGetter: globalGetIt().get<C>,
         ),
       );
@@ -40,6 +35,32 @@ class TbNoAuthServerReqBuilder<C extends MixinThingsboardConf, A extends AbsAuth
   /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
   @override
   Iterable<Type> dependsOn() => [C, LoggerManager];
+}
+
+/// This is the builder of the [TbNoAuthServerReqManager] class
+///
+/// The [TbNoAuthServerReqManager] doesn't depend on [AbsAuthManager], it only passes the
+/// `storageService` to the created ThingsboardClient.
+///
+/// The client writes its tokens in that storage, and forgets them there each time a refresh fails,
+/// even when the network is only down: when the auth service of [A] keeps the ThingsBoard tokens
+/// in its storage itself, use [TbNoAuthServerReqInMemoryBuilder] instead.
+class TbNoAuthServerReqBuilder<C extends MixinThingsboardConf, A extends AbsAuthManager>
+    extends _AbsTbNoAuthServerReqBuilder<C> {
+  /// Class constructor
+  TbNoAuthServerReqBuilder()
+    : super(storageServiceGetter: () => globalGetIt().get<A>().storageService);
+}
+
+/// This is the builder of a [TbNoAuthServerReqManager] whose ThingsboardClient keeps its tokens in
+/// memory only
+///
+/// Use it when the auth service keeps the ThingsBoard tokens in its storage itself: a failed
+/// refresh of the client then leaves them alone.
+class TbNoAuthServerReqInMemoryBuilder<C extends MixinThingsboardConf>
+    extends _AbsTbNoAuthServerReqBuilder<C> {
+  /// Class constructor
+  TbNoAuthServerReqInMemoryBuilder() : super(storageServiceGetter: null);
 }
 
 /// This manager is helpful to requests the Thingsboard server without authentication.

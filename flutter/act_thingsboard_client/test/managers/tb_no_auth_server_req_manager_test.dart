@@ -58,6 +58,14 @@ void main() {
 
       expect(builder.dependsOn(), [FakeTbConfigManager, LoggerManager]);
     });
+  });
+
+  group("TbNoAuthServerReqInMemoryBuilder", () {
+    test("depends on the configuration of the application and on the logger", () {
+      final builder = TbNoAuthServerReqInMemoryBuilder<FakeTbConfigManager>();
+
+      expect(builder.dependsOn(), [FakeTbConfigManager, LoggerManager]);
+    });
 
     test("leaves the tokens of the application alone when it keeps them itself", () async {
       config = await FakeTbConfigManager.withContent(aServerConf);
@@ -68,9 +76,7 @@ void main() {
       );
       storage.storedTokens = tokens;
 
-      final manager = await TbNoAuthServerReqBuilder<FakeTbConfigManager, AbsAuthManager>(
-        withTokensStorage: false,
-      ).asyncFactory();
+      final manager = await TbNoAuthServerReqInMemoryBuilder<FakeTbConfigManager>().asyncFactory();
       // The server can't be reached in the tests: the client forgets the user, as it does when the
       // network is down
       final refresh = await manager.refreshTokens(tokens.refreshToken!.raw);
