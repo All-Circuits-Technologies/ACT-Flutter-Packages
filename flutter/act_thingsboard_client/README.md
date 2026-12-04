@@ -228,6 +228,11 @@ class AppGlobalManager extends AbsGlobalManager {
 authentication is what holds `TbStdAuthService`, and `TbStdAuthServerReqBuilder` is what the pages
 request the server through.
 
+The client keeps its tokens in the storage of the authentication manager, which is what
+`TbStdAuthService` relies on. An authentication service which keeps the ThingsBoard tokens itself
+registers the manager with `TbNoAuthServerReqInMemoryBuilder<AppConfigManager>()` instead: the
+client then keeps them in memory only.
+
 ### Sign the user in
 
 ```dart

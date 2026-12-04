@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_foundation/act_foundation.dart';
+import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -56,6 +57,33 @@ void main() {
       final builder = TbNoAuthServerReqBuilder<FakeTbConfigManager, AbsAuthManager>();
 
       expect(builder.dependsOn(), [FakeTbConfigManager, LoggerManager]);
+    });
+  });
+
+  group("TbNoAuthServerReqInMemoryBuilder", () {
+    test("depends on the configuration of the application and on the logger", () {
+      final builder = TbNoAuthServerReqInMemoryBuilder<FakeTbConfigManager>();
+
+      expect(builder.dependsOn(), [FakeTbConfigManager, LoggerManager]);
+    });
+
+    test("leaves the tokens of the application alone when it keeps them itself", () async {
+      config = await FakeTbConfigManager.withContent(aServerConf);
+      globalGetIt().registerSingleton<FakeTbConfigManager>(config!);
+      final tokens = AuthTokens(
+        accessToken: AuthToken(raw: aJwtToken()),
+        refreshToken: AuthToken(raw: aJwtToken(validFor: const Duration(days: 7))),
+      );
+      storage.storedTokens = tokens;
+
+      final manager = await TbNoAuthServerReqInMemoryBuilder<FakeTbConfigManager>().asyncFactory();
+      // The server can't be reached in the tests: the client forgets the user, as it does when the
+      // network is down
+      final refresh = await manager.refreshTokens(tokens.refreshToken!.raw);
+
+      expect(refresh.isOk, isFalse);
+      expect(storage.storedTokens, tokens);
+      expect(storage.calls, isEmpty);
     });
   });
 
