@@ -143,15 +143,31 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteImpl}
   @override
   Future<bool> deleteImpl({required String key, Object? extra}) async {
-    await _prefs.remove(key);
-    return true;
+    var deleted = false;
+    try {
+      await _prefs.remove(key);
+      deleted = true;
+    } catch (error) {
+      appLogger().e(
+        "An error occurred when tried to delete the key: $key, from the properties: $error",
+      );
+    }
+
+    return deleted;
   }
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteAllImpl}
   @override
   Future<bool> deleteAllImpl({Object? extra}) async {
-    await _prefs.clear();
-    return true;
+    var cleared = false;
+    try {
+      await _prefs.clear();
+      cleared = true;
+    } catch (error) {
+      appLogger().e("An error occurred when tried to clear the properties: $error");
+    }
+
+    return cleared;
   }
 
   /// Create the [PropertiesSingleton] singleton.

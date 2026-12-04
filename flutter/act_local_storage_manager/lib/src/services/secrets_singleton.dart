@@ -4,6 +4,7 @@
 
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
+import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_local_storage_manager/src/mixins/mixin_storage_singleton.dart';
 import 'package:act_local_storage_manager/src/mixins/mixin_string_storage_singleton.dart';
@@ -59,15 +60,29 @@ class SecretsSingleton extends AbsWithLifeCycle
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteImpl}
   @override
   Future<bool> deleteImpl({required String key, Object? extra}) async {
-    await _secureStorage.delete(key: key, iOptions: deleteIOSOptions);
-    return true;
+    var deleted = false;
+    try {
+      await _secureStorage.delete(key: key, iOptions: deleteIOSOptions);
+      deleted = true;
+    } catch (error) {
+      appLogger().e("An error occurred when tried to delete the secret: $key: $error");
+    }
+
+    return deleted;
   }
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteAllImpl}
   @override
   Future<bool> deleteAllImpl({Object? extra}) async {
-    await _secureStorage.deleteAll(iOptions: deleteIOSOptions);
-    return true;
+    var cleared = false;
+    try {
+      await _secureStorage.deleteAll(iOptions: deleteIOSOptions);
+      cleared = true;
+    } catch (error) {
+      appLogger().e("An error occurred when tried to delete all the secrets: $error");
+    }
+
+    return cleared;
   }
 
   /// {@macro act_local_storage_manager.MixinStringStorageSingleton.readValueFromExternalService}
@@ -76,8 +91,16 @@ class SecretsSingleton extends AbsWithLifeCycle
     required String key,
     Object? extra,
   }) async {
-    final value = await _secureStorage.read(key: key);
-    return ResultWithBoolStatus(status: BoolResultStatus.success, value: value);
+    ResultWithBoolStatus<String> result;
+    try {
+      final value = await _secureStorage.read(key: key);
+      result = ResultWithBoolStatus(status: BoolResultStatus.success, value: value);
+    } catch (error) {
+      appLogger().e("An error occurred when tried to read the secret: $key: $error");
+      result = const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
+
+    return result;
   }
 
   /// {@macro act_local_storage_manager.MixinStringStorageSingleton.writeValueToExternalService}
@@ -91,16 +114,23 @@ class SecretsSingleton extends AbsWithLifeCycle
     Object? extra,
   }) async {
     final doNotMigrate = (extra as bool?) ?? false;
-    await _secureStorage.write(
-      key: key,
-      value: value,
-      iOptions: IOSOptions(
-        accessibility: doNotMigrate
-            ? KeychainAccessibility.first_unlock_this_device
-            : KeychainAccessibility.first_unlock,
-      ),
-    );
-    return true;
+    var written = false;
+    try {
+      await _secureStorage.write(
+        key: key,
+        value: value,
+        iOptions: IOSOptions(
+          accessibility: doNotMigrate
+              ? KeychainAccessibility.first_unlock_this_device
+              : KeychainAccessibility.first_unlock,
+        ),
+      );
+      written = true;
+    } catch (error) {
+      appLogger().e("An error occurred when tried to write the secret: $key: $error");
+    }
+
+    return written;
   }
 
   /// Create the [SecretsSingleton] singleton.

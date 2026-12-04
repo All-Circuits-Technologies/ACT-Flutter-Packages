@@ -69,6 +69,9 @@ dev_dependencies:
   # Recommended lints for Flutter apps
   flutter_lints: ^6.0.0
 
+  # Platform of the secure storage, to make its calls fail in the tests
+  flutter_secure_storage_platform_interface: ^1.1.2
+
   # In memory implementation of the shared preferences, for the tests
   shared_preferences_platform_interface: ^2.4.1
 
