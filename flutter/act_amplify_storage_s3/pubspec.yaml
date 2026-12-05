@@ -22,11 +22,11 @@ dependencies:
   flutter:
     sdk: flutter
 
+  amplify_auth_cognito: ^2.6.4
+
   amplify_flutter: ^2.6.4
 
   amplify_storage_s3: ^2.6.4
-
-  amplify_auth_cognito: ^2.6.4
 
   equatable: ^2.0.7
 
@@ -63,6 +63,12 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
 
+  # The directories of a device as a test answers for them
+  path_provider_platform_interface: ^2.1.2
+
+  # Lets a fake stand in for the directories of a device
+  plugin_platform_interface: ^2.1.8
+
   # The levels of the logs the tests read
   act_foundation:
     path: ../../dart/act_foundation
@@ -70,9 +76,3 @@ dev_dependencies:
   # Fakes shared by the tests of the ACT packages
   act_test_utility:
     path: ../act_test_utility
-
-  # The directories of a device as a test answers for them
-  path_provider_platform_interface: ^2.1.2
-
-  # Lets a fake stand in for the directories of a device
-  plugin_platform_interface: ^2.1.8

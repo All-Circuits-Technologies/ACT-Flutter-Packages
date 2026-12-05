@@ -59,7 +59,8 @@ abstract class LoggerManager extends AbsWithLifeCycle with MixinActLogger {
   ///
   /// By default, it returns an empty map, which means that the safe logger
   /// will not be replaced. You can override this method to return the external loggers that
-  /// you want to use in your app, and that will replace the safe logger when the manager is initialized.
+  /// you want to use in your app, and that will replace the safe logger when the manager is
+  /// initialized.
   /// {@endtemplate}
   @protected
   Future<Map<Enum, MixinExternalLogger>> buildExternalLoggersToReplaceSafeLogger() async => {};

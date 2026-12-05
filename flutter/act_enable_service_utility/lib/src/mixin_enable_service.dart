@@ -96,8 +96,8 @@ mixin MEnableService on AbsWithLifeCycle {
   /// If [isAcceptanceCompulsory] and if [displayContextualIfNeeded] are both equals to true, the
   /// displayed HMI will stay up as long as the service is disabled
   ///
-  /// Add in [manageEnabling], all the service enable asking: the opening of system page and waiting for
-  /// the result.
+  /// Add in [manageEnabling], all the service enable asking: the opening of system page and waiting
+  /// for the result.
   @protected
   Future<ViewDisplayResult<C>> requestUser<C>({
     EnableServiceViewContext? overrideContext,

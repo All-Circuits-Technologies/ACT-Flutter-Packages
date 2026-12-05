@@ -58,6 +58,7 @@ abstract class AbsAmplifyManager extends AbsWithLifeCycle {
       return;
     }
 
+    var isAmplifyConfigured = false;
     try {
       // Add plugins needed by the services.
       //
@@ -70,8 +71,12 @@ abstract class AbsAmplifyManager extends AbsWithLifeCycle {
       }
 
       await Amplify.configure(updatedAmplifyConfig);
+      isAmplifyConfigured = true;
     } catch (error) {
       _logsHelper.e("An error occurred while configuring Amplify: $error");
+    }
+
+    if (!isAmplifyConfigured) {
       return;
     }
 
@@ -87,15 +92,21 @@ abstract class AbsAmplifyManager extends AbsWithLifeCycle {
       return managerConfig.amplifyConfig;
     }
 
-    AmplifyConfig config;
+    AmplifyConfig? decodedConfig;
 
     try {
       final jsonConfig = jsonDecode(managerConfig.amplifyConfig) as Map<String, dynamic>;
-      config = AmplifyConfig.fromJson(jsonConfig);
+      decodedConfig = AmplifyConfig.fromJson(jsonConfig);
     } catch (error) {
       _logsHelper.e("An error occurred when tried to decode the JSON amplify configuration");
+      decodedConfig = null;
+    }
+
+    if (decodedConfig == null) {
       return null;
     }
+
+    var config = decodedConfig;
 
     for (final service in managerConfig.amplifyServices) {
       final tmpConfig = await service.updateAmplifyConfig(config);

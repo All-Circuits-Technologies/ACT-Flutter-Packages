@@ -20,23 +20,24 @@ class CognitoPasswordService extends AbsWithLifeCycle {
   ///
   /// If an exception has to be managed particularly, do it in [_parseException]
   Future<AuthResetPwdResult> resetPassword({required String username}) async {
-    ResetPasswordResult result;
+    AuthResetPwdResult result;
     try {
-      result = await Amplify.Auth.resetPassword(username: username);
+      final amplifyResult = await Amplify.Auth.resetPassword(username: username);
+      if (amplifyResult.isPasswordReset) {
+        logsHelper.w(
+          "We ask for password reset but we aren't in the right step (it said that "
+          "everything is done)",
+        );
+        result = const AuthResetPwdResult(status: AuthResetPwdStatus.genericError);
+      } else {
+        result = const AuthResetPwdResult(status: AuthResetPwdStatus.done);
+      }
     } on AuthException catch (e) {
       logsHelper.e('Error resetting password: ${e.message}');
-      return AuthResetPwdResult(status: _parseException(e), extra: e);
+      result = AuthResetPwdResult(status: _parseException(e), extra: e);
     }
 
-    if (result.isPasswordReset) {
-      logsHelper.w(
-        "We ask for password reset but we aren't in the right step (it said that "
-        "everything is done)",
-      );
-      return const AuthResetPwdResult(status: AuthResetPwdStatus.genericError);
-    }
-
-    return const AuthResetPwdResult(status: AuthResetPwdStatus.done);
+    return result;
   }
 
   /// Confirm the password resetting. The [confirmationCode] is the one received by mail, SMS, etc.
@@ -47,27 +48,28 @@ class CognitoPasswordService extends AbsWithLifeCycle {
     required String newPassword,
     required String confirmationCode,
   }) async {
-    ResetPasswordResult result;
+    AuthResetPwdResult result;
     try {
-      result = await Amplify.Auth.confirmResetPassword(
+      final amplifyResult = await Amplify.Auth.confirmResetPassword(
         username: username,
         newPassword: newPassword,
         confirmationCode: confirmationCode,
       );
+      if (!amplifyResult.isPasswordReset) {
+        logsHelper.w(
+          "We try to confirm the password resetting but it hasn't been acknowledged: "
+          "$amplifyResult",
+        );
+        result = const AuthResetPwdResult(status: AuthResetPwdStatus.genericError);
+      } else {
+        result = const AuthResetPwdResult(status: AuthResetPwdStatus.done);
+      }
     } on AuthException catch (e) {
       logsHelper.e('Error resetting password: ${e.message}');
-      return AuthResetPwdResult(status: _parseException(e), extra: e);
+      result = AuthResetPwdResult(status: _parseException(e), extra: e);
     }
 
-    if (!result.isPasswordReset) {
-      logsHelper.w(
-        "We try to confirm the password resetting but it hasn't been acknowledged: "
-        "$result",
-      );
-      return const AuthResetPwdResult(status: AuthResetPwdStatus.genericError);
-    }
-
-    return const AuthResetPwdResult(status: AuthResetPwdStatus.done);
+    return result;
   }
 
   /// Allows to update the user password.
@@ -79,14 +81,16 @@ class CognitoPasswordService extends AbsWithLifeCycle {
     required String oldPassword,
     required String newPassword,
   }) async {
+    AuthResetPwdResult result;
     try {
       await Amplify.Auth.updatePassword(oldPassword: oldPassword, newPassword: newPassword);
+      result = const AuthResetPwdResult(status: AuthResetPwdStatus.done);
     } on AuthException catch (e) {
       logsHelper.e('Error updating password: ${e.message}');
-      return AuthResetPwdResult(status: _parseException(e), extra: e);
+      result = AuthResetPwdResult(status: _parseException(e), extra: e);
     }
 
-    return const AuthResetPwdResult(status: AuthResetPwdStatus.done);
+    return result;
   }
 
   /// This parses the received error to a [AuthResetPwdStatus]

@@ -60,11 +60,11 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_lints: ^6.0.0
 
   # Fakes shared by the tests of the ACT packages
   act_test_utility:
     path: ../act_test_utility
-  flutter_lints: ^6.0.0
 
 dependency_overrides:
   # For now, Amplify cognito depends on libs which depends of web: ^0.5.0 and firebase crashlytics

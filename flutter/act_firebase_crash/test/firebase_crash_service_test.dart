@@ -68,8 +68,8 @@ void main() {
   /// Builds the crash service of an application which reads [content] as its configuration and runs
   /// in the environment [env], and initializes it.
   ///
-  /// The service is given [session] to gather the logs of the application from the start when one is
-  /// given.
+  /// The service is given [session] to gather the logs of the application from the start when one
+  /// is given.
   Future<FirebaseCrashService> aService({
     String content = _quietConf,
     Environment env = Environment.development,

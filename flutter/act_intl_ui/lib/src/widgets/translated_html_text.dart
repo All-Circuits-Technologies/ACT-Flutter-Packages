@@ -51,18 +51,20 @@ class TranslatedHtmlText extends StatefulWidget {
 /// This is the state of [TranslatedHtmlText]
 class _TranslatedHtmlTextState extends State<TranslatedHtmlText> {
   /// The text retrieved from file and already translated
-  late ScrollController _scrollController;
+  late final ScrollController _scrollController;
 
   /// This is used to load the text at the first build
-  late bool _first;
+  bool _first;
 
   /// This is the retrieved translated text
   String? _txtTranslated;
 
+  /// Class constructor
+  _TranslatedHtmlTextState() : _first = true;
+
   /// Initialize the scroll controller of the text.
   @override
   void initState() {
-    _first = true;
     _scrollController = ScrollController();
 
     super.initState();

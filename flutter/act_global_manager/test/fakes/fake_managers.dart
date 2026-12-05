@@ -5,6 +5,19 @@
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:flutter/widgets.dart';
 
+/// A builder of the manager the tests register.
+class FakeManagerBuilder extends AbsLifeCycleFactory<FakeManager> {
+  /// The managers the other managers of the application depend on.
+  final List<Type> dependencies;
+
+  /// Class constructor
+  FakeManagerBuilder(FakeManager manager, {this.dependencies = const []}) : super(() => manager);
+
+  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
+  @override
+  Iterable<Type> dependsOn() => dependencies;
+}
+
 /// A manager which records the steps of its life cycle it has been through.
 class FakeManager extends AbsWithLifeCycle {
   /// The number of times the manager has been initialized.
@@ -31,13 +44,14 @@ class FakeManager extends AbsWithLifeCycle {
   }
 }
 
-/// A builder of the manager the tests register.
-class FakeManagerBuilder extends AbsLifeCycleFactory<FakeManager> {
-  /// The managers the other managers of the application depend on.
+/// A builder of the manager with a UI life cycle the tests register.
+class FakeUiManagerBuilder extends AbsLifeCycleFactory<FakeUiManager> {
+  /// The managers this one depends on.
   final List<Type> dependencies;
 
   /// Class constructor
-  FakeManagerBuilder(FakeManager manager, {this.dependencies = const []}) : super(() => manager);
+  FakeUiManagerBuilder(FakeUiManager manager, {this.dependencies = const []})
+    : super(() => manager);
 
   /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
   @override
@@ -103,18 +117,4 @@ class FakeUiManager extends AbsWithLifeCycleAndUi {
     disposeCount++;
     await super.disposeLifeCycle();
   }
-}
-
-/// A builder of the manager with a UI life cycle the tests register.
-class FakeUiManagerBuilder extends AbsLifeCycleFactory<FakeUiManager> {
-  /// The managers this one depends on.
-  final List<Type> dependencies;
-
-  /// Class constructor
-  FakeUiManagerBuilder(FakeUiManager manager, {this.dependencies = const []})
-    : super(() => manager);
-
-  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
-  @override
-  Iterable<Type> dependsOn() => dependencies;
 }

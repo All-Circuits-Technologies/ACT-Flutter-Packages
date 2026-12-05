@@ -61,9 +61,9 @@ class CognitoSignUpService extends AbsWithLifeCycle {
       return const AuthSignUpResult(status: AuthSignUpStatus.badArgument);
     }
 
-    SignUpResult amplifyResult;
+    AuthSignUpResult result;
     try {
-      amplifyResult = await Amplify.Auth.signUp(
+      final amplifyResult = await Amplify.Auth.signUp(
         username: accountId,
         password: password,
         options: SignUpOptions(
@@ -79,12 +79,13 @@ class CognitoSignUpService extends AbsWithLifeCycle {
           },
         ),
       );
+      result = await _handleSignUpResult(amplifyResult);
     } on AuthException catch (e) {
       logsHelper.e('Error sign-up: ${e.message}');
-      return AuthSignUpResult(status: _parseException(e), extra: e);
+      result = AuthSignUpResult(status: _parseException(e), extra: e);
     }
 
-    return _handleSignUpResult(amplifyResult);
+    return result;
   }
 
   /// User self-registration second half
@@ -99,15 +100,19 @@ class CognitoSignUpService extends AbsWithLifeCycle {
       return const AuthSignUpResult(status: AuthSignUpStatus.badArgument);
     }
 
-    SignUpResult? amplifyResult;
+    AuthSignUpResult result;
     try {
-      amplifyResult = await Amplify.Auth.confirmSignUp(username: accountId, confirmationCode: code);
+      final amplifyResult = await Amplify.Auth.confirmSignUp(
+        username: accountId,
+        confirmationCode: code,
+      );
+      result = await _handleSignUpResult(amplifyResult);
     } on AuthException catch (e) {
       logsHelper.e('Error sign-up confirmation: ${e.message}');
-      return AuthSignUpResult(status: _parseException(e), extra: e);
+      result = AuthSignUpResult(status: _parseException(e), extra: e);
     }
 
-    return _handleSignUpResult(amplifyResult);
+    return result;
   }
 
   /// Re-ask a sign-up confirmation code
@@ -123,15 +128,16 @@ class CognitoSignUpService extends AbsWithLifeCycle {
 
     // Note that resendSignUpCode calls gives a custom result which does not contain any success
     // or failure information. It only contains details about where code has been sent.
-    ResendSignUpCodeResult? amplifyResult;
+    AuthSignUpResult result;
     try {
-      amplifyResult = await Amplify.Auth.resendSignUpCode(username: accountId);
+      final amplifyResult = await Amplify.Auth.resendSignUpCode(username: accountId);
+      result = await _handleSignUpCodeResult(amplifyResult);
     } on AuthException catch (e) {
       logsHelper.e('Error sign-up confirmation: ${e.message}');
-      return AuthSignUpResult(status: _parseException(e), extra: e);
+      result = AuthSignUpResult(status: _parseException(e), extra: e);
     }
 
-    return _handleSignUpCodeResult(amplifyResult);
+    return result;
   }
 
   /// The sign-up process can be in several steps, this method parses the result received from sign

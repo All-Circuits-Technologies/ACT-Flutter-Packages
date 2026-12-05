@@ -82,6 +82,12 @@ class _FakePermissionsPlatform extends PermissionHandlerPlatform {
   Future<bool> openAppSettings() async => true;
 }
 
+/// The builder of a manager of a peripheral of an application under test.
+class _FakePeriphBuilder extends AbstractPeriphBuilder<_FakePeriphManager> {
+  /// Class constructor
+  _FakePeriphBuilder(super.factory);
+}
+
 /// A manager of a peripheral of an application under test.
 class _FakePeriphManager extends AbstractPeriphManager {
   /// Whether the service of the peripheral can be switched on.
@@ -122,12 +128,6 @@ class _FakePeriphManager extends AbstractPeriphManager {
 
     return enablingWorks;
   }
-}
-
-/// The builder of a manager of a peripheral of an application under test.
-class _FakePeriphBuilder extends AbstractPeriphBuilder<_FakePeriphManager> {
-  /// Class constructor
-  _FakePeriphBuilder(super.factory);
 }
 
 void main() {

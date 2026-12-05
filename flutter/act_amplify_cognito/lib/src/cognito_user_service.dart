@@ -22,15 +22,15 @@ class CognitoUserService extends AbsWithLifeCycle {
 
   /// Test if an user is signed to the app (or not)
   Future<bool> isUserSigned() async {
-    AuthSession amplifyResult;
+    AuthSession? amplifyResult;
     try {
       amplifyResult = await Amplify.Auth.fetchAuthSession();
     } on AuthException catch (e) {
       logsHelper.d("Error retrieving auth session: ${e.message}");
-      return false;
+      amplifyResult = null;
     }
 
-    return amplifyResult.isSignedIn;
+    return amplifyResult?.isSignedIn ?? false;
   }
 
   /// {@template CognitoUserService.getCurrentUserId}
@@ -41,16 +41,16 @@ class CognitoUserService extends AbsWithLifeCycle {
   /// If [includeRegion] is equals to false, only the UUID part will be returned
   /// {@endtemplate}
   Future<String?> getCurrentUserId({bool includeRegion = true}) async {
-    String userId;
+    String? userId;
     try {
       final amplifyResult = await Amplify.Auth.fetchAuthSession() as CognitoAuthSession;
       userId = amplifyResult.userPoolTokensResult.value.userId;
     } on AuthException catch (e) {
       logsHelper.d("Error retrieving auth session: ${e.message}");
-      return null;
+      userId = null;
     }
 
-    if (!includeRegion) {
+    if (userId != null && !includeRegion) {
       // The identity id looks like this: us-west-2:d2cf2506-40fc-c9e7-2bb5-d09d109fbe16
       // If we are here, that means we want to remove the first part and only get the uuid
       userId = userId.split(_identityIdRegionSeparator).last;
@@ -75,7 +75,7 @@ class CognitoUserService extends AbsWithLifeCycle {
       );
     } on AuthException catch (e) {
       logsHelper.d("Error retrieving auth session: ${e.message}");
-      return null;
+      tokens = null;
     }
 
     return tokens;
@@ -87,15 +87,18 @@ class CognitoUserService extends AbsWithLifeCycle {
   /// Returns null if no users are logged in, if account has no known emails (unlikely)
   /// or if a problem occurred
   Future<String?> getEmailAddress() async {
+    String? emailAddress;
     try {
       final amplifyResult = await Amplify.Auth.fetchUserAttributes();
-      return amplifyResult
+      emailAddress = amplifyResult
           .firstWhereOrNull((attribute) => attribute.userAttributeKey == AuthUserAttributeKey.email)
           ?.value;
     } on AuthException catch (e) {
       logsHelper.d("Error retrieving user email address: ${e.message}");
-      return null;
+      emailAddress = null;
     }
+
+    return emailAddress;
   }
 
   /// Change email address of currently logged user
@@ -120,18 +123,21 @@ class CognitoUserService extends AbsWithLifeCycle {
       return const AuthPropertyResult(status: AuthPropertyStatus.badArgument);
     }
 
+    AuthPropertyResult result;
     try {
       final amplifyResult = await Amplify.Auth.updateUserAttribute(
         userAttributeKey: AuthUserAttributeKey.email,
         value: address,
       );
-      return amplifyResult.nextStep.updateAttributeStep == AuthUpdateAttributeStep.done
+      result = amplifyResult.nextStep.updateAttributeStep == AuthUpdateAttributeStep.done
           ? const AuthPropertyResult(status: AuthPropertyStatus.done)
           : AuthPropertyResult(status: AuthPropertyStatus.confirmWithCode, extra: amplifyResult);
     } on AuthException catch (e) {
       logsHelper.d("Error modifying user email address: ${e.message}");
-      return AuthPropertyResult(status: _parsePropertyException(e), extra: e);
+      result = AuthPropertyResult(status: _parsePropertyException(e), extra: e);
     }
+
+    return result;
   }
 
   /// Confirm email address change of currently logged user
@@ -139,16 +145,19 @@ class CognitoUserService extends AbsWithLifeCycle {
   /// A user must be connected to call this method.
   /// You may need to call this method after [setEmailAddress], depending on its result.
   Future<AuthPropertyResult> confirmEmailAddressUpdate({required String code}) async {
+    AuthPropertyResult result;
     try {
       final _ = await Amplify.Auth.confirmUserAttribute(
         userAttributeKey: AuthUserAttributeKey.email,
         confirmationCode: code,
       );
-      return const AuthPropertyResult(status: AuthPropertyStatus.done);
+      result = const AuthPropertyResult(status: AuthPropertyStatus.done);
     } on AuthException catch (e) {
       logsHelper.d("Error modifying user email address: ${e.message}");
-      return AuthPropertyResult(status: _parsePropertyException(e), extra: e);
+      result = AuthPropertyResult(status: _parsePropertyException(e), extra: e);
     }
+
+    return result;
   }
 
   /// This parses the received error to a [AuthPropertyStatus]

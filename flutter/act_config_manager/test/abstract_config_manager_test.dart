@@ -8,6 +8,12 @@ import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// A builder of the manager the tests use.
+class _TestConfigBuilder extends AbstractConfigBuilder<_TestConfigManager> {
+  /// Class constructor
+  _TestConfigBuilder(super.factory);
+}
+
 /// A configuration manager which declares the variables the tests read.
 class _TestConfigManager extends AbstractConfigManager {
   /// The level of the logs, which has a default value.
@@ -20,12 +26,6 @@ class _TestConfigManager extends AbstractConfigManager {
   _TestConfigManager({required super.logger, super.configPath})
     : logLevel = const NotNullableConfigVar<String>("logs.level", defaultValue: "info"),
       logsNb = const ConfigVar<int>("logs.logsNb");
-}
-
-/// A builder of the manager the tests use.
-class _TestConfigBuilder extends AbstractConfigBuilder<_TestConfigManager> {
-  /// Class constructor
-  _TestConfigBuilder(super.factory);
 }
 
 /// The folder the configuration files are read from.

@@ -175,9 +175,9 @@ class FakeAmplifyManager extends AbsAmplifyManager {
 
 /// The MQTT server of an application under test.
 ///
-/// It is a real service whose reaching of the server is answered by the test: the subscriptions, the
-/// messages and the publications never leave the test, and the connection is the one the test says
-/// it is.
+/// It is a real service whose reaching of the server is answered by the test: the subscriptions,
+/// the messages and the publications never leave the test, and the connection is the one the test
+/// says it is.
 class FakeMqttService extends AwsIotMqttService<FakeAuthManager, FakeAmplifyManager> {
   /// The connection of the server, as the test says it.
   final StreamController<bool> _connection;

@@ -27,15 +27,16 @@ class CognitoSignInService extends AbsWithLifeCycle {
   ///
   /// If an exception has to be managed particularly, do it in [_parseException]
   Future<AuthSignInResult> signInUser({required String username, required String password}) async {
-    SignInResult amplifyResult;
+    AuthSignInResult result;
     try {
-      amplifyResult = await Amplify.Auth.signIn(username: username, password: password);
+      final amplifyResult = await Amplify.Auth.signIn(username: username, password: password);
+      result = await _handleSignInResult(amplifyResult);
     } on AuthException catch (e) {
       logsHelper.e('Error sign in: ${e.message}');
-      return AuthSignInResult(status: _parseException(e), extra: e);
+      result = AuthSignInResult(status: _parseException(e), extra: e);
     }
 
-    return _handleSignInResult(amplifyResult);
+    return result;
   }
 
   /// This method allows to confirm the sign in.
@@ -44,15 +45,16 @@ class CognitoSignInService extends AbsWithLifeCycle {
   ///
   /// If an exception has to be managed particularly, do it in [_parseException]
   Future<AuthSignInResult> confirmSignIn({required String confirmationValue}) async {
-    SignInResult? amplifyResult;
+    AuthSignInResult result;
     try {
-      amplifyResult = await Amplify.Auth.confirmSignIn(confirmationValue: confirmationValue);
+      final amplifyResult = await Amplify.Auth.confirmSignIn(confirmationValue: confirmationValue);
+      result = await _handleSignInResult(amplifyResult);
     } on AuthException catch (e) {
       logsHelper.e('Error sign in confirmation: ${e.message}');
-      return AuthSignInResult(status: _parseException(e), extra: e);
+      result = AuthSignInResult(status: _parseException(e), extra: e);
     }
 
-    return _handleSignInResult(amplifyResult);
+    return result;
   }
 
   /// Log out the user from the application

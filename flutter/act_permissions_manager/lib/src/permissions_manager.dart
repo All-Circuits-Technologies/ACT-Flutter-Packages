@@ -41,7 +41,7 @@ class PermissionsManager extends AbsWithLifeCycle {
   static const deniedRequestMaxTryNb = 3;
 
   /// This map contains all the permission watchers
-  late Map<PermissionElement, PermissionWatcher> _watchers;
+  late final Map<PermissionElement, PermissionWatcher> _watchers;
 
   /// Class constructor
   PermissionsManager() : super() {

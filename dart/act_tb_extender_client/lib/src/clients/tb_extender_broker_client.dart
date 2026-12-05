@@ -294,12 +294,15 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
       return null;
     }
 
+    Map<String, dynamic>? body;
     try {
       final decoded = jsonDecode(response.body);
-      return (decoded is Map<String, dynamic>) ? decoded : null;
+      body = (decoded is Map<String, dynamic>) ? decoded : null;
     } catch (error) {
       _logsHelper.d("The body of the broker isn't a valid JSON: $error");
-      return null;
+      body = null;
     }
+
+    return body;
   }
 }

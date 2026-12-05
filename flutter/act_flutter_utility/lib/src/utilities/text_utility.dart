@@ -62,9 +62,10 @@ class TextUtility {
     replaceTextsWithWidgets: {wordToReplace: widgetToReplace},
   );
 
-  /// This method allows to replace some part of a text [text] this is the global text where we want to replace the word [wordToReplace] with the widget [widgetToReplace].
-  /// [mainTextConfig] is used with the text and the replaced widget won't be styled even if it's
-  /// in the [text] to replace.
+  /// This method allows to replace some part of a text [text] this is the global text where we want
+  /// to replace the word [wordToReplace] with the widget [widgetToReplace]. [mainTextConfig] is
+  /// used with the text and the replaced widget won't be styled even if it's in the [text] to
+  /// replace.
   static TextSpan replaceTextWithWidgetAndApplyConfig({
     required String text,
     required String wordToReplace,

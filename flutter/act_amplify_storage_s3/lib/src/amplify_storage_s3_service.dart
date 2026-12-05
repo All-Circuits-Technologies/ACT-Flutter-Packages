@@ -45,7 +45,8 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
     String? nextToken,
     bool recursiveSearch = false,
   }) async {
-    StorageListResult<StorageItem> listResult;
+    StorageListResult<StorageItem>? listResult;
+    StorageRequestResult? errorResult;
 
     // Try to call the list method from the Amplify Storage plugin
     try {
@@ -60,7 +61,11 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
       ).result;
     } on Exception catch (e) {
       _logsHelper.e('Error while listing files in path $searchPath: $e');
-      return (result: _parseException(e), page: null);
+      errorResult = _parseException(e);
+    }
+
+    if (listResult == null) {
+      return (result: errorResult!, page: null);
     }
 
     // Create a list of StorageFile from the list of StorageItem
@@ -93,7 +98,8 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
     Directory? directory,
     void Function(TransferProgress)? onProgress,
   }) async {
-    StorageDownloadFileResult<StorageItem> dlResult;
+    StorageDownloadFileResult<StorageItem>? dlResult;
+    StorageRequestResult? errorResult;
 
     try {
       // getDownloadsDirectory might raise a MissingPlatformDirectoryException
@@ -130,7 +136,11 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
       ).result;
     } on Exception catch (e) {
       _logsHelper.e('Error while downloading file $path to directory $directory: $e');
-      return (result: _parseException(e), file: null);
+      errorResult = _parseException(e);
+    }
+
+    if (dlResult == null) {
+      return (result: errorResult!, file: null);
     }
 
     _logsHelper.d('Download file $path to directory $directory: $dlResult');
@@ -142,7 +152,8 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
   /// of the bucket.
   @override
   Future<({StorageRequestResult result, String? downloadUrl})> getDownloadUrl(String fileId) async {
-    StorageGetUrlResult urlResult;
+    StorageGetUrlResult? urlResult;
+    StorageRequestResult? errorResult;
 
     try {
       urlResult = await Amplify.Storage.getUrl(
@@ -156,7 +167,11 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
       ).result;
     } on Exception catch (e) {
       _logsHelper.e('Error while getting a download URL for file $fileId: $e');
-      return (result: _parseException(e), downloadUrl: null);
+      errorResult = _parseException(e);
+    }
+
+    if (urlResult == null) {
+      return (result: errorResult!, downloadUrl: null);
     }
 
     _logsHelper.d('Get a download URL for file $fileId: $urlResult');

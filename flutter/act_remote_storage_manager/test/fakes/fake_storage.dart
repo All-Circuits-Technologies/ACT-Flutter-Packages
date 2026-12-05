@@ -105,6 +105,12 @@ class FakeStorageService extends AbsWithLifeCycle with MixinStorageService {
   }
 }
 
+/// The builder of the storage manager of the application under test.
+class FakeStorageBuilder extends AbsRemoteStorageBuilder<FakeStorageManager> {
+  /// Class constructor
+  FakeStorageBuilder(super.factory);
+}
+
 /// The storage manager of the application under test.
 class FakeStorageManager extends AbsRemoteStorageManager<FakeStorageConfig> {
   /// The storage the manager talks to.
@@ -116,10 +122,4 @@ class FakeStorageManager extends AbsRemoteStorageManager<FakeStorageConfig> {
   /// {@macro act_remote_storage_manager.AbsRemoteStorageManager.getStorageService}
   @override
   Future<MixinStorageService> getStorageService() async => service;
-}
-
-/// The builder of the storage manager of the application under test.
-class FakeStorageBuilder extends AbsRemoteStorageBuilder<FakeStorageManager> {
-  /// Class constructor
-  FakeStorageBuilder(super.factory);
 }

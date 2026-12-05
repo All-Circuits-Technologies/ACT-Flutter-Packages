@@ -29,7 +29,7 @@ class OverlayUtility {
 /// This class manages the creation, displaying and closing of the overlay
 class _OverlayController {
   /// The entry which holds the overlay widget, inserted in the overlay of the view by [show].
-  late OverlayEntry entry;
+  late final OverlayEntry entry;
 
   /// Class constructor
   ///
@@ -95,19 +95,20 @@ class _OverlayContainer extends StatefulWidget {
 /// State of the overlay container
 class _OverlayContainerState extends State<_OverlayContainer> with TickerProviderStateMixin {
   /// The controller of the animation which fades the overlay in and out.
-  late AnimationController _controller;
+  late final AnimationController _controller;
 
   /// The opacity of the overlay, which goes from 0 to 1 while it fades in.
-  late Animation<double> _animation;
+  late final Animation<double> _animation;
 
   /// Whether the fade-in animation has still to be started when the overlay is built.
-  late bool first;
+  bool first;
+
+  /// Class constructor
+  _OverlayContainerState() : first = true;
 
   /// Initialize the fading animation of the overlay.
   @override
   void initState() {
-    first = true;
-
     // Manage the fading
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 250));
 
