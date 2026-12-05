@@ -133,9 +133,17 @@ onPermissionPage(
 ```dart
 final manager = globalGetIt().get<LocationManager>();
 
-final position = await manager.getCurrentPosition();
+final current = await manager.getCurrentPosition();
+if (current.status.isSuccess) {
+  final position = current.value!;
+}
+
 final lastKnown = await manager.getLastKnownPosition(askPermissionToUser: false);
 ```
+
+The status of the result tells why there is no position (`LocationRequestStatus.permissionDenied`,
+`serviceDisabled`, `timeout` or `genericError`). For the last known position, a
+`LocationRequestStatus.ok` status with no value means that the device knows no position.
 
 Following whether the location can be used at all:
 

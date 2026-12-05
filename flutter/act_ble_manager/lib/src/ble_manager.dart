@@ -65,7 +65,10 @@ class BleManager extends AbstractPeriphManager {
       _bleReInitCtrl = StreamController<void>.broadcast() {
     bleGapService = BleGapService(bleManager: this, flutterReactiveBle: _flutterBle);
     bleGattService = BleGattService(bleManager: this, flutterReactiveBle: _flutterBle);
-    _bleStatusSub = _flutterBle.statusStream.listen(_onBleStatusUpdated);
+    _bleStatusSub = _flutterBle.statusStream.listen(
+      _onBleStatusUpdated,
+      onError: _onBleStatusError,
+    );
     _onBleStatusUpdated(_flutterBle.status);
   }
 
@@ -149,15 +152,29 @@ class BleManager extends AbstractPeriphManager {
   /// This method allows to reinitialize the Flutter BLE lib
   ///
   /// If a scan was processing, it will restart it
-  Future<void> reInitFlutterBle() async {
-    await _flutterBle.deinitialize();
-    await _flutterBle.initialize();
+  ///
+  /// Returns true if the lib has been reinitialized, false if the reinitialization failed
+  Future<bool> reInitFlutterBle() async {
+    var hasFailed = false;
+    try {
+      await _flutterBle.deinitialize();
+      await _flutterBle.initialize();
+    } catch (error) {
+      logsHelper.e('We failed to reinitialize the flutter BLE lib: $error');
+      hasFailed = true;
+    }
+
+    if (hasFailed) {
+      return false;
+    }
 
     logsHelper.d('Reinitialize the flutter BLE lib');
 
     _bleReInitCtrl.add(null);
 
     await _onBleReInit();
+
+    return true;
   }
 
   /// Manage the service enabling by asking the user to do the right thing
@@ -283,10 +300,20 @@ class BleManager extends AbstractPeriphManager {
     setEnabled(status == BleStatus.ready);
   }
 
+  /// Called when an error occurred in the stream of the BLE lib status
+  ///
+  /// The application logger is used, because this may be called before the logs helper is set
+  void _onBleStatusError(Object error) {
+    appLogger().e('An error occurred in the BLE status stream: $error');
+  }
+
   /// Called when the BLE is reinitialized to listen the status stream
   Future<void> _onBleReInit() async {
     await _bleStatusSub?.cancel();
-    _bleStatusSub = _flutterBle.statusStream.listen(_onBleStatusUpdated);
+    _bleStatusSub = _flutterBle.statusStream.listen(
+      _onBleStatusUpdated,
+      onError: _onBleStatusError,
+    );
     _onBleStatusUpdated(_flutterBle.status);
   }
 
