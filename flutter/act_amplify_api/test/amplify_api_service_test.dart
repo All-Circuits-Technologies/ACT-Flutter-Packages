@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:act_amplify_api/act_amplify_api.dart';
@@ -15,6 +16,9 @@ import 'fakes/fake_api.dart';
 
 /// An error the cloud throws which has nothing to do with the credentials of the user.
 class _AFailure implements Exception;
+
+/// A programming error the cloud throws, which is not an [Exception].
+class _AnError extends Error;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -167,27 +171,104 @@ void main() {
       final service = await aService();
       cloud.response = AWSHttpResponse(statusCode: 200, body: utf8.encode("a body"));
 
-      final response = await service.get("items");
+      final result = await service.get("items");
 
-      expect(response?.decodeBody(), "a body");
+      expect(result.value?.decodeBody(), "a body");
+    });
+
+    test("answers a success when the cloud answered with a status of the 2xx family", () async {
+      final service = await aService();
+
+      final result = await service.get("items");
+
+      expect(result.status, AmplifyApiStatus.ok);
+      expect(result.isSuccess, isTrue);
+    });
+
+    test("answers an http error when the cloud answered with another status", () async {
+      final service = await aService();
+      cloud.response = AWSHttpResponse(statusCode: 500, body: const []);
+
+      final result = await service.get("items");
+
+      expect(result.status, AmplifyApiStatus.httpError);
+      expect(result.value?.statusCode, 500);
     });
   });
 
   group("AmplifyApiService failures", () {
-    test("answers with the response the cloud refused the request with", () async {
+    test("answers an http error with the response the cloud refused the request with", () async {
       final service = await aService();
       cloud.error = HttpStatusException(AWSHttpResponse(statusCode: 404, body: const []));
 
-      final response = await service.get("items");
+      final result = await service.get("items");
 
-      expect(response?.statusCode, 404);
+      expect(result.status, AmplifyApiStatus.httpError);
+      expect(result.value?.statusCode, 404);
     });
 
-    test("answers nothing when the cloud could not be reached", () async {
+    test("answers a network error when the cloud could not be reached", () async {
+      final service = await aService();
+      cloud.error = const NetworkException("no network");
+
+      final result = await service.get("items");
+
+      expect(result.status, AmplifyApiStatus.networkError);
+      expect(result.value, isNull);
+    });
+
+    test("answers a network error when the request timed out", () async {
+      final service = await aService();
+      cloud.error = TimeoutException("too long");
+
+      final result = await service.get("items");
+
+      expect(result.status, AmplifyApiStatus.networkError);
+    });
+
+    test("answers an auth error when the credentials of the user failed", () async {
+      final service = await aService();
+      cloud.error = const SessionExpiredException("expired");
+
+      final result = await service.get("items");
+
+      expect(result.status, AmplifyApiStatus.authError);
+      expect(result.value, isNull);
+    });
+
+    test("answers a generic error for any other exception", () async {
       final service = await aService();
       cloud.error = _AFailure();
 
-      expect(await service.get("items"), isNull);
+      final result = await service.get("items");
+
+      expect(result.status, AmplifyApiStatus.genericError);
+      expect(result.value, isNull);
+    });
+
+    test("answers a generic error for an error which is not an exception", () async {
+      final service = await aService();
+      cloud.error = _AnError();
+
+      final result = await service.get("items");
+
+      expect(result.status, AmplifyApiStatus.genericError);
+      expect(result.isError, isTrue);
+    });
+
+    test("answers the failure of every method the same way", () async {
+      final service = await aService();
+      cloud.error = const NetworkException("no network");
+
+      final results = [
+        await service.get("items"),
+        await service.head("items"),
+        await service.put("items"),
+        await service.post("items"),
+        await service.delete("items"),
+      ];
+
+      expect(results.map((result) => result.status), everyElement(AmplifyApiStatus.networkError));
     });
 
     test("logs the request which failed under the logs of the manager", () async {

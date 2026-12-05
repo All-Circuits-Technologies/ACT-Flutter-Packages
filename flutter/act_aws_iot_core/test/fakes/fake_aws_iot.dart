@@ -9,6 +9,7 @@ import 'package:act_amplify_cognito/act_amplify_cognito.dart';
 import 'package:act_amplify_core/act_amplify_core.dart';
 import 'package:act_aws_iot_core/act_aws_iot_core.dart';
 import 'package:act_config_manager/act_config_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
@@ -182,12 +183,13 @@ class FakeCognitoService extends AmplifyCognitoService {
   /// Class constructor
   FakeCognitoService() : sessionRequests = 0;
 
-  /// Counts the request, then fails, as Amplify does when it can't reach its server.
+  /// Counts the request, then answers an error, as the service does when it can't reach its
+  /// server.
   @override
-  Future<CognitoAuthSession> getAwsAuthSession() async {
+  Future<ResultWithBoolStatus<CognitoAuthSession>> getAwsAuthSession() async {
     sessionRequests++;
 
-    throw StateError("The tests reach no server, so no session is ever fetched");
+    return const ResultWithBoolStatus(status: BoolResultStatus.error);
   }
 }
 
