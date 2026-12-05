@@ -32,18 +32,6 @@ mixin MEnableService on AbsWithLifeCycle {
   /// The stream controller for the service state
   Stream<bool> get enabledStream => _enabledCtrl.stream;
 
-  /// To call in order to update the service state
-  /// We use a method instead of a setter because we may want to override the method.
-  @protected
-  // The method is used like a setter; therefore the parameter can be positional
-  // ignore: avoid_positional_boolean_parameters
-  void setEnabled(bool isEnabled) {
-    if (_isEnabled != isEnabled) {
-      _isEnabled = isEnabled;
-      _enabledCtrl.add(isEnabled);
-    }
-  }
-
   /// Check and ask for service activation, if [askToUser] is equals to true, the method calls
   /// [askForEnabling] method otherwise it tests the current service status.
   ///
@@ -66,6 +54,18 @@ mixin MEnableService on AbsWithLifeCycle {
       isAcceptanceCompulsory: isAcceptanceCompulsory,
       displayContextualIfNeeded: displayContextualIfNeeded,
     );
+  }
+
+  /// To call in order to update the service state
+  /// We use a method instead of a setter because we may want to override the method.
+  @protected
+  // The method is used like a setter; therefore the parameter can be positional
+  // ignore: avoid_positional_boolean_parameters
+  void setEnabled(bool isEnabled) {
+    if (_isEnabled != isEnabled) {
+      _isEnabled = isEnabled;
+      _enabledCtrl.add(isEnabled);
+    }
   }
 
   /// This is called when we want to activate the service linked to the manager
@@ -129,6 +129,10 @@ mixin MEnableService on AbsWithLifeCycle {
     );
   }
 
+  /// Get the element linked to this service
+  @protected
+  EnableServiceElement getElement();
+
   /// Opens the application wanted setting [settingsType] and wait for the status to be updated
   ///
   /// This is useful when the service status may take time to be updated after the return to the
@@ -161,10 +165,6 @@ mixin MEnableService on AbsWithLifeCycle {
     },
     timeout: timeout,
   );
-
-  /// Get the element linked to this service
-  @protected
-  EnableServiceElement getElement();
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override

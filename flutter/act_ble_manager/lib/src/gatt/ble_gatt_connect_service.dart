@@ -36,15 +36,15 @@ class BleGattConnectService extends AbsWithLifeCycle {
   /// Last connected device
   BleDevice? _lastConnectedDevice;
 
+  /// Connection state controller
+  StreamSubscription<DeviceConnectionState>? _deviceConnectionSub;
+
   /// Returns the last connected device
   BleDevice? get lastConnectedDevice => _lastConnectedDevice;
 
   /// This stream emits the new last connected device
   /// This emits null, when we are disconnected from the device.
   Stream<BleDevice?> get lastConnectedDeviceStream => _lastConnectedStreamCtrl.stream;
-
-  /// Connection state controller
-  StreamSubscription<DeviceConnectionState>? _deviceConnectionSub;
 
   /// Class constructor
   BleGattConnectService({
@@ -137,6 +137,13 @@ class BleGattConnectService extends AbsWithLifeCycle {
 
         return true;
       });
+
+  /// {@template act_ble_manager.BleGattConnectService.disconnect}
+  /// Disconnect the current device
+  ///
+  /// The call is protected by a mutex [_bleMutex].
+  /// {@endtemplate}
+  Future<void> disconnect() async => _bleMutex.protect(_disconnectWithoutMutex);
 
   /// This method manages the connection of a [BleDevice] to the BLE lib
   /// Because the connection may fail, this try multiple times the connection
@@ -284,13 +291,6 @@ class BleGattConnectService extends AbsWithLifeCycle {
       _setLastConnectedDevice(null);
     }
   }
-
-  /// {@template act_ble_manager.BleGattConnectService.disconnect}
-  /// Disconnect the current device
-  ///
-  /// The call is protected by a mutex [_bleMutex].
-  /// {@endtemplate}
-  Future<void> disconnect() async => _bleMutex.protect(_disconnectWithoutMutex);
 
   /// This allow to disconnect without testing the BLE mutex
   Future<void> _disconnectWithoutMutex() async {

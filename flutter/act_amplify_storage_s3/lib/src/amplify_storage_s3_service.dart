@@ -181,6 +181,12 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
     return (result: StorageRequestResult.success, downloadUrl: downloadUrl);
   }
 
+  /// Most of the time, we don't need to pass particular configuration to the plugin (all is done on
+  /// the server). But, if needed, this method can be overridden by a derived class in the project
+  /// if needed to set a particular configuration to the plugin.
+  @override
+  Future<List<AmplifyPluginInterface>> getLinkedPluginsList() async => [AmplifyStorageS3()];
+
   /// Adapt an amplify [StorageTransferState] to an act storage [TransferStatus]
   static TransferStatus _adaptTransferState(StorageTransferState state) {
     switch (state) {
@@ -213,10 +219,4 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
 
     return StorageRequestResult.genericError;
   }
-
-  /// Most of the time, we don't need to pass particular configuration to the plugin (all is done on
-  /// the server). But, if needed, this method can be overridden by a derived class in the project
-  /// if needed to set a particular configuration to the plugin.
-  @override
-  Future<List<AmplifyPluginInterface>> getLinkedPluginsList() async => [AmplifyStorageS3()];
 }

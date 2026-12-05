@@ -55,6 +55,10 @@ class FakeWsService extends AbsWithLifeCycle
   /// The raw messages the parser has been given, before any of them is read.
   final List<Object?> rawMessages;
 
+  /// {@macro act_websocket_core.MixinWsEventMsgParserService.eventsList}
+  @override
+  List<FakeEvent> get eventsList => FakeEvent.values;
+
   /// Class constructor
   FakeWsService({
     required this.logsHelper,
@@ -64,10 +68,6 @@ class FakeWsService extends AbsWithLifeCycle
        sentMessages = [],
        isConnected = true,
        rawMessages = [];
-
-  /// {@macro act_websocket_core.MixinWsEventMsgParserService.eventsList}
-  @override
-  List<FakeEvent> get eventsList => FakeEvent.values;
 
   /// Registers [callback] for [event], the way a service of an application does.
   void listenTo(FakeEvent event, EventMessageCallback callback) =>

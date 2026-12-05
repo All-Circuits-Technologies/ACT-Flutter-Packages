@@ -41,19 +41,6 @@ mixin MixinTbTelemetriesUiState<S extends BlocStateForMixin<S>> on BlocStateForM
   /// Test if the current error offers the possibility to retry the request to server
   bool get canRetryRequest => (genericError == TbTelemetriesUiError.serverError);
 
-  /// {@template act_thingsboard_client_ui.MixinTbTelemetriesUiState.copyWithTbTelemetriesState}
-  /// Default copy with for managing telemetry ui state
-  /// {@endtemplate}
-  @protected
-  S copyWithTbTelemetriesState({
-    DeviceInfo? device,
-    bool forceDeviceValue = false,
-    bool? telemetryLoading,
-    TbTelemetriesUiError? genericError,
-    Map<String, TbTsValue>? tsValues,
-    Map<String, TbExtAttributeData>? attributesValues,
-  });
-
   /// Represents the error state of the device telemetries page
   S copyWithErrorUiState({required TbTelemetriesUiError genericError}) =>
       copyWithTbTelemetriesState(genericError: genericError, telemetryLoading: false);
@@ -118,6 +105,19 @@ mixin MixinTbTelemetriesUiState<S extends BlocStateForMixin<S>> on BlocStateForM
   /// the value is null or if a problem occurred when parsing the value
   DateTime? getAttributeLastUtcReceptionTime(MixinTelemetriesKeys key) =>
       TbTelemetriesHelper.getAttributeLastUtcReceptionTime(attributesValues[key.tbKey]);
+
+  /// {@template act_thingsboard_client_ui.MixinTbTelemetriesUiState.copyWithTbTelemetriesState}
+  /// Default copy with for managing telemetry ui state
+  /// {@endtemplate}
+  @protected
+  S copyWithTbTelemetriesState({
+    DeviceInfo? device,
+    bool forceDeviceValue = false,
+    bool? telemetryLoading,
+    TbTelemetriesUiError? genericError,
+    Map<String, TbTsValue>? tsValues,
+    Map<String, TbExtAttributeData>? attributesValues,
+  });
 
   /// State properties
   @override

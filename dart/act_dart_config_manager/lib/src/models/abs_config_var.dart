@@ -8,12 +8,12 @@ import 'package:meta/meta.dart';
 
 /// [AbsConfigVar] wraps a single config variable of type T, providing strongly-typed read helper.
 abstract class AbsConfigVar<T> extends Equatable {
+  /// The key used to access wrapped data inside config files.
+  final String key;
+
   /// Gives access to the [ConfigStore] class instance for the derived class
   @protected
   ConfigStore get configs => ConfigStore.instance;
-
-  /// The key used to access wrapped data inside config files.
-  final String key;
 
   /// Create a config variable wrapper for key [key] of type T.
   const AbsConfigVar(this.key);

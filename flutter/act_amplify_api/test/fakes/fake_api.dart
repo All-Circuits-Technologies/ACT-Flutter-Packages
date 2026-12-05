@@ -74,54 +74,11 @@ class FakeApiPlugin extends APIPluginInterface {
     : calls = [],
       response = AWSHttpResponse(statusCode: 200, body: utf8.encode("a body"));
 
-  /// Adds the plugin to the API of the cloud, in place of the one of Amplify.
-  ///
-  /// The categories of Amplify are shared by the whole test file, so the caller has to forget the
-  /// plugins of the API once the test is over.
-  static Future<FakeApiPlugin> install() async {
-    final plugin = FakeApiPlugin();
-    await Amplify.API.addPlugin(plugin, authProviderRepo: AmplifyAuthProviderRepository());
-
-    return plugin;
-  }
-
   /// Forgets the calls and the answer of the cloud.
   void forgetCalls() {
     calls.clear();
     response = AWSHttpResponse(statusCode: 200, body: utf8.encode("a body"));
     error = null;
-  }
-
-  /// Records the call of [method] on [path] and answers the way the test asked for.
-  RestOperation _answer(
-    String method,
-    String path, {
-    HttpPayload? body,
-    Map<String, String>? headers,
-    Map<String, String>? queryParameters,
-    String? apiName,
-  }) {
-    calls.add((
-      method: method,
-      path: path,
-      body: body,
-      headers: headers,
-      queryParameters: queryParameters,
-      apiName: apiName,
-    ));
-
-    final error = this.error;
-    if (error != null) {
-      throw error;
-    }
-
-    return RestOperation.fromHttpOperation(
-      AWSHttpOperation(
-        CancelableOperation.fromFuture(Future.value(response)),
-        requestProgress: const Stream.empty(),
-        responseProgress: const Stream.empty(),
-      ),
-    );
   }
 
   /// Records the GET call, then answers the way the test asked for.
@@ -192,4 +149,47 @@ class FakeApiPlugin extends APIPluginInterface {
     queryParameters: queryParameters,
     apiName: apiName,
   );
+
+  /// Records the call of [method] on [path] and answers the way the test asked for.
+  RestOperation _answer(
+    String method,
+    String path, {
+    HttpPayload? body,
+    Map<String, String>? headers,
+    Map<String, String>? queryParameters,
+    String? apiName,
+  }) {
+    calls.add((
+      method: method,
+      path: path,
+      body: body,
+      headers: headers,
+      queryParameters: queryParameters,
+      apiName: apiName,
+    ));
+
+    final error = this.error;
+    if (error != null) {
+      throw error;
+    }
+
+    return RestOperation.fromHttpOperation(
+      AWSHttpOperation(
+        CancelableOperation.fromFuture(Future.value(response)),
+        requestProgress: const Stream.empty(),
+        responseProgress: const Stream.empty(),
+      ),
+    );
+  }
+
+  /// Adds the plugin to the API of the cloud, in place of the one of Amplify.
+  ///
+  /// The categories of Amplify are shared by the whole test file, so the caller has to forget the
+  /// plugins of the API once the test is over.
+  static Future<FakeApiPlugin> install() async {
+    final plugin = FakeApiPlugin();
+    await Amplify.API.addPlugin(plugin, authProviderRepo: AmplifyAuthProviderRepository());
+
+    return plugin;
+  }
 }

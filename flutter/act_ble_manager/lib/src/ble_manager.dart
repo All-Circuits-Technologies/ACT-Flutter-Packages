@@ -34,12 +34,6 @@ class BleManager extends AbstractPeriphManager {
   /// This is the logs category to use for the BLE manager and its dependencies
   static const _bleLogCategory = "ble";
 
-  /// This is the flutter ble instance
-  final FlutterReactiveBle _flutterBle;
-
-  /// This is the getter for the BLE configuration
-  final MixinBleConf Function() _confGetter;
-
   /// This is the service which manages everything linked to the GATT service
   late final BleGattService bleGattService;
 
@@ -49,14 +43,20 @@ class BleManager extends AbstractPeriphManager {
   /// The logs helper linked to the BLE manager
   late final LogsHelper logsHelper;
 
+  /// This is the flutter ble instance
+  final FlutterReactiveBle _flutterBle;
+
+  /// This is the getter for the BLE configuration
+  final MixinBleConf Function() _confGetter;
+
   /// This is the controller of the BLE re-init stream
   final StreamController<void> _bleReInitCtrl;
 
-  /// This allows to receive an event when the BLE lib is reinitialized
-  Stream<void> get libReInitStream => _bleReInitCtrl.stream;
-
   /// This is the subscription for the BLE status
   StreamSubscription<BleStatus>? _bleStatusSub;
+
+  /// This allows to receive an event when the BLE lib is reinitialized
+  Stream<void> get libReInitStream => _bleReInitCtrl.stream;
 
   /// [BleManager] constructor
   BleManager({required this._confGetter})
@@ -113,6 +113,50 @@ class BleManager extends AbstractPeriphManager {
     setEnabled(tmpStatus == BleStatus.ready);
 
     return isEnabled;
+  }
+
+  /// Override the default [checkAndAskPermissions] to wait for the BLE status update before
+  /// returning
+  @override
+  Future<bool> checkAndAskPermissions({
+    bool displayContextualIfNeeded = true,
+    bool isAcceptanceCompulsory = false,
+  }) async {
+    if (!(await super.checkAndAskPermissions(
+      displayContextualIfNeeded: displayContextualIfNeeded,
+      isAcceptanceCompulsory: isAcceptanceCompulsory,
+    ))) {
+      return false;
+    }
+
+    // We wait to receive a BLE status different of unauthorized before continue
+    await _waitForStatus(isExpectedStatus: (status) => status != BleStatus.unauthorized);
+
+    return true;
+  }
+
+  /// Get the service element type
+  @override
+  EnableServiceElement getElement() => EnableServiceElement.ble;
+
+  /// Get the config linked to the permissions
+  @override
+  List<PermissionConfig> getPermissionsConfig() => [
+    const PermissionConfig(element: PermissionElement.ble),
+  ];
+
+  /// This method allows to reinitialize the Flutter BLE lib
+  ///
+  /// If a scan was processing, it will restart it
+  Future<void> reInitFlutterBle() async {
+    await _flutterBle.deinitialize();
+    await _flutterBle.initialize();
+
+    logsHelper.d('Reinitialize the flutter BLE lib');
+
+    _bleReInitCtrl.add(null);
+
+    await _onBleReInit();
   }
 
   /// Manage the service enabling by asking the user to do the right thing
@@ -203,26 +247,6 @@ class BleManager extends AbstractPeriphManager {
     return dialogResult.customResult!;
   }
 
-  /// Override the default [checkAndAskPermissions] to wait for the BLE status update before
-  /// returning
-  @override
-  Future<bool> checkAndAskPermissions({
-    bool displayContextualIfNeeded = true,
-    bool isAcceptanceCompulsory = false,
-  }) async {
-    if (!(await super.checkAndAskPermissions(
-      displayContextualIfNeeded: displayContextualIfNeeded,
-      isAcceptanceCompulsory: isAcceptanceCompulsory,
-    ))) {
-      return false;
-    }
-
-    // We wait to receive a BLE status different of unauthorized before continue
-    await _waitForStatus(isExpectedStatus: (status) => status != BleStatus.unauthorized);
-
-    return true;
-  }
-
   /// Useful method to wait for a particular flutter BLE status after doing some action on the
   /// permissions or BLE service state
   ///
@@ -249,30 +273,6 @@ class BleManager extends AbstractPeriphManager {
     valueGetter: () => _flutterBle.status,
     timeout: _enableTimeout,
   );
-
-  /// Get the service element type
-  @override
-  EnableServiceElement getElement() => EnableServiceElement.ble;
-
-  /// Get the config linked to the permissions
-  @override
-  List<PermissionConfig> getPermissionsConfig() => [
-    const PermissionConfig(element: PermissionElement.ble),
-  ];
-
-  /// This method allows to reinitialize the Flutter BLE lib
-  ///
-  /// If a scan was processing, it will restart it
-  Future<void> reInitFlutterBle() async {
-    await _flutterBle.deinitialize();
-    await _flutterBle.initialize();
-
-    logsHelper.d('Reinitialize the flutter BLE lib');
-
-    _bleReInitCtrl.add(null);
-
-    await _onBleReInit();
-  }
 
   /// Called when the BLE status is updated
   void _onBleStatusUpdated(BleStatus status) {

@@ -7,15 +7,6 @@ import 'package:equatable/equatable.dart';
 
 /// This class represents a semantic version, as defined in https://semver.org/
 class SemanticVersion extends Equatable {
-  /// This is the regular expression used to parse a semantic version string.
-  /// See: https://semver.org/#is-there-a-suggested-regular-expression-regex-to-check-a-semver-string
-  static final regexExp = RegExp(
-    r"^(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)"
-    r"(?:-(?<prerelease>(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)"
-    r"(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?"
-    r"(?:\+(?<buildmetadata>[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$",
-  );
-
   /// This is the key to extract the major version number from the regular expression match.
   static const majorRegexKey = "major";
 
@@ -39,6 +30,15 @@ class SemanticVersion extends Equatable {
 
   /// The separator used to separate the build metadata from the main version.
   static const buildMetadataSeparator = "+";
+
+  /// This is the regular expression used to parse a semantic version string.
+  /// See: https://semver.org/#is-there-a-suggested-regular-expression-regex-to-check-a-semver-string
+  static final regexExp = RegExp(
+    r"^(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)"
+    r"(?:-(?<prerelease>(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)"
+    r"(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?"
+    r"(?:\+(?<buildmetadata>[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$",
+  );
 
   /// The major version number.
   final int major;

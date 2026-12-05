@@ -17,15 +17,6 @@ class FakeInternetConnectivityManager extends InternetConnectivityManager {
   /// The connection the manager answers with.
   bool _hasConnection;
 
-  /// Class constructor
-  FakeInternetConnectivityManager({this._hasConnection = true})
-    : _controller = StreamController<bool>.broadcast(),
-      super(configGetter: _noConfiguration);
-
-  /// The manager never reads a configuration, because it never reaches a host.
-  static MixinInternetTestConfig _noConfiguration() =>
-      throw UnimplementedError("The fake connectivity manager reads no configuration");
-
   /// Tells the connection the test last set.
   @override
   bool get hasConnection => _hasConnection;
@@ -34,11 +25,20 @@ class FakeInternetConnectivityManager extends InternetConnectivityManager {
   @override
   Stream<bool> get hasInternetStream => _controller.stream;
 
+  /// Class constructor
+  FakeInternetConnectivityManager({this._hasConnection = true})
+    : _controller = StreamController<bool>.broadcast(),
+      super(configGetter: _noConfiguration);
+
   /// Tells the listeners that the connection is now [hasConnection].
   void updateConnection({required bool hasConnection}) {
     _hasConnection = hasConnection;
     _controller.add(hasConnection);
   }
+
+  /// The manager never reads a configuration, because it never reaches a host.
+  static MixinInternetTestConfig _noConfiguration() =>
+      throw UnimplementedError("The fake connectivity manager reads no configuration");
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   ///

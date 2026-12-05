@@ -43,11 +43,11 @@ class WebsocketClientDerivedBuilder<C extends MixinWebsocketClientConfig>
 ///
 /// If you want to create multiple managers, use [AbstractWebsocketClientDerivedBuilder].
 class WebsocketClientManager extends AbsWithLifeCycle {
-  /// This is the default value of the start WebSocket at manager init
-  static const _startWsAtManagerInitDefaultValue = true;
-
   /// This is the default logger category
   static const defaultLoggerCategory = "ws";
+
+  /// This is the default value of the start WebSocket at manager init
+  static const _startWsAtManagerInitDefaultValue = true;
 
   /// This is the manager logger category
   final String loggerCategory;
@@ -79,6 +79,9 @@ class WebsocketClientManager extends AbsWithLifeCycle {
   /// This is the connection status
   WsConnectionStatus _connectionStatus;
 
+  /// This is the WebSocket channel
+  WebSocketChannel? _channel;
+
   /// Getter of the connection status
   WsConnectionStatus get connectionStatus => _connectionStatus;
 
@@ -87,9 +90,6 @@ class WebsocketClientManager extends AbsWithLifeCycle {
 
   /// This is the stream of the connection status
   Stream<WsConnectionStatus> get connectionStatusStream => _connectionStatusCtrl.stream;
-
-  /// This is the WebSocket channel
-  WebSocketChannel? _channel;
 
   /// Class constructor
   WebsocketClientManager({required this._configGetter, this.loggerCategory = defaultLoggerCategory})

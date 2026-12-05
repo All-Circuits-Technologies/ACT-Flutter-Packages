@@ -95,9 +95,6 @@ class _WidgetsObserver extends WidgetsBindingObserver {
   /// Class constructor
   _WidgetsObserver() : _lifeCycleStreamCtrl = StreamController<AppLifecycleState>.broadcast();
 
-  /// Close the stream of the life cycle states.
-  Future<void> dispose() async => _lifeCycleStreamCtrl.close();
-
   /// Keep the new life cycle [state] of the application and emit it, when it has changed.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -108,4 +105,7 @@ class _WidgetsObserver extends WidgetsBindingObserver {
       }
     }
   }
+
+  /// Close the stream of the life cycle states.
+  Future<void> dispose() async => _lifeCycleStreamCtrl.close();
 }

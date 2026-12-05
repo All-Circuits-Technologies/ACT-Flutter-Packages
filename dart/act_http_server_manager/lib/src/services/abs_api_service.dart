@@ -24,17 +24,17 @@ abstract class AbsApiService extends AbsWithLifeCycle {
   /// This is the key used in the request context to store the request id
   static const requestIdContext = "requestId";
 
-  /// This is the server config
-  final HttpServerConfig _config;
-
-  /// Instance of the http logging manager
-  final HttpLoggingManager _httpLoggingManager;
-
   /// This is the base path to use for all the routes in the service
   final String serviceBasePath;
 
   /// This is the list of all the registered routes in the service
   final List<HttpRouteListeningId> registeredRoutes;
+
+  /// This is the server config
+  final HttpServerConfig _config;
+
+  /// Instance of the http logging manager
+  final HttpLoggingManager _httpLoggingManager;
 
   /// This is the HttpLoggingManager getter
   @protected

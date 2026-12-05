@@ -32,6 +32,9 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
   /// This is the unique UUID of the client linked to this WebSocket channel
   final String clientUuid;
 
+  /// Indicates if the WebSocket channel is closed
+  bool isClosed;
+
   /// This is the HTTP logging manager
   final HttpLoggingManager _httpLoggingManager;
 
@@ -43,9 +46,6 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
 
   /// On WebSocket message stream subscription
   StreamSubscription? _onMessageSub;
-
-  /// Indicates if the WebSocket channel is closed
-  bool isClosed;
 
   /// Class constructor
   AbsWebsocketChannelService({
@@ -73,27 +73,6 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
       onRawMessageReceived,
       onDone: _onWebSocketClosed,
       onError: _onWebSocketCloseError,
-    );
-  }
-
-  /// {@macro act_websocket_core.MixinWsMsgParserService.onRawMessageReceived}
-  ///
-  /// Can be overridden in the derived class to react to the received messages.
-  @protected
-  @override
-  // The message received can be string or binaries
-  // ignore: avoid_annotating_with_dynamic
-  Future<void> onRawMessageReceived(dynamic message) async {
-    await super.onRawMessageReceived(message);
-
-    _httpLoggingManager.addLog(
-      HttpLog.now(
-        requestId: clientUuid,
-        route: "/",
-        method: _receivedMessageLabel,
-        logLevel: LogsLevel.trace,
-        message: (message is String) ? message : _defaultDisplayedMessage,
-      ),
     );
   }
 
@@ -127,6 +106,27 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
     }
 
     return isOk;
+  }
+
+  /// {@macro act_websocket_core.MixinWsMsgParserService.onRawMessageReceived}
+  ///
+  /// Can be overridden in the derived class to react to the received messages.
+  @protected
+  @override
+  // The message received can be string or binaries
+  // ignore: avoid_annotating_with_dynamic
+  Future<void> onRawMessageReceived(dynamic message) async {
+    await super.onRawMessageReceived(message);
+
+    _httpLoggingManager.addLog(
+      HttpLog.now(
+        requestId: clientUuid,
+        route: "/",
+        method: _receivedMessageLabel,
+        logLevel: LogsLevel.trace,
+        message: (message is String) ? message : _defaultDisplayedMessage,
+      ),
+    );
   }
 
   /// Called when the WebSocket channel is closed, to dispose the service

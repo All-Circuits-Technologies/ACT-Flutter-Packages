@@ -23,11 +23,11 @@ class JwtManager extends AbsWithLifeCycle {
   /// This os the JWT logs category to use
   static const _jwtLogsCategory = "jwt";
 
-  /// The JWT handlers
-  final Map<String, AbstractJwtHandler> _jwtHandlers;
-
   /// The [LogsHelper] linked to the manager
   late final LogsHelper logsHelper;
+
+  /// The JWT handlers
+  final Map<String, AbstractJwtHandler> _jwtHandlers;
 
   /// Class constructor
   JwtManager() : _jwtHandlers = {};

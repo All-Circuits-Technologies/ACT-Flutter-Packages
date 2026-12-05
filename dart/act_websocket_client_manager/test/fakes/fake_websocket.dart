@@ -29,14 +29,17 @@ enum FakeEvents with MixinStringValueType {
 /// It answers on the loopback, on a port the machine gives it, so several tests can run one server
 /// each without agreeing on a port beforehand.
 class FakeWsServer {
-  /// The server which accepts the sockets.
-  final HttpServer _server;
-
   /// The sockets which are open, in the order they were opened.
   final List<WebSocket> sockets;
 
   /// The messages the sockets received, in the order they were received.
   final List<dynamic> received;
+
+  /// The number of sockets the server accepted.
+  int connectionCount;
+
+  /// The server which accepts the sockets.
+  final HttpServer _server;
 
   /// The messages the sockets receive, as they are received.
   final StreamController<dynamic> _receivedCtrl;
@@ -44,8 +47,8 @@ class FakeWsServer {
   /// The stream a test waits on to know that a message reached the server.
   Stream<dynamic> get receivedStream => _receivedCtrl.stream;
 
-  /// The number of sockets the server accepted.
-  int connectionCount;
+  /// The address a client reaches the server at.
+  Uri get uri => Uri.parse("ws://${_server.address.host}:${_server.port}");
 
   /// Class constructor
   FakeWsServer._(this._server)
@@ -53,19 +56,6 @@ class FakeWsServer {
       received = [],
       _receivedCtrl = StreamController<dynamic>.broadcast(),
       connectionCount = 0;
-
-  /// The address a client reaches the server at.
-  Uri get uri => Uri.parse("ws://${_server.address.host}:${_server.port}");
-
-  /// Starts a server on the loopback.
-  static Future<FakeWsServer> start() async {
-    final httpServer = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    final server = FakeWsServer._(httpServer);
-
-    unawaited(server._accept());
-
-    return server;
-  }
 
   /// Sends [message] to every socket which is open.
   void send(String message) {
@@ -110,6 +100,16 @@ class FakeWsServer {
   /// Forgets the [socket] which was closed.
   void _onSocketClosed(WebSocket socket) {
     sockets.remove(socket);
+  }
+
+  /// Starts a server on the loopback.
+  static Future<FakeWsServer> start() async {
+    final httpServer = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final server = FakeWsServer._(httpServer);
+
+    unawaited(server._accept());
+
+    return server;
   }
 }
 
@@ -181,6 +181,11 @@ class FakeWsConfig extends AbsCoreConfigManager with MixinWebsocketClientConfig 
   FakeWsConfig({this._configs = const {}})
     : super(logger: const SilentLogger(), env: Environment.development);
 
+  /// Give the configuration given at construction.
+  @override
+  @protected
+  Future<Map<String, dynamic>> loadConfigs() async => _configs;
+
   /// Parses [content] as the configuration of the application and returns the manager which serves
   /// it, once initialized.
   ///
@@ -191,11 +196,6 @@ class FakeWsConfig extends AbsCoreConfigManager with MixinWebsocketClientConfig 
 
     return config;
   }
-
-  /// Give the configuration given at construction.
-  @override
-  @protected
-  Future<Map<String, dynamic>> loadConfigs() async => _configs;
 }
 
 /// The WebSocket manager of an application, which runs on the configuration the test decided.
@@ -207,11 +207,11 @@ class FakeWsManager extends WebsocketClientManager {
   FakeWsManager({required this.managerConfig})
     : super(configGetter: _noConfiguration, loggerCategory: "aWs");
 
-  /// The manager reads no configuration manager: the test hands it its configuration.
-  static MixinWebsocketClientConfig _noConfiguration() =>
-      throw UnimplementedError("The manager of the tests reads no configuration manager");
-
   /// {@macro act_websocket_client_manager.WebsocketClientManager.getConfig}
   @override
   Future<WsClientManagerConfig> getConfig({required LogsHelper logsHelper}) async => managerConfig;
+
+  /// The manager reads no configuration manager: the test hands it its configuration.
+  static MixinWebsocketClientConfig _noConfiguration() =>
+      throw UnimplementedError("The manager of the tests reads no configuration manager");
 }

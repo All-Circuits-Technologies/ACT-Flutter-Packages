@@ -26,6 +26,15 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// {@macro act_local_storage_manager.MixinStringStorageSingleton.supportedTypes}
 class SecretsSingleton extends AbsWithLifeCycle
     with MixinStorageSingleton, MixinStringStorageSingleton {
+  /// The iOS options a secret is deleted with
+  ///
+  /// The iOS keychain only deletes the items which match every attribute of the query, and the
+  /// default options name the `unlocked` accessibility while the secrets are written with
+  /// `first_unlock` or `first_unlock_this_device`: nothing matched, and nothing was deleted.
+  /// Without an accessibility, the query matches the item whatever it was written with.
+  @visibleForTesting
+  static const deleteIOSOptions = IOSOptions(accessibility: null);
+
   /// This is the singleton instance
   static SecretsSingleton? _instance;
 
@@ -39,25 +48,6 @@ class SecretsSingleton extends AbsWithLifeCycle
 
     return _instance!;
   }
-
-  /// Create the [SecretsSingleton] singleton.
-  static SecretsSingleton createInstance() {
-    _instance ??= SecretsSingleton._(
-      secureStorage: const FlutterSecureStorage(
-        aOptions: AndroidOptions(encryptedSharedPreferences: true),
-      ),
-    );
-    return _instance!;
-  }
-
-  /// The iOS options a secret is deleted with
-  ///
-  /// The iOS keychain only deletes the items which match every attribute of the query, and the
-  /// default options name the `unlocked` accessibility while the secrets are written with
-  /// `first_unlock` or `first_unlock_this_device`: nothing matched, and nothing was deleted.
-  /// Without an accessibility, the query matches the item whatever it was written with.
-  @visibleForTesting
-  static const deleteIOSOptions = IOSOptions(accessibility: null);
 
   /// This is the secure storage instance to use for the items
   final FlutterSecureStorage _secureStorage;
@@ -103,5 +93,15 @@ class SecretsSingleton extends AbsWithLifeCycle
       ),
     );
     return true;
+  }
+
+  /// Create the [SecretsSingleton] singleton.
+  static SecretsSingleton createInstance() {
+    _instance ??= SecretsSingleton._(
+      secureStorage: const FlutterSecureStorage(
+        aOptions: AndroidOptions(encryptedSharedPreferences: true),
+      ),
+    );
+    return _instance!;
   }
 }

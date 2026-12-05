@@ -31,6 +31,9 @@ class FakeLogger with MixinActLogger {
   /// The records shared by this logger and all the sub loggers created from it.
   final List<FakeLogRecord> _records;
 
+  /// The messages recorded by this logger and by its sub loggers, in the order they were logged.
+  List<FakeLogRecord> get records => List.unmodifiable(_records);
+
   /// Class constructor.
   FakeLogger({String? category, this.minLevel, this.defaultLogLevel = LogsLevel.debug})
     : categories = [?category],
@@ -46,9 +49,6 @@ class FakeLogger with MixinActLogger {
        defaultLogLevel = parentLogger.defaultLogLevel,
        minLevel = minLevel ?? parentLogger.minLevel,
        _records = parentLogger._records;
-
-  /// The messages recorded by this logger and by its sub loggers, in the order they were logged.
-  List<FakeLogRecord> get records => List.unmodifiable(_records);
 
   /// The messages recorded at the given [level].
   List<FakeLogRecord> recordsAtLevel(LogsLevel level) =>

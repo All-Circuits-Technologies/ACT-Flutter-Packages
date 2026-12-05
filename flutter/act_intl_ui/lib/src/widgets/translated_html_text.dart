@@ -70,13 +70,6 @@ class _TranslatedHtmlTextState extends State<TranslatedHtmlText> {
     super.initState();
   }
 
-  /// Release the scroll controller of the text.
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
   /// Load the translated text file to display in the page
   Future<void> loadTxtFile(BuildContext context) async {
     final translated =
@@ -132,5 +125,12 @@ class _TranslatedHtmlTextState extends State<TranslatedHtmlText> {
               ),
             ),
     );
+  }
+
+  /// Release the scroll controller of the text.
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 }

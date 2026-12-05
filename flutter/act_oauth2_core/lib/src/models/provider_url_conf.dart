@@ -34,6 +34,14 @@ class ProviderUrlConf extends Equatable {
     this.endSessionEndpoint,
   });
 
+  /// Transform the object to a [AuthorizationServiceConfiguration] object which can be used by
+  /// the external library
+  AuthorizationServiceConfiguration toServiceConf() => AuthorizationServiceConfiguration(
+    authorizationEndpoint: authorizationEndpoint,
+    tokenEndpoint: tokenEndpoint,
+    endSessionEndpoint: endSessionEndpoint,
+  );
+
   /// Try to parse the [ProviderUrlConf] from a [json] object
   ///
   /// Returns null if the parsing failed
@@ -70,14 +78,6 @@ class ProviderUrlConf extends Equatable {
       endSessionEndpoint: endSessionEndpointResult.value,
     );
   }
-
-  /// Transform the object to a [AuthorizationServiceConfiguration] object which can be used by
-  /// the external library
-  AuthorizationServiceConfiguration toServiceConf() => AuthorizationServiceConfiguration(
-    authorizationEndpoint: authorizationEndpoint,
-    tokenEndpoint: tokenEndpoint,
-    endSessionEndpoint: endSessionEndpoint,
-  );
 
   /// Class properties
   @override

@@ -18,6 +18,12 @@ class FakeGlobalManager extends AbsGlobalManager {
   /// Registers the managers of the test, if it has any.
   final RegisterManagersFunc<FakeGlobalManager>? onRegisterManagers;
 
+  /// {@macro act_global_manager.AbsGlobalManager.getGlobalManagerStates}
+  List<Enum> get statesOfTheApp => getGlobalManagerStates();
+
+  /// The managers which have been registered and initialized.
+  List<AbsWithLifeCycle> get managersOfTheApp => registeredManagers;
+
   /// Class constructor
   FakeGlobalManager({this.onRegisterManagers, super.defaultMinLevel}) : super.create() {
     AbsGlobalManager.setInstance = this;
@@ -33,12 +39,6 @@ class FakeGlobalManager extends AbsGlobalManager {
 
   /// {@macro act_global_manager.AbsGlobalManager.manageAndVerifyState}
   bool advanceTo(Enum state) => tryAdvanceToState(state);
-
-  /// {@macro act_global_manager.AbsGlobalManager.getGlobalManagerStates}
-  List<Enum> get statesOfTheApp => getGlobalManagerStates();
-
-  /// The managers which have been registered and initialized.
-  List<AbsWithLifeCycle> get managersOfTheApp => registeredManagers;
 }
 
 /// A global manager of an application with a UI, which registers what the test asks it to.
@@ -60,6 +60,16 @@ class FakeUiGlobalManager extends AbsUiGlobalManager {
   /// The logger the shortcut of the application returns.
   @override
   MixinActLogger get defaultLogger => _logger ?? super.defaultLogger;
+
+  /// {@macro act_global_manager.AbsGlobalManager.getGlobalManagerStates}
+  List<Enum> get statesOfTheApp => getGlobalManagerStates();
+
+  /// The managers which have been registered and initialized.
+  List<AbsWithLifeCycle> get managersOfTheApp => registeredManagers;
+
+  /// The managers which have been registered and which depend on the UI.
+  List<AbsWithLifeCycleAndUi> get uiManagersOfTheApp =>
+      registeredManagers.whereType<AbsWithLifeCycleAndUi>().toList(growable: false);
 
   /// Class constructor
   FakeUiGlobalManager({
@@ -87,14 +97,4 @@ class FakeUiGlobalManager extends AbsUiGlobalManager {
 
   /// {@macro act_global_manager.AbsGlobalManager.manageAndVerifyState}
   bool advanceTo(Enum state) => tryAdvanceToState(state);
-
-  /// {@macro act_global_manager.AbsGlobalManager.getGlobalManagerStates}
-  List<Enum> get statesOfTheApp => getGlobalManagerStates();
-
-  /// The managers which have been registered and initialized.
-  List<AbsWithLifeCycle> get managersOfTheApp => registeredManagers;
-
-  /// The managers which have been registered and which depend on the UI.
-  List<AbsWithLifeCycleAndUi> get uiManagersOfTheApp =>
-      registeredManagers.whereType<AbsWithLifeCycleAndUi>().toList(growable: false);
 }

@@ -105,17 +105,6 @@ abstract class AbsElementLoader<T> {
     return ListUtility.safeSublistFromLength(loadedElements, offset, limit);
   }
 
-  /// Load the elements from provider
-  ///
-  /// [limit] is the number (max limit) of elements we want to get from provider, we can get less.
-  /// [offset] can be used to specify the index of the first element to retrieve from the provider.
-  ///
-  /// If the method returns null it means that an error occurred.
-  /// If the method returns an empty list or a list with a length smaller than the [limit], it means
-  /// that all the data have been loaded and no more are available.
-  @protected
-  Future<List<T>?> loadFromProvider({required int offset, required int limit});
-
   /// {@template act_http_client_manager.abs_server_item_loader.clearLoadedElements}
   /// Remove the loaded server items from memory
   ///
@@ -159,4 +148,15 @@ abstract class AbsElementLoader<T> {
     loadedElements.removeAt(idx);
     return true;
   }
+
+  /// Load the elements from provider
+  ///
+  /// [limit] is the number (max limit) of elements we want to get from provider, we can get less.
+  /// [offset] can be used to specify the index of the first element to retrieve from the provider.
+  ///
+  /// If the method returns null it means that an error occurred.
+  /// If the method returns an empty list or a list with a length smaller than the [limit], it means
+  /// that all the data have been loaded and no more are available.
+  @protected
+  Future<List<T>?> loadFromProvider({required int offset, required int limit});
 }

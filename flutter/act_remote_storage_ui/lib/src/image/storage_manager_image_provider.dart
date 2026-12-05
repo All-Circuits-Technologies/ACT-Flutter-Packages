@@ -18,9 +18,6 @@ import 'package:flutter/painting.dart';
 /// If [devicePixelRatio] and [maxWidth] or [maxHeight] are given, the image provider will be
 /// resized at the right size.
 class StorageManagerImageProvider<S extends MixinImageCacheService> extends ImageProvider<String> {
-  /// The server storage manager
-  final S _storageManager;
-
   /// The image file id to display
   final String fileId;
 
@@ -35,6 +32,9 @@ class StorageManagerImageProvider<S extends MixinImageCacheService> extends Imag
 
   /// This is the current device pixel ratio
   final double? devicePixelRatio;
+
+  /// The server storage manager
+  final S _storageManager;
 
   /// Class constructor
   StorageManagerImageProvider({

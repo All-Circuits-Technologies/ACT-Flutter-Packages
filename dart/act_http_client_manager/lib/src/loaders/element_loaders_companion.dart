@@ -13,11 +13,11 @@ import 'package:mutex/mutex.dart';
 
 /// This companion helps to loads elements from different sources
 class ElementLoadersCompanion<T> extends AbsElementLoader<T> {
-  /// This is the loader to use for getting elements from different sources
-  final List<ElementLoader<T>> _loaderModels;
-
   /// This is the config used to created the [ElementLoadersCompanion]
   final ElementLoaderConfig<T> config;
+
+  /// This is the loader to use for getting elements from different sources
+  final List<ElementLoader<T>> _loaderModels;
 
   /// The loading mutex
   final Mutex _loadingMutex;

@@ -94,29 +94,6 @@ class FirebaseCrashService extends AbsFirebaseService {
     return _updateEnableDataCollection();
   }
 
-  /// The method manages the init/deinit of the data collection depending of
-  /// [_enableDataCollection].
-  ///
-  /// The method doesn't test if the updating has already be done (therefore it's better to do tests
-  /// before calling it).
-  Future<void> _updateEnableDataCollection() async {
-    final globalManager = AbsGlobalManager.instance! as MixinUiGlobalManager;
-    final loggerManager = globalGetIt().get<LoggerManager>();
-    final crashlytics = FirebaseCrashlytics.instance;
-
-    if (_enableDataCollection) {
-      globalManager.addFlutterExceptionHandler(crashlytics.recordFlutterFatalError);
-      loggerManager.addPlatformErrorCallback(_recordErrorCrash);
-    } else {
-      globalManager.removeFlutterExceptionHandler(crashlytics.recordFlutterFatalError);
-      loggerManager.removePlatformErrorCallback(_recordErrorCrash);
-
-      // We don't want to manage crash data collection any more; therefore we delete the unsent
-      // reports
-      await crashlytics.deleteUnsentReports();
-    }
-  }
-
   /// Enable/disable logs collection
   ///
   /// The information is stored in the app properties (therefore, it's kept between each app launch)
@@ -133,28 +110,6 @@ class FirebaseCrashService extends AbsFirebaseService {
 
     _enableAutoDataCollection = value;
     return _updateEnableAutoDataCollection();
-  }
-
-  /// The method manages the init/deinit of the auto data collection depending of
-  /// [_enableAutoDataCollection].
-  ///
-  /// The method doesn't test if the updating has already be done (therefore it's better to do tests
-  /// before calling it).
-  Future<void> _updateEnableAutoDataCollection() async {
-    final crashlytics = FirebaseCrashlytics.instance;
-
-    final realState = crashlytics.isCrashlyticsCollectionEnabled;
-
-    if (realState == _enableAutoDataCollection) {
-      // Nothing to do
-      return;
-    }
-
-    await crashlytics.setCrashlyticsCollectionEnabled(_enableAutoDataCollection);
-    if (_enableAutoDataCollection) {
-      // Send unsent reports if not already done
-      await crashlytics.sendUnsentReports();
-    }
   }
 
   /// Call [FirebaseCrashlytics.sendUnsentReports] method
@@ -222,6 +177,51 @@ class FirebaseCrashService extends AbsFirebaseService {
     );
 
     return true;
+  }
+
+  /// The method manages the init/deinit of the data collection depending of
+  /// [_enableDataCollection].
+  ///
+  /// The method doesn't test if the updating has already be done (therefore it's better to do tests
+  /// before calling it).
+  Future<void> _updateEnableDataCollection() async {
+    final globalManager = AbsGlobalManager.instance! as MixinUiGlobalManager;
+    final loggerManager = globalGetIt().get<LoggerManager>();
+    final crashlytics = FirebaseCrashlytics.instance;
+
+    if (_enableDataCollection) {
+      globalManager.addFlutterExceptionHandler(crashlytics.recordFlutterFatalError);
+      loggerManager.addPlatformErrorCallback(_recordErrorCrash);
+    } else {
+      globalManager.removeFlutterExceptionHandler(crashlytics.recordFlutterFatalError);
+      loggerManager.removePlatformErrorCallback(_recordErrorCrash);
+
+      // We don't want to manage crash data collection any more; therefore we delete the unsent
+      // reports
+      await crashlytics.deleteUnsentReports();
+    }
+  }
+
+  /// The method manages the init/deinit of the auto data collection depending of
+  /// [_enableAutoDataCollection].
+  ///
+  /// The method doesn't test if the updating has already be done (therefore it's better to do tests
+  /// before calling it).
+  Future<void> _updateEnableAutoDataCollection() async {
+    final crashlytics = FirebaseCrashlytics.instance;
+
+    final realState = crashlytics.isCrashlyticsCollectionEnabled;
+
+    if (realState == _enableAutoDataCollection) {
+      // Nothing to do
+      return;
+    }
+
+    await crashlytics.setCrashlyticsCollectionEnabled(_enableAutoDataCollection);
+    if (_enableAutoDataCollection) {
+      // Send unsent reports if not already done
+      await crashlytics.sendUnsentReports();
+    }
   }
 
   /// The method manages the init/deinit of the crash debugging depending of [_crashDebugConfig].

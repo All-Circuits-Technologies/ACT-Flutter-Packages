@@ -29,6 +29,10 @@ import 'package:act_tb_extender_client/src/types/broker_auth_error.dart';
 /// A call the broker doesn't answer within the timeout the client was built with is read as a
 /// transport failure.
 class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
+  /// The time the broker is given to answer a call, after which the call is read as a transport
+  /// failure
+  static const defaultRequestTimeout = Duration(seconds: 15);
+
   /// This is the logs category linked to the broker client
   static const _logsCategory = "tbExtenderBroker";
 
@@ -61,10 +65,6 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
 
   /// This is the key the error message of a broker error payload is read from
   static const _messageKey = "message";
-
-  /// The time the broker is given to answer a call, after which the call is read as a transport
-  /// failure
-  static const defaultRequestTimeout = Duration(seconds: 15);
 
   /// The getter of the base URL of the broker
   final String? Function() _baseUrlGetter;

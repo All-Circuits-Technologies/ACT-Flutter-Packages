@@ -53,18 +53,6 @@ abstract class LoggerManager extends AbsWithLifeCycle with MixinActLogger {
     }
   }
 
-  /// {@template act_logger_manager.LoggerManager.buildExternalLoggersToReplaceSafeLogger}
-  /// This method is used to build the external loggers that will replace the safe logger when the
-  /// manager is initialized.
-  ///
-  /// By default, it returns an empty map, which means that the safe logger
-  /// will not be replaced. You can override this method to return the external loggers that
-  /// you want to use in your app, and that will replace the safe logger when the manager is
-  /// initialized.
-  /// {@endtemplate}
-  @protected
-  Future<Map<Enum, MixinExternalLogger>> buildExternalLoggersToReplaceSafeLogger() async => {};
-
   /// {@macro act_foundation.MixinActLogger.log}
   @override
   // We don't know the type of the objects we pass to the log messages
@@ -141,6 +129,18 @@ abstract class LoggerManager extends AbsWithLifeCycle with MixinActLogger {
     }
     return true;
   }
+
+  /// {@template act_logger_manager.LoggerManager.buildExternalLoggersToReplaceSafeLogger}
+  /// This method is used to build the external loggers that will replace the safe logger when the
+  /// manager is initialized.
+  ///
+  /// By default, it returns an empty map, which means that the safe logger
+  /// will not be replaced. You can override this method to return the external loggers that
+  /// you want to use in your app, and that will replace the safe logger when the manager is
+  /// initialized.
+  /// {@endtemplate}
+  @protected
+  Future<Map<Enum, MixinExternalLogger>> buildExternalLoggersToReplaceSafeLogger() async => {};
 
   /// This method is used to replace the safe logger with the external loggers provided in the
   /// [externalLoggers] parameter. The safe logger is the logger that is used before the manager is

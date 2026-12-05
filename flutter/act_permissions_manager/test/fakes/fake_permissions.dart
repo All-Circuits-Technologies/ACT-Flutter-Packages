@@ -44,11 +44,11 @@ class FakePlatformManager extends PlatformManager {
 /// A real manager reads the life cycle from the binding of the application; this one is told when
 /// the application is left and when it comes back.
 class FakeAppLifeCycleManager extends AppLifeCycleManager {
-  /// The stream the life cycle of the application is told over.
-  final StreamController<AppLifecycleState?> _ctrl;
-
   /// The number of times the application was asked to wait for its own return.
   int waitCount;
+
+  /// The stream the life cycle of the application is told over.
+  final StreamController<AppLifecycleState?> _ctrl;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.lifeCycleStream}
   @override
@@ -120,14 +120,6 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
       settingsCount = 0,
       settingsAnswer = {};
 
-  /// Installs this platform as the one the plugin of the permissions reads.
-  static FakePermissionsPlatform install() {
-    final platform = FakePermissionsPlatform();
-    PermissionHandlerPlatform.instance = platform;
-
-    return platform;
-  }
-
   /// Records the permission checked, then gives the status the test set for it, or denied when it
   /// set none.
   @override
@@ -166,6 +158,14 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
     statuses.addAll(settingsAnswer);
 
     return true;
+  }
+
+  /// Installs this platform as the one the plugin of the permissions reads.
+  static FakePermissionsPlatform install() {
+    final platform = FakePermissionsPlatform();
+    PermissionHandlerPlatform.instance = platform;
+
+    return platform;
   }
 }
 
@@ -221,10 +221,6 @@ class FakePermViewBuilder extends AbstractViewBuilder {
   /// Class constructor
   FakePermViewBuilder({required this.answers}) : displayed = [], disposeCount = 0;
 
-  /// {@macro act_contextual_views_manager.AbstractViewBuilder.dispose}
-  @override
-  Future<void> dispose() async => disposeCount++;
-
   /// {@macro act_contextual_views_manager.AbstractViewBuilder.initProcess}
   @override
   Future<void> initProcess() async {
@@ -256,6 +252,10 @@ class FakePermViewBuilder extends AbstractViewBuilder {
   /// The view the user leaves without answering.
   static PermissionViewAnswer theUserLeaves() =>
       (doAction) async => const ViewDisplayResult<PermissionStatus>(status: ViewDisplayStatus.no);
+
+  /// {@macro act_contextual_views_manager.AbstractViewBuilder.dispose}
+  @override
+  Future<void> dispose() async => disposeCount++;
 }
 
 /// The builder of a service of an application which needs permissions.

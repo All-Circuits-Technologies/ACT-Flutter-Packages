@@ -57,11 +57,11 @@ class FakePlatformManager extends PlatformManager {
 
 /// The life cycle of an application under test.
 class FakeAppLifeCycleManager extends AppLifeCycleManager {
-  /// The life cycle states the application goes through, as the test says them.
-  final StreamController<AppLifecycleState?> _ctrl;
-
   /// The number of times the application was asked to wait for its own return.
   int waitCount;
+
+  /// The life cycle states the application goes through, as the test says them.
+  final StreamController<AppLifecycleState?> _ctrl;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.lifeCycleStream}
   @override
@@ -96,14 +96,6 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
   /// Class constructor
   FakePermissionsPlatform() : statuses = {}, answerToRequest = PermissionStatus.granted;
 
-  /// Installs this platform as the one the plugin of the permissions reads.
-  static FakePermissionsPlatform install() {
-    final platform = FakePermissionsPlatform();
-    PermissionHandlerPlatform.instance = platform;
-
-    return platform;
-  }
-
   /// Says that the device granted every permission the location asks for.
   void grantEverything() {
     statuses[Permission.locationWhenInUse] = PermissionStatus.granted;
@@ -133,6 +125,14 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
   /// Accepts to open the settings without opening anything.
   @override
   Future<bool> openAppSettings() async => true;
+
+  /// Installs this platform as the one the plugin of the permissions reads.
+  static FakePermissionsPlatform install() {
+    final platform = FakePermissionsPlatform();
+    PermissionHandlerPlatform.instance = platform;
+
+    return platform;
+  }
 }
 
 /// The location of the device, answered by the test.
@@ -140,9 +140,6 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
 /// This is what the plugin of the location reads; the test says whether the service is switched on
 /// and which position the device answers.
 class FakeGeolocatorPlatform extends GeolocatorPlatform {
-  /// The stream the service of the location is told over.
-  final StreamController<ServiceStatus> _statusCtrl;
-
   /// Whether the service of the location is switched on.
   bool serviceEnabled;
 
@@ -155,19 +152,14 @@ class FakeGeolocatorPlatform extends GeolocatorPlatform {
   /// The settings the device was asked for a position with, in the order they were.
   final List<LocationSettings?> asked;
 
+  /// The stream the service of the location is told over.
+  final StreamController<ServiceStatus> _statusCtrl;
+
   /// Class constructor
   FakeGeolocatorPlatform()
     : _statusCtrl = StreamController<ServiceStatus>.broadcast(),
       serviceEnabled = true,
       asked = [];
-
-  /// Installs this platform as the one the plugin of the location reads.
-  static FakeGeolocatorPlatform install() {
-    final platform = FakeGeolocatorPlatform();
-    GeolocatorPlatform.instance = platform;
-
-    return platform;
-  }
 
   /// Tells the application that the service of the location is now [status].
   Future<void> tellService(ServiceStatus status) async {
@@ -183,9 +175,6 @@ class FakeGeolocatorPlatform extends GeolocatorPlatform {
 
     return Future.delayed(Duration.zero);
   }
-
-  /// Stops telling the application about the service of the location.
-  Future<void> close() => _statusCtrl.close();
 
   /// Tells whether the test switched the location service on.
   @override
@@ -217,6 +206,17 @@ class FakeGeolocatorPlatform extends GeolocatorPlatform {
 
     return position;
   }
+
+  /// Installs this platform as the one the plugin of the location reads.
+  static FakeGeolocatorPlatform install() {
+    final platform = FakeGeolocatorPlatform();
+    GeolocatorPlatform.instance = platform;
+
+    return platform;
+  }
+
+  /// Stops telling the application about the service of the location.
+  Future<void> close() => _statusCtrl.close();
 }
 
 /// The settings of the device, answered by the test.

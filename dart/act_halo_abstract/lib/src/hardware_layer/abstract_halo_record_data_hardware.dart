@@ -17,18 +17,18 @@ abstract class AbstractHaloRecordDataHardware extends AbstractHaloComponentHardw
   /// This is the stream controller to manage new value received from the device
   final StreamController<HaloRecordPacket> _recordDataNewValueCtrl;
 
+  /// This is the stream controller to manage new keys received from the device
+  final StreamController<HaloRecordKey> _recordKeysNewValueCtrl;
+
   /// This stream push new events when the device sends updated record data value to the client
   Stream<HaloRecordPacket> get recordDataNewValueStream => _recordDataNewValueCtrl.stream;
+
+  /// This stream push new events when the device sends updated record key to the client
+  Stream<HaloRecordKey> get recordKeysNewValueStream => _recordKeysNewValueCtrl.stream;
 
   /// This allows the derived classes to send updated record data values to upper classes
   @protected
   StreamController<HaloRecordPacket> get recordDataNewValueCtrl => _recordDataNewValueCtrl;
-
-  /// This is the stream controller to manage new keys received from the device
-  final StreamController<HaloRecordKey> _recordKeysNewValueCtrl;
-
-  /// This stream push new events when the device sends updated record key to the client
-  Stream<HaloRecordKey> get recordKeysNewValueStream => _recordKeysNewValueCtrl.stream;
 
   /// This allows the derived classes to send updated record key to upper classes
   @protected

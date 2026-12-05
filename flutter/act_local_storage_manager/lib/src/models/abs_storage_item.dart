@@ -15,20 +15,6 @@ abstract class AbsStorageItem<T> extends Equatable {
   /// The key used to access wrapped data inside SharedPreferences.
   final String key;
 
-  /// {@template act_local_storage_manager.AbsStorageItem.storage}
-  /// The storage singleton the item reads and writes its value through.
-  /// {@endtemplate}
-  @protected
-  MixinStorageSingleton get storage;
-
-  /// {@template act_local_storage_manager.AbsStorageItem.storageExtra}
-  /// The extra information the item gives to its [storage] with each access.
-  ///
-  /// It is null, unless the storage of the item needs one.
-  /// {@endtemplate}
-  @protected
-  Object? get storageExtra => null;
-
   /// {@template act_local_storage_manager.AbsStorageItem.updateStream}
   /// The stream of the values written under [key], as [load] would read them back.
   ///
@@ -47,6 +33,20 @@ abstract class AbsStorageItem<T> extends Equatable {
   /// getter is called.
   /// {@endtemplate}
   Stream<T?> get updateStream => storage.eventStream.where(_isAboutKey).map(_toItemValue);
+
+  /// {@template act_local_storage_manager.AbsStorageItem.storage}
+  /// The storage singleton the item reads and writes its value through.
+  /// {@endtemplate}
+  @protected
+  MixinStorageSingleton get storage;
+
+  /// {@template act_local_storage_manager.AbsStorageItem.storageExtra}
+  /// The extra information the item gives to its [storage] with each access.
+  ///
+  /// It is null, unless the storage of the item needs one.
+  /// {@endtemplate}
+  @protected
+  Object? get storageExtra => null;
 
   /// Class constructor
   const AbsStorageItem({required this.key});

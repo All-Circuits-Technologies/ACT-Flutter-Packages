@@ -16,6 +16,12 @@ class FakeGlobalManager extends AbsGlobalManager {
   /// Registers the managers of the test, if it has any.
   final RegisterManagersFunc<FakeGlobalManager>? onRegisterManagers;
 
+  /// {@macro act_global_manager.AbsGlobalManager.getGlobalManagerStates}
+  List<Enum> get statesOfTheApp => getGlobalManagerStates();
+
+  /// The managers which have been registered and initialized.
+  List<AbsWithLifeCycle> get managersOfTheApp => registeredManagers;
+
   /// Class constructor
   FakeGlobalManager({this.onRegisterManagers, super.defaultMinLevel}) : super.create() {
     AbsGlobalManager.setInstance = this;
@@ -31,10 +37,4 @@ class FakeGlobalManager extends AbsGlobalManager {
 
   /// {@macro act_global_manager.AbsGlobalManager.manageAndVerifyState}
   bool advanceTo(Enum state) => tryAdvanceToState(state);
-
-  /// {@macro act_global_manager.AbsGlobalManager.getGlobalManagerStates}
-  List<Enum> get statesOfTheApp => getGlobalManagerStates();
-
-  /// The managers which have been registered and initialized.
-  List<AbsWithLifeCycle> get managersOfTheApp => registeredManagers;
 }

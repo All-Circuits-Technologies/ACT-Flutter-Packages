@@ -37,12 +37,12 @@ abstract class AbstractViewBuilder {
   /// This is the router manager used in the application
   late final AbstractRouterManager _routerManager;
 
+  /// The logs helper linked to the contextual manager
+  late final LogsHelper _logsHelper;
+
   /// Getter of the router manager used in the application
   @protected
   AbstractRouterManager get routerManager => _routerManager;
-
-  /// The logs helper linked to the contextual manager
-  late final LogsHelper _logsHelper;
 
   /// Getter of the logs helper
   @protected
@@ -64,15 +64,6 @@ abstract class AbstractViewBuilder {
 
     return initProcess();
   }
-
-  /// {@template act_contextual_views_manager.AbstractViewBuilder.initProcess}
-  /// This method has to be overridden by the derived class and it's called when the linked
-  /// [ContextualViewsManager] is initializing.
-  /// The [_routerManager] and [_logsHelper] are created when calling this method
-  /// {@endtemplate}
-  @mustCallSuper
-  @protected
-  Future<void> initProcess();
 
   /// {@template act_contextual_views_manager.AbstractViewBuilder.registerViewDisplay}
   /// Register a specific view context
@@ -114,6 +105,67 @@ abstract class AbstractViewBuilder {
       displayDialog: displayDialog,
     ),
   );
+
+  /// {@template act_contextual_views_manager.AbstractViewBuilder.registerAbsViewDisplay}
+  /// Register a specific view context
+  /// This method has to be used if you want to register a generic view context and you have no
+  /// problem to get the abstract view context
+  /// If you want to get a derived class, you can use [registerViewDisplay]
+  /// {@endtemplate}
+  void registerAbsViewDisplay({
+    required AbstractViewContext context,
+    required ViewDisplayCallback callback,
+  }) {
+    assert(
+      !_registeredBuilders.containsKey(context.uniqueKey),
+      "The view builder has already registered this context: $context",
+    );
+
+    if (_registeredBuilders.containsKey(context.uniqueKey)) {
+      _logsHelper.e(
+        "The view builder has already registered this context: $context, we don't "
+        "override it",
+      );
+      return;
+    }
+
+    _registeredBuilders[context.uniqueKey] = callback;
+  }
+
+  /// {@template act_contextual_views_manager.AbstractViewBuilder.display}
+  /// Ask to display a view thanks to the registered builders
+  ///
+  /// The meaning and usage of the [doAction] method depends of the [context]. The method returns
+  /// two elements.
+  /// The first item is a boolean and it's used by the delegated view to know if everything is
+  /// alright.
+  /// The second item has to be returned in the [ViewDisplayResult]
+  /// {@endtemplate}
+  Future<ViewDisplayResult<C>> display<C>({
+    required AbstractViewContext context,
+    DoActionDisplayCallback<C>? doAction,
+  }) async {
+    final builder = _registeredBuilders[context.uniqueKey];
+
+    if (builder == null) {
+      _logsHelper.e(
+        "No view builder has been attached to this view context: $context and there is "
+        "no default one, we can't proceed",
+      );
+      return const ViewDisplayResult.error();
+    }
+
+    return (await builder(context, doAction)).toCast<C>();
+  }
+
+  /// {@template act_contextual_views_manager.AbstractViewBuilder.initProcess}
+  /// This method has to be overridden by the derived class and it's called when the linked
+  /// [ContextualViewsManager] is initializing.
+  /// The [_routerManager] and [_logsHelper] are created when calling this method
+  /// {@endtemplate}
+  @mustCallSuper
+  @protected
+  Future<void> initProcess();
 
   /// This method is called when a page has to be displayed
   ///
@@ -185,58 +237,6 @@ abstract class AbstractViewBuilder {
     final result = await completer.future;
 
     return ViewDisplayResult(status: result, customResult: tmpOtherValue);
-  }
-
-  /// {@template act_contextual_views_manager.AbstractViewBuilder.registerAbsViewDisplay}
-  /// Register a specific view context
-  /// This method has to be used if you want to register a generic view context and you have no
-  /// problem to get the abstract view context
-  /// If you want to get a derived class, you can use [registerViewDisplay]
-  /// {@endtemplate}
-  void registerAbsViewDisplay({
-    required AbstractViewContext context,
-    required ViewDisplayCallback callback,
-  }) {
-    assert(
-      !_registeredBuilders.containsKey(context.uniqueKey),
-      "The view builder has already registered this context: $context",
-    );
-
-    if (_registeredBuilders.containsKey(context.uniqueKey)) {
-      _logsHelper.e(
-        "The view builder has already registered this context: $context, we don't "
-        "override it",
-      );
-      return;
-    }
-
-    _registeredBuilders[context.uniqueKey] = callback;
-  }
-
-  /// {@template act_contextual_views_manager.AbstractViewBuilder.display}
-  /// Ask to display a view thanks to the registered builders
-  ///
-  /// The meaning and usage of the [doAction] method depends of the [context]. The method returns
-  /// two elements.
-  /// The first item is a boolean and it's used by the delegated view to know if everything is
-  /// alright.
-  /// The second item has to be returned in the [ViewDisplayResult]
-  /// {@endtemplate}
-  Future<ViewDisplayResult<C>> display<C>({
-    required AbstractViewContext context,
-    DoActionDisplayCallback<C>? doAction,
-  }) async {
-    final builder = _registeredBuilders[context.uniqueKey];
-
-    if (builder == null) {
-      _logsHelper.e(
-        "No view builder has been attached to this view context: $context and there is "
-        "no default one, we can't proceed",
-      );
-      return const ViewDisplayResult.error();
-    }
-
-    return (await builder(context, doAction)).toCast<C>();
   }
 
   /// {@template act_contextual_views_manager.AbstractViewBuilder.dispose}

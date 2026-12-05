@@ -160,6 +160,12 @@ class FakeLocalesApp {
   /// The configuration the locales are read from.
   final FakeLocaleConfig config;
 
+  /// The locale the application is shown in, which a page which lets the user choose it sets.
+  Locale get shownIn => manager.currentLocale;
+
+  /// Sets the locale the application is shown in, as a page which lets the user choose it does.
+  set shownIn(Locale locale) => manager.wantedLocale = locale;
+
   /// Class constructor
   const FakeLocalesApp({required this.manager, required this.config});
 
@@ -184,12 +190,6 @@ class FakeLocalesApp {
 
     return FakeLocalesApp(manager: manager, config: config);
   }
-
-  /// The locale the application is shown in, which a page which lets the user choose it sets.
-  Locale get shownIn => manager.currentLocale;
-
-  /// Sets the locale the application is shown in, as a page which lets the user choose it does.
-  set shownIn(Locale locale) => manager.wantedLocale = locale;
 
   /// Forgets the locales of the application.
   ///

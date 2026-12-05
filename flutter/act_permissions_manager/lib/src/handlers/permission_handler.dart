@@ -16,9 +16,6 @@ import 'package:permission_handler/permission_handler.dart' as permission_handle
 ///
 /// IMPORTANT: when you no longer need this class, call its close method!
 class PermissionHandler extends SharedHandler {
-  /// This getter is used to cast the inner watcher to the one given
-  PermissionWatcher get _castWatcher => watcher as PermissionWatcher;
-
   /// This getter is used to get the [PermissionElement] attached to the watcher
   PermissionElement get permissionElement => _castWatcher.element;
 
@@ -28,6 +25,17 @@ class PermissionHandler extends SharedHandler {
   /// Request the permission (if needed)
   Stream<bool> get isInsideAppStream => _castWatcher.isInsideAppStream;
 
+  /// Stream which emits elements when the status of the permission has been
+  /// detected has changed
+  Stream<permission_handler.PermissionStatus> get statusStream =>
+      _castWatcher.currentStatusCtrl.stream;
+
+  /// This getter is used to cast the inner watcher to the one given
+  PermissionWatcher get _castWatcher => watcher as PermissionWatcher;
+
+  /// Class constructor
+  PermissionHandler(super.watcher);
+
   /// Request the permission (if needed)
   Future<permission_handler.PermissionStatus> requestPermission({
     bool checkRationale = false,
@@ -35,12 +43,4 @@ class PermissionHandler extends SharedHandler {
 
   /// Check if user has already denied request or not
   Future<bool> shouldShowRationale() async => _castWatcher.shouldShowRationale();
-
-  /// Stream which emits elements when the status of the permission has been
-  /// detected has changed
-  Stream<permission_handler.PermissionStatus> get statusStream =>
-      _castWatcher.currentStatusCtrl.stream;
-
-  /// Class constructor
-  PermissionHandler(super.watcher);
 }
