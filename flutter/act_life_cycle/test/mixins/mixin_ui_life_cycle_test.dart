@@ -71,13 +71,21 @@ class _RecordingManager extends AbsWithLifeCycle with MixinUiLifeCycle {
   }
 }
 
-/// Builds a widget which gives its context to [onContext].
-Widget _contextProvider(void Function(BuildContext context) onContext) => Builder(
-  builder: (context) {
+/// A widget which gives its context to [onContext] when it is built.
+class _ContextProvider extends StatelessWidget {
+  /// The callback which receives the context of the widget.
+  final void Function(BuildContext context) onContext;
+
+  /// Class constructor
+  const _ContextProvider(this.onContext);
+
+  /// Give the context to [onContext] and build nothing.
+  @override
+  Widget build(BuildContext context) {
     onContext(context);
     return const SizedBox.shrink();
-  },
-);
+  }
+}
 
 void main() {
   group("MixinUiLifeCycle.initAfterManagersAndBeforeViews", () {
@@ -101,7 +109,7 @@ void main() {
       final manager = _PlainManager();
       late BuildContext viewContext;
 
-      await tester.pumpWidget(_contextProvider((context) => viewContext = context));
+      await tester.pumpWidget(_ContextProvider((context) => viewContext = context));
 
       await expectLater(manager.initAfterView(viewContext), completes);
     });
@@ -110,7 +118,7 @@ void main() {
       final manager = _RecordingManager();
       late BuildContext viewContext;
 
-      await tester.pumpWidget(_contextProvider((context) => viewContext = context));
+      await tester.pumpWidget(_ContextProvider((context) => viewContext = context));
       await manager.initAfterView(viewContext);
 
       expect(manager.seenContext, viewContext);
@@ -140,7 +148,7 @@ void main() {
       final manager = _RecordingManager();
       late BuildContext viewContext;
 
-      await tester.pumpWidget(_contextProvider((context) => viewContext = context));
+      await tester.pumpWidget(_ContextProvider((context) => viewContext = context));
       await manager.initLifeCycle();
       await manager.initAfterManagersAndBeforeViews();
       await manager.initAfterView(viewContext);

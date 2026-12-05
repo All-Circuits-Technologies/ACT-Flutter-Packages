@@ -32,10 +32,7 @@ class IconAsset implements GraphicalAsset {
     // Build icon with explicitly asked size,
     // or with a size which fills parent
     return size != null
-        ? _getIcon(color: color, size: size)
-        : FittedBox(child: _getIcon(color: color));
+        ? Icon(icon, color: color, size: size)
+        : FittedBox(child: Icon(icon, color: color));
   }
-
-  /// Icon builder
-  Widget _getIcon({Color? color, double? size}) => Icon(icon, color: color, size: size);
 }

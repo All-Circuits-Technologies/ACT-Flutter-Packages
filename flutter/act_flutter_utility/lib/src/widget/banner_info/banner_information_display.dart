@@ -67,8 +67,6 @@ class BannerInformationDisplay extends StatelessWidget {
   /// Build the banners above the child, or only the child when there is no banner to display.
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     if (banners.isEmpty && internetBannerInfoModel == null) {
       return child;
     }
@@ -99,7 +97,11 @@ class BannerInformationDisplay extends StatelessWidget {
                       color: bannerModel.backgroundColor,
                       boxShadow: boxShadows,
                     ),
-                    child: _buildBannerContent(theme: theme, model: bannerModel),
+                    child: _BannerContent(
+                      model: bannerModel,
+                      fontSize: fontSize,
+                      elementsSeparator: bannerElementsSeparator,
+                    ),
                   );
                 },
                 separatorBuilder: (BuildContext context, int index) =>
@@ -113,9 +115,31 @@ class BannerInformationDisplay extends StatelessWidget {
       ],
     );
   }
+}
 
-  /// Build the banner content depending of the [model] given
-  Widget _buildBannerContent({required BannerInformationModel model, required ThemeData theme}) {
+/// Display the content of a banner, depending of the [model] given
+class _BannerContent extends StatelessWidget {
+  /// The model which describes the content of the banner
+  final BannerInformationModel model;
+
+  /// The font size of the banner text
+  final double fontSize;
+
+  /// The separator between the elements of the banner
+  final double elementsSeparator;
+
+  /// Class constructor
+  const _BannerContent({
+    required this.model,
+    required this.fontSize,
+    required this.elementsSeparator,
+  });
+
+  /// Build the banner text, with its icon and its action when the model has some.
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     final text = Text(
       model.text,
       style: theme.textTheme.bodyMedium!.copyWith(color: model.foregroundColor, fontSize: fontSize),
@@ -130,7 +154,7 @@ class BannerInformationDisplay extends StatelessWidget {
         if (model.icon != null) model.icon!,
         Expanded(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: bannerElementsSeparator),
+            padding: EdgeInsets.symmetric(horizontal: elementsSeparator),
             child: text,
           ),
         ),

@@ -26,19 +26,6 @@ import 'package:material_ui/material_ui.dart';
 /// Descendants that are already visible are left untouched, so stepping between adjacent items
 /// stays smooth.
 class FocusFollowingScrollView extends StatelessWidget {
-  /// Duration of the scroll animation played when a focused descendant is revealed.
-  static const Duration _scrollDuration = Duration(milliseconds: 150);
-
-  /// Curve of the scroll animation played when a focused descendant is revealed.
-  static const Curve _scrollCurve = Curves.easeInOut;
-
-  /// Tolerance, in logical pixels, used when checking whether a descendant is already fully
-  /// visible.
-  ///
-  /// It absorbs sub-pixel rounding so an item flush against a viewport edge is not needlessly
-  /// scrolled.
-  static const double _visibilityTolerance = 1;
-
   /// Where a revealed descendant is aligned within the viewport, from 0.0 (leading edge) to 1.0
   /// (trailing edge). 0.5 centers it.
   final double alignment;
@@ -71,32 +58,60 @@ class FocusFollowingScrollView extends StatelessWidget {
 
   /// Build the scroll view, inside a focus traversal group which scrolls the focused element into
   /// view, unless [scrollViewType] disables the scroll.
+  ///
+  /// If the scroll view type is [SingleChildScrollViewType.noScroll], the child is returned as-is
+  /// without being wrapped in a [FocusTraversalGroup]: if there is no scroll, it doesn't make sense
+  /// to add the traversal group.
   @override
-  Widget build(BuildContext context) => _wrapWithTraversalIfNeeded(
-    child: OptionalSingleChildScrollView(
+  Widget build(BuildContext context) {
+    final scrollView = OptionalSingleChildScrollView(
       scrollViewType: scrollViewType,
       scrollDirection: scrollDirection,
       controller: controller,
       physics: physics,
       child: child,
-    ),
-  );
+    );
 
-  /// Wraps the given [child] with a [FocusTraversalGroup] if the scroll view type allows scrolling.
-  ///
-  /// If the scroll view type is [SingleChildScrollViewType.noScroll], the child is returned as-is
-  /// without being wrapped in a [FocusTraversalGroup].
-  Widget _wrapWithTraversalIfNeeded({required Widget child}) {
     if (scrollViewType == SingleChildScrollViewType.noScroll) {
-      // If there is no scroll, it doesn't make sense to add the traversal group.
-      return child;
+      return scrollView;
     }
 
-    return FocusTraversalGroup(
-      policy: ReadingOrderTraversalPolicy(requestFocusCallback: _requestFocus),
-      child: child,
-    );
+    return _FocusFollowingTraversalGroup(alignment: alignment, child: scrollView);
   }
+}
+
+/// Wrap the [child] with a [FocusTraversalGroup] which reveals the focused descendant, in the
+/// scroll view of the [child], when it isn't fully visible.
+class _FocusFollowingTraversalGroup extends StatelessWidget {
+  /// Duration of the scroll animation played when a focused descendant is revealed.
+  static const Duration _scrollDuration = Duration(milliseconds: 150);
+
+  /// Curve of the scroll animation played when a focused descendant is revealed.
+  static const Curve _scrollCurve = Curves.easeInOut;
+
+  /// Tolerance, in logical pixels, used when checking whether a descendant is already fully
+  /// visible.
+  ///
+  /// It absorbs sub-pixel rounding so an item flush against a viewport edge is not needlessly
+  /// scrolled.
+  static const double _visibilityTolerance = 1;
+
+  /// Where a revealed descendant is aligned within the viewport, from 0.0 (leading edge) to 1.0
+  /// (trailing edge). 0.5 centers it.
+  final double alignment;
+
+  /// The scroll view whose focusable descendants are the ones kept in view.
+  final Widget child;
+
+  /// Class constructor
+  const _FocusFollowingTraversalGroup({required this.alignment, required this.child});
+
+  /// Build the focus traversal group around the [child].
+  @override
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: ReadingOrderTraversalPolicy(requestFocusCallback: _requestFocus),
+    child: child,
+  );
 
   /// Request the focus on [node] and, when it is not already fully visible, scroll it into view.
   ///

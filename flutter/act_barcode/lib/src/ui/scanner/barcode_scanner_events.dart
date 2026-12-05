@@ -5,14 +5,8 @@
 import 'package:act_flutter_utility/act_flutter_utility.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-/// Base the events of the barcode scanner bloc on this class.
-sealed class BarcodeScannerEvent extends BlocEventForMixin {
-  /// Create the event.
-  const BarcodeScannerEvent();
-}
-
 /// Ask the bloc to check, and ask if needed, the camera permission again.
-class BarcodeScannerAskPermissionEvent extends BarcodeScannerEvent {
+class BarcodeScannerAskPermissionEvent extends BlocEventForMixin {
   /// Create the event.
   const BarcodeScannerAskPermissionEvent();
 
@@ -22,7 +16,7 @@ class BarcodeScannerAskPermissionEvent extends BarcodeScannerEvent {
 }
 
 /// Tell the bloc that the camera permission is known.
-class BarcodeScannerPermissionEvent extends BarcodeScannerEvent {
+class BarcodeScannerPermissionEvent extends BlocEventForMixin {
   /// Tell whether the camera permission is granted.
   final bool isGranted;
 
@@ -35,7 +29,7 @@ class BarcodeScannerPermissionEvent extends BarcodeScannerEvent {
 }
 
 /// Tell the bloc that the camera read barcodes.
-class BarcodeScannerCaptureEvent extends BarcodeScannerEvent {
+class BarcodeScannerCaptureEvent extends BlocEventForMixin {
   /// Hold the capture of the barcodes read, as the controller gives it.
   final BarcodeCapture capture;
 
@@ -48,7 +42,7 @@ class BarcodeScannerCaptureEvent extends BarcodeScannerEvent {
 }
 
 /// Tell the bloc that the state of the scanner controller changed.
-class BarcodeScannerControllerEvent extends BarcodeScannerEvent {
+class BarcodeScannerControllerEvent extends BlocEventForMixin {
   /// Hold the new state of the scanner controller.
   final MobileScannerState controllerState;
 

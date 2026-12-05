@@ -25,7 +25,11 @@ void main() {
     });
 
     test("copies the capture, and keeps it when another value is copied", () {
-      const state = BarcodeScannerState(status: BarcodeScannerStatus.scanning, hasCameraRun: true);
+      const state = BarcodeScannerState(
+        status: BarcodeScannerStatus.scanning,
+        hasCameraRun: true,
+        capture: null,
+      );
       const capture = BarcodeCapture(barcodes: [Barcode(rawValue: "ACT-1")]);
 
       final withCapture = state.copyWithCapture(capture: capture);
@@ -36,14 +40,35 @@ void main() {
       expect(withCapture, isNot(state.copyWithCapture(capture: const BarcodeCapture())));
     });
 
+    test("sets a null capture only when it is forced", () {
+      const capture = BarcodeCapture(barcodes: [Barcode(rawValue: "ACT-1")]);
+      const state = BarcodeScannerState(
+        status: BarcodeScannerStatus.scanning,
+        hasCameraRun: true,
+        capture: capture,
+      );
+      BarcodeCapture? noCapture() => null;
+
+      expect(state.copyWith(capture: noCapture()).capture, same(capture));
+      expect(state.copyWith(capture: noCapture(), forceCaptureValue: true).capture, isNull);
+    });
+
     test("keeps its values when nothing is given to copy", () {
-      const state = BarcodeScannerState(status: BarcodeScannerStatus.scanning, hasCameraRun: true);
+      const state = BarcodeScannerState(
+        status: BarcodeScannerStatus.scanning,
+        hasCameraRun: true,
+        capture: null,
+      );
 
       expect(state.copyWith(), state);
     });
 
     test("takes the given status over its own", () {
-      const state = BarcodeScannerState(status: BarcodeScannerStatus.scanning, hasCameraRun: true);
+      const state = BarcodeScannerState(
+        status: BarcodeScannerStatus.scanning,
+        hasCameraRun: true,
+        capture: null,
+      );
 
       expect(
         state.copyWith(status: BarcodeScannerStatus.stopped).status,
@@ -52,17 +77,29 @@ void main() {
     });
 
     test("sets a null status only when it is forced", () {
-      const state = BarcodeScannerState(status: BarcodeScannerStatus.scanning, hasCameraRun: true);
+      const state = BarcodeScannerState(
+        status: BarcodeScannerStatus.scanning,
+        hasCameraRun: true,
+        capture: null,
+      );
 
       expect(state.copyWith(status: noStatus()).status, BarcodeScannerStatus.scanning);
       expect(state.copyWith(status: noStatus(), forceStatusValue: true).status, isNull);
     });
 
     test("is equal to a state which has the same values", () {
-      const state = BarcodeScannerState(status: BarcodeScannerStatus.scanning, hasCameraRun: true);
+      const state = BarcodeScannerState(
+        status: BarcodeScannerStatus.scanning,
+        hasCameraRun: true,
+        capture: null,
+      );
 
       expect(
-        const BarcodeScannerState(status: BarcodeScannerStatus.scanning, hasCameraRun: true),
+        const BarcodeScannerState(
+          status: BarcodeScannerStatus.scanning,
+          hasCameraRun: true,
+          capture: null,
+        ),
         state,
       );
       expect(state.copyWith(hasCameraRun: false), isNot(state));
@@ -78,7 +115,7 @@ void main() {
 
       for (final status in BarcodeScannerStatus.values) {
         expect(
-          BarcodeScannerState(status: status, hasCameraRun: false).isCameraStatus,
+          BarcodeScannerState(status: status, hasCameraRun: false, capture: null).isCameraStatus,
           camera.contains(status),
         );
       }
@@ -97,6 +134,7 @@ void main() {
       const state = BarcodeScannerState(
         status: BarcodeScannerStatus.permissionDenied,
         hasCameraRun: true,
+        capture: null,
       );
 
       final copy = state.copyWithGrantedPermission(
@@ -112,7 +150,11 @@ void main() {
     });
 
     test("copies the controller state to scanning, stopped, starting and error", () {
-      const state = BarcodeScannerState(status: BarcodeScannerStatus.starting, hasCameraRun: false);
+      const state = BarcodeScannerState(
+        status: BarcodeScannerStatus.starting,
+        hasCameraRun: false,
+        capture: null,
+      );
 
       final scanning = state.copyWithControllerState(controllerState: running);
       final stopped = scanning.copyWithControllerState(
@@ -136,7 +178,11 @@ void main() {
     });
 
     test("stays starting while the camera has never run", () {
-      const state = BarcodeScannerState(status: BarcodeScannerStatus.starting, hasCameraRun: false);
+      const state = BarcodeScannerState(
+        status: BarcodeScannerStatus.starting,
+        hasCameraRun: false,
+        capture: null,
+      );
 
       final copy = state.copyWithControllerState(
         controllerState: const MobileScannerState.uninitialized(),

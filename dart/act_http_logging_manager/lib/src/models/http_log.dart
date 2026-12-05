@@ -75,6 +75,7 @@ class HttpLog extends Equatable {
     LogsLevel? logLevel,
     String? message,
     String? sourceInfo,
+    bool forceSourceInfoValue = false,
   }) => HttpLog(
     timestamp: timestamp ?? this.timestamp,
     requestId: requestId ?? this.requestId,
@@ -82,7 +83,7 @@ class HttpLog extends Equatable {
     method: method ?? this.method,
     logLevel: logLevel ?? this.logLevel,
     message: message ?? this.message,
-    sourceInfo: sourceInfo ?? this.sourceInfo,
+    sourceInfo: sourceInfo ?? (forceSourceInfoValue ? null : this.sourceInfo),
   );
 
   /// {@macro equatable_props}

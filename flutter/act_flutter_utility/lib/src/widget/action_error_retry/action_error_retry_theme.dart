@@ -104,7 +104,7 @@ class ActionErrorRetryTheme extends Equatable {
     TextStyle? headerTitleStyle,
     bool forceHeaderTitleStyleValue = false,
     double? topPadding,
-    bool forceToPaddingValue = false,
+    bool forceTopPaddingValue = false,
     double? bottomPadding,
     bool forceBottomPaddingValue = false,
     EdgeInsets? contentPadding,
@@ -117,7 +117,7 @@ class ActionErrorRetryTheme extends Equatable {
     expandInParent: expandInParent ?? this.expandInParent,
     headerContentColor:
         headerContentColor ?? (forceHeaderContentColorValue ? null : this.headerContentColor),
-    topPadding: topPadding ?? (forceToPaddingValue ? null : this.topPadding),
+    topPadding: topPadding ?? (forceTopPaddingValue ? null : this.topPadding),
     headerPadding: headerPadding ?? (forceHeaderPaddingValue ? null : this.headerPadding),
     headerTitleStyle:
         headerTitleStyle ?? (forceHeaderTitleStyleValue ? null : this.headerTitleStyle),

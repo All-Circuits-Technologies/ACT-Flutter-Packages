@@ -16,25 +16,22 @@ class RequestContextualActionBloc<ViewContext extends AbstractViewContext>
   /// The extra contextual config used when the view has been displayed
   final ExtraContextualViewConfig<ViewContext> config;
 
+  /// The stream which tells when the 'is ok' value changes
+  final Stream<bool> _isOkStream;
+
   /// Subscription to the isOk stream
-  late final StreamSubscription _isOkSub;
+  late final StreamSubscription<bool> _isOkSub;
 
   /// Mutex of the process end
   final Mutex _whenEndedMutex;
-
-  /// If true, that means the method to call when process is ended has already been called
-  bool _whenEndedCalled;
 
   /// Constructor for the bloc.
   RequestContextualActionBloc({
     required this.config,
     required bool Function() isOkCallback,
-    required Stream<bool> isOkStream,
-  }) : _whenEndedCalled = false,
-       _whenEndedMutex = Mutex(),
-       super(RequestContextualActionState.init(isOk: isOkCallback())) {
-    _isOkSub = isOkStream.listen(_onIsOkStatus);
-  }
+    required this._isOkStream,
+  }) : _whenEndedMutex = Mutex(),
+       super(RequestContextualActionState.init(isOk: isOkCallback()));
 
   /// {@macro act_flutter_utility.BlocForMixin.registerMixinEvents}
   @override
@@ -44,6 +41,8 @@ class RequestContextualActionBloc<ViewContext extends AbstractViewContext>
     on<RequestContextualActionNewStateEvent>(_onIsOkUpdated);
     on<RequestContextualActionAskEvent>(_onRequestUser);
     on<RequestContextualActionRefusedEvent>(_onUserRefused);
+
+    _isOkSub = _isOkStream.listen(_onIsOkStatus);
   }
 
   /// {@macro act_flutter_utility.MixinAsyncInitBloc.initAsyncBloc}
@@ -52,7 +51,7 @@ class RequestContextualActionBloc<ViewContext extends AbstractViewContext>
     await super.initAsyncBloc(emit: emit);
     if (state.isOk) {
       // Nothing more to do
-      await _manageCallWhenEnded(ViewDisplayStatus.ok);
+      await _manageCallWhenEnded(ViewDisplayStatus.ok, emit);
       return;
     }
 
@@ -74,7 +73,7 @@ class RequestContextualActionBloc<ViewContext extends AbstractViewContext>
     if (config.requestExtraAction == null && state.isOk) {
       // Nothing more to do
       // In case the user needs to be requested, we don't manage the end until the method is called
-      await _manageCallWhenEnded(ViewDisplayStatus.ok);
+      await _manageCallWhenEnded(ViewDisplayStatus.ok, emitter);
       return;
     }
   }
@@ -86,7 +85,7 @@ class RequestContextualActionBloc<ViewContext extends AbstractViewContext>
   ) async {
     emitter.call(state.copyWithLoadingState(loading: true));
 
-    await _manageCallWhenEnded(ViewDisplayStatus.error);
+    await _manageCallWhenEnded(ViewDisplayStatus.error, emitter);
   }
 
   /// Called to request the user
@@ -102,30 +101,37 @@ class RequestContextualActionBloc<ViewContext extends AbstractViewContext>
       isOk = await config.requestExtraAction!();
     }
 
-    emitter.call(state.copyWithResultState(isOk: isOk, loading: false));
+    emitter.call(state.copyToAnsweredState(isOk: isOk));
 
     if (isOk) {
-      await _manageCallWhenEndedWithoutMutex(ViewDisplayStatus.ok);
+      await _manageCallWhenEndedWithoutMutex(ViewDisplayStatus.ok, emitter);
     }
   });
 
   /// This is the method used to notify the end of the view. It calls [config] callWhenEnded method
   /// if it hasn't already been done.
   ///
+  /// The state is updated, with [emitter], to say that the view has ended.
+  ///
   /// This method isn't protected by the [_whenEndedMutex] mutex.
-  Future<void> _manageCallWhenEndedWithoutMutex(ViewDisplayStatus status) async {
-    if (_whenEndedCalled) {
+  Future<void> _manageCallWhenEndedWithoutMutex(
+    ViewDisplayStatus status,
+    Emitter<RequestContextualActionState> emitter,
+  ) async {
+    if (state.isEnded) {
       // We already called when ended, nothing to do more
       return;
     }
 
-    _whenEndedCalled = true;
+    emitter.call(state.copyToEndedState());
     return config.callWhenEnded(status);
   }
 
   /// Call [_manageCallWhenEndedWithoutMutex] with the [_whenEndedMutex] mutex.
-  Future<void> _manageCallWhenEnded(ViewDisplayStatus status) =>
-      _whenEndedMutex.protect(() async => _manageCallWhenEndedWithoutMutex(status));
+  Future<void> _manageCallWhenEnded(
+    ViewDisplayStatus status,
+    Emitter<RequestContextualActionState> emitter,
+  ) => _whenEndedMutex.protect(() async => _manageCallWhenEndedWithoutMutex(status, emitter));
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override

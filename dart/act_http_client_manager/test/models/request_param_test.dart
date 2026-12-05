@@ -89,49 +89,49 @@ void main() {
     });
 
     test("forgets the parameters of the route the copy is asked to force", () {
-      final copy = _fullRequest().copyWith(forceRouteParams: true);
+      final copy = _fullRequest().copyWith(forceRouteParamsValue: true);
 
       expect(copy.routeParams, isNull);
     });
 
     test("forgets the query parameters the copy is asked to force", () {
-      final copy = _fullRequest().copyWith(forceQueryParameters: true);
+      final copy = _fullRequest().copyWith(forceQueryParametersValue: true);
 
       expect(copy.queryParameters, isNull);
     });
 
     test("forgets the body the copy is asked to force", () {
-      final copy = _fullRequest().copyWith(forceBody: true);
+      final copy = _fullRequest().copyWith(forceBodyValue: true);
 
       expect(copy.body, isNull);
     });
 
     test("forgets the encoding the copy is asked to force", () {
-      final copy = _fullRequest().copyWith(forceEncoding: true);
+      final copy = _fullRequest().copyWith(forceEncodingValue: true);
 
       expect(copy.encoding, isNull);
     });
 
     test("forgets the timeout the copy is asked to force", () {
-      final copy = _fullRequest().copyWith(forceTimeout: true);
+      final copy = _fullRequest().copyWith(forceTimeoutValue: true);
 
       expect(copy.timeout, isNull);
     });
 
     test("forgets the MIME type of the request the copy is asked to force", () {
-      final copy = _fullRequest().copyWith(forceRequestMimeType: true);
+      final copy = _fullRequest().copyWith(forceRequestMimeTypeValue: true);
 
       expect(copy.requestMimeType, isNull);
     });
 
     test("forgets the expected MIME type the copy is asked to force", () {
-      final copy = _fullRequest().copyWith(forceExpectedMimeType: true);
+      final copy = _fullRequest().copyWith(forceExpectedMimeTypeValue: true);
 
       expect(copy.expectedMimeType, isNull);
     });
 
     test("keeps a parameter which is both named and forced", () {
-      final copy = _fullRequest().copyWith(body: "another body", forceBody: true);
+      final copy = _fullRequest().copyWith(body: "another body", forceBodyValue: true);
 
       expect(copy.body, "another body");
     });

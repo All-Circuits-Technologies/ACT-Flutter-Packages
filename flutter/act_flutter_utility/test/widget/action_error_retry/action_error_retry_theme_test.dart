@@ -34,7 +34,7 @@ void main() {
 
     test("drops the paddings the caller asks to drop", () {
       final copy = theme.copyWith(
-        forceToPaddingValue: true,
+        forceTopPaddingValue: true,
         forceBottomPaddingValue: true,
         forceHeaderPaddingValue: true,
         forceContentPaddingValue: true,
@@ -61,7 +61,7 @@ void main() {
     });
 
     test("keeps the value the caller gave over the drop it asked for", () {
-      final copy = theme.copyWith(topPadding: 50, forceToPaddingValue: true);
+      final copy = theme.copyWith(topPadding: 50, forceTopPaddingValue: true);
 
       expect(copy.topPadding, 50);
     });
