@@ -84,7 +84,10 @@ void main() {
 /// Manager counting how many times the splash screen of the platform has been removed.
 class _SplashScreenManagerUnderTest extends AbsSplashScreenManager {
   /// Number of times [hideNativeSplashScreen] has been called.
-  int hideCalls = 0;
+  int hideCalls;
+
+  /// Class constructor
+  _SplashScreenManagerUnderTest() : hideCalls = 0;
 
   @override
   Future<void> hideNativeSplashScreen() async => hideCalls++;

@@ -29,17 +29,20 @@ enum FakeResult with MixinResultStatus {
 /// A native library which records the callbacks it is given and calls them on demand.
 class FakeNativeLibrary<Callback extends Function> {
   /// The result the library answers a registration with.
-  FakeResult registerResult = FakeResult.ok;
+  FakeResult registerResult;
 
   /// True when the library is asked to register a callback and throws instead.
-  bool throwsOnRegister = false;
+  bool throwsOnRegister;
 
   /// The callbacks the library has been given, including the one which unregisters.
-  final List<ffi.Pointer<ffi.NativeFunction<Callback>>> registered = [];
+  final List<ffi.Pointer<ffi.NativeFunction<Callback>>> registered;
 
   /// The callback the library would call, or null once it has been unregistered.
   ffi.Pointer<ffi.NativeFunction<Callback>>? get callback =>
       (registered.isEmpty || registered.last == ffi.nullptr) ? null : registered.last;
+
+  /// Class constructor
+  FakeNativeLibrary() : registerResult = FakeResult.ok, throwsOnRegister = false, registered = [];
 
   /// Registers [pointer] the way a native library does.
   FakeResult register(ffi.Pointer<ffi.NativeFunction<Callback>> pointer) {

@@ -44,23 +44,26 @@ class FakeWsService extends AbsWithLifeCycle
 
   /// {@macro act_websocket_core.MixinWsEventMsgParserService.eventCallbacks}
   @override
-  final Map<FakeEvent, EventMessageCallback> eventCallbacks = {};
+  final Map<FakeEvent, EventMessageCallback> eventCallbacks;
 
   /// The messages the service has written on the channel.
-  final List<Object?> sentMessages = [];
+  final List<Object?> sentMessages;
 
   /// True when the channel accepts the messages the service writes on it.
-  bool isConnected = true;
+  bool isConnected;
 
   /// The raw messages the parser has been given, before any of them is read.
-  final List<Object?> rawMessages = [];
+  final List<Object?> rawMessages;
 
   /// Class constructor
   FakeWsService({
     required this.logsHelper,
     this.eventJsonKey = MixinWsEventMsgParserService.defaultJsonEventKey,
     this.dataJsonKey = MixinWsEventMsgParserService.defaultJsonDataKey,
-  });
+  }) : eventCallbacks = {},
+       sentMessages = [],
+       isConnected = true,
+       rawMessages = [];
 
   /// {@macro act_websocket_core.MixinWsEventMsgParserService.eventsList}
   @override

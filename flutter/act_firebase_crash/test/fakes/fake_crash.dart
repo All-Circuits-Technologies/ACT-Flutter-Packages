@@ -60,31 +60,39 @@ class _FakeFirebaseCore implements TestFirebaseCoreHostApi {
 /// writes to.
 class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInterfaceMixin {
   /// The messages which were logged, in the order they were logged.
-  final List<String> logs = [];
+  final List<String> logs;
 
   /// The errors which were recorded, in the order they were recorded.
-  final List<({String exception, bool fatal})> errors = [];
+  final List<({String exception, bool fatal})> errors;
 
   /// The identifiers of the user which were set, in the order they were set.
-  final List<String> identifiers = [];
+  final List<String> identifiers;
 
   /// The number of times the reports which were not sent were asked for.
-  int sendUnsentReportsCount = 0;
+  int sendUnsentReportsCount;
 
   /// The number of times the reports which were not sent were dropped.
-  int deleteUnsentReportsCount = 0;
+  int deleteUnsentReportsCount;
 
   /// Whether the device holds reports which were not sent.
-  bool unsentReports = false;
+  bool unsentReports;
 
   /// Whether the application crashed the last time it ran.
-  bool crashedOnPreviousExecution = false;
+  bool crashedOnPreviousExecution;
 
   /// Whether the device collects the crashes.
-  bool collectionEnabled = false;
+  bool collectionEnabled;
 
   /// Class constructor
-  FakeCrashlytics({required super.appInstance});
+  FakeCrashlytics({required super.appInstance})
+    : logs = [],
+      errors = [],
+      identifiers = [],
+      sendUnsentReportsCount = 0,
+      deleteUnsentReportsCount = 0,
+      unsentReports = false,
+      crashedOnPreviousExecution = false,
+      collectionEnabled = false;
 
   /// Starts the Firebase of the test and answers for the Crashlytics of its device.
   ///
@@ -213,12 +221,12 @@ class FakeLoggerManager extends LoggerManager {
 /// itself.
 class FakeCrashGlobalManager extends AbsGlobalManager with MixinUiGlobalManager {
   /// The handlers of the errors of Flutter, in the order they were added.
-  final List<FlutterExceptionHandler> flutterExceptionHandlers = [];
+  final List<FlutterExceptionHandler> flutterExceptionHandlers;
 
   /// Class constructor
   ///
   /// The manager sets itself as the instance of the application.
-  FakeCrashGlobalManager() : super.create() {
+  FakeCrashGlobalManager() : flutterExceptionHandlers = [], super.create() {
     AbsGlobalManager.setInstance = this;
   }
 

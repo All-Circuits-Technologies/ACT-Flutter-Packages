@@ -88,34 +88,42 @@ class FakeKeycloakProvider extends AbsOAuth2ProviderService {
   MixinAuthStorageService? receivedStorage;
 
   /// The parameters the service added to each sign in, in order; null for one which added none.
-  final List<Map<String, String>?> signInParameters = [];
+  final List<Map<String, String>?> signInParameters;
 
   /// The result the provider answers a sign in with.
-  AuthSignInResult redirectResult = const AuthSignInResult(status: AuthSignInStatus.done);
+  AuthSignInResult redirectResult;
 
   /// What the sign ins answer, one per call, before [redirectResult] takes over
-  final List<AuthSignInResult> redirectResults = [];
+  final List<AuthSignInResult> redirectResults;
 
   /// The Keycloak tokens the provider holds, null when its session is gone.
   AuthTokens? tokens;
 
   /// Whether the service ended the Keycloak session.
-  bool signOutCalled = false;
+  bool signOutCalled;
 
   /// What the provider answers a sign out with, true when Keycloak ended its session.
-  bool signOutAnswer = true;
+  bool signOutAnswer;
 
   /// The error the provider raises on a sign out, if it raises one.
   Exception? signOutError;
 
   /// Whether the provider says it handed fresh tokens over when it was asked for some.
-  bool refreshAnswer = true;
+  bool refreshAnswer;
 
   /// The number of refreshes the service asked of the provider.
-  int refreshCalls = 0;
+  int refreshCalls;
 
   /// Class constructor
-  FakeKeycloakProvider() : super(logsCategory: "fakeKeycloak");
+  FakeKeycloakProvider()
+    : signInParameters = [],
+      redirectResult = const AuthSignInResult(status: AuthSignInStatus.done),
+      redirectResults = [],
+      signOutCalled = false,
+      signOutAnswer = true,
+      refreshAnswer = true,
+      refreshCalls = 0,
+      super(logsCategory: "fakeKeycloak");
 
   @override
   Future<DefaultOAuth2Conf> getDefaultOAuth2Conf() async => const DefaultOAuth2Conf(
@@ -180,38 +188,45 @@ class FakeBrokerClient extends TbExtenderBrokerClient {
   onLogin;
 
   /// The number of logins the service asked of the broker.
-  int loginCallCount = 0;
+  int loginCallCount;
 
   /// The Keycloak token of the last call the broker received.
   String? lastToken;
 
   /// The status the broker answers a deletion with, a success by default.
-  BrokerAuthError deleteStatus = BrokerAuthError.success;
+  BrokerAuthError deleteStatus;
 
   /// What the deletions answer, one per call, before [deleteStatus] takes over
-  final List<BrokerAuthError> deleteStatuses = [];
+  final List<BrokerAuthError> deleteStatuses;
 
   /// The number of deletions the service asked of the broker.
-  int deleteCallCount = 0;
+  int deleteCallCount;
 
   /// The status the broker answers a terms acceptance with, a success by default.
-  BrokerAuthError acceptTermsStatus = BrokerAuthError.success;
+  BrokerAuthError acceptTermsStatus;
 
   /// The number of terms acceptances the service asked of the broker.
-  int acceptTermsCallCount = 0;
+  int acceptTermsCallCount;
 
   /// The version of the last terms acceptance the broker received.
   String? lastAcceptedVersion;
 
   /// The number of times the service disposed of the client.
-  int disposeCallCount = 0;
+  int disposeCallCount;
 
   /// Class constructor
   ///
   /// [baseUrl] is the URL the client reads when it is initialized, null when the application didn't
   /// configure it.
   FakeBrokerClient({String? baseUrl = "https://broker.example.test"})
-    : super(baseUrlGetter: () => baseUrl);
+    : loginCallCount = 0,
+      deleteStatus = BrokerAuthError.success,
+      deleteStatuses = [],
+      deleteCallCount = 0,
+      acceptTermsStatus = BrokerAuthError.success,
+      acceptTermsCallCount = 0,
+      disposeCallCount = 0,
+      super(baseUrlGetter: () => baseUrl);
 
   @override
   Future<void> disposeLifeCycle() async {
@@ -257,13 +272,16 @@ class RecordingTbRefresher {
 
   /// Why the refresh fails when it has no [result]: ThingsBoard refused the refresh token, unless
   /// the test says otherwise.
-  RequestStatus failure = RequestStatus.loginError;
+  RequestStatus failure;
 
   /// The number of refreshes the service asked.
-  int callCount = 0;
+  int callCount;
 
   /// The refresh token of the last call.
   String? lastRefreshToken;
+
+  /// Class constructor
+  RecordingTbRefresher() : failure = RequestStatus.loginError, callCount = 0;
 
   /// Refresh the ThingsBoard tokens with the given [tbRefreshToken].
   Future<TbRequestResponse<AuthTokens>> call(String tbRefreshToken) async {

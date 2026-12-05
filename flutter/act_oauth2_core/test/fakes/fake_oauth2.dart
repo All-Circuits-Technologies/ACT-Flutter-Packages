@@ -22,16 +22,16 @@ enum FakeProviders {
 /// service asked for.
 class FakeAppAuth implements FlutterAppAuth {
   /// The authorizations the service asked for, in the order it asked.
-  final List<AuthorizationTokenRequest> authorizations = [];
+  final List<AuthorizationTokenRequest> authorizations;
 
   /// The tokens the service asked for, in the order it asked.
-  final List<TokenRequest> tokenRequests = [];
+  final List<TokenRequest> tokenRequests;
 
   /// The sessions the service asked to end, in the order it asked.
-  final List<EndSessionRequest> endSessions = [];
+  final List<EndSessionRequest> endSessions;
 
   /// The authorizations without an exchange the service asked for, in the order it asked.
-  final List<AuthorizationRequest> authorizeRequests = [];
+  final List<AuthorizationRequest> authorizeRequests;
 
   /// The answer of the provider to an authorization, if it answers one.
   AuthorizationTokenResponse? authorizationAnswer;
@@ -49,7 +49,7 @@ class FakeAppAuth implements FlutterAppAuth {
   Exception? tokenError;
 
   /// Class constructor
-  FakeAppAuth();
+  FakeAppAuth() : authorizations = [], tokenRequests = [], endSessions = [], authorizeRequests = [];
 
   @override
   Future<AuthorizationTokenResponse> authorizeAndExchangeCode(
@@ -117,10 +117,10 @@ class FakeTokensStorage with MixinAuthStorageService {
   AuthTokens? tokens;
 
   /// The number of times the tokens were cleared.
-  int clearCount = 0;
+  int clearCount;
 
   /// Class constructor
-  FakeTokensStorage({this.tokens});
+  FakeTokensStorage({this.tokens}) : clearCount = 0;
 
   /// {@macro act_shared_auth.MixinAuthStorageService.storeTokens}
   @override
@@ -145,7 +145,7 @@ class FakeTokensStorage with MixinAuthStorageService {
 /// An authentication service which is not an OAuth 2 one.
 class FakeOtherService with MixinAuthService {
   /// Whether the service signed the user out.
-  bool signedOut = false;
+  bool signedOut;
 
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
@@ -154,6 +154,9 @@ class FakeOtherService with MixinAuthService {
   /// {@macro act_shared_auth.MixinAuthService.authStatusStream}
   @override
   Stream<AuthStatus> get authStatusStream => const Stream<AuthStatus>.empty();
+
+  /// Class constructor
+  FakeOtherService() : signedOut = false;
 
   /// {@macro act_shared_auth.MixinAuthService.setStorageService}
   @override

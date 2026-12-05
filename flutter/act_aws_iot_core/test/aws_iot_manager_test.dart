@@ -16,7 +16,7 @@ import 'fakes/fake_aws_iot.dart';
 class FakeAwsIotManager
     extends AwsIotManager<FakeAuthManager, FakeAmplifyManager, FakeAwsIotConfigManager> {
   /// The service of Cognito the manager signs its requests with.
-  final AmplifyCognitoService cognito = AmplifyCognitoService();
+  final AmplifyCognitoService cognito;
 
   /// The shadows the application follows for each of its devices.
   @override
@@ -25,6 +25,9 @@ class FakeAwsIotManager
   /// The service of Cognito the manager signs its requests with.
   @override
   AmplifyCognitoService get cognitoService => cognito;
+
+  /// Class constructor
+  FakeAwsIotManager() : cognito = AmplifyCognitoService();
 }
 
 void main() {

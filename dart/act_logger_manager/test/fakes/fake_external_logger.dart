@@ -59,16 +59,19 @@ class FakeExternalLogger with MixinWithLifeCycleDispose, MixinWithLifeCycle, Mix
   LogsLevel minLevel;
 
   /// The messages the logger has been given, in the order they were logged.
-  final List<FakeExternalLogRecord> records = [];
+  final List<FakeExternalLogRecord> records;
 
   /// The number of times the logger has been initialized.
-  int initCount = 0;
+  int initCount;
 
   /// The number of times the logger has been disposed.
-  int disposeCount = 0;
+  int disposeCount;
 
   /// Class constructor
-  FakeExternalLogger({this.minLevel = LogsLevel.all});
+  FakeExternalLogger({this.minLevel = LogsLevel.all})
+    : records = [],
+      initCount = 0,
+      disposeCount = 0;
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override

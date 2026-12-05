@@ -51,7 +51,10 @@ class _ActVisibilityDetectorState extends State<ActVisibilityDetector> with Widg
   bool? _visible;
 
   /// VisibilityDetector requires a key, which is this one
-  final Key _visibilityDetectorKey = UniqueKey();
+  final Key _visibilityDetectorKey;
+
+  /// Class constructor
+  _ActVisibilityDetectorState() : _visibilityDetectorKey = UniqueKey();
 
   /// Initialize all members
   @override

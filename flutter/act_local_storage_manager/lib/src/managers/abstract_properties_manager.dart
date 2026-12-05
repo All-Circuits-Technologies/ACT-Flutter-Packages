@@ -32,9 +32,7 @@ abstract class AbstractPropertiesBuilder<T extends AbstractPropertiesManager>
 /// {@macro act_local_storage_manager.PropertiesSingleton.details}
 abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
   /// Tell if it's the first start of the app after install
-  final SharedPreferencesItem<bool> _isFirstStart = const SharedPreferencesItem<bool>(
-    "isFirstStart",
-  );
+  final SharedPreferencesItem<bool> _isFirstStart;
 
   /// True if it's the first start of the application
   bool isFirstStart;
@@ -43,7 +41,10 @@ abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
   ///
   /// You may want to use created instance as a singleton
   /// in order to save memory.
-  AbstractPropertiesManager() : isFirstStart = true, super();
+  AbstractPropertiesManager()
+    : _isFirstStart = const SharedPreferencesItem<bool>("isFirstStart"),
+      isFirstStart = true,
+      super();
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override

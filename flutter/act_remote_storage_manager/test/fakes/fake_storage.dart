@@ -31,29 +31,38 @@ class FakeStorageConfig extends AbstractConfigManager with MixinStorageConfig {
 /// A remote storage which answers what the test asks it to.
 class FakeStorageService extends AbsWithLifeCycle with MixinStorageService {
   /// The download url the storage answers with.
-  String? downloadUrl = "https://storage.example/aFile";
+  String? downloadUrl;
 
   /// The result the storage answers a request for a download url with.
-  StorageRequestResult downloadUrlResult = StorageRequestResult.success;
+  StorageRequestResult downloadUrlResult;
 
   /// The file the storage answers with.
   File? file;
 
   /// The result the storage answers a request for a file with.
-  StorageRequestResult fileResult = StorageRequestResult.success;
+  StorageRequestResult fileResult;
 
   /// The pages the storage answers with, one per call, in order.
-  final List<({StorageRequestResult result, StoragePage? page})> pages = [];
+  final List<({StorageRequestResult result, StoragePage? page})> pages;
 
   /// The paths the storage has been asked to list, and the token each call carried.
-  final List<({String searchPath, String? nextToken, bool recursiveSearch})> listedPaths = [];
+  final List<({String searchPath, String? nextToken, bool recursiveSearch})> listedPaths;
 
   /// The identifiers the storage has been asked for a file for.
-  final List<String> askedFiles = [];
+  final List<String> askedFiles;
 
   /// {@macro act_remote_storage_manager.MixinStorageService.headers}
   @override
   Map<String, String>? headers;
+
+  /// Class constructor
+  FakeStorageService()
+    : downloadUrl = "https://storage.example/aFile",
+      downloadUrlResult = StorageRequestResult.success,
+      fileResult = StorageRequestResult.success,
+      pages = [],
+      listedPaths = [],
+      askedFiles = [];
 
   @override
   Future<({StorageRequestResult result, String? downloadUrl})> getDownloadUrl(

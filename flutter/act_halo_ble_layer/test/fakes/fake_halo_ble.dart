@@ -118,12 +118,14 @@ class FakePlatformManager extends PlatformManager {
 
 /// The life cycle of an application under test.
 class FakeAppLifeCycleManager extends AppLifeCycleManager {
-  final StreamController<AppLifecycleState?> _ctrl =
-      StreamController<AppLifecycleState?>.broadcast();
+  final StreamController<AppLifecycleState?> _ctrl;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.lifeCycleStream}
   @override
   Stream<AppLifecycleState?> get lifeCycleStream => _ctrl.stream;
+
+  /// Class constructor
+  FakeAppLifeCycleManager() : _ctrl = StreamController<AppLifecycleState?>.broadcast();
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.waitForegroundApp}
   @override
@@ -169,28 +171,36 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
 /// application, so the same platform serves every test of a file and [reset] is what puts it back
 /// to where a test starts from.
 class FakeBlePlatform extends ReactiveBlePlatform {
-  final StreamController<BleStatus> _statusCtrl = StreamController<BleStatus>.broadcast();
+  final StreamController<BleStatus> _statusCtrl;
 
-  final StreamController<ConnectionStateUpdate> _connectionCtrl =
-      StreamController<ConnectionStateUpdate>.broadcast();
+  final StreamController<ConnectionStateUpdate> _connectionCtrl;
 
-  final StreamController<CharacteristicValue> _valueCtrl =
-      StreamController<CharacteristicValue>.broadcast();
+  final StreamController<CharacteristicValue> _valueCtrl;
 
   /// The services the device answers when it is discovered.
-  List<DiscoveredService> services = [];
+  List<DiscoveredService> services;
 
   /// The values which were written, in the order they were.
-  final List<({Uuid characteristic, List<int> value, bool withResponse})> written = [];
+  final List<({Uuid characteristic, List<int> value, bool withResponse})> written;
 
   /// The characteristics which were subscribed to, in the order they were.
-  final List<Uuid> subscribed = [];
+  final List<Uuid> subscribed;
 
   /// The characteristics which are no longer subscribed to, in the order they were given up.
-  final List<Uuid> unsubscribed = [];
+  final List<Uuid> unsubscribed;
 
   /// The error a write or a subscription raises, if it raises any.
   Exception? error;
+
+  /// Class constructor
+  FakeBlePlatform()
+    : _statusCtrl = StreamController<BleStatus>.broadcast(),
+      _connectionCtrl = StreamController<ConnectionStateUpdate>.broadcast(),
+      _valueCtrl = StreamController<CharacteristicValue>.broadcast(),
+      services = [],
+      written = [],
+      subscribed = [],
+      unsubscribed = [];
 
   /// Installs this platform as the one the plugin of the Bluetooth reads.
   static FakeBlePlatform install() {
@@ -409,12 +419,12 @@ Future<BleDevice> aHaloDevice({bool connected = true}) async {
 /// answers what the test lined up.
 class FakeHaloCompanion extends HaloBleCompanion {
   /// What was written, in the order it was, and whether an answer was waited for.
-  final List<({String characteristic, Uint8List data, bool waited})> writes = [];
+  final List<({String characteristic, Uint8List data, bool waited})> writes;
 
   /// The answers the device gives, one per writing which waits for one, in order.
   ///
   /// Once the list is empty, every writing is acknowledged for [ackFor].
-  final List<ResultWithRequiredValue<HaloErrorType, Uint8List>> answers = [];
+  final List<ResultWithRequiredValue<HaloErrorType, Uint8List>> answers;
 
   /// The request the acknowledgments of the device are for.
   MixinHaloRequestId ackFor;
@@ -428,7 +438,8 @@ class FakeHaloCompanion extends HaloBleCompanion {
     required super.bleManager,
     this.ackFor = FakeHaloRequestId.aFunction,
     this.writeAnswer = HaloErrorType.noError,
-  });
+  }) : writes = [],
+       answers = [];
 
   /// Records what was written and answers what the test decided.
   @override

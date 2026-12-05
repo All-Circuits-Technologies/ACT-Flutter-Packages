@@ -19,14 +19,14 @@ import 'package:act_logger_manager/act_logger_manager.dart';
 /// ```
 class FakeExternalLogger extends AbsWithLifeCycle with MixinExternalLogger {
   /// The messages which have been logged, in the order they were logged.
-  final List<FakeLogRecord> records = [];
+  final List<FakeLogRecord> records;
 
   /// {@macro act_logger_manager.MixinExternalLogger.minLevel.getter}
   @override
   LogsLevel minLevel;
 
   /// Class constructor.
-  FakeExternalLogger({this.minLevel = LogsLevel.all});
+  FakeExternalLogger({this.minLevel = LogsLevel.all}) : records = <FakeLogRecord>[];
 
   /// Builds a logs helper which writes to this logger.
   LogsHelper buildHelper({String? category, LogsLevel? minLevel}) =>

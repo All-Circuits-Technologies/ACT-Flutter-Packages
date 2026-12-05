@@ -108,7 +108,7 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   MixinAuthStorageService? _storageService;
 
   /// True once the [_brokerClient] is initialized, which is when it can be disposed of
-  bool _brokerClientInitialized = false;
+  bool _brokerClientInitialized;
 
   /// {@macro act_shared_auth.MixinAuthService.storageService}
   @override
@@ -143,6 +143,7 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
        _authStatus = AuthStatus.signedOut,
        _authStatusCtrl = StreamController<AuthStatus>.broadcast(),
        _mutex = Mutex(),
+       _brokerClientInitialized = false,
        _logsHelper = LogsHelper(category: _logsCategory);
 
   /// Init the service, which initializes the broker client and hands the provider the storage of
