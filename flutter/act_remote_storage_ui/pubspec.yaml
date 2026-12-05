@@ -22,6 +22,10 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # The result of the storage requests
+  act_dart_result:
+    path: ../../dart/act_dart_result
+
   # Default global manager
   act_global_manager:
     path: ../act_global_manager

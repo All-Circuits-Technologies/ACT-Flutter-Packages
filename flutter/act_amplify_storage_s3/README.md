@@ -71,7 +71,7 @@ Nothing throws. Every call answers a result, and the caller reads it:
 
 | The bucket                        | The result     |
 | --------------------------------- | -------------- |
-| answered                          | `success`      |
+| answered                          | `ok`           |
 | refused the access                | `accessDenied` |
 | answered that the session is over | `accessDenied` |
 | anything else                     | `genericError` |
@@ -122,12 +122,13 @@ service takes no configuration of its own.
 ```dart
 final storage = globalGetIt().get<AppStorageManager>();
 
-final (result: _, page: page) = await storage.listFiles("aFolder/");
+final page = (await storage.listFiles("aFolder/")).value;
 
-final (result: result, file: file) = await storage.getFile(
+final fileResult = await storage.getFile(
   "aFolder/anObject",
   onProgress: (progress) => print(progress.progress),
 );
+final file = fileResult.value; // Null if fileResult.status is not ok
 ```
 
 ## Testing

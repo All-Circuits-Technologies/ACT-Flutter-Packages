@@ -46,7 +46,7 @@ void main() {
 
       final result = await aSearch(storage);
 
-      expect(result.result, StorageRequestResult.success);
+      expect(result.result, StorageRequestResult.ok);
       expect(result.data?.locale, const Locale("fr", "FR"));
       expect(await result.data?.file.readAsString(), "les conditions");
     });

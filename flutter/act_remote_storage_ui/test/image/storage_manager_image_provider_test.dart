@@ -147,6 +147,16 @@ void main() {
 
       await expectLater(_resolve(aProvider("aFileWhichIsNotThere")), throwsA(isA<String>()));
     });
+
+    test("gives up when the file is not an image, instead of waiting for ever", () async {
+      await anApplication();
+      storage.file = File("${directory.path}/notAnImage.png")..writeAsStringSync("not an image");
+
+      await expectLater(
+        _resolve(aProvider("aFileWhichIsNotAnImage")),
+        throwsA(anything),
+      ).timeout(const Duration(seconds: 10));
+    });
   });
 }
 

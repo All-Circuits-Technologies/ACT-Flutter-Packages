@@ -36,7 +36,7 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.requestResult, StorageRequestResult.success);
+      expect(result.requestResult, StorageRequestResult.ok);
       expect(result.version, "v2");
     });
 
@@ -108,7 +108,7 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.result, StorageRequestResult.success);
+      expect(result.result, StorageRequestResult.ok);
       expect(result.data?.version, "v2");
       expect(result.data?.filePath, "terms/v2.md");
       expect(await result.data?.file.readAsString(), "the terms");

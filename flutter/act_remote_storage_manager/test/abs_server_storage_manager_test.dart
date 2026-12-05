@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -74,19 +75,19 @@ void main() {
       final manager = await aManager();
       service
         ..file = File("aFile")
-        ..fileResult = StorageRequestResult.success;
+        ..fileResult = StorageRequestResult.ok;
 
       final answer = await manager.getFile("aFile");
 
-      expect(answer.result, StorageRequestResult.success);
-      expect(answer.file?.path, "aFile");
+      expect(answer.status, StorageRequestResult.ok);
+      expect(answer.value?.path, "aFile");
     });
 
     test("returns the error of the storage", () async {
       final manager = await aManager();
       service.fileResult = StorageRequestResult.accessDenied;
 
-      expect((await manager.getFile("aFile")).result, StorageRequestResult.accessDenied);
+      expect((await manager.getFile("aFile")).status, StorageRequestResult.accessDenied);
     });
 
     test("goes to the storage when the caller asks for the cache and there is none", () async {
@@ -118,25 +119,27 @@ void main() {
 
     test("returns the page the storage answers with", () async {
       final manager = await aManager();
-      service.pages.add((
-        result: StorageRequestResult.success,
-        page: StoragePage(items: const [StorageFile(path: "a/file")]),
-      ));
+      service.pages.add(
+        ResultWithStatus(
+          status: StorageRequestResult.ok,
+          value: StoragePage(items: const [StorageFile(path: "a/file")]),
+        ),
+      );
 
       final answer = await manager.listFiles("a/path");
 
-      expect(answer.page?.items, const [StorageFile(path: "a/file")]);
+      expect(answer.value?.items, const [StorageFile(path: "a/file")]);
     });
   });
 
   group("AbsRemoteStorageManager.listFilesUntil", () {
     /// Builds the answer of a storage which has one file and, when asked, another page.
-    ({StorageRequestResult result, StoragePage? page}) aPage(
+    ResultWithStatus<StorageRequestResult, StoragePage> aPage(
       String path, {
       bool hasNextPage = false,
-    }) => (
-      result: StorageRequestResult.success,
-      page: StoragePage(
+    }) => ResultWithStatus(
+      status: StorageRequestResult.ok,
+      value: StoragePage(
         items: [StorageFile(path: path)],
         nextPageToken: hasNextPage ? "next" : null,
         hasNextPage: hasNextPage,
@@ -151,7 +154,7 @@ void main() {
 
       final answer = await manager.listFilesUntil("a/path");
 
-      expect(answer.page?.items.map((file) => file.path), ["first", "second"]);
+      expect(answer.value?.items.map((file) => file.path), ["first", "second"]);
     });
 
     test("carries the token of a page over to the next call", () async {
@@ -176,7 +179,7 @@ void main() {
         matchUntil: (lastItems) => lastItems.any((file) => file.path == "first"),
       );
 
-      expect(answer.page?.items.map((file) => file.path), ["first"]);
+      expect(answer.value?.items.map((file) => file.path), ["first"]);
     });
 
     test("stops on the condition which reads every file gathered so far", () async {
@@ -190,19 +193,19 @@ void main() {
         matchUntilWithAll: (items) => items.length >= 2,
       );
 
-      expect(answer.page?.items.map((file) => file.path), ["first", "second"]);
+      expect(answer.value?.items.map((file) => file.path), ["first", "second"]);
     });
 
     test("stops as soon as the storage answers an error", () async {
       final manager = await aManager();
       service.pages
         ..add(aPage("first", hasNextPage: true))
-        ..add((result: StorageRequestResult.accessDenied, page: null));
+        ..add(const ResultWithStatus(status: StorageRequestResult.accessDenied));
 
       final answer = await manager.listFilesUntil("a/path");
 
-      expect(answer.result, StorageRequestResult.accessDenied);
-      expect(answer.page, isNull);
+      expect(answer.status, StorageRequestResult.accessDenied);
+      expect(answer.value, isNull);
     });
   });
 }

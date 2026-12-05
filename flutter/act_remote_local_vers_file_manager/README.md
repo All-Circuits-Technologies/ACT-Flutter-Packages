@@ -222,7 +222,7 @@ final manager = globalGetIt().get<AppFilesManager>();
 
 final result = await manager.getLocalizedVersionedFile(dirType: AppDirType.terms);
 
-if (result.result == StorageRequestResult.success) {
+if (result.result == StorageRequestResult.ok) {
   _showTheTerms(await result.data!.file.readAsString());
   _rememberTheVersionTheUserAgreedTo(result.data!.version);
 }
