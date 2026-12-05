@@ -70,6 +70,8 @@ class ScrollableReorderableListView extends StatelessWidget {
     this.buildDefaultDragHandles = true,
   });
 
+  /// Build the reorderable list view, which moves the scroll of the parent while an item is dragged
+  /// when the list is not scrollable itself.
   @override
   Widget build(BuildContext context) => _wrapListener(
     context: context,

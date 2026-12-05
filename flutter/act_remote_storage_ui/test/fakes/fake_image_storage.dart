@@ -50,11 +50,13 @@ class FakeImageStorageService extends AbsWithLifeCycle with MixinStorageService 
   /// Class constructor
   FakeImageStorageService() : askedFiles = [], fileResult = StorageRequestResult.success;
 
+  /// Gives a successful result and a URL built from the file identifier.
   @override
   Future<({StorageRequestResult result, String? downloadUrl})> getDownloadUrl(
     String fileId,
   ) async => (result: StorageRequestResult.success, downloadUrl: "https://a.storage/$fileId");
 
+  /// Records the file asked for, then gives the file and the result the test set.
   @override
   Future<({StorageRequestResult result, File? file})> getFile(
     String fileId, {
@@ -66,6 +68,7 @@ class FakeImageStorageService extends AbsWithLifeCycle with MixinStorageService 
     return (result: fileResult, file: file);
   }
 
+  /// Gives a successful result and an empty page.
   @override
   Future<({StorageRequestResult result, StoragePage? page})> listFiles(
     String searchPath, {

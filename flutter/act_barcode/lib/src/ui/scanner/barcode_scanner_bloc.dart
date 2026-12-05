@@ -79,14 +79,9 @@ class BarcodeScannerBloc extends BlocForMixin<BarcodeScannerState>
     on<BarcodeScannerControllerEvent>(_onControllerEvent);
     on<BarcodeScannerCaptureEvent>(_onCaptureEvent);
 
-    _permissionSub = _monitor?.hasPermissionStream.listen(
-      (isGranted) => add(BarcodeScannerPermissionEvent(isGranted: isGranted)),
-    );
+    _permissionSub = _monitor?.hasPermissionStream.listen(_onPermissionChanged);
     _controller.addListener(_onControllerChanged);
-    _barcodesSub = _controller.barcodes.listen(
-      (capture) => add(BarcodeScannerCaptureEvent(capture: capture)),
-      onError: _onBarcodesError,
-    );
+    _barcodesSub = _controller.barcodes.listen(_onBarcodesCaptured, onError: _onBarcodesError);
   }
 
   /// {@macro act_flutter_utility.MixinAsyncInitBloc.initAsyncBloc}
@@ -184,6 +179,16 @@ class BarcodeScannerBloc extends BlocForMixin<BarcodeScannerState>
     }
 
     emit.call(state.copyWithGrantedPermission(controllerState: _controller.value));
+  }
+
+  /// Called when the camera permission changes: the new status, [isGranted], is given to the bloc.
+  void _onPermissionChanged(bool isGranted) {
+    add(BarcodeScannerPermissionEvent(isGranted: isGranted));
+  }
+
+  /// Called when the camera reads the barcodes of a [capture]: the bloc is asked to keep them.
+  void _onBarcodesCaptured(BarcodeCapture capture) {
+    add(BarcodeScannerCaptureEvent(capture: capture));
   }
 
   /// Called when the camera fails to read barcodes: the error is logged and the reading goes on.

@@ -53,6 +53,8 @@ class FakeServerRequester extends ServerRequester {
   /// The relative routes the server was asked for, in the order it was.
   List<String> get routes => requests.map((request) => request.relativeRoute).toList();
 
+  /// Records the request, then answers the status the test set for its route, or a success when it
+  /// set none.
   @override
   Future<RequestResponse<ParsedRespBody>> executeRequestWithoutAuth<ParsedRespBody, RespBody>({
     required RequestParam requestParam,

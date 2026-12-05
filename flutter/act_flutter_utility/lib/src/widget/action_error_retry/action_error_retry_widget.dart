@@ -65,6 +65,7 @@ class ActionErrorRetryWidget extends StatelessWidget {
     buttons: buttons,
   );
 
+  /// Build the error message, with its optional header and its buttons.
   @override
   Widget build(BuildContext context) {
     final themeData = Theme.of(context);

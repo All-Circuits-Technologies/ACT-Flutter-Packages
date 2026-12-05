@@ -36,6 +36,7 @@ class JwtOptions extends Equatable {
     this.notBefore,
   });
 
+  /// Class properties
   @override
   List<Object?> get props => [algorithm, audience, issuer, subject, expirationTime, notBefore];
 }

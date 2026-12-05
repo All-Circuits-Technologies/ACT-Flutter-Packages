@@ -23,6 +23,7 @@ class HaloDataId<T> extends Equatable {
         "max: $id",
       );
 
+  /// Class properties
   @override
   List<Object?> get props => [value, id];
 }

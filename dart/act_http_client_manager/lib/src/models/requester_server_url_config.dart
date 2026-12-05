@@ -28,6 +28,7 @@ class RequesterServerUrlConfig extends Equatable {
     this.baseUrl,
   });
 
+  /// Class properties
   @override
   List<Object?> get props => [isUsingSsl, hostname, port, baseUrl];
 }

@@ -7,6 +7,7 @@ import 'package:test/test.dart';
 
 /// A minimal concrete error, to exercise the behaviour [ActError] gives to its derived classes.
 class _TestError extends ActError {
+  /// Class constructor
   _TestError(super.message);
 }
 

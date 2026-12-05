@@ -78,6 +78,7 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
       _isInsideAppCtrl = StreamController<bool>.broadcast(),
       super();
 
+  /// Set to [newValue] whether the user is inside the app, and emit it when it changed.
   void _setInsideApp(bool newValue) {
     if (_isInsideApp != newValue) {
       _isInsideApp = newValue;

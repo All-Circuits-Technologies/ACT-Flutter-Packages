@@ -8,22 +8,30 @@ import 'package:test/test.dart';
 
 /// A manager which takes the whole life cycle as it comes.
 class _PlainManager extends AbsWithLifeCycle {
+  /// Class constructor
   const _PlainManager();
 }
 
 /// A manager which records the steps it runs.
 class _RecordingManager extends AbsWithLifeCycle {
+  /// The steps the manager ran, in the order it ran them.
   final List<String> steps;
 
   /// Class constructor
   _RecordingManager() : steps = [];
 
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  ///
+  /// Records the "init" step once the parent has done its own.
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
     steps.add("init");
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Records the "dispose" step, then lets the parent do its own.
   @override
   Future<void> disposeLifeCycle() async {
     steps.add("dispose");

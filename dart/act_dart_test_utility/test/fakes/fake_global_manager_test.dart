@@ -72,6 +72,9 @@ class _Counter extends AbsWithLifeCycle {
   /// Class constructor
   _Counter() : initCount = 0;
 
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  ///
+  /// Counts the initialisations.
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();

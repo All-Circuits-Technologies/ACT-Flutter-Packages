@@ -89,6 +89,7 @@ class FakePage extends StatelessWidget {
   /// Class constructor
   const FakePage({required this.route, super.key});
 
+  /// Builds a page which shows the name of its route.
   @override
   Widget build(BuildContext context) => Scaffold(body: Center(child: Text(route.name)));
 }

@@ -31,6 +31,7 @@ class ExtraContextualViewConfig<T extends AbstractViewContext> extends Equatable
     this.requestExtraAction,
   });
 
+  /// Class properties
   @override
   List<Object?> get props => [context, callWhenEnded, requestExtraAction];
 }

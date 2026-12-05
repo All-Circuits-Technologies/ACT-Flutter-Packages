@@ -67,6 +67,8 @@ class FocusFollowingScrollView extends StatelessWidget {
     this.scrollDirection = Axis.vertical,
   });
 
+  /// Build the scroll view, inside a focus traversal group which scrolls the focused element into
+  /// view, unless [scrollViewType] disables the scroll.
   @override
   Widget build(BuildContext context) => _wrapWithTraversalIfNeeded(
     child: OptionalSingleChildScrollView(

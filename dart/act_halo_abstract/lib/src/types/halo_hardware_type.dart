@@ -17,6 +17,7 @@ class HaloHardwareType<T> extends Equatable {
   /// Class constructor
   const HaloHardwareType({required this.type, required this.haloHardware});
 
+  /// Class properties
   @override
   List<Object?> get props => [type, haloHardware];
 }

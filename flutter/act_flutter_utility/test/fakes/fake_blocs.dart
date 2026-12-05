@@ -13,6 +13,7 @@ class FakeValueEvent extends BlocEventForMixin {
   /// Class constructor
   const FakeValueEvent(this.value);
 
+  /// {@macro act_flutter_utility.BlocEventForMixin.props}
   @override
   List<Object?> get props => [...super.props, value];
 }
@@ -37,6 +38,9 @@ class FakeBlocState extends BlocStateForMixin<FakeBlocState> {
   FakeBlocState copyWith({int? value}) =>
       FakeBlocState(disposedStates: disposedStates, value: value ?? this.value);
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Records the state as disposed.
   @override
   Future<void> disposeLifeCycle() async {
     disposedStates.add(this);
@@ -44,6 +48,7 @@ class FakeBlocState extends BlocStateForMixin<FakeBlocState> {
     return super.disposeLifeCycle();
   }
 
+  /// {@macro act_flutter_utility.BlocStateForMixin.props}
   @override
   List<Object?> get props => [...super.props, value];
 }
@@ -64,6 +69,9 @@ class FakeBloc extends BlocForMixin<FakeBlocState> {
     on<FakeValueEvent>((event, emit) => emit(state.copyWith(value: event.value)));
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Counts the disposals.
   @override
   Future<void> disposeLifeCycle() async {
     disposeCount++;
@@ -111,6 +119,7 @@ class FakeLoadingState extends BlocStateForMixin<FakeLoadingState>
     anErrorOccurred: anErrorOccurred ?? this.anErrorOccurred,
   );
 
+  /// {@macro act_flutter_utility.BlocStateForMixin.props}
   @override
   List<Object?> get props => [...super.props, loading, anErrorOccurred];
 }
@@ -137,6 +146,7 @@ class FakeReadOnlyState extends BlocStateForMixin<FakeReadOnlyState>
   FakeReadOnlyState copyWith({bool? readOnly, bool? loading}) =>
       FakeReadOnlyState(readOnly: readOnly ?? this.readOnly, loading: loading ?? this.loading);
 
+  /// {@macro act_flutter_utility.BlocStateForMixin.props}
   @override
   List<Object?> get props => [...super.props, readOnly, loading];
 }

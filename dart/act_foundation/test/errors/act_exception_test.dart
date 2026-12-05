@@ -8,6 +8,7 @@ import 'package:test/test.dart';
 /// A minimal concrete exception, to exercise the behaviour [ActException] gives to its derived
 /// classes.
 class _TestException extends ActException {
+  /// Class constructor
   const _TestException(super.message);
 }
 

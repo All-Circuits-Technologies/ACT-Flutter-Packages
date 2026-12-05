@@ -65,6 +65,7 @@ class HaloBleRequestToDeviceCmdPacket extends Equatable with InterfaceHaloPacket
     return Uint8List.fromList(toSend);
   }
 
+  /// Class properties
   @override
   List<Object?> get props => [cmdId, packetToSend];
 }

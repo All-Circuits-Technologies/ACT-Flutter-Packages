@@ -17,6 +17,7 @@ class BleScanUpdateStatus extends Equatable {
   /// Class constructor
   const BleScanUpdateStatus(this.type, this.device);
 
+  /// Class properties
   @override
   List<Object?> get props => [type, device];
 }

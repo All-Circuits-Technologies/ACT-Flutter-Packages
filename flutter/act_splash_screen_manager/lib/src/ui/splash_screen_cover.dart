@@ -31,6 +31,7 @@ class SplashScreenCover extends StatelessWidget {
     super.key,
   });
 
+  /// Build the image of the splash screen on a full-size background.
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: backgroundColor,

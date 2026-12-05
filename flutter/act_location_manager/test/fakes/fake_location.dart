@@ -57,6 +57,7 @@ class FakePlatformManager extends PlatformManager {
 
 /// The life cycle of an application under test.
 class FakeAppLifeCycleManager extends AppLifeCycleManager {
+  /// The life cycle states the application goes through, as the test says them.
   final StreamController<AppLifecycleState?> _ctrl;
 
   /// The number of times the application was asked to wait for its own return.
@@ -109,10 +110,13 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
     statuses[Permission.locationAlways] = PermissionStatus.granted;
   }
 
+  /// Gives the status the test set for the permission, or denied when it set none.
   @override
   Future<PermissionStatus> checkPermissionStatus(Permission permission) async =>
       statuses[permission] ?? PermissionStatus.denied;
 
+  /// Remembers the answer of the test as the status of each permission asked, and gives it for each
+  /// of them.
   @override
   Future<Map<Permission, PermissionStatus>> requestPermissions(List<Permission> permissions) async {
     for (final permission in permissions) {
@@ -122,9 +126,11 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
     return {for (final permission in permissions) permission: answerToRequest};
   }
 
+  /// Never shows the rationale.
   @override
   Future<bool> shouldShowRequestPermissionRationale(Permission permission) async => false;
 
+  /// Accepts to open the settings without opening anything.
   @override
   Future<bool> openAppSettings() async => true;
 }
@@ -181,12 +187,16 @@ class FakeGeolocatorPlatform extends GeolocatorPlatform {
   /// Stops telling the application about the service of the location.
   Future<void> close() => _statusCtrl.close();
 
+  /// Tells whether the test switched the location service on.
   @override
   Future<bool> isLocationServiceEnabled() async => serviceEnabled;
 
+  /// Gives the stream the test tells the status of the location service on.
   @override
   Stream<ServiceStatus> getServiceStatusStream() => _statusCtrl.stream;
 
+  /// Records the settings asked for, then throws the error of the test when it set one, otherwise
+  /// gives the position of the test.
   @override
   Future<Position> getCurrentPosition({LocationSettings? locationSettings}) async {
     asked.add(locationSettings);
@@ -198,6 +208,7 @@ class FakeGeolocatorPlatform extends GeolocatorPlatform {
     return position ?? aPosition();
   }
 
+  /// Throws the error of the test when it set one, otherwise gives the position of the test.
   @override
   Future<Position?> getLastKnownPosition({bool forceLocationManager = false}) async {
     if (error != null) {

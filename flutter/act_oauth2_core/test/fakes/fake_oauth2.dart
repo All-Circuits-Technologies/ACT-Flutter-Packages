@@ -51,6 +51,8 @@ class FakeAppAuth implements FlutterAppAuth {
   /// Class constructor
   FakeAppAuth() : authorizations = [], tokenRequests = [], endSessions = [], authorizeRequests = [];
 
+  /// Records the request, then throws the error of the test when it set one, otherwise answers the
+  /// tokens of the test.
   @override
   Future<AuthorizationTokenResponse> authorizeAndExchangeCode(
     AuthorizationTokenRequest request,
@@ -64,6 +66,8 @@ class FakeAppAuth implements FlutterAppAuth {
     return authorizationAnswer!;
   }
 
+  /// Records the request, then throws the error of the test when it set one, otherwise answers the
+  /// tokens of the test.
   @override
   Future<TokenResponse> token(TokenRequest request) async {
     tokenRequests.add(request);
@@ -75,6 +79,8 @@ class FakeAppAuth implements FlutterAppAuth {
     return tokenAnswer!;
   }
 
+  /// Records the request, then throws the error of the test when it set one, otherwise answers that
+  /// the session ended.
   @override
   Future<EndSessionResponse> endSession(EndSessionRequest request) async {
     endSessions.add(request);
@@ -86,6 +92,7 @@ class FakeAppAuth implements FlutterAppAuth {
     return EndSessionResponse("a state");
   }
 
+  /// Records the request, then answers an empty authorization response.
   @override
   Future<AuthorizationResponse> authorize(AuthorizationRequest request) async {
     authorizeRequests.add(request);

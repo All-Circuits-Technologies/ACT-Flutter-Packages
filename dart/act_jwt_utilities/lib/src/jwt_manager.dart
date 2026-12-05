@@ -11,6 +11,7 @@ class JwtBuilder extends AbsLifeCycleFactory<JwtManager> {
   /// Class constructor
   JwtBuilder() : super(JwtManager.new);
 
+  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
   @override
   Iterable<Type> dependsOn() => [LoggerManager];
 }

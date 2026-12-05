@@ -119,6 +119,7 @@ class OcsigenWiFiCompleteScanResult extends Equatable {
     return elements;
   }
 
+  /// Class properties
   @override
   List<Object?> get props => [ssid, rssi, channelNb, authMode];
 }

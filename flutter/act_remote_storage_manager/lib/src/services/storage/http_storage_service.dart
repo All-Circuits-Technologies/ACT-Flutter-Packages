@@ -31,6 +31,7 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
   /// or a more specialized URL (such as "http://fqdn:port/foo/folder/").
   final Uri _httpRoot;
 
+  /// The headers the service has been built with.
   @override
   final Map<String, String>? headers;
 

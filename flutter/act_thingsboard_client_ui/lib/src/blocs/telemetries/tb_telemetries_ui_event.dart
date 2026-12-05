@@ -13,6 +13,7 @@ class NewTbTimeSeriesValuesUiEvent extends BlocEventForMixin {
   /// Class constructor
   const NewTbTimeSeriesValuesUiEvent({required this.tsValues}) : super();
 
+  /// {@macro act_flutter_utility.BlocEventForMixin.props}
   @override
   List<Object?> get props => [...super.props, tsValues];
 }
@@ -25,6 +26,7 @@ class NewTbAttributesValuesUiEvent extends BlocEventForMixin {
   /// Class constructor
   const NewTbAttributesValuesUiEvent({required this.attributesValues}) : super();
 
+  /// {@macro act_flutter_utility.BlocEventForMixin.props}
   @override
   List<Object?> get props => [...super.props, attributesValues];
 }

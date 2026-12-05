@@ -39,6 +39,8 @@ mixin MixinSimpleTabBarState<T extends AbsSimpleTabBar<T>> on State<T> {
   @protected
   Widget buildTabElements(BuildContext context);
 
+  /// Build the tab elements inside a default tab controller, and listen to the changes of the tab
+  /// index.
   @override
   Widget build(BuildContext context) => DefaultTabController(
     initialIndex: widget.initialIndex,

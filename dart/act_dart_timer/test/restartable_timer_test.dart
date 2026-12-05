@@ -6,6 +6,7 @@ import 'package:act_dart_timer/act_dart_timer.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:test/test.dart';
 
+/// The duration of the timers under test.
 const _duration = Duration(seconds: 10);
 
 void main() {

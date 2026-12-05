@@ -37,9 +37,11 @@ void main() {
 
 /// Image which needs neither a file nor a network to be resolved.
 class _AnImage extends ImageProvider<_AnImage> {
+  /// Gives the image itself as its key, without waiting.
   @override
   Future<_AnImage> obtainKey(ImageConfiguration configuration) => SynchronousFuture(this);
 
+  /// Gives the single frame of the image.
   @override
   ImageStreamCompleter loadImage(_AnImage key, ImageDecoderCallback decode) =>
       OneFrameImageStreamCompleter(_aFrame());

@@ -28,7 +28,10 @@ ResultWithRequiredValue<BrokerAuthError, BrokerLoginResponse> _loginOf(BrokerUse
       ),
     );
 
+/// The result of a sign in which fails because the session of the user expired.
 const _closed = AuthSignInResult(status: AuthSignInStatus.sessionExpired);
+
+/// The result of a sign in which fails because the device has no network.
 const _offline = AuthSignInResult(status: AuthSignInStatus.networkError);
 
 void main() {

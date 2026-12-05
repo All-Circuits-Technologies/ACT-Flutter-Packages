@@ -65,15 +65,24 @@ class FakeAuthStorage with MixinAuthStorageService {
   /// The tokens the service stored, if it stored any.
   AuthTokens? stored;
 
+  /// {@macro act_shared_auth.MixinAuthStorageService.loadTokens}
+  ///
+  /// Gives the tokens kept in memory.
   @override
   Future<AuthTokens?> loadTokens() async => stored;
 
+  /// {@macro act_shared_auth.MixinAuthStorageService.storeTokens}
+  ///
+  /// Keeps the tokens in memory.
   @override
   Future<bool> storeTokens({required AuthTokens tokens}) async {
     stored = tokens;
     return true;
   }
 
+  /// {@macro act_shared_auth.MixinAuthStorageService.clearTokens}
+  ///
+  /// Forgets the tokens kept in memory.
   @override
   Future<void> clearTokens() async => stored = null;
 }
@@ -125,6 +134,9 @@ class FakeKeycloakProvider extends AbsOAuth2ProviderService {
       refreshCalls = 0,
       super(logsCategory: "fakeKeycloak");
 
+  /// {@macro act_oauth2_google.AbsOAuth2ProviderService.getDefaultOAuth2Conf}
+  ///
+  /// Gives a configuration with a fixed client, issuer and scope.
   @override
   Future<DefaultOAuth2Conf> getDefaultOAuth2Conf() async => const DefaultOAuth2Conf(
     clientId: "a-client-id",
@@ -135,16 +147,24 @@ class FakeKeycloakProvider extends AbsOAuth2ProviderService {
     appAuthRedirectScheme: "com.example.app",
   );
 
+  /// Keeps the app auth it was given.
   @override
   Future<void> initProvider({
     required LogsHelper parentLogsHelper,
     required FlutterAppAuth appAuth,
   }) async => receivedAppAuth = appAuth;
 
+  /// {@macro act_shared_auth.MixinAuthService.setStorageService}
+  ///
+  /// Keeps the storage service it was given.
   @override
   Future<void> setStorageService(MixinAuthStorageService? storageService) async =>
       receivedStorage = storageService;
 
+  /// {@macro act_shared_auth.MixinAuthService.redirectToExternalUserSignIn}
+  ///
+  /// Records the additional parameters, then answers the next result the test lined up, or the
+  /// default one.
   @override
   Future<AuthSignInResult> redirectToExternalUserSignIn({
     Map<String, String>? additionalParameters,
@@ -153,6 +173,9 @@ class FakeKeycloakProvider extends AbsOAuth2ProviderService {
     return redirectResults.isEmpty ? redirectResult : redirectResults.removeAt(0);
   }
 
+  /// {@macro act_shared_auth.MixinAuthService.getTokens}
+  ///
+  /// Gives the tokens of the test: a forced refresh is counted, and fails when the test says so.
   @override
   Future<AuthTokens?> getTokens({bool forceRefresh = false}) async {
     if (!forceRefresh) {
@@ -163,9 +186,15 @@ class FakeKeycloakProvider extends AbsOAuth2ProviderService {
     return refreshAnswer ? tokens : null;
   }
 
+  /// {@macro act_shared_auth.MixinAuthService.isUserSigned}
+  ///
+  /// The user is signed in as long as the provider holds tokens.
   @override
   Future<bool> isUserSigned() async => tokens != null;
 
+  /// {@macro act_shared_auth.MixinAuthService.signOut}
+  ///
+  /// Forgets the tokens whatever the answer is, and throws the error of the test when it set one.
   @override
   Future<bool> signOut() async {
     signOutCalled = true;
@@ -228,6 +257,9 @@ class FakeBrokerClient extends TbExtenderBrokerClient {
       disposeCallCount = 0,
       super(baseUrlGetter: () => baseUrl);
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Counts the disposals.
   @override
   Future<void> disposeLifeCycle() async {
     disposeCallCount++;
@@ -235,6 +267,7 @@ class FakeBrokerClient extends TbExtenderBrokerClient {
     return super.disposeLifeCycle();
   }
 
+  /// Counts the call and records the token, then answers what the test set, or an unknown error.
   @override
   Future<ResultWithRequiredValue<BrokerAuthError, BrokerLoginResponse>> login(
     String idpAccessToken,
@@ -246,6 +279,8 @@ class FakeBrokerClient extends TbExtenderBrokerClient {
         const ResultWithRequiredValue(status: BrokerAuthError.unknown);
   }
 
+  /// Counts the call and records the token, then answers the next status the test lined up, or the
+  /// default one.
   @override
   Future<BrokerAuthError> deleteAccount(String idpAccessToken) async {
     deleteCallCount++;
@@ -254,6 +289,7 @@ class FakeBrokerClient extends TbExtenderBrokerClient {
     return deleteStatuses.isEmpty ? deleteStatus : deleteStatuses.removeAt(0);
   }
 
+  /// Counts the call and records the token and the version, then answers what the test set.
   @override
   Future<BrokerAuthError> acceptTerms(String idpAccessToken, {required String version}) async {
     acceptTermsCallCount++;

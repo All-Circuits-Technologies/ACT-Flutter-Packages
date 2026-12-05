@@ -166,6 +166,7 @@ mixin MEnableService on AbsWithLifeCycle {
   @protected
   EnableServiceElement getElement();
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
     await _enabledCtrl.close();

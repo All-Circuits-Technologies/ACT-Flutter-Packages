@@ -26,9 +26,11 @@ class FakeInternetConnectivityManager extends InternetConnectivityManager {
   static MixinInternetTestConfig _noConfiguration() =>
       throw UnimplementedError("The fake connectivity manager reads no configuration");
 
+  /// Tells the connection the test last set.
   @override
   bool get hasConnection => _hasConnection;
 
+  /// Gives the stream the test tells the connection on.
   @override
   Stream<bool> get hasInternetStream => _controller.stream;
 
@@ -38,6 +40,9 @@ class FakeInternetConnectivityManager extends InternetConnectivityManager {
     _controller.add(hasConnection);
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Closes the stream of the connection.
   @override
   Future<void> disposeLifeCycle() async {
     await _controller.close();

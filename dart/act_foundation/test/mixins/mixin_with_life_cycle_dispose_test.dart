@@ -10,11 +10,15 @@ class _PlainService with MixinWithLifeCycleDispose;
 
 /// A class which adds its own clean up before the one of the mixin.
 class _ServiceWithCleanUp with MixinWithLifeCycleDispose {
+  /// The steps of the clean up, in the order they ran.
   final List<String> steps;
 
   /// Class constructor
   _ServiceWithCleanUp() : steps = [];
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Records the clean up of the service, lets the mixin do its own, then records that it is done.
   @override
   Future<void> disposeLifeCycle() async {
     steps.add("own clean up");

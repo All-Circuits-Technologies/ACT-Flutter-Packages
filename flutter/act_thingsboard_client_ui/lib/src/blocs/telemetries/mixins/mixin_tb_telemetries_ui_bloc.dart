@@ -63,6 +63,7 @@ mixin MixinTbTelemetriesUiBloc<
   /// The subscription linked to the internet connectivity stream
   StreamSubscription? _internetSub;
 
+  /// {@macro act_flutter_utility.BlocForMixin.registerMixinEvents}
   @override
   void registerMixinEvents() {
     super.registerMixinEvents();

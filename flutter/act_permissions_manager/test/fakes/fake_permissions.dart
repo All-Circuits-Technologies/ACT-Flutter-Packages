@@ -128,6 +128,8 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
     return platform;
   }
 
+  /// Records the permission checked, then gives the status the test set for it, or denied when it
+  /// set none.
   @override
   Future<PermissionStatus> checkPermissionStatus(Permission permission) async {
     checked.add(permission);
@@ -135,6 +137,8 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
     return statuses[permission] ?? PermissionStatus.denied;
   }
 
+  /// Records the permissions asked, then gives for each one the answer the test set, or granted
+  /// when it set none, and keeps it as the status of the permission.
   @override
   Future<Map<Permission, PermissionStatus>> requestPermissions(List<Permission> permissions) async {
     final answers = <Permission, PermissionStatus>{};
@@ -149,10 +153,13 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
     return answers;
   }
 
+  /// Tells whether the test asked for the rationale of the permission.
   @override
   Future<bool> shouldShowRequestPermissionRationale(Permission permission) async =>
       rationales.contains(permission);
 
+  /// Counts the openings of the settings and applies the statuses the test chose for them, then
+  /// accepts.
   @override
   Future<bool> openAppSettings() async {
     settingsCount++;

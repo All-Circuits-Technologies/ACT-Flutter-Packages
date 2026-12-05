@@ -27,6 +27,7 @@ class ContextualViewsBuilder<R extends AbstractRouterManager>
         ),
       );
 
+  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
   @override
   Iterable<Type> dependsOn() => [R, LoggerManager];
 }
@@ -34,6 +35,7 @@ class ContextualViewsBuilder<R extends AbstractRouterManager>
 /// This manager is used to display contextual views in the application.
 /// The application has to define by itself how it wants to display those views
 class ContextualViewsManager extends AbsWithLifeCycle {
+  /// The category of the logs of the manager.
   static const _logsCategory = "contextView";
 
   /// The view builder linked to the manager

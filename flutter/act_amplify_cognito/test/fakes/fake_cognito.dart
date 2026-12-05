@@ -81,6 +81,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     }
   }
 
+  /// Records the call, then answers the step the test set for the sign in.
   @override
   Future<SignInResult> signIn({
     required String username,
@@ -92,6 +93,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     return _signInResult();
   }
 
+  /// Records the call, then answers the step the test set for the sign in.
   @override
   Future<SignInResult> confirmSignIn({
     required String confirmationValue,
@@ -114,6 +116,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     throw UnimplementedError("A test cannot build the result of a sign out");
   }
 
+  /// Records the call, then answers the step the test set for the sign up.
   @override
   Future<SignUpResult> signUp({
     required String username,
@@ -133,6 +136,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     );
   }
 
+  /// Records the call, then answers the step the test set for the sign up.
   @override
   Future<SignUpResult> confirmSignUp({
     required String username,
@@ -148,6 +152,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     );
   }
 
+  /// Records the call, then answers that the code was sent by e-mail.
   @override
   Future<ResendSignUpCodeResult> resendSignUpCode({
     required String username,
@@ -160,6 +165,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     );
   }
 
+  /// Records the call, then answers that a code was sent by e-mail to confirm the reset.
   @override
   Future<ResetPasswordResult> resetPassword({
     required String username,
@@ -176,6 +182,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     );
   }
 
+  /// Records the call, then answers that the password was reset.
   @override
   Future<ResetPasswordResult> confirmResetPassword({
     required String username,
@@ -195,6 +202,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     );
   }
 
+  /// Records the call, then answers that the password was updated.
   @override
   Future<UpdatePasswordResult> updatePassword({
     required String oldPassword,
@@ -206,6 +214,8 @@ class FakeAuthPlugin extends AuthPluginInterface {
     return const UpdatePasswordResult();
   }
 
+  /// Records the call, then answers a session which carries no token, and which tells whether the
+  /// user is signed in.
   @override
   Future<AuthSession> fetchAuthSession({FetchAuthSessionOptions? options}) async {
     _record("fetchAuthSession");
@@ -221,6 +231,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     );
   }
 
+  /// Records the call, then gives the attributes of the user the test set.
   @override
   Future<List<AuthUserAttribute>> fetchUserAttributes({FetchUserAttributesOptions? options}) async {
     _record("fetchUserAttributes");
@@ -228,6 +239,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     return attributes;
   }
 
+  /// Records the call, then answers the step the test set for the update of an attribute.
   @override
   Future<UpdateUserAttributeResult> updateUserAttribute({
     required AuthUserAttributeKey userAttributeKey,
@@ -247,6 +259,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     );
   }
 
+  /// Records the call, then answers that the attribute was confirmed.
   @override
   Future<ConfirmUserAttributeResult> confirmUserAttribute({
     required AuthUserAttributeKey userAttributeKey,
@@ -261,6 +274,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     return const ConfirmUserAttributeResult();
   }
 
+  /// Records the call.
   @override
   Future<void> deleteUser() async => _record("deleteUser");
 

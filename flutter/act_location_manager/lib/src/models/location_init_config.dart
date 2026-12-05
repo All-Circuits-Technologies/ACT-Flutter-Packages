@@ -34,6 +34,7 @@ class LocationInitConfig extends Equatable {
       isLocationUsageAlways = false,
       timeLimitWhenGettingPosition = defaultTimeLimitWhenGettingPosition;
 
+  /// Class properties
   @override
   List<Object?> get props => [accuracy, isLocationUsageAlways, timeLimitWhenGettingPosition];
 }

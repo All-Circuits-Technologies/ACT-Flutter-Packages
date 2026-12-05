@@ -58,14 +58,6 @@ sealed class WaitUtility {
     // Completer is useful to block a method until an expected data is received
     final completer = Completer<T>();
 
-    // This method is the callback of the [statusEmitter] Stream, it deals with the received
-    // [status] to complete the awaiting completer
-    Future<void> callback(T status) async {
-      if ((await isExpectedStatus(status)) && !completer.isCompleted) {
-        completer.complete(status);
-      }
-    }
-
     // This wraps the [valueGetter] method to not be forced to test the [valueGetter] nullity each
     // time. In that case, it simply returns null
     Future<T?> safeValueGetter() async => (valueGetter != null) ? valueGetter() : null;
@@ -74,7 +66,7 @@ sealed class WaitUtility {
     var tmpGetValue = await safeValueGetter();
 
     if (tmpGetValue != null) {
-      await callback(tmpGetValue);
+      await _onStatusReceived(tmpGetValue, isExpectedStatus, completer);
 
       if (completer.isCompleted) {
         // The value has the right value, no need to go further
@@ -82,7 +74,9 @@ sealed class WaitUtility {
       }
     }
 
-    final statusSub = statusEmitter.listen(callback);
+    final statusSub = statusEmitter.listen(
+      (status) => _onStatusReceived(status, isExpectedStatus, completer),
+    );
 
     if (doAction != null && !(await doAction())) {
       // A problem occurred when doing action
@@ -94,7 +88,7 @@ sealed class WaitUtility {
     tmpGetValue = await safeValueGetter();
 
     if (tmpGetValue != null) {
-      await callback(tmpGetValue);
+      await _onStatusReceived(tmpGetValue, isExpectedStatus, completer);
     }
 
     // We wait to receive a status equals to the expected one, if not we return the current status
@@ -115,5 +109,17 @@ sealed class WaitUtility {
     await statusSub.cancel();
 
     return tmpStatus;
+  }
+
+  /// Complete the awaiting [completer] with the received [status], when it is the one expected by
+  /// [isExpectedStatus] and the [completer] isn't already completed.
+  static Future<void> _onStatusReceived<T>(
+    T status,
+    FutureOr<bool> Function(T status) isExpectedStatus,
+    Completer<T> completer,
+  ) async {
+    if ((await isExpectedStatus(status)) && !completer.isCompleted) {
+      completer.complete(status);
+    }
   }
 }

@@ -43,6 +43,7 @@ class TranslatedHtmlText extends StatefulWidget {
     this.pFontSize,
   });
 
+  /// Create the state of the widget.
   @override
   State createState() => _TranslatedHtmlTextState();
 }
@@ -58,6 +59,7 @@ class _TranslatedHtmlTextState extends State<TranslatedHtmlText> {
   /// This is the retrieved translated text
   String? _txtTranslated;
 
+  /// Initialize the scroll controller of the text.
   @override
   void initState() {
     _first = true;
@@ -66,6 +68,7 @@ class _TranslatedHtmlTextState extends State<TranslatedHtmlText> {
     super.initState();
   }
 
+  /// Release the scroll controller of the text.
   @override
   void dispose() {
     _scrollController.dispose();
@@ -87,6 +90,7 @@ class _TranslatedHtmlTextState extends State<TranslatedHtmlText> {
     }
   }
 
+  /// Build the HTML text, and load its translated file the first time it is built.
   @override
   Widget build(BuildContext context) {
     if (_first) {

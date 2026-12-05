@@ -58,6 +58,7 @@ class FakeAwsIotConfigManager extends AbstractConfigManager with MixinAwsIotConf
 
 /// The internet of the device, answered by the test.
 class FakeInternetManager extends InternetConnectivityManager {
+  /// The changes of the internet connection, as the test says them.
   final StreamController<bool> _ctrl;
 
   /// Whether the device is connected.
@@ -94,6 +95,7 @@ class FakeInternetManager extends InternetConnectivityManager {
 
 /// The authentication of an application under test.
 class FakeAuthService with MixinAuthService {
+  /// The changes of the status of the user, as the test says them.
   final StreamController<AuthStatus> _ctrl;
 
   /// The status the application is in.
@@ -145,9 +147,13 @@ class FakeAuthManager extends AbsAuthManager {
   /// Class constructor
   FakeAuthManager() : service = FakeAuthService();
 
+  /// {@macro act_shared_auth.AbsAuthManager.getAuthService}
   @override
   Future<MixinAuthService> getAuthService() async => service;
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Closes the authentication service of the fake.
   @override
   Future<void> disposeLifeCycle() async {
     await service.close();
@@ -161,6 +167,7 @@ class FakeAuthManager extends AbsAuthManager {
 /// Nothing of Amplify is reached by the tests: the manager is only there because the services name
 /// its type.
 class FakeAmplifyManager extends AbsAmplifyManager {
+  /// Fails, because the tests reach no server.
   @override
   Future<AmplifyManagerConfig> getAmplifyConfig() async =>
       throw StateError("The tests reach no server, so Amplify is never configured");
@@ -172,10 +179,13 @@ class FakeAmplifyManager extends AbsAmplifyManager {
 /// messages and the publications never leave the test, and the connection is the one the test says
 /// it is.
 class FakeMqttService extends AwsIotMqttService<FakeAuthManager, FakeAmplifyManager> {
+  /// The connection of the server, as the test says it.
   final StreamController<bool> _connection;
 
+  /// What became of the subscriptions, as the test says it.
   final StreamController<({String topic, AwsIotMqttSubEvent evt})> _subEvents;
 
+  /// The messages the server sends, as the test says them.
   final StreamController<({String topic, String msg})> _messages;
 
   /// The topics the server was asked to subscribe to, in the order they were asked for.
@@ -230,6 +240,8 @@ class FakeMqttService extends AwsIotMqttService<FakeAuthManager, FakeAmplifyMana
   @override
   Stream<({String topic, String msg})> get onMessageReceivedStream => _messages.stream;
 
+  /// Refuses when the test forbids the subscription, otherwise records the topic and answers the
+  /// subscription event when the test wants it.
   @override
   bool subscribe(String topic) {
     if (!canSubscribe) {
@@ -244,6 +256,8 @@ class FakeMqttService extends AwsIotMqttService<FakeAuthManager, FakeAmplifyMana
     return true;
   }
 
+  /// Refuses when the test forbids the unsubscription, otherwise records the topic and answers the
+  /// unsubscription event when the test wants it.
   @override
   bool unsubscribe(String topic) {
     if (!canUnsubscribe) {
@@ -258,6 +272,7 @@ class FakeMqttService extends AwsIotMqttService<FakeAuthManager, FakeAmplifyMana
     return true;
   }
 
+  /// Refuses when the test forbids the publication, otherwise records the message.
   @override
   Future<bool> publish(String topic, String payload) async {
     if (!canPublish) {
@@ -301,6 +316,9 @@ class FakeMqttService extends AwsIotMqttService<FakeAuthManager, FakeAmplifyMana
     return null;
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Closes the streams of the service.
   @override
   Future<void> disposeLifeCycle() async {
     await super.disposeLifeCycle();

@@ -94,7 +94,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
 
     _serverTestUri = await getTheServerUriToTest();
 
-    _connectivity.onConnectivityChanged.listen(_connectionChange);
+    _connectivity.onConnectivityChanged.listen(_onConnectivityChanged);
 
     if (await isPeriodicVerificationEnable()) {
       _restartableTimer = ProgressingRestartableTimer.expFactor(
@@ -150,7 +150,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
       _configGetter().periodicVerificationMinDuration.load();
 
   /// Called when the connectivity status has changed
-  Future<void> _connectionChange(List<ConnectivityResult> result) async {
+  Future<void> _onConnectivityChanged(List<ConnectivityResult> result) async {
     await _checkConnection(result);
   }
 
@@ -185,8 +185,8 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
 
   /// This method tests if the app is connected to internet, but test it several time to be sure
   ///
-  /// We need to do that, because [_connectionChange] listener is called as soon as the network has
-  /// changed, but the apply to the phone can take more time (for instance: we are informed that
+  /// We need to do that, because [_onConnectivityChanged] listener is called as soon as the network
+  /// has changed, but the apply to the phone can take more time (for instance: we are informed that
   /// there is no connection but we still have internet for some milliseconds).
   ///
   /// To limit this problem we test internet in a period of a time and wait for a constant result
@@ -224,6 +224,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
     return resultValues.first;
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
     await _connectionCtrl.close();

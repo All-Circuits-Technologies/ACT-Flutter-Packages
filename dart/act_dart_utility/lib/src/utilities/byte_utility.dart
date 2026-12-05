@@ -10,7 +10,10 @@ import 'package:act_foundation/act_foundation.dart';
 ///
 /// It contains the limits of signed and unsigned integer and also methods to manage LSB first bytes
 sealed class ByteUtility {
+  /// The mask which keeps the eight low bits of a number, which are one byte.
   static const int _byteMask = 0xFF;
+
+  /// The number of bits in a byte.
   static const int _nbOfBitsInByte = 8;
 
   /// The bytes number in an unsigned integer of 64bits
