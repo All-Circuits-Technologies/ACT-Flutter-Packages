@@ -172,7 +172,10 @@ abstract class ATbTelemetry<T> {
     }
 
     if (_subscriber != null) {
-      if (!(await _requestManager.request((tbClient) async => _subscriber?.unsubscribe())).isOk) {
+      final unsubscribeResult = await _requestManager.request(
+        (tbClient) async => _subscriber?.unsubscribe(),
+      );
+      if (unsubscribeResult.isError) {
         _logsHelper.w("A problem occurred when tried to unsubscribe from the telemetry");
         return false;
       }
@@ -198,7 +201,10 @@ abstract class ATbTelemetry<T> {
 
     final subscription = subscriber.dataStream.listen(_onUpdateValues);
 
-    if (!(await _requestManager.request((tbClient) async => subscriber.subscribe())).isOk) {
+    final subscribeResult = await _requestManager.request(
+      (tbClient) async => subscriber.subscribe(),
+    );
+    if (subscribeResult.isError) {
       _logsHelper.w("A problem occurred when tried to subscribe to telemetry");
       await subscription.cancel();
       return false;

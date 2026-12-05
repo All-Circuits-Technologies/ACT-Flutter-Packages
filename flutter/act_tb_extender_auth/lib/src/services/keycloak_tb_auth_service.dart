@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_oauth2_core/act_oauth2_core.dart';
@@ -15,9 +16,11 @@ import 'package:mutex/mutex.dart';
 /// Signature of the function which refreshes the ThingsBoard tokens against ThingsBoard itself.
 ///
 /// It receives the raw ThingsBoard refresh token and answers the refreshed [AuthTokens] with
-/// [RequestStatus.success], [RequestStatus.loginError] when ThingsBoard refused that refresh
+/// [RequestStatus.ok], [RequestStatus.loginError] when ThingsBoard refused that refresh
 /// token, or another error when ThingsBoard couldn't be reached.
-typedef TbTokenRefresher = Future<TbRequestResponse<AuthTokens>> Function(String tbRefreshToken);
+typedef TbTokenRefresher = Future<ResultWithStatus<RequestStatus, AuthTokens>> Function(
+  String tbRefreshToken,
+);
 
 /// Signature of the function which loads the Keycloak configuration the service reads to decide
 /// whether the plain http fallback of a development stack has to be engaged.
@@ -517,7 +520,7 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
     final tbRefreshToken = current?.refreshToken;
     if (tbRefreshToken != null && tbRefreshToken.isValid()) {
       final response = await _tbTokenRefresher(tbRefreshToken.raw);
-      final refreshed = response.requestResponse;
+      final refreshed = response.value;
       if (refreshed?.accessToken?.isValid() ?? false) {
         _tbTokens = refreshed;
         await _storageService?.storeTokens(tokens: refreshed!);

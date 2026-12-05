@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_global_manager/act_dart_global_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_jwt_utilities/src/constants/jwt_keys_constant.dart' as jwt_keys_constant;
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
@@ -36,7 +37,7 @@ sealed class JwtParserUtility {
   /// If [isTsInSeconds] is equals to false, it means that all the timestamps are in milliseconds.
   static bool isTokenValid(JWT jwt, {bool isTsInSeconds = true}) {
     final expResult = getExpiration(jwt: jwt, isTsInSeconds: isTsInSeconds);
-    if (!expResult.isOk) {
+    if (expResult.isError) {
       appLogger().w(
         "A problem occurred when tried to get the expiration date time from the token, we can't "
         "know if it's valid or not",
@@ -44,47 +45,56 @@ sealed class JwtParserUtility {
       return false;
     }
 
-    if (expResult.exp == null) {
+    final exp = expResult.value;
+    if (exp == null) {
       // The token is valid if there is no expiration date time
       return true;
     }
 
-    return expResult.exp!.compareTo(DateTime.now().toUtc()) >= 0;
+    return exp.compareTo(DateTime.now().toUtc()) >= 0;
   }
 
   /// Get the expiration date from the given [jwt].
   ///
-  /// A JWT may not a have an expiration date, in that case, we return `isOk` equals to true and
-  /// `exp` equals to null.
+  /// Returns a success with the expiration date if the token has one.
   ///
-  /// Returns true in `isOk` parameter if no problem occurred
+  /// A JWT may not a have an expiration date, in that case, we return a success with a null value.
+  ///
+  /// Returns an error if the payload isn't a map, if the expiration claim isn't an integer or if it
+  /// can't be converted to a date time (for instance if it is out of range).
   ///
   /// If [isTsInSeconds] is equals to true, it means that all the timestamps are in seconds.
   /// If [isTsInSeconds] is equals to false, it means that all the timestamps are in milliseconds.
-  static ({bool isOk, DateTime? exp}) getExpiration({required JWT jwt, bool isTsInSeconds = true}) {
+  static ResultWithBoolStatus<DateTime> getExpiration({
+    required JWT jwt,
+    bool isTsInSeconds = true,
+  }) {
     final payload = jwt.payload;
     if (payload is! Map<String, dynamic>) {
       appLogger().w("The JWT payload isn't a map, we can't get the expiration dateTime");
-      return const (isOk: false, exp: null);
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
     final expirationTs = payload[jwt_keys_constant.expirationClaimKey];
     if (expirationTs == null) {
       // A JWT may not contain an expiration date (even if it's strongly not recommended)
-      return const (isOk: true, exp: null);
+      return const ResultWithBoolStatus(status: BoolResultStatus.success);
     }
 
     if (expirationTs is! int) {
       appLogger().w("The token expiration is not an integer, we can't get the expiration dateTime");
-      return const (isOk: false, exp: null);
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
-    return (
-      isOk: true,
-      exp: isTsInSeconds
-          ? DateTimeUtility.fromSecondsSinceEpochUtc(expirationTs)
-          : DateTimeUtility.fromMillisecondsSinceEpochUtc(expirationTs),
-    );
+    final expiration = isTsInSeconds
+        ? DateTimeUtility.fromSecondsSinceEpochUtc(expirationTs)
+        : DateTimeUtility.fromMillisecondsSinceEpochUtc(expirationTs);
+    if (expiration == null) {
+      appLogger().w("The token expiration is out of range, we can't get the expiration dateTime");
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
+
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: expiration);
   }
 
   /// Test if the given token is a valid JWT and not expired.
@@ -116,15 +126,15 @@ sealed class JwtParserUtility {
   /// The method first tries to parse the [token] as JWT token with [tryToParseToken] method and
   /// then get the expiration date with [getExpiration] method.
   ///
-  /// If the [token] isn't a valid token or if a problem occurred in the process it will return
-  /// false in the `isOk` returned object.
+  /// If the [token] isn't a valid token or if a problem occurred in the process it will return an
+  /// error.
   ///
-  /// If the [token] is valid but it doesn't contain an expiration date, the `isOk` element will be
-  /// equal to true and `exp` equals to null.
+  /// If the [token] is valid but it doesn't contain an expiration date, it will return a success
+  /// with a null value.
   ///
   /// If [isTsInSeconds] is equals to true, it means that all the timestamps are in seconds.
   /// If [isTsInSeconds] is equals to false, it means that all the timestamps are in milliseconds.
-  static ({bool isOk, DateTime? exp}) getExpirationFromString(
+  static ResultWithBoolStatus<DateTime> getExpirationFromString(
     String token, {
     bool isTsInSeconds = true,
   }) {
@@ -132,7 +142,7 @@ sealed class JwtParserUtility {
     if (jwt == null) {
       // The token parsing has failed
       appLogger().w("The token given isn't a JWT, we can't get the expiration dateTime");
-      return const (isOk: false, exp: null);
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
     return getExpiration(jwt: jwt, isTsInSeconds: isTsInSeconds);

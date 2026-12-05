@@ -91,7 +91,7 @@ sequenceDiagram
     manager->>login: manageLogInWithRequest(requestParam)
     manager->>server: the request, signed again
     server-->>manager: 200
-    manager-->>app: RequestResponse(success)
+    manager-->>app: RequestResponse(ok)
 ```
 
 A request is sent again in two cases, which are counted apart:
@@ -249,8 +249,8 @@ final response = await manager.executeRequestWithJsonObjRespBody<Forecast>(
   retryTimeout: const Duration(seconds: 1),
 );
 
-if (response.status.isOk) {
-  _display(response.castedBody);
+if (response.status.isSuccess) {
+  _display(response.value);
 }
 ```
 
@@ -276,16 +276,16 @@ class WeatherLogin extends AbsHttpClientLogin {
         ),
       );
 
-      if (!response.status.isOk) {
+      if (response.status.isError) {
         return response.status;
       }
 
-      _token = response.castedBody?["token"] as String?;
+      _token = response.value?["token"] as String?;
     }
 
     requestParam.headers[HeaderConstants.authorizationHeaderKey] = "Bearer $_token";
 
-    return RequestStatus.success;
+    return RequestStatus.ok;
   }
 
   @override

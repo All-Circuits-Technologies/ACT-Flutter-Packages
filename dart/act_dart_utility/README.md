@@ -84,8 +84,9 @@ The helpers are `sealed` classes of static methods, one per subject:
 | `WaitUtility`            | Waiting for a status on a stream                                |
 
 The result of a call which can fail takes one of two shapes: `null` when the failure needs no
-explanation, and a record `(isOk: bool, value: T?)` when a missing value and a failure have to be
-told apart, which is what `JsonUtility` needs for the fields which are allowed to be absent.
+explanation, and a result of `act_dart_result` when a missing value and a failure have to be told
+apart. `JsonUtility` returns a success with a null value for the fields which are allowed to be
+absent.
 
 `ByteUtility` offers each conversion twice: the checked one returns `null` when what is asked makes
 no sense, and the `unsafe` one skips the checks for a caller which has already made them.
@@ -177,7 +178,7 @@ final delay = JsonUtility.getOneElement<Duration, int>(
   logger: _logger,
 );
 
-if (!delay.isOk) {
+if (delay.isError) {
   return null;
 }
 ```

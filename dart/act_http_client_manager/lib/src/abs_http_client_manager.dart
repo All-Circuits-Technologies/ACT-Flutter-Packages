@@ -147,19 +147,19 @@ abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWi
 
     var globalResult = RequestStatus.globalError;
     Response? response;
-    ParsedRespBody? castedBody;
+    ParsedRespBody? parsedBody;
 
-    while (globalResult != RequestStatus.success && retryRequestNb <= retryRequestIfErrorNb) {
+    while (globalResult != RequestStatus.ok && retryRequestNb <= retryRequestIfErrorNb) {
       // We reset the previous specific error
       globalResult = RequestStatus.globalError;
 
       retryRequestNb++;
-      var loginResult = RequestStatus.success;
+      var loginResult = RequestStatus.ok;
 
       if (ifExistUseAuth && localAbsServerLogin != null) {
         loginResult = await localAbsServerLogin.manageLogInWithRequest(requestParam);
 
-        if (loginResult != RequestStatus.success) {
+        if (loginResult != RequestStatus.ok) {
           globalResult = RequestStatus.loginError;
           await localAbsServerLogin.clearLogins();
 
@@ -175,15 +175,15 @@ abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWi
         }
       }
 
-      if (loginResult == RequestStatus.success) {
-        (
-          globalResult,
-          response,
-          castedBody,
-        ) = (await _serverRequester.executeRequestWithoutAuth<ParsedRespBody, RespBody>(
-          requestParam: requestParam,
-          parseRespBody: parseRespBody,
-        )).toPatterns();
+      if (loginResult == RequestStatus.ok) {
+        final requestResponse = await _serverRequester
+            .executeRequestWithoutAuth<ParsedRespBody, RespBody>(
+              requestParam: requestParam,
+              parseRespBody: parseRespBody,
+            );
+        globalResult = requestResponse.status;
+        response = requestResponse.response;
+        parsedBody = requestResponse.value;
 
         if (localAbsServerLogin != null && globalResult == RequestStatus.loginError) {
           // We receive a login error, our logins aren't correct, we clear them
@@ -197,12 +197,12 @@ abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWi
         }
       }
 
-      if (globalResult != RequestStatus.success && retryTimeout != null) {
+      if (globalResult != RequestStatus.ok && retryTimeout != null) {
         await Future.delayed(retryTimeout);
       }
     }
 
-    return RequestResponse(status: globalResult, response: response, castedBody: castedBody);
+    return RequestResponse(status: globalResult, response: response, value: parsedBody);
   }
 
   /// {@macro act_http_client_manager.AbsServerReqManager.executeRequest}

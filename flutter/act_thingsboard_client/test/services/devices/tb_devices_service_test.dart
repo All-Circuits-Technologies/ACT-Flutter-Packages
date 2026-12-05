@@ -122,7 +122,7 @@ void main() {
 
     test("answers nothing when the request to the server failed", () async {
       signedInAs();
-      requestManager.answers.addAll([RequestStatus.success, RequestStatus.globalError]);
+      requestManager.answers.addAll([RequestStatus.ok, RequestStatus.globalError]);
 
       expect(await service.getCurrentCustomerDevices(), isNull);
     });
@@ -186,7 +186,7 @@ void main() {
 
     test("answers nothing when the request to the server failed", () async {
       signedInAs();
-      requestManager.answers.addAll([RequestStatus.success, RequestStatus.globalError]);
+      requestManager.answers.addAll([RequestStatus.ok, RequestStatus.globalError]);
 
       expect(await service.getCurrentCustomerDeviceInfos(), isNull);
     });
@@ -266,7 +266,7 @@ void main() {
 
     test("says that it failed when the request to the server failed", () async {
       signedInAs();
-      requestManager.answers.addAll([RequestStatus.success, RequestStatus.globalError]);
+      requestManager.answers.addAll([RequestStatus.ok, RequestStatus.globalError]);
 
       final result = await service.getCustomerDeviceByName(deviceName: "a device");
 

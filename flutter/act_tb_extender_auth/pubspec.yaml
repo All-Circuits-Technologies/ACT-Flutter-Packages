@@ -30,6 +30,10 @@ dependencies:
   act_config_manager:
     path: ../act_config_manager
 
+  # The results the ThingsBoard token refresher answers
+  act_dart_result:
+    path: ../../dart/act_dart_result
+
   # Default global manager, only reached by the builder
   act_global_manager:
     path: ../act_global_manager
@@ -75,10 +79,6 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
-
-  # The results the broker client answers
-  act_dart_result:
-    path: ../../dart/act_dart_result
 
   # The exception the broker client throws when its URL isn't configured
   act_foundation:

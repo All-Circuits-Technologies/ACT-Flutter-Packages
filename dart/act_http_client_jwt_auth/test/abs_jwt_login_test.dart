@@ -37,7 +37,7 @@ void main() {
 
       final status = await login.manageLogInWithRequest(aRequest());
 
-      expect(status, RequestStatus.success);
+      expect(status, RequestStatus.ok);
       expect(server.routes, [aLoginRoute]);
     });
 
