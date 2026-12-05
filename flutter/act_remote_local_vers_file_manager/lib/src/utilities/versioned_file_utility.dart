@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_remote_local_vers_file_manager/src/constants/remote_local_vers_file_constants.dart'
     as server_local_vers_file_constants;
@@ -35,8 +36,11 @@ sealed class VersionedFileUtility {
   ///
   /// Result can be cached or not by [storage] using [cacheVersion] and [cacheFile] which
   /// respectively enable caching of the content of "current" file or of result versioned file.
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the version with the path and the
+  /// file of the versioned file. Otherwise, there is no value.
   static Future<
-    ({StorageRequestResult result, ({String version, String filePath, File file})? data})
+    ResultWithStatus<StorageRequestResult, ({String version, String filePath, File file})>
   >
   getVersionedFile({
     required AbsRemoteStorageManager storage,
@@ -58,16 +62,16 @@ sealed class VersionedFileUtility {
         logsHelper: logsHelper,
       );
 
-      if (versionRequestResult.requestResult != StorageRequestResult.ok) {
-        return (result: versionRequestResult.requestResult, data: null);
+      if (versionRequestResult.isError) {
+        return ResultWithStatus(status: versionRequestResult.status);
       }
 
-      versionToFetch = versionRequestResult.version;
+      versionToFetch = versionRequestResult.value;
 
       if (versionToFetch == null) {
         logsHelper.e("A successful getFileCurrentVersion call should always return a version");
         assert(false, "Should never fire");
-        return (result: StorageRequestResult.genericError, data: null);
+        return const ResultWithStatus(status: StorageRequestResult.genericError);
       }
     }
 
@@ -77,19 +81,19 @@ sealed class VersionedFileUtility {
     final fileFetchResult = await storage.getFile(versionedFilePath, useCache: cacheFile);
 
     if (fileFetchResult.isError) {
-      return (result: fileFetchResult.status, data: null);
+      return ResultWithStatus(status: fileFetchResult.status);
     }
 
     final fetchedFile = fileFetchResult.value;
     if (fetchedFile == null) {
       logsHelper.e("A successful storage download result should always have a file");
       assert(false, "Should never fire");
-      return (result: StorageRequestResult.genericError, data: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
-    return (
-      result: StorageRequestResult.ok,
-      data: (version: versionToFetch, filePath: versionedFilePath, file: fetchedFile),
+    return ResultWithStatus(
+      status: StorageRequestResult.ok,
+      value: (version: versionToFetch, filePath: versionedFilePath, file: fetchedFile),
     );
   }
 
@@ -97,14 +101,18 @@ sealed class VersionedFileUtility {
   ///
   /// That is, read "version" file within [storage] [dirId] folder, optionally caching result
   /// using [cacheVersion].
-  static Future<({StorageRequestResult requestResult, String? version})> getFileCurrentVersion({
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the current version. Otherwise, there
+  /// is no value. The status is [StorageRequestResult.ioError] if the "current" file can't be read
+  /// and [StorageRequestResult.genericError] if it is empty.
+  static Future<ResultWithStatus<StorageRequestResult, String>> getFileCurrentVersion({
     required AbsRemoteStorageManager storage,
     required String dirId,
     required bool cacheVersion,
     required LogsHelper logsHelper,
   }) async {
     // Get "current" file, fail upon any issue
-    final requestResult = await storage.getFile(
+    final fileResult = await storage.getFile(
       [
         dirId,
         server_local_vers_file_constants.currentVersionStampFileName,
@@ -112,25 +120,35 @@ sealed class VersionedFileUtility {
       useCache: cacheVersion,
     );
 
-    if (requestResult.isError) {
-      return (requestResult: requestResult.status, version: null);
+    if (fileResult.isError) {
+      return ResultWithStatus(status: fileResult.status);
     }
 
-    final currentFile = requestResult.value;
+    final currentFile = fileResult.value;
     if (currentFile == null) {
       logsHelper.e("A successful storage download result should always have a file");
       assert(false, "Should never fire");
-      return (requestResult: StorageRequestResult.genericError, version: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
     // Read "current" file, fail upon any issue
-    final version = (await currentFile.readAsString()).trim();
+    String? currentContent;
+    try {
+      currentContent = await currentFile.readAsString();
+    } catch (error) {
+      logsHelper.e("Failed to read the current version file ${currentFile.path}: $error");
+    }
 
+    if (currentContent == null) {
+      return const ResultWithStatus(status: StorageRequestResult.ioError);
+    }
+
+    final version = currentContent.trim();
     if (version.isEmpty) {
-      return (requestResult: StorageRequestResult.genericError, version: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
     // Success
-    return (requestResult: StorageRequestResult.ok, version: version);
+    return ResultWithStatus(status: StorageRequestResult.ok, value: version);
   }
 }

@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_remote_local_vers_file_manager/src/utilities/variant_file_utility.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
@@ -24,7 +25,7 @@ void main() {
   });
 
   /// Searches for a file which is named after one of [variants], in a storage holding [files].
-  Future<({StorageRequestResult result, ({String variant, String filePath, File file})? data})>
+  Future<ResultWithStatus<StorageRequestResult, ({String variant, String filePath, File file})>>
   aSearch({
     required Map<String, String> files,
     List<String> variants = const ["fr_fr", "en_gb"],
@@ -41,10 +42,10 @@ void main() {
     test("answers the file of the first variant which has one", () async {
       final result = await aSearch(files: {"terms/fr_fr/terms.md": "les conditions"});
 
-      expect(result.result, StorageRequestResult.ok);
-      expect(result.data?.variant, "fr_fr");
-      expect(result.data?.filePath, "terms/fr_fr/terms.md");
-      expect(await result.data?.file.readAsString(), "les conditions");
+      expect(result.status, StorageRequestResult.ok);
+      expect(result.value?.variant, "fr_fr");
+      expect(result.value?.filePath, "terms/fr_fr/terms.md");
+      expect(await result.value?.file.readAsString(), "les conditions");
     });
 
     test("falls back to the next variant when the first has no file", () async {
@@ -52,7 +53,7 @@ void main() {
 
       final result = await aSearch(files: const {}, storage: storage);
 
-      expect(result.data?.variant, "en_gb");
+      expect(result.value?.variant, "en_gb");
       expect(storage.askedPaths, ["terms/fr_fr/terms.md", "terms/en_gb/terms.md"]);
     });
 
@@ -70,16 +71,16 @@ void main() {
 
       final result = await aSearch(files: const {}, storage: storage);
 
-      expect(result.result, StorageRequestResult.accessDenied);
-      expect(result.data, isNull);
+      expect(result.status, StorageRequestResult.accessDenied);
+      expect(result.value, isNull);
       expect(logs.recordsAtLevel(LogsLevel.warn), isNotEmpty);
     });
 
     test("answers an error when it was given no variant to try", () async {
       final result = await aSearch(files: const {}, variants: const []);
 
-      expect(result.result, StorageRequestResult.genericError);
-      expect(result.data, isNull);
+      expect(result.status, StorageRequestResult.genericError);
+      expect(result.value, isNull);
     });
   });
 }

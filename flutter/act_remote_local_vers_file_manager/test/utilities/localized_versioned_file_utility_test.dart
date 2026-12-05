@@ -5,6 +5,7 @@
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_remote_local_vers_file_manager/src/utilities/localized_versioned_file_utility.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -46,9 +47,9 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.result, StorageRequestResult.ok);
-      expect(result.data?.locale, const Locale("fr", "FR"));
-      expect(result.data?.version, "v2");
+      expect(result.status, StorageRequestResult.ok);
+      expect(result.value?.locale, const Locale("fr", "FR"));
+      expect(result.value?.version, "v2");
     });
 
     test("reads the version of the locale the application falls back to", () async {
@@ -65,8 +66,8 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.data?.locale, const Locale("en", "GB"));
-      expect(result.data?.version, "v3");
+      expect(result.value?.locale, const Locale("en", "GB"));
+      expect(result.value?.version, "v3");
     });
 
     test("says how the storage failed when no locale has a version", () async {
@@ -80,8 +81,8 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.result, StorageRequestResult.ioError);
-      expect(result.data, isNull);
+      expect(result.status, StorageRequestResult.ioError);
+      expect(result.value, isNull);
     });
   });
 
@@ -99,11 +100,11 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.result, StorageRequestResult.ok);
-      expect(result.data?.locale, const Locale("fr", "FR"));
-      expect(result.data?.version, "v2");
-      expect(result.data?.filePath, "terms/fr_fr/v2.md");
-      expect(await result.data?.file.readAsString(), "les conditions");
+      expect(result.status, StorageRequestResult.ok);
+      expect(result.value?.locale, const Locale("fr", "FR"));
+      expect(result.value?.version, "v2");
+      expect(result.value?.filePath, "terms/fr_fr/v2.md");
+      expect(await result.value?.file.readAsString(), "les conditions");
     });
 
     test("reads the version the caller asked for rather than the current one", () async {
@@ -123,8 +124,8 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.data?.version, "v1");
-      expect(await result.data?.file.readAsString(), "les anciennes conditions");
+      expect(result.value?.version, "v1");
+      expect(await result.value?.file.readAsString(), "les anciennes conditions");
     });
 
     test("reads the stamp file of a locale once, whatever the version it reads", () async {
@@ -156,8 +157,27 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.result, StorageRequestResult.ioError);
-      expect(result.data, isNull);
+      expect(result.status, StorageRequestResult.ioError);
+      expect(result.value, isNull);
+    });
+
+    test("says the stamp file could not be read, and logs it, when the disk fails", () async {
+      final storage = FakeStorage(root: root, files: _files)
+        ..unreadablePaths.add("terms/fr_fr/current.txt");
+
+      final result = await LocalizedVersionedFileUtility.getLocalizedVersionedFile(
+        storage: storage,
+        dirId: "terms",
+        versionToFileName: (version) => "$version.md",
+        locales: _locales,
+        cacheVersion: false,
+        cacheFile: true,
+        logsHelper: logs.buildHelper(),
+      );
+
+      expect(result.status, StorageRequestResult.ioError);
+      expect(result.value, isNull);
+      expect(logs.recordsAtLevel(LogsLevel.error), isNotEmpty);
     });
 
     test("gives up when the version names a file which is not there", () async {
@@ -173,8 +193,8 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.result, StorageRequestResult.ioError);
-      expect(result.data, isNull);
+      expect(result.status, StorageRequestResult.ioError);
+      expect(result.value, isNull);
     });
   });
 }

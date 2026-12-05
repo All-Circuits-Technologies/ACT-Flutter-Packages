@@ -30,6 +30,10 @@ dependencies:
   act_config_manager:
     path: ../act_config_manager
 
+  # Results and statuses of the requests
+  act_dart_result:
+    path: ../../dart/act_dart_result
+
   # Utilities around dart core types
   act_dart_utility:
     path: ../../dart/act_dart_utility
@@ -58,10 +62,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-
-  # The result the storage fake of the tests answers with
-  act_dart_result:
-    path: ../../dart/act_dart_result
 
   # The levels the tests read the logs of the package at
   act_foundation:
