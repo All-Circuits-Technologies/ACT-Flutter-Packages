@@ -89,6 +89,10 @@ signed with the AWS signature V4 and the credentials of the session, and the ide
 what the server knows the client under. The messages are published and read with the quality of
 service AWS answers for, which is the one where a message is delivered at least once.
 
+When the client of the server fails, nothing escapes: `subscribe` and `unsubscribe` answer `false`
+and log the failure, an error raised on the stream of the messages is logged, and the session of the
+user which cannot be fetched has the connection tried again later.
+
 ### The topics which are shared
 
 A topic is followed once, however many readers of the application need it. Each of them asks the
@@ -259,16 +263,18 @@ a shadow is built, on the state the server answers, on the version which is olde
 newer than the one which is known, on the answer which cannot be read, on the states which are told
 to the application and the one which did not change, on the update which carries the state of the
 caller beside the one which is known, on the answer which carries the token of another request, on
-the request the server turns down, on the request which cannot be published, and on the state which
-is asked for and is already the one which is asked of the device.
+the request the server turns down, on the request which cannot be published, on the state of the
+caller which cannot be encoded as a json document, on the server which answers the same request
+twice, and on the state which is asked for and is already the one which is asked of the device.
 
 The manager is covered on the server the configuration of the application names, on the shadows it
 follows, on the configuration which names no server, and on the services which are stopped with it.
 
 What is out of reach is everything on the way to the server: the signing of the URL, the client of
-the plugin, the delay which grows between two attempts, the connection which is taken again by
-itself after it was lost, and the conditions an application adds for the connection, which are only
-ever read on that way.
+the plugin (so the failures of its `subscribe`, its `unsubscribe` and of its stream of messages),
+the delay which grows between two attempts, the connection which is taken again by itself after it
+was lost, and the conditions an application adds for the connection, which are only ever read on
+that way.
 
 ```console
 > flutter test

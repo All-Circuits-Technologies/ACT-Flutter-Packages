@@ -268,15 +268,16 @@ and the address of a user on the attribute it is read from and written to.
 
 The session which is asked for to sign an URL is covered on the one which comes back with its
 credentials refreshed, on the plugin of Cognito which fails with an exception or with an error, and
-on the application which has no Cognito plugin.
+on the application which has no Cognito plugin. The sign out is covered on the failures, which
+answer `false` and are logged.
 
 The status of the user is covered on the session of the start, on each of the four events of the
 cloud, and on the event which changes nothing and is not pushed again.
 
 Two things are out of reach. The results of a sign out are built by Cognito itself, and neither the
 one which says that it went through nor the one which says that it did not has a constructor a test
-can call. The tokens of a session are signed by Cognito, so what is covered of reading them is what
-happens when the session carries none.
+can call, so the sign out which succeeds is not covered. The tokens of a session are signed by
+Cognito, so what is covered of reading them is what happens when the session carries none.
 
 ```console
 > flutter test

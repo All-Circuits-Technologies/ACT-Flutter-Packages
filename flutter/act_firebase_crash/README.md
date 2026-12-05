@@ -75,6 +75,20 @@ registers a handler for the errors of Flutter on the global manager (`addFlutter
 to start with it. Both are reported as fatal ones. An error an application caught and logged itself
 is not reported: it went through the logger, not through the handlers.
 
+### When Crashlytics fails
+
+The service never throws what Crashlytics throws. The operations an application calls answer what
+became of them: the switches and the debug session, the sending and the dropping of the reports
+answer a `bool`, which is false when Crashlytics failed, and `checkForUnsentReports` and
+`didCrashOnPreviousExecution` answer a `ResultWithBoolStatus<bool>` from `act_dart_result`, whose
+status is an error when Crashlytics could not answer. A switch which failed keeps its previous
+value, so the same call can be tried again. The failures are logged under the logs of the Firebase
+manager.
+
+The handlers which record the errors cannot answer anyone: when Crashlytics fails to record an
+error, the failure is written to the console only. Logging it with the logger of the application
+would send it to the logger of a debug session, which writes to Crashlytics.
+
 ### The debug session
 
 A debug session names a user and sends the logs of the application along with the reports. The
@@ -156,7 +170,8 @@ An application which turned the automatic sending off asks the user and then sen
 waiting:
 
 ```dart
-if (await crash.checkForUnsentReports()) {
+final unsentReports = await crash.checkForUnsentReports();
+if (unsentReports.isSuccess && (unsentReports.value ?? false)) {
   // ask the user, then
   await crash.sendUnsentReports();
   // or
@@ -165,7 +180,8 @@ if (await crash.checkForUnsentReports()) {
 ```
 
 `didCrashOnPreviousExecution` tells whether the application crashed the last time it ran, which is
-what asking the user about a crash they have just seen needs.
+what asking the user about a crash they have just seen needs. Like `checkForUnsentReports`, it
+answers a result whose status is an error when Crashlytics failed.
 
 ## Install dependencies
 
@@ -191,7 +207,9 @@ The tests answer for the Crashlytics of a device and read back what it was told,
 switches read from the environment and from the configuration, the errors of Flutter and of the
 platform recorded as fatal ones, the reports dropped when collecting stops and sent when sending
 starts, the reports which are asked for by hand, and the debug session: the user it names, the logs
-it writes, the level it applies, and what is left once it is closed.
+it writes, the level it applies, and what is left once it is closed. Crashlytics can be made to fail,
+which covers the answers of the operations, the switches which keep their value, and the failures of
+the handlers which are written to the console only.
 
 Crashlytics only answers under the default application of Firebase, and the plugin keeps both that
 application and the Crashlytics which serves it for the whole test file. So one Crashlytics is

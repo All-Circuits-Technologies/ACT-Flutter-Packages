@@ -4,6 +4,7 @@
 
 import 'package:act_amplify_cognito/act_amplify_cognito.dart';
 import 'package:act_aws_iot_core/act_aws_iot_core.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -118,7 +119,7 @@ void main() {
     test("raises when the configuration of the application does not name the server", () async {
       final manager = await aManager(content: "aws:\n  iot:\n    region: eu-west-1");
 
-      await expectLater(manager.initLifeCycle(), throwsException);
+      await expectLater(manager.initLifeCycle(), throwsA(isA<ActMissingConfigException>()));
     });
   });
 

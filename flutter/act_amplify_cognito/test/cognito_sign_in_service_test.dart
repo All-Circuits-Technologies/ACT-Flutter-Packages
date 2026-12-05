@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_amplify_cognito/src/cognito_sign_in_service.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
@@ -148,6 +149,28 @@ void main() {
       final result = await service.confirmSignIn(confirmationValue: "a new password");
 
       expect(result.status, AuthSignInStatus.sessionExpired);
+    });
+  });
+
+  group("CognitoSignInService.signOut", () {
+    test("says that the sign out failed when the cloud refused it", () async {
+      cloud.exception = const SignedOutException("already signed out");
+
+      expect(await service.signOut(), isFalse);
+    });
+
+    test("logs the sign out which failed with its error", () async {
+      cloud.exception = const SignedOutException("already signed out");
+
+      await service.signOut();
+
+      final record = logs.recordsAtLevel(LogsLevel.error).single;
+      expect(record.message.toString(), contains("already signed out"));
+    });
+
+    test("says that the sign out failed when the cloud fails with an error", () async {
+      // The fake cloud throws an UnimplementedError, which is an Error and not an Exception
+      expect(await service.signOut(), isFalse);
     });
   });
 }

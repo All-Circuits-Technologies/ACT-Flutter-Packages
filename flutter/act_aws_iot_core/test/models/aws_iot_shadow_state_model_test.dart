@@ -131,8 +131,10 @@ void main() {
         reportedState: {"led": false},
       );
 
-      final json = state.getJsonForUpdateRequest({"led": true}, "a-token");
+      final result = state.getJsonForUpdateRequest({"led": true}, "a-token");
+      final json = result.value;
 
+      expect(result.isSuccess, isTrue);
       expect(jsonDecode(json!), {
         "state": {
           "desired": {"led": true},
@@ -149,7 +151,8 @@ void main() {
         reportedState: {},
       );
 
-      final json = state.getJsonForUpdateRequest({"fan": true}, "a-token");
+      final result = state.getJsonForUpdateRequest({"fan": true}, "a-token");
+      final json = result.value;
       final request = jsonDecode(json!) as Map<String, dynamic>;
       final asked = request["state"] as Map<String, dynamic>;
 
@@ -163,7 +166,10 @@ void main() {
         reportedState: {},
       );
 
-      expect(state.getJsonForUpdateRequest({"led": true}, "a-token"), isNull);
+      final result = state.getJsonForUpdateRequest({"led": true}, "a-token");
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
 
     test("asks for a state which is only part of the one it asked for", () {
@@ -173,7 +179,18 @@ void main() {
         reportedState: {},
       );
 
-      expect(state.getJsonForUpdateRequest({"led": false}, "a-token"), isNotNull);
+      final result = state.getJsonForUpdateRequest({"led": false}, "a-token");
+
+      expect(result.value, isNotNull);
+    });
+
+    test("answers an error when the state it is asked for cannot be encoded", () {
+      const state = AwsIotShadowStateModel(version: 1, desiredState: {}, reportedState: {});
+
+      final result = state.getJsonForUpdateRequest({"led": Object()}, "a-token");
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
     });
   });
 

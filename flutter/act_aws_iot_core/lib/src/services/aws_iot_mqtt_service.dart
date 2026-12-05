@@ -182,29 +182,46 @@ class AwsIotMqttService<
   /// Ask the server to subscribe to a topic
   ///
   /// Returns false if the mqtt client is not connected to the server or if we failed to request
-  /// the server.
+  /// the server (the failure is logged).
   /// Returns true if the subscription request was sent to the server. Make sure to listen to the
   /// [onSubEventStream] to know if the subscription was successful or not.
   bool subscribe(String topic) {
-    if (_mqttClient == null) {
+    final client = _mqttClient;
+    if (client == null) {
       return false;
     }
 
-    return _mqttClient!.subscribe(topic, _qosLevel) != null;
+    var isRequested = false;
+    try {
+      isRequested = client.subscribe(topic, _qosLevel) != null;
+    } catch (error) {
+      logsHelper.e('Failed to subscribe to the topic $topic. Error: $error');
+    }
+
+    return isRequested;
   }
 
   /// Ask the server to unsubscribe from a topic
   ///
-  /// Returns false if the mqtt client is not connected to the server.
+  /// Returns false if the mqtt client is not connected to the server or if we failed to request
+  /// the server (the failure is logged).
   /// Returns true if the unsubscription request was sent to the server. Make sure to listen to the
   /// [onSubEventStream] to know if the unsubscription was successful.
   bool unsubscribe(String topic) {
-    if (_mqttClient == null) {
+    final client = _mqttClient;
+    if (client == null) {
       return false;
     }
 
-    _mqttClient!.unsubscribe(topic);
-    return true;
+    var isRequested = false;
+    try {
+      client.unsubscribe(topic);
+      isRequested = true;
+    } catch (error) {
+      logsHelper.e('Failed to unsubscribe from the topic $topic. Error: $error');
+    }
+
+    return isRequested;
   }
 
   /// Get a [AwsIotMqttSubWatcher] for the given topic.
@@ -279,7 +296,10 @@ class AwsIotMqttService<
 
     // Connected! Save the mqtt client and listen to the messages
     _mqttClient = newClient;
-    _mqttClientUpdatesSubscription = _mqttClient!.updates!.listen(_onMessageReceived);
+    _mqttClientUpdatesSubscription = _mqttClient!.updates!.listen(
+      _onMessageReceived,
+      onError: _onMqttUpdatesError,
+    );
 
     // Notify that we are connected
     await _onConnected();
@@ -461,6 +481,14 @@ class AwsIotMqttService<
       // Forward the message to the listeners
       _onMessageReceivedController.add((topic: topic, msg: payloadStr));
     }
+  }
+
+  /// Handle the error received on the mqtt client updates stream
+  ///
+  /// The error is logged. The stream stays subscribed: a lost connection is handled by the
+  /// [_onDisconnected] method.
+  void _onMqttUpdatesError(Object error, StackTrace stackTrace) {
+    logsHelper.e('An error occurred on the mqtt client updates stream. Error: $error');
   }
 
   /// Create an mqtt client with the given url and client id

@@ -102,16 +102,16 @@ class AwsIotMqttSubWatcher extends SharedWatcher<AwsIotMqttSubHandler> {
     switch (evt) {
       case AwsIotMqttSubEvent.subscribed:
         _unsubCompleter = Completer();
-        _subCompleter.complete(true);
+        _completeIfWaiting(_subCompleter, true);
         break;
 
       case AwsIotMqttSubEvent.subscriptionFailed:
-        _subCompleter.complete(false);
+        _completeIfWaiting(_subCompleter, false);
         break;
 
       case AwsIotMqttSubEvent.unsubscribed:
         _subCompleter = Completer();
-        _unsubCompleter.complete(true);
+        _completeIfWaiting(_unsubCompleter, true);
         break;
     }
     _onSubscriptionEventController.add(evt);
@@ -136,6 +136,16 @@ class AwsIotMqttSubWatcher extends SharedWatcher<AwsIotMqttSubHandler> {
   void onDisconnected() {
     _subCompleter = Completer();
     _unsubCompleter = Completer();
+  }
+
+  /// Complete the [completer] with the [value], unless it is already completed.
+  ///
+  /// The server can answer several times to the same request (a repeated event), and completing a
+  /// completer twice throws an error in the mqtt callback.
+  void _completeIfWaiting(Completer<bool> completer, bool value) {
+    if (!completer.isCompleted) {
+      completer.complete(value);
+    }
   }
 
   /// This method tries to subscribe to the topic. If the subscription is already ongoing, it does
