@@ -78,7 +78,7 @@ class AuthTokens extends Equatable {
       logger: appLogger(),
     );
 
-    if (!accessTokenResult.isOk || !refreshTokenResult.isOk || !idTokenResult.isOk) {
+    if (accessTokenResult.isError || refreshTokenResult.isError || idTokenResult.isError) {
       appLogger().w(
         "A problem occurred when tried to get the authentication tokens from the given JSON",
       );

@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
+
 /// Contains useful methods to manage specific elements with [Future]
 sealed class FutureUtility {
   /// This method does the same thing as [Future.wait] method but aggregates the results of all the
@@ -35,20 +37,20 @@ sealed class FutureUtility {
       });
 
   /// This method does the same thing as [Future.wait] method but aggregates the results of all the
-  /// [Future] and returns false if at least one has returned a null value.
-  /// Returns true if all has returned a value different of null.
+  /// [Future] and returns an error if at least one has returned a null value.
+  /// Returns a success with the results if all has returned a value different of null.
   ///
-  /// If the method returns false, the results value linked will be an empty list.
-  static Future<({bool success, List<T> results})> waitForResults<T>(
+  /// If the method returns an error, the result has no value.
+  static Future<BoolResultWithRequiredValue<List<T>>> waitForResults<T>(
     Iterable<Future<T?>> results,
-  ) => waitGlobalResult(results, (results) {
+  ) => waitGlobalResult<T?, BoolResultWithRequiredValue<List<T>>>(results, (results) {
     for (final result in results) {
       if (result == null) {
-        return (success: false, results: []);
+        return BoolResultWithRequiredValue<List<T>>.error();
       }
     }
 
-    return (success: true, results: results.cast());
+    return BoolResultWithRequiredValue<List<T>>.fromValue(value: results.cast<T>());
   });
 
   /// This method does the same thing as [Future.wait] method but aggregates the results of all the

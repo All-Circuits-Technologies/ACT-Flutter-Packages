@@ -76,7 +76,7 @@ class AuthToken extends Equatable {
       logger: appLogger(),
     );
 
-    if (raw == null || !expirationResult.isOk) {
+    if (raw == null || expirationResult.isError) {
       appLogger().w("A problem occurred when tried to parse the token from the given JSON");
       return null;
     }

@@ -20,7 +20,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: true, value: 42));
+      expect(result.isSuccess, isTrue);
+      expect(result.value, 42);
     });
 
     test("fails when the key is missing", () {
@@ -30,7 +31,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: false, value: null));
+      expect(result.isSuccess, isFalse);
+      expect(result.value, isNull);
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
 
@@ -42,7 +44,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: true, value: null));
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
       expect(logger.records, isEmpty);
     });
 
@@ -54,7 +57,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: true, value: null));
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
 
     test("fails when the value has another type", () {
@@ -64,7 +68,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: false, value: null));
+      expect(result.isSuccess, isFalse);
+      expect(result.value, isNull);
     });
 
     test("casts the value with the given function", () {
@@ -75,7 +80,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: true, value: const Duration(seconds: 30)));
+      expect(result.isSuccess, isTrue);
+      expect(result.value, const Duration(seconds: 30));
     });
 
     test("fails when the cast function refuses the value", () {
@@ -86,7 +92,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: false, value: null));
+      expect(result.isSuccess, isFalse);
+      expect(result.value, isNull);
     });
 
     test("fails when the value cannot be given to the cast function", () {
@@ -97,7 +104,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: false, value: null));
+      expect(result.isSuccess, isFalse);
+      expect(result.value, isNull);
     });
   });
 
@@ -109,7 +117,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: true, value: "a name"));
+      expect(result.isSuccess, isTrue);
+      expect(result.value, "a name");
     });
 
     test("fails when the value has another type", () {
@@ -119,7 +128,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: false, value: null));
+      expect(result.isSuccess, isFalse);
+      expect(result.value, isNull);
     });
   });
 
@@ -166,7 +176,7 @@ void main() {
         logger: logger,
       );
 
-      expect(result.isOk, isTrue);
+      expect(result.isSuccess, isTrue);
       expect(result.value, [1, 2]);
     });
 
@@ -177,7 +187,7 @@ void main() {
         logger: logger,
       );
 
-      expect(result.isOk, isTrue);
+      expect(result.isSuccess, isTrue);
       expect(result.value, isEmpty);
     });
 
@@ -191,7 +201,7 @@ void main() {
         logger: logger,
       );
 
-      expect(result.isOk, isTrue);
+      expect(result.isSuccess, isTrue);
       expect(result.value, [const Duration(seconds: 1), const Duration(seconds: 2)]);
     });
 
@@ -205,7 +215,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: false, value: null));
+      expect(result.isSuccess, isFalse);
+      expect(result.value, isNull);
     });
 
     test("fails when one element has another type", () {
@@ -217,7 +228,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: false, value: null));
+      expect(result.isSuccess, isFalse);
+      expect(result.value, isNull);
     });
 
     test("fails when the value is not a list", () {
@@ -227,7 +239,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: false, value: null));
+      expect(result.isSuccess, isFalse);
+      expect(result.value, isNull);
     });
   });
 
@@ -241,7 +254,7 @@ void main() {
         logger: logger,
       );
 
-      expect(result.isOk, isTrue);
+      expect(result.isSuccess, isTrue);
       expect(result.value, ["a", "b"]);
     });
   });
@@ -293,7 +306,7 @@ void main() {
         logger: logger,
       );
 
-      expect(result.isOk, isTrue);
+      expect(result.isSuccess, isTrue);
       expect(result.value, {"name": "a name"});
     });
 
@@ -304,7 +317,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: false, value: null));
+      expect(result.isSuccess, isFalse);
+      expect(result.value, isNull);
     });
 
     test("succeeds without any value when the key is allowed to be missing", () {
@@ -315,7 +329,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: true, value: null));
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
   });
 
@@ -351,7 +366,7 @@ void main() {
         logger: logger,
       );
 
-      expect(result.isOk, isTrue);
+      expect(result.isSuccess, isTrue);
       expect(result.value, [
         {"name": "a"},
         {"name": "b"},
@@ -370,7 +385,8 @@ void main() {
         logger: logger,
       );
 
-      expect(result, (isOk: false, value: null));
+      expect(result.isSuccess, isFalse);
+      expect(result.value, isNull);
     });
   });
 

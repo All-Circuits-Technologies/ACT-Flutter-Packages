@@ -67,7 +67,9 @@ class ProviderUrlConf extends Equatable {
       logger: loggerManager,
     );
 
-    if (authorizationEndpoint == null || tokenEndpoint == null || !endSessionEndpointResult.isOk) {
+    if (authorizationEndpoint == null ||
+        tokenEndpoint == null ||
+        endSessionEndpointResult.isError) {
       loggerManager.w("Can't parse the provider url conf, there is a problem in the given JSON");
       return null;
     }

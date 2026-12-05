@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:act_aws_iot_core/src/types/shadow_error_code.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:equatable/equatable.dart';
@@ -77,7 +78,7 @@ mixin MixinAwsIotShadowDoc on Equatable {
   @protected
   static Map<String, dynamic>? getDesiredState(Map<String, dynamic> json) {
     final result = _getNullableJsonObject(json, desiredTag);
-    if (!result.isOk) {
+    if (result.isError) {
       return null;
     }
 
@@ -136,7 +137,7 @@ mixin MixinAwsIotShadowDoc on Equatable {
 
   /// Get a nullabel json object from a json
   @protected
-  static ({bool isOk, Map<String, dynamic>? value}) _getNullableJsonObject(
+  static ResultWithBoolStatus<Map<String, dynamic>> _getNullableJsonObject(
     Map<String, dynamic> json,
     String key,
   ) => JsonUtility.getJsonObject(json: json, key: key, canBeUndefined: true, logger: appLogger());
