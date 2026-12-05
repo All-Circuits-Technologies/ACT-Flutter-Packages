@@ -151,6 +151,41 @@ void main() {
       expect(storage.storedUserIds, isNull);
     });
 
+    test(
+      "takes the storage away and clears what the provider kept when no provider is left",
+      () async {
+        final service = await aService(currentProvider: FakeProviders.native);
+        final storage = FakeAuthStorageService();
+        await service.setStorageService(storage);
+        await storage.storeTokens(
+          tokens: const AuthTokens(accessToken: AuthToken(raw: "a token")),
+        );
+        await storage.storeUserIds(username: "a user", password: "a password");
+
+        await service.chooseProvider(null);
+
+        expect(native.storageService, isNull);
+        expect(storage.storedTokens, isNull);
+        expect(storage.storedUserIds, isNull);
+      },
+    );
+
+    test("clears what a previous launch left when the user chooses a first provider", () async {
+      final service = await aService();
+      final storage = FakeAuthStorageService();
+      await service.setStorageService(storage);
+      await storage.storeTokens(
+        tokens: const AuthTokens(accessToken: AuthToken(raw: "a token")),
+      );
+      await storage.storeUserIds(username: "a user", password: "a password");
+
+      await service.chooseProvider(FakeProviders.native);
+
+      expect(storage.storedTokens, isNull);
+      expect(storage.storedUserIds, isNull);
+      expect(native.storageService, same(storage));
+    });
+
     test("leaves the identifiers alone in a storage which keeps none", () async {
       final service = await aService(currentProvider: FakeProviders.native);
       final storage = FakeAuthStorageService(userIdsSupported: false);
@@ -238,6 +273,14 @@ void main() {
         "deleteAccount()",
       ]);
       expect(external.calls, isEmpty);
+    });
+
+    test("hands the email address of the sign up to the provider", () async {
+      final service = await aService(currentProvider: FakeProviders.native);
+
+      await service.signUp(accountId: "a user", password: "a password", email: "a@host");
+
+      expect(native.lastSignUpEmail, "a@host");
     });
 
     test("answers an error to every call made before the user chose a provider", () async {

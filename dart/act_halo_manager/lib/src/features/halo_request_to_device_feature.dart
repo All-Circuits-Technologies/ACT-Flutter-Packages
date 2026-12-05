@@ -230,14 +230,11 @@ class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<Hardw
     required MixinHaloRequestId requestId,
     required T errorDefaultResult,
     required Future<T> Function(AbstractHaloHardware) callRequest,
-  }) async {
-    await haloManagerConfig.actionMutex.acquire();
-
+  }) => haloManagerConfig.actionMutex.protect(() async {
     final service = haloManagerConfig.hardwareLayer.hardwareServices[hardwareType]?.haloHardware;
 
     if (service == null) {
       appLogger().w("The hardware layer is unknown, we can't call request to the device");
-      haloManagerConfig.actionMutex.release();
       return errorDefaultResult;
     }
 
@@ -251,10 +248,8 @@ class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<Hardw
       nbTry++;
     }
 
-    haloManagerConfig.actionMutex.release();
-
     return result;
-  }
+  });
 
   /// Get the request execution timeout, the [forcedExecutionTimeout] value prevails on the
   /// [haloManagerConfig] `requestIdHelper.overriddenExecutionTimeout` which prevails on the

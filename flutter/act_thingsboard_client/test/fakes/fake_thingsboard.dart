@@ -124,9 +124,15 @@ class FakeTbAuthStorageService with MixinAuthStorageService {
   }
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearUserIds}
+  ///
+  /// Throws when the storage does not support the identifiers, as the default storage does.
   @override
   Future<void> clearUserIds() async {
     calls.add("clearUserIds()");
+    if (!userIdsSupported) {
+      throw UnsupportedError("The storage does not keep the user identifiers");
+    }
+
     storedUserIds = null;
   }
 }

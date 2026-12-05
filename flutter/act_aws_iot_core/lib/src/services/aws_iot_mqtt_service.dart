@@ -15,6 +15,7 @@ import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
+import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:aws_common/aws_common.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
@@ -289,14 +290,24 @@ class AwsIotMqttService<
 
   /// This method will create a new mqtt client and try to connect to the mqtt server.
   ///
-  /// Null will be returned if we failed to get the credentials or the identity id.
+  /// Null will be returned if we failed to get the auth session, the credentials or the identity
+  /// id.
   /// Null will also be returned if the connection was refused by the server.
   /// THIS METHOD IS ONLY MEANT TO BE USED IN THE [_unsafeConnect] METHOD.
   Future<MqttServerClient?> _getNewConnectedMqttClient() async {
     final cognitoService = config.cognitoService;
 
     // Get the credentials to setup the mqtt client
-    final authSession = await cognitoService.getAwsAuthSession();
+    CognitoAuthSession? authSession;
+    try {
+      authSession = await cognitoService.getAwsAuthSession();
+    } catch (e) {
+      logsHelper.e('Failed to get the auth session, retrying. Error: $e');
+    }
+
+    if (authSession == null) {
+      return null;
+    }
 
     // Get the credentials. It will be used to sign the mqtt connection
     final creds = authSession.credentialsResult.valueOrNull;

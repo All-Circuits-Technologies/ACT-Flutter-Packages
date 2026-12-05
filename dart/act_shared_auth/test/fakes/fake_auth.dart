@@ -23,6 +23,9 @@ class FakeAuthService with MixinAuthService {
   /// The calls the service received, in the order it received them.
   final List<String> calls;
 
+  /// The email address the service received with its last sign up, if it received any.
+  String? lastSignUpEmail;
+
   /// The tokens the service answers with.
   AuthTokens? tokens;
 
@@ -68,6 +71,7 @@ class FakeAuthService with MixinAuthService {
     this.signOutAnswer = true,
     this.isUserSignedAnswer = false,
   }) : calls = [],
+       lastSignUpEmail = null,
        _statusCtrl = StreamController<AuthStatus>.broadcast();
 
   /// Tells the application that the user is now [status].
@@ -91,6 +95,7 @@ class FakeAuthService with MixinAuthService {
     String? email,
   }) async {
     calls.add("signUp($accountId)");
+    lastSignUpEmail = email;
 
     return const AuthSignUpResult(status: AuthSignUpStatus.done);
   }

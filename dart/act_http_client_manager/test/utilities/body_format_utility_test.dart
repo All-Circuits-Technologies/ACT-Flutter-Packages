@@ -35,6 +35,7 @@ void main() {
     Object? body,
     HttpMimeTypes? requestMimeType,
     Map<String, String>? headers,
+    Encoding? encoding,
   }) => BodyFormatUtility.formatRequest(
     requestParam: RequestParam(
       httpMethod: HttpMethods.post,
@@ -42,6 +43,7 @@ void main() {
       body: body,
       requestMimeType: requestMimeType,
       headers: headers,
+      encoding: encoding,
     ),
     logsHelper: logsHelper,
     urlToRequest: _url,
@@ -235,6 +237,66 @@ void main() {
           formatRequest(body: '{"name":"a name"}', requestMimeType: HttpMimeTypes.json)! as Request;
 
       expect(request.body, '{"name":"a name"}');
+    });
+
+    test("encodes a text body with the encoding of the request", () {
+      final request = formatRequest(body: "é", encoding: latin1)! as Request;
+
+      expect(request.bodyBytes, [0xE9]);
+      expect(request.encoding, latin1);
+      expect(
+        MediaType.parse(request.headers[HeaderConstants.contentTypeHeaderKey]!)
+            .parameters[HeaderConstants.charsetKey],
+        latin1.name,
+      );
+    });
+
+    test("encodes the fields of a form body with the encoding of the request", () {
+      final request =
+          formatRequest(body: <String, String>{"name": "é"}, encoding: latin1)! as Request;
+
+      expect(ascii.decode(request.bodyBytes), "name=%E9");
+    });
+
+    test("announces the encoding of the request on the MIME type it guessed", () {
+      final request = formatRequest(body: <String, dynamic>{"name": "é"}, encoding: latin1)!;
+
+      final contentType = MediaType.parse(request.headers[HeaderConstants.contentTypeHeaderKey]!);
+      expect(contentType.mimeType, "application/json");
+      expect(contentType.parameters[HeaderConstants.charsetKey], latin1.name);
+    });
+
+    test("sends the files of a multipart request whatever the encoding of the request", () {
+      final request =
+          formatRequest(body: MultipartFile.fromString("a file", "content"), encoding: latin1)!
+              as MultipartRequest;
+
+      expect(request.files.map((file) => file.field), ["a file"]);
+    });
+
+    test("refuses a body the encoding of the request cannot encode", () {
+      expect(formatRequest(body: "é", encoding: ascii), isNull);
+      expect(warnings().single, contains("encoding"));
+    });
+
+    test("refuses the fields of a form body the encoding of the request cannot encode", () {
+      expect(formatRequest(body: <String, String>{"name": "é"}, encoding: ascii), isNull);
+      expect(warnings().single, contains("encoding"));
+    });
+
+    test("keeps the charset of the MIME type the request already carries in its headers", () {
+      final request =
+          formatRequest(
+                body: "é",
+                headers: {HeaderConstants.contentTypeHeaderKey: "text/plain; charset=iso-8859-1"},
+              )!
+              as Request;
+
+      expect(
+        request.headers[HeaderConstants.contentTypeHeaderKey],
+        "text/plain; charset=iso-8859-1",
+      );
+      expect(request.bodyBytes, utf8.encode("é"));
     });
 
     test("sends nothing for a request whose MIME type says it carries no body", () {

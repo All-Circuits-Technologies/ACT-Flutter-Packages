@@ -75,6 +75,7 @@ void main() {
     ConsentDataModel<FakeOptions>? userData,
     ConsentLoadStatus userDataStatus = ConsentLoadStatus.success,
     List<StreamObserver> observers = const [],
+    bool disposedByTest = false,
   }) {
     final service = FakeConsentService(
       logsHelper: logs.buildHelper(category: "consent"),
@@ -85,7 +86,9 @@ void main() {
       userDataStatus: userDataStatus,
       observers: observers,
     );
-    addTearDown(service.disposeLifeCycle);
+    if (!disposedByTest) {
+      addTearDown(service.disposeLifeCycle);
+    }
 
     return service;
   }
@@ -208,6 +211,90 @@ void main() {
 
       expect(service.consentState, ConsentStateEnum.unknown);
       expect(service.userDataCalls, 1);
+    });
+
+    testWidgets("tries again after the delay when the version can be answered later", (
+      tester,
+    ) async {
+      final service = aService(userData: _agreed(), versionStatus: ConsentLoadStatus.retryLater);
+      await service.loadAllConsentInfo();
+      service.latestVersionAnswer = const ResultWithRequiredValue(
+        status: ConsentLoadStatus.success,
+        value: "v2",
+      );
+
+      await tester.pump(const Duration(seconds: 31));
+
+      expect(service.latestVersionCalls, 2);
+      expect(service.consentState, ConsentStateEnum.accepted);
+    });
+
+    testWidgets("waits for a single delay when it loads again before the delay is over", (
+      tester,
+    ) async {
+      final service = aService(
+        userData: _agreed(),
+        versionStatus: ConsentLoadStatus.retryLater,
+        disposedByTest: true,
+      );
+      await service.loadAllConsentInfo();
+      await service.loadAllConsentInfo();
+
+      await tester.pump(const Duration(seconds: 31));
+
+      expect(service.latestVersionCalls, 3);
+
+      // The new try which failed plans another one
+      await service.disposeLifeCycle();
+    });
+
+    testWidgets("does not try again once it is disposed", (tester) async {
+      final service = aService(
+        userData: _agreed(),
+        versionStatus: ConsentLoadStatus.retryLater,
+        disposedByTest: true,
+      );
+      await service.loadAllConsentInfo();
+
+      await service.disposeLifeCycle();
+      await tester.pump(const Duration(seconds: 31));
+
+      expect(service.latestVersionCalls, 1);
+    });
+
+    testWidgets("does not publish the state of a load which ends after it is disposed", (
+      tester,
+    ) async {
+      final service = aService(userData: _agreed(), disposedByTest: true);
+      service.latestVersionGate = Completer<void>();
+      final load = service.loadAllConsentInfo();
+      await tester.pump();
+
+      await service.disposeLifeCycle();
+      service.latestVersionGate!.complete();
+      await load;
+
+      expect(service.consentState, ConsentStateEnum.accepted);
+    });
+
+    testWidgets("does not wait to try again when a load which ends after it is disposed asks", (
+      tester,
+    ) async {
+      final service = aService(
+        userData: _agreed(),
+        versionStatus: ConsentLoadStatus.retryLater,
+        disposedByTest: true,
+      );
+      service.latestVersionGate = Completer<void>();
+      final load = service.loadAllConsentInfo();
+      await tester.pump();
+
+      await service.disposeLifeCycle();
+      service.latestVersionGate!.complete();
+      await load;
+      await tester.pump(const Duration(seconds: 31));
+
+      expect(service.latestVersionCalls, 1);
     });
 
     test("waits for the observers of the application to be ready", () async {

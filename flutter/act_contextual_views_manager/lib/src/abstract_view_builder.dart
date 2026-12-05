@@ -192,7 +192,11 @@ abstract class AbstractViewBuilder {
                   return ok;
                 }
               : null,
-          callWhenEnded: (status) async => completer.complete(status),
+          callWhenEnded: (status) async {
+            if (!completer.isCompleted) {
+              completer.complete(status);
+            }
+          },
         ),
       ),
     );
@@ -230,7 +234,11 @@ abstract class AbstractViewBuilder {
                 return ok;
               }
             : null,
-        callWhenEnded: (status) async => completer.complete(status),
+        callWhenEnded: (status) async {
+          if (!completer.isCompleted) {
+            completer.complete(status);
+          }
+        },
       ),
     );
 

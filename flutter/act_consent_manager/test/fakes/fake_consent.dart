@@ -75,6 +75,9 @@ class FakeConsentService extends AbstractConsentService<FakeOptions> {
   /// What the service was asked to save, in the order it was asked.
   final List<ConsentDataModel<FakeOptions>> saved;
 
+  /// What the server waits for before it answers the version it holds, if it waits for anything.
+  Completer<void>? latestVersionGate;
+
   /// The number of times the version the server holds was asked for.
   int latestVersionCalls;
 
@@ -93,6 +96,7 @@ class FakeConsentService extends AbstractConsentService<FakeOptions> {
     ConsentDataModel<FakeOptions>? userData,
     ConsentLoadStatus userDataStatus = ConsentLoadStatus.success,
   }) : saveAnswer = true,
+       latestVersionGate = null,
        askedTexts = [],
        saved = [],
        latestVersionCalls = 0,
@@ -105,6 +109,7 @@ class FakeConsentService extends AbstractConsentService<FakeOptions> {
   @override
   Future<ResultWithRequiredValue<ConsentLoadStatus, String>> loadLatestVersion() async {
     latestVersionCalls++;
+    await latestVersionGate?.future;
 
     return latestVersionAnswer;
   }
