@@ -117,8 +117,23 @@ mixin MixinAwsIotShadowDoc on Equatable {
   static String? getErrorMessage(Map<String, dynamic> json) => _getString(json, errorMessageTag);
 
   /// Get a json string from a json
+  ///
+  /// On success, the value is the json string. The status is an error when the json can't be
+  /// encoded (for example when it contains an object which has no json representation): the
+  /// failure is logged.
   @protected
-  static String getJsonAsString(Map<String, dynamic> json) => jsonEncode(json);
+  static ResultWithBoolStatus<String> getJsonAsString(Map<String, dynamic> json) {
+    String? jsonStr;
+    var status = BoolResultStatus.error;
+    try {
+      jsonStr = jsonEncode(json);
+      status = BoolResultStatus.success;
+    } catch (error) {
+      appLogger().e('Failed to encode the json document. Error: $error');
+    }
+
+    return ResultWithBoolStatus(status: status, value: jsonStr);
+  }
 
   /// Get an integer from a json
   @protected

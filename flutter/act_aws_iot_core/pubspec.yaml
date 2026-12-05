@@ -55,6 +55,10 @@ dependencies:
   act_dart_utility:
     path: ../../dart/act_dart_utility
 
+  # The exceptions shared by the ACT packages
+  act_foundation:
+    path: ../../dart/act_foundation
+
   # Default global manager
   act_global_manager:
     path: ../act_global_manager

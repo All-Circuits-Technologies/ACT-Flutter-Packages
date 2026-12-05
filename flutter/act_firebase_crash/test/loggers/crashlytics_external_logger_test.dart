@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_firebase_crash/act_firebase_crash.dart';
 import 'package:act_firebase_crash/src/loggers/crashlytics_external_logger.dart';
 import 'package:act_foundation/act_foundation.dart';
@@ -98,6 +100,23 @@ void main() {
       await pumpEventQueue();
 
       expect(crashlytics.logs, isEmpty);
+    });
+
+    test("writes the failure of the console of the session to the console only", () async {
+      crashlytics.failure = StateError("a failure");
+      final printed = <String>[];
+
+      await runZoned(
+        () async {
+          aLogger(level: LogsLevel.warn).log(message: "a message", level: LogsLevel.warn);
+          await pumpEventQueue();
+        },
+        zoneSpecification: ZoneSpecification(
+          print: (self, parent, zone, line) => printed.add(line),
+        ),
+      );
+
+      expect(printed.join("\n"), contains("Failed to log the messages to Crashlytics"));
     });
   });
 }

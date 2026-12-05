@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_config_manager/act_config_manager.dart';
 import 'package:act_firebase_crash/act_firebase_crash.dart';
 import 'package:act_firebase_crash/src/types/crashlytics_logger_types.dart';
@@ -166,6 +168,47 @@ void main() {
     });
   });
 
+  group("FirebaseCrashService when the device fails to record an error", () {
+    test("keeps the application running when it cannot record an error of the platform", () async {
+      await aService(content: _collectingConf);
+      crashlytics.failure = StateError("a failure");
+
+      aPlatformError();
+      await pumpEventQueue();
+
+      expect(crashlytics.errors, isEmpty);
+    });
+
+    test("keeps the application running when it cannot record an error of Flutter", () async {
+      await aService(content: _collectingConf);
+      crashlytics.failure = StateError("a failure");
+
+      globalManager.reportFlutterError(FlutterErrorDetails(exception: Exception("a failure")));
+      await pumpEventQueue();
+
+      expect(crashlytics.errors, isEmpty);
+    });
+
+    test("writes the failure to the console and not to the logs of the application", () async {
+      await aService(content: _collectingConf);
+      final printed = <String>[];
+      crashlytics.failure = StateError("a failure");
+
+      await runZoned(
+        () async {
+          aPlatformError();
+          await pumpEventQueue();
+        },
+        zoneSpecification: ZoneSpecification(
+          print: (self, parent, zone, line) => printed.add(line),
+        ),
+      );
+
+      expect(printed.join("\n"), contains("Failed to record the crash in Crashlytics"));
+      expect(logs.recordsAtLevel(LogsLevel.error), isEmpty);
+    });
+  });
+
   group("FirebaseCrashService.setEnableDataCollection", () {
     test("records the errors of the platform once the collection is turned on", () async {
       final service = await aService();
@@ -202,6 +245,38 @@ void main() {
 
       expect(crashlytics.deleteUnsentReportsCount, 0);
     });
+
+    test("answers that the collection is in the asked state", () async {
+      final service = await aService();
+
+      expect(await service.setEnableDataCollection(true), isTrue);
+    });
+
+    test(
+      "answers a failure and keeps collecting when the device cannot drop the reports",
+      () async {
+        final service = await aService(content: _collectingConf);
+        crashlytics.failure = StateError("a failure");
+
+        final isDone = await service.setEnableDataCollection(false);
+        crashlytics.failure = null;
+        aPlatformError();
+        await pumpEventQueue();
+
+        expect(isDone, isFalse);
+        expect(crashlytics.errors, [(exception: "Exception: a failure", fatal: true)]);
+      },
+    );
+
+    test("can turn the collection off again once the device works", () async {
+      final service = await aService(content: _collectingConf);
+      crashlytics.failure = StateError("a failure");
+      await service.setEnableDataCollection(false);
+      crashlytics.failure = null;
+
+      expect(await service.setEnableDataCollection(false), isTrue);
+      expect(crashlytics.deleteUnsentReportsCount, 1);
+    });
   });
 
   group("FirebaseCrashService.setEnableAutoDataCollection", () {
@@ -236,6 +311,30 @@ void main() {
 
       expect(crashlytics.sendUnsentReportsCount, 0);
     });
+
+    test("answers that the sending is in the asked state", () async {
+      final service = await aService();
+
+      expect(await service.setEnableAutoDataCollection(true), isTrue);
+    });
+
+    test("answers a failure when the device cannot change the collection", () async {
+      final service = await aService();
+      crashlytics.failure = StateError("a failure");
+
+      expect(await service.setEnableAutoDataCollection(true), isFalse);
+      expect(crashlytics.collectionEnabled, isFalse);
+    });
+
+    test("can turn the automatic sending on again once the device works", () async {
+      final service = await aService();
+      crashlytics.failure = StateError("a failure");
+      await service.setEnableAutoDataCollection(true);
+      crashlytics.failure = null;
+
+      expect(await service.setEnableAutoDataCollection(true), isTrue);
+      expect(crashlytics.collectionEnabled, isTrue);
+    });
   });
 
   group("FirebaseCrashService reports left on the device", () {
@@ -259,14 +358,65 @@ void main() {
       final service = await aService();
       crashlytics.unsentReports = true;
 
-      expect(await service.checkForUnsentReports(), isTrue);
+      final result = await service.checkForUnsentReports();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isTrue);
     });
 
     test("tells whether the application crashed the last time it ran", () async {
       final service = await aService();
       crashlytics.crashedOnPreviousExecution = true;
 
-      expect(await service.didCrashOnPreviousExecution(), isTrue);
+      final result = await service.didCrashOnPreviousExecution();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isTrue);
+    });
+
+    test("answers that the device was not asked when it cannot send the reports", () async {
+      final service = await aService();
+      crashlytics.failure = StateError("a failure");
+
+      expect(await service.sendUnsentReports(), isFalse);
+    });
+
+    test("answers that the reports were kept when the device cannot drop them", () async {
+      final service = await aService();
+      crashlytics.failure = StateError("a failure");
+
+      expect(await service.deleteUnsentReports(), isFalse);
+    });
+
+    test("answers an error when the device cannot tell whether it kept reports", () async {
+      final service = await aService();
+      crashlytics.failure = StateError("a failure");
+
+      final result = await service.checkForUnsentReports();
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("answers an error when the device cannot tell whether the application crashed", () async {
+      final service = await aService();
+      crashlytics.failure = StateError("a failure");
+
+      final result = await service.didCrashOnPreviousExecution();
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("logs the failure of the device with its error", () async {
+      final service = await aService();
+      crashlytics.failure = StateError("a failure");
+
+      await service.sendUnsentReports();
+
+      final record = logs.recordsAtLevel(LogsLevel.error).single;
+      expect(record.categories, ["firebase", "crashlytics"]);
+      expect(record.message.toString(), contains("a failure"));
     });
   });
 
@@ -295,6 +445,13 @@ void main() {
 
     test("answers that nothing was recorded when no session was opened", () async {
       final service = await aService();
+
+      expect(await service.sendCrashDebugReport(), isFalse);
+    });
+
+    test("answers that nothing was recorded when the device cannot record it", () async {
+      final service = await aService(session: _aSession);
+      crashlytics.failure = StateError("a failure");
 
       expect(await service.sendCrashDebugReport(), isFalse);
     });
@@ -359,6 +516,42 @@ void main() {
       await service.setCrashDebugConfig(_aSession);
 
       expect(crashlytics.identifiers, ["anId"]);
+    });
+
+    test("answers a failure and opens no session when the device cannot name the user", () async {
+      final service = await aService();
+      crashlytics.failure = StateError("a failure");
+
+      final isDone = await service.setCrashDebugConfig(_aSession);
+      crashlytics.failure = null;
+      loggerManager.w("a message");
+      await pumpEventQueue();
+
+      expect(isDone, isFalse);
+      expect(crashlytics.logs, isEmpty);
+    });
+
+    test("can open the session again once the device works", () async {
+      final service = await aService();
+      crashlytics.failure = StateError("a failure");
+      await service.setCrashDebugConfig(_aSession);
+      crashlytics.failure = null;
+
+      expect(await service.setCrashDebugConfig(_aSession), isTrue);
+      expect(crashlytics.identifiers, ["anId"]);
+    });
+
+    test("answers a failure and keeps the session when the device cannot close it", () async {
+      final service = await aService(session: _aSession);
+      crashlytics.failure = StateError("a failure");
+
+      final isDone = await service.setCrashDebugConfig(null);
+      crashlytics.failure = null;
+      loggerManager.w("a message");
+      await pumpEventQueue();
+
+      expect(isDone, isFalse);
+      expect(crashlytics.logs.single, endsWith("a message"));
     });
 
     test("keeps the logs of the level of the session which takes over", () async {

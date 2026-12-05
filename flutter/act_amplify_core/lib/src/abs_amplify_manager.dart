@@ -97,7 +97,9 @@ abstract class AbsAmplifyManager extends AbsWithLifeCycle {
       final jsonConfig = jsonDecode(managerConfig.amplifyConfig) as Map<String, dynamic>;
       decodedConfig = AmplifyConfig.fromJson(jsonConfig);
     } catch (error) {
-      _logsHelper.e("An error occurred when tried to decode the JSON amplify configuration");
+      _logsHelper.e(
+        "An error occurred when tried to decode the JSON amplify configuration: $error",
+      );
       decodedConfig = null;
     }
 

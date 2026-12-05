@@ -58,10 +58,19 @@ class CognitoSignInService extends AbsWithLifeCycle {
   }
 
   /// Log out the user from the application
+  ///
+  /// Returns true if the user is signed out, false if the sign out is not complete or if an error
+  /// occurred (the error is logged).
   Future<bool> signOut() async {
-    final amplifyResult = await Amplify.Auth.signOut();
+    var isSignedOut = false;
+    try {
+      final amplifyResult = await Amplify.Auth.signOut();
+      isSignedOut = amplifyResult is CognitoCompleteSignOut;
+    } catch (error) {
+      logsHelper.e("An error occurred when signing the user out: $error");
+    }
 
-    return amplifyResult is CognitoCompleteSignOut;
+    return isSignedOut;
   }
 
   /// The sign in process can be in several steps, this method parses the result received from sign

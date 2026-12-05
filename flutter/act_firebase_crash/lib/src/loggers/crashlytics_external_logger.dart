@@ -17,6 +17,10 @@ class CrashlyticsExternalLogger
   /// debug feature.
   final FirebaseCrashDebugConfig crashDebugConfig;
 
+  /// The logger used when a failure of Crashlytics has to be logged: it only writes to the console,
+  /// so the failure can't loop back into Crashlytics through this logger.
+  final ConsoleExternalLogger _consoleLogger;
+
   /// {@macro act_logger_manager.MixinExternalLogger.minLevel.getter}
   @override
   LogsLevel get minLevel => crashDebugConfig.level;
@@ -30,7 +34,8 @@ class CrashlyticsExternalLogger
   }
 
   /// Class constructor
-  const CrashlyticsExternalLogger({required this.crashDebugConfig});
+  CrashlyticsExternalLogger({required this.crashDebugConfig})
+    : _consoleLogger = ConsoleExternalLogger.withMinLevel();
 
   /// {@macro act_logger_manager.MixinExternalLogger.log}
   @override
@@ -71,10 +76,22 @@ class CrashlyticsExternalLogger
   bool _testIfLogWouldBeLogged({required LogsLevel level}) => level.index >= minLevel.index;
 
   /// This method is used to log messages to firebase crashlytics.
+  ///
+  /// A failure of Crashlytics is only logged to the console: logging it with the logger of the
+  /// application would end up in this logger again.
   Future<void> _logMessagesToCrashlytics({required List<String> logMessages}) async {
-    final crashlytics = FirebaseCrashlytics.instance;
-    for (final logMessage in logMessages) {
-      await crashlytics.log(logMessage);
+    try {
+      final crashlytics = FirebaseCrashlytics.instance;
+      for (final logMessage in logMessages) {
+        await crashlytics.log(logMessage);
+      }
+    } catch (error, stackTrace) {
+      _consoleLogger.log(
+        message: "Failed to log the messages to Crashlytics",
+        level: LogsLevel.error,
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 }
