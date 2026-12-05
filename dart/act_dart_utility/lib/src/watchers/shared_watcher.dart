@@ -4,17 +4,9 @@
 
 import 'dart:async';
 
+import 'package:act_dart_utility/src/watchers/watcher_state.dart';
 import 'package:meta/meta.dart';
 import 'package:mutex/mutex.dart';
-
-/// The watcher state
-enum WatcherState {
-  /// This means that the watcher has no handler attached
-  sleep,
-
-  /// This means that at least one handler is linked to the watcher
-  awake,
-}
 
 /// The class is useful to only do actions if at least one element is using it
 ///

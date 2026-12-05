@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:act_ble_manager/src/ble_manager.dart';
 import 'package:act_ble_manager/src/models/abstract_characteristic_info.dart';
+import 'package:act_ble_manager/src/models/response_waiter.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:async/async.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
@@ -17,7 +18,7 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
   static const maxWaitForResponseDuration = Duration(seconds: 10);
 
   /// Contains all the current response waiter
-  final _packetResponseWaiter = <ResponseWaiter>[];
+  final _packetResponseWaiter = <_ResponseWaiter>[];
 
   /// The stream subscription on the notify characteristic stream
   StreamSubscription? _notifyStreamSubscription;
@@ -54,7 +55,7 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
   ) async {
     await cleanStream();
 
-    final waiter = ResponseWaiter._(this);
+    final waiter = _ResponseWaiter(this);
 
     _notifyStreamSubscription = newStream.listen(_onNotificationReceived);
     _deviceStateSub = deviceStateStream.listen(_onDeviceState);
@@ -74,7 +75,7 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
       return null;
     }
 
-    return ResponseWaiter._(this);
+    return _ResponseWaiter(this);
   }
 
   /// Clean the stream and subscriptions
@@ -111,10 +112,8 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
   }
 }
 
-/// Useful class to wait for a new value in the notification stream
-///
-/// This class allows to cancel the waiting, if something bad happens meantime
-class ResponseWaiter {
+/// The implementation of the [ResponseWaiter], created by the [MixCharInfoNotification]
+class _ResponseWaiter implements ResponseWaiter {
   /// The parent characteristic linked to the response waiter
   final MixCharInfoNotification _parentToRegister;
 
@@ -125,14 +124,15 @@ class ResponseWaiter {
   late final CancelableOperation<List<int>?> _operation;
 
   /// Private constructor to build the response waiter
-  ResponseWaiter._(MixCharInfoNotification parentToRegister)
+  _ResponseWaiter(MixCharInfoNotification parentToRegister)
     : _parentToRegister = parentToRegister,
       _completer = CancelableCompleter<List<int>?>() {
     _operation = _completer.operation;
     parentToRegister._packetResponseWaiter.add(this);
   }
 
-  /// This allows to cancel a current waiting
+  /// {@macro act_ble_manager.ResponseWaiter.cancel}
+  @override
   Future<void> cancel() async {
     if (_completer.isCompleted) {
       // Nothing to do
@@ -143,12 +143,8 @@ class ResponseWaiter {
     return _operation.cancel();
   }
 
-  /// Wait for a response in the characteristic
-  ///
-  /// The ways to leave this method are:
-  /// - We receive a message from the spied characteristic
-  /// - The timeout has raised before we received a message
-  /// - Something else has cancelled the waiting
+  /// {@macro act_ble_manager.ResponseWaiter.waitResponse}
+  @override
   Future<List<int>?> waitResponse({
     Duration? timeout = MixCharInfoNotification.maxWaitForResponseDuration,
   }) async {

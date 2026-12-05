@@ -106,7 +106,7 @@ class BleGapService extends AbsWithLifeCycle {
   ///
   /// Important ! Don't forget to call the dispose method of the
   /// [BleScanHandler] when you do no more need to use the instance
-  BleScanHandler toGenerateScanHandler() => BleScanHandler._(this);
+  BleScanHandler toGenerateScanHandler() => _BleScanHandler(this);
 
   /// Stops the scan while [action] runs, and starts it again afterwards if it is still asked for.
   ///
@@ -491,8 +491,8 @@ class BleGapService extends AbsWithLifeCycle {
   }
 }
 
-/// BLE scan handler
-class BleScanHandler {
+/// The implementation of the [BleScanHandler], created by the [BleGapService]
+class _BleScanHandler implements BleScanHandler {
   /// The GAP service which does the scan this handler takes part in.
   final BleGapService _bleGapService;
 
@@ -505,20 +505,23 @@ class BleScanHandler {
   /// Scan active
   bool _active;
 
-  /// Say if we are scanning for devices
+  /// {@macro act_ble_manager.BleScanHandler.active}
+  @override
   bool get active => _active;
 
-  /// Returns the scanned devices
+  /// {@macro act_ble_manager.BleScanHandler.scannedDevices}
+  @override
   Stream<BleScanUpdateStatus> get scannedDevices => _bleGapService.scannedDevices;
 
   /// Ble manager constructor
-  BleScanHandler._(BleGapService bleGapService)
+  _BleScanHandler(BleGapService bleGapService)
     : _bleGapService = bleGapService,
       _bleAsking = Mutex(),
       _scanModeAsked = ScanMode.balanced,
       _active = false;
 
-  /// Start BLE scan loop and periodic scan action
+  /// {@macro act_ble_manager.BleScanHandler.startScan}
+  @override
   Future<bool> startScan({ScanMode scanMode = ScanMode.balanced}) => _bleAsking.protect(() async {
     if (_active) {
       // Already active
@@ -532,7 +535,8 @@ class BleScanHandler {
     return active;
   });
 
-  /// Stop BLE scan loop
+  /// {@macro act_ble_manager.BleScanHandler.stopScan}
+  @override
   Future<void> stopScan() => _bleAsking.protect(() async {
     if (!_active) {
       return;
@@ -542,12 +546,12 @@ class BleScanHandler {
     await _bleGapService._releaseOne(_scanModeAsked);
   });
 
-  /// Test if the device given is currently detected
+  /// {@macro act_ble_manager.BleScanHandler.isDetected}
+  @override
   bool isDetected(String id) => _bleGapService._deviceMap.containsKey(id);
 
-  /// Get the detected device from its [id]
-  ///
-  /// Returns null if the device isn't known
+  /// {@macro act_ble_manager.BleScanHandler.getDetectedDevice}
+  @override
   BleScannedDevice? getDetectedDevice(String id) {
     if (!isDetected(id)) {
       // The device isn't detected
@@ -557,6 +561,7 @@ class BleScanHandler {
     return _bleGapService._deviceMap[id];
   }
 
-  /// Dispose method of the Handler class
+  /// {@macro act_ble_manager.BleScanHandler.dispose}
+  @override
   Future<void> dispose() async => stopScan();
 }

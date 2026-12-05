@@ -27,12 +27,3 @@ class HaloDataId<T> extends Equatable {
   @override
   List<Object?> get props => [value, id];
 }
-
-/// Defines the HALO data ID helper to list all the data ID managed
-abstract class AbstractHaloDataIdHelper<T> {
-  /// This is the [dataIds] linked to the value
-  final Map<T, HaloDataId<T>> dataIds;
-
-  /// Class constructor
-  AbstractHaloDataIdHelper({required this.dataIds});
-}

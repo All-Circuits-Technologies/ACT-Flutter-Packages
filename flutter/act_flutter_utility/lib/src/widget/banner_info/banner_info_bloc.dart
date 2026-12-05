@@ -5,7 +5,7 @@
 import 'dart:async';
 
 import 'package:act_flutter_utility/act_flutter_utility.dart';
-import 'package:act_flutter_utility/src/widget/banner_info/banner_info_event.dart';
+import 'package:act_flutter_utility/src/widget/banner_info/banner_info_events.dart';
 import 'package:act_flutter_utility/src/widget/banner_info/banner_info_state.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';

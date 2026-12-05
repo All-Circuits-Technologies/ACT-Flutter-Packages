@@ -69,34 +69,3 @@ enum OcsigenRequestId with MixinHaloType, MixinHaloRequestId {
   /// Class constructor
   const OcsigenRequestId({required this.rawValue, required this.type});
 }
-
-/// Helpful class to manage [OcsigenRequestId] enum
-class OcsigenRequestIdHelper extends AbstractHaloRequestIdHelper {
-  /// Class constructor
-  ///
-  /// [childRequests] contains the requests defined by the derived class, those requests will
-  /// overwrite the OCSIGEN requests
-  OcsigenRequestIdHelper({
-    Map<int, MixinHaloRequestId> childRequests = const {},
-    super.overriddenExecutionTimeout = const {},
-    super.defaultRequestTimeout,
-  }) : super(requestIds: _generateOcsigenRequestElement(childRequests: childRequests));
-
-  /// Generate the requests ids linked to OCSIGEN
-  static Map<int, MixinHaloRequestId> _generateOcsigenRequestElement({
-    required Map<int, MixinHaloRequestId> childRequests,
-  }) {
-    final elementRequests = <int, MixinHaloRequestId>{};
-
-    for (final ocsigenRequest in OcsigenRequestId.values) {
-      final uniqueId = ocsigenRequest.uniqueId;
-
-      elementRequests[uniqueId] = ocsigenRequest;
-    }
-
-    return AbstractHaloRequestIdHelper.mergeRequestElement(
-      elementRequests: elementRequests,
-      toOverwriteWith: childRequests,
-    );
-  }
-}

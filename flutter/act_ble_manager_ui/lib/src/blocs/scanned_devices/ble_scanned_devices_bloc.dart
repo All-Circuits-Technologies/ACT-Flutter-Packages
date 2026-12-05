@@ -5,7 +5,7 @@
 import 'dart:async';
 
 import 'package:act_ble_manager/act_ble_manager.dart';
-import 'package:act_ble_manager_ui/src/blocs/scanned_devices/ble_scanned_devices_event.dart';
+import 'package:act_ble_manager_ui/src/blocs/scanned_devices/ble_scanned_devices_events.dart';
 import 'package:act_ble_manager_ui/src/blocs/scanned_devices/ble_scanned_devices_state.dart';
 import 'package:act_ble_manager_ui/src/mixins/mixin_ble_connection_redirect_service.dart';
 import 'package:act_global_manager/act_global_manager.dart';

@@ -15,5 +15,5 @@ export 'src/models/extra_contextual_view_config.dart';
 export 'src/models/view_display_result.dart';
 export 'src/types/view_display_status.dart';
 export 'src/ui/request_action/request_contextual_action_bloc.dart';
-export 'src/ui/request_action/request_contextual_action_event.dart';
+export 'src/ui/request_action/request_contextual_action_events.dart';
 export 'src/ui/request_action/request_contextual_action_state.dart';

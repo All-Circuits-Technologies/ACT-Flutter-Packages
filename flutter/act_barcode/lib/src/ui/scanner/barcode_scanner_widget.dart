@@ -7,7 +7,7 @@ import 'dart:math';
 import 'package:act_barcode/src/types/barcode_scanner_status.dart';
 import 'package:act_barcode/src/types/barcode_scanner_text.dart';
 import 'package:act_barcode/src/ui/scanner/barcode_scanner_bloc.dart';
-import 'package:act_barcode/src/ui/scanner/barcode_scanner_event.dart';
+import 'package:act_barcode/src/ui/scanner/barcode_scanner_events.dart';
 import 'package:act_barcode/src/ui/scanner/barcode_scanner_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
