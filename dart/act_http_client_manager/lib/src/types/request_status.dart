@@ -12,6 +12,9 @@ enum RequestStatus with MixinResultStatus {
   /// The request fails with a login error
   loginError(isSuccess: false, canBeRetried: false),
 
+  /// The request fails because the user isn't allowed to do it
+  forbiddenError(isSuccess: false, canBeRetried: false),
+
   /// The request fails with a timeout error
   timeoutError(isSuccess: false, canBeRetried: true),
 

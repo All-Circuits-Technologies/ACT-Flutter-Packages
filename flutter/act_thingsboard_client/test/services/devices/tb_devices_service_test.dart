@@ -41,26 +41,38 @@ void main() {
     test("answers the customer the user who is signed in belongs to", () async {
       signedInAs();
 
-      expect(await service.getCurrentCustomerId(), "a-customer");
+      final result = await service.getCurrentCustomerId();
+
+      expect(result.status, RequestStatus.ok);
+      expect(result.value, "a-customer");
     });
 
-    test("answers nothing when nobody is signed in", () async {
+    test("answers a login error when nobody is signed in", () async {
       signedOut();
 
-      expect(await service.getCurrentCustomerId(), isNull);
+      final result = await service.getCurrentCustomerId();
+
+      expect(result.status, RequestStatus.loginError);
+      expect(result.value, isNull);
     });
 
-    test("answers nothing when the user belongs to no customer", () async {
+    test("answers a forbidden error when the user belongs to no customer", () async {
       signedInAs(customerId: null);
 
-      expect(await service.getCurrentCustomerId(), isNull);
+      final result = await service.getCurrentCustomerId();
+
+      expect(result.status, RequestStatus.forbiddenError);
+      expect(result.value, isNull);
     });
 
-    test("answers nothing when the request to the server failed", () async {
+    test("forwards the status when the request to the server failed", () async {
       signedInAs();
-      requestManager.answers.add(RequestStatus.loginError);
+      requestManager.answers.add(RequestStatus.timeoutError);
 
-      expect(await service.getCurrentCustomerId(), isNull);
+      final result = await service.getCurrentCustomerId();
+
+      expect(result.status, RequestStatus.timeoutError);
+      expect(result.value, isNull);
     });
   });
 
@@ -70,7 +82,10 @@ void main() {
       final page = aPage([Device("a device", "a type")]);
       when(() => devices.getCustomerDevices(any(), any())).thenAnswer((_) async => page);
 
-      expect(await service.getCurrentCustomerDevices(), same(page));
+      final result = await service.getCurrentCustomerDevices();
+
+      expect(result.status, RequestStatus.ok);
+      expect(result.value, same(page));
     });
 
     test("asks the server for the customer of the user", () async {
@@ -113,18 +128,24 @@ void main() {
       expect(pageLink, same(asked));
     });
 
-    test("answers nothing when the customer of the user is unknown", () async {
+    test("answers a login error when the customer of the user is unknown", () async {
       signedOut();
 
-      expect(await service.getCurrentCustomerDevices(), isNull);
+      final result = await service.getCurrentCustomerDevices();
+
+      expect(result.status, RequestStatus.loginError);
+      expect(result.value, isNull);
       verifyNever(() => devices.getCustomerDevices(any(), any()));
     });
 
-    test("answers nothing when the request to the server failed", () async {
+    test("forwards the status when the request to the server failed", () async {
       signedInAs();
-      requestManager.answers.addAll([RequestStatus.ok, RequestStatus.globalError]);
+      requestManager.answers.addAll([RequestStatus.ok, RequestStatus.timeoutError]);
 
-      expect(await service.getCurrentCustomerDevices(), isNull);
+      final result = await service.getCurrentCustomerDevices();
+
+      expect(result.status, RequestStatus.timeoutError);
+      expect(result.value, isNull);
     });
   });
 
@@ -134,7 +155,10 @@ void main() {
       final page = aPage([aDeviceInfo("a device")]);
       when(() => devices.getCustomerDeviceInfos(any(), any())).thenAnswer((_) async => page);
 
-      expect(await service.getCurrentCustomerDeviceInfos(), same(page));
+      final result = await service.getCurrentCustomerDeviceInfos();
+
+      expect(result.status, RequestStatus.ok);
+      expect(result.value, same(page));
     });
 
     test("asks the server for the customer of the user", () async {
@@ -177,18 +201,24 @@ void main() {
       expect(pageLink, same(asked));
     });
 
-    test("answers nothing when the customer of the user is unknown", () async {
+    test("answers a login error when the customer of the user is unknown", () async {
       signedOut();
 
-      expect(await service.getCurrentCustomerDeviceInfos(), isNull);
+      final result = await service.getCurrentCustomerDeviceInfos();
+
+      expect(result.status, RequestStatus.loginError);
+      expect(result.value, isNull);
       verifyNever(() => devices.getCustomerDeviceInfos(any(), any()));
     });
 
-    test("answers nothing when the request to the server failed", () async {
+    test("forwards the status when the request to the server failed", () async {
       signedInAs();
-      requestManager.answers.addAll([RequestStatus.ok, RequestStatus.globalError]);
+      requestManager.answers.addAll([RequestStatus.ok, RequestStatus.timeoutError]);
 
-      expect(await service.getCurrentCustomerDeviceInfos(), isNull);
+      final result = await service.getCurrentCustomerDeviceInfos();
+
+      expect(result.status, RequestStatus.timeoutError);
+      expect(result.value, isNull);
     });
   });
 
@@ -201,8 +231,8 @@ void main() {
 
       final result = await service.getCustomerDeviceByName(deviceName: "a device");
 
-      expect(result.success, isTrue);
-      expect(result.deviceInfo, same(device));
+      expect(result.isSuccess, isTrue);
+      expect(result.value, same(device));
     });
 
     test("answers no device when the customer has none of that name", () async {
@@ -212,8 +242,8 @@ void main() {
 
       final result = await service.getCustomerDeviceByName(deviceName: "a device");
 
-      expect(result.success, isTrue);
-      expect(result.deviceInfo, isNull);
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
 
     test("reads the next pages until it finds the device", () async {
@@ -227,7 +257,7 @@ void main() {
 
       final result = await service.getCustomerDeviceByName(deviceName: "a device");
 
-      expect(result.deviceInfo, same(device));
+      expect(result.value, same(device));
       expect(page, 2);
     });
 
@@ -260,8 +290,8 @@ void main() {
 
       final result = await service.getCustomerDeviceByName(deviceName: "a device");
 
-      expect(result.success, isFalse);
-      expect(result.deviceInfo, isNull);
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
     });
 
     test("says that it failed when the request to the server failed", () async {
@@ -270,7 +300,7 @@ void main() {
 
       final result = await service.getCustomerDeviceByName(deviceName: "a device");
 
-      expect(result.success, isFalse);
+      expect(result.isError, isTrue);
     });
   });
 

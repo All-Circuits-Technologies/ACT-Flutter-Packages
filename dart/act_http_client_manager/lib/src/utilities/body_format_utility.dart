@@ -152,6 +152,8 @@ sealed class BodyFormatUtility {
 
       if (responseReceived.statusCode == ServerResponseStatus.unauthorized.httpStatus!) {
         result = RequestStatus.loginError;
+      } else if (responseReceived.statusCode == ServerResponseStatus.forbidden.httpStatus!) {
+        result = RequestStatus.forbiddenError;
       }
 
       return RequestResponse<ParsedBody>(status: result, response: responseReceived);

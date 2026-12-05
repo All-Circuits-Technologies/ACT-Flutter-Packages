@@ -133,16 +133,23 @@ class TbNoAuthServerReqManager extends AbsWithLifeCycle {
     } on ThingsboardError catch (error) {
       status = RequestStatus.globalError;
 
-      if (error.errorCode == ThingsBoardErrorCode.general) {
-        _logsHelper.w("A generic error happens on Thingsboard when tried to request it: $error");
-        _logsHelper.w("Source of the error: ${error.error}");
-      } else if (error.errorCode == ThingsBoardErrorCode.jwtTokenExpired ||
+      if (error.errorCode == ThingsBoardErrorCode.jwtTokenExpired ||
           error.errorCode == ThingsBoardErrorCode.authentication) {
         status = RequestStatus.loginError;
+      } else if (error.errorCode == ThingsBoardErrorCode.permissionDenied) {
+        status = RequestStatus.forbiddenError;
+      }
+
+      _logsHelper.w(
+        "Thingsboard answered an error (code: ${error.errorCode}, status: $status) when tried "
+        "to request it: $error",
+      );
+      if (error.errorCode == ThingsBoardErrorCode.general) {
+        _logsHelper.w("Source of the error: ${error.error}");
       }
     } catch (error) {
       status = RequestStatus.globalError;
-      _logsHelper.d("An error occurred when requesting Thingsboard: $error");
+      _logsHelper.e("An unexpected error occurred when requesting Thingsboard: $error");
     }
 
     return ResultWithStatus<RequestStatus, T>(status: status, value: result);

@@ -7,6 +7,7 @@ import 'dart:ui';
 
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_enable_service_utility/act_enable_service_utility.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -145,8 +146,8 @@ class FakeServiceViewBuilder extends AbstractViewBuilder {
           final result = await doAction?.call();
 
           return ViewDisplayResult<Object?>(
-            status: (result?.$1 ?? true) ? ViewDisplayStatus.ok : ViewDisplayStatus.error,
-            customResult: result?.$2,
+            status: (result?.isSuccess ?? true) ? ViewDisplayStatus.ok : ViewDisplayStatus.error,
+            customResult: result?.value,
           );
         },
       );
@@ -190,7 +191,10 @@ class FakeEnableService extends AbsWithLifeCycle with MEnableService {
             askCount++;
             setEnabled(enablingWorks);
 
-            return (enablingWorks, enablingWorks);
+            return ResultWithBoolStatus(
+              status: BoolResultStatus.convertBoolReturn(enablingWorks),
+              value: enablingWorks,
+            );
           }
         : null,
   );

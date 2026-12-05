@@ -311,8 +311,8 @@ class FakeLocationViewBuilder extends AbstractViewBuilder {
           final result = await doAction?.call();
 
           return ViewDisplayResult<Object?>(
-            status: (result?.$1 ?? true) ? ViewDisplayStatus.ok : ViewDisplayStatus.error,
-            customResult: result?.$2,
+            status: (result?.isSuccess ?? true) ? ViewDisplayStatus.ok : ViewDisplayStatus.error,
+            customResult: result?.value,
           );
         },
       );
@@ -327,8 +327,8 @@ class FakeLocationViewBuilder extends AbstractViewBuilder {
             final result = await doAction?.call();
 
             return ViewDisplayResult<Object?>(
-              status: (result?.$1 ?? true) ? ViewDisplayStatus.ok : ViewDisplayStatus.no,
-              customResult: result?.$2,
+              status: (result?.isSuccess ?? true) ? ViewDisplayStatus.ok : ViewDisplayStatus.no,
+              customResult: result?.value,
             );
           },
         );

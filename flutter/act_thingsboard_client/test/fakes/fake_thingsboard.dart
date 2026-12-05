@@ -409,7 +409,7 @@ SubscriptionUpdate anUpdate(Map<String, (int, String?)> values, {int errorCode =
     });
 
 /// An attribute of a device, as the server answers it.
-AttributeData anAttribute({required String key, required int ts, String? value}) =>
+AttributeData anAttribute({required String key, required int ts, Object? value}) =>
     AttributeData(key: key, lastUpdateTs: ts, value: value);
 
 /// The user the server says is signed in, linked to the customer [customerId].

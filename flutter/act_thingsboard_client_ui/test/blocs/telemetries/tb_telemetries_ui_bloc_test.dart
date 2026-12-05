@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -49,8 +50,9 @@ void main() {
     List<MixinTelemetriesKeys> sharedKeys = const [],
   }) async {
     final bloc = TbTelemetriesUiBloc<FakeTbReqManager>(
-      getDeviceInfo: () async =>
-          (success: !serverFails, deviceInfo: serverFails ? null : device ?? aDeviceInfo()),
+      getDeviceInfo: () async => serverFails
+          ? const ResultWithBoolStatus(status: BoolResultStatus.error)
+          : ResultWithBoolStatus(status: BoolResultStatus.success, value: device ?? aDeviceInfo()),
       timeSeriesKeys: tsKeys,
       sharedAttributesKeys: sharedKeys,
     );
@@ -152,7 +154,7 @@ void main() {
 
     test("says that the device is unknown when the server answers none", () async {
       final bloc = TbTelemetriesUiBloc<FakeTbReqManager>(
-        getDeviceInfo: () async => const (success: true, deviceInfo: null),
+        getDeviceInfo: () async => const ResultWithBoolStatus(status: BoolResultStatus.success),
       );
       addTearDown(bloc.close);
       await pumpEventQueue();
@@ -202,7 +204,7 @@ void main() {
 
       requestManager.answers.add(RequestStatus.globalError);
 
-      expect((await callback()).success, isFalse);
+      expect((await callback()).isError, isTrue);
     });
   });
 }
