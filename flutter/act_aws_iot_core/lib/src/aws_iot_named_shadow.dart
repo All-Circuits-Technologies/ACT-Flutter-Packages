@@ -146,7 +146,13 @@ class AwsIotNamedShadow {
 
     final clientToken = _generateClientToken();
 
-    final jsonPayload = _state.getJsonForUpdateRequest(desiredState, clientToken);
+    final jsonResult = _state.getJsonForUpdateRequest(desiredState, clientToken);
+    if (jsonResult.isError) {
+      _logsHelper.e('The requested new desired state can not be encoded to json');
+      return false;
+    }
+
+    final jsonPayload = jsonResult.value;
     if (jsonPayload == null) {
       _logsHelper.e('There is no change in the requested new desired state');
       return false;
@@ -194,7 +200,7 @@ class AwsIotNamedShadow {
       acceptedTopic,
       onMsgCb: (message) {
         final result = onAccepted(message);
-        if (result != null) {
+        if (result != null && !requestResultCompleter.isCompleted) {
           requestResultCompleter.complete(result);
         }
       },
@@ -203,7 +209,7 @@ class AwsIotNamedShadow {
       rejectedTopic,
       onMsgCb: (message) {
         final result = onRejected(message);
-        if (result != null) {
+        if (result != null && !requestResultCompleter.isCompleted) {
           requestResultCompleter.complete(result);
         }
       },

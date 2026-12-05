@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_aws_iot_core/src/mixins/mixin_aws_iot_shadow_doc.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:equatable/equatable.dart';
 
@@ -89,8 +90,13 @@ class AwsIotShadowStateModel extends Equatable with MixinAwsIotShadowDoc {
   /// requesting an update. [newDesiredState] is a map that contains the attributes to be updated.
   /// [clientToken] is a unique identifier for the request.
   ///
-  /// Null will be returned if there is no change between the current desired state and the new one.
-  String? getJsonForUpdateRequest(Map<String, dynamic> newDesiredState, String clientToken) {
+  /// On success, the value is the json string, or `null` if there is no change between the current
+  /// desired state and the new one. The status is an error when the json can't be encoded, which
+  /// happens when [newDesiredState] contains an object which has no json representation.
+  ResultWithBoolStatus<String> getJsonForUpdateRequest(
+    Map<String, dynamic> newDesiredState,
+    String clientToken,
+  ) {
     // Merge the desired state with the current one and check if there is at least one change
     var hasChange = false;
     final mergedDesiredState = Map<String, dynamic>.from(desiredState);
@@ -103,7 +109,7 @@ class AwsIotShadowStateModel extends Equatable with MixinAwsIotShadowDoc {
     });
 
     if (!hasChange) {
-      return null;
+      return const ResultWithBoolStatus(status: BoolResultStatus.success);
     }
 
     final json = MixinAwsIotShadowDoc.getJsonForUpdateRequest(

@@ -284,6 +284,32 @@ void main() {
       expect(mqtt.published, isEmpty);
     });
 
+    test("answers that the update failed when the state cannot be encoded", () async {
+      final shadow = await aSyncedShadow();
+
+      expect(await shadow.requestUpdate({"led": Object()}), isFalse);
+      expect(mqtt.published, isEmpty);
+    });
+
+    test("keeps the first answer when the server answers the same request twice", () async {
+      final shadow = await aSyncedShadow();
+
+      final request = shadow.requestUpdate({"led": true});
+      await pumpAwsIot();
+      final token = tokenOfLastUpdate();
+      await theServerAnswers(
+        ShadowTopicsEnum.updateAccepted,
+        aShadowDoc(version: 2, clientToken: token),
+      );
+      await theServerAnswers(
+        ShadowTopicsEnum.updateAccepted,
+        aShadowDoc(version: 3, clientToken: token),
+      );
+      await theServerAnswers(ShadowTopicsEnum.updateRejected, aRejectionDoc(code: 409));
+
+      expect(await request, isTrue);
+    });
+
     test("answers that the update failed when it cannot be published", () async {
       final shadow = await aSyncedShadow();
       mqtt.canPublish = false;

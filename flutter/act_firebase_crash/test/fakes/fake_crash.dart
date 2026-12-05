@@ -86,6 +86,9 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
   /// Whether the device collects the crashes.
   bool collectionEnabled;
 
+  /// What Crashlytics throws instead of answering, when the test gave one.
+  Object? failure;
+
   /// Tells whether the collection is enabled.
   @override
   bool get isCrashlyticsCollectionEnabled => collectionEnabled;
@@ -99,7 +102,8 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
       deleteUnsentReportsCount = 0,
       unsentReports = false,
       crashedOnPreviousExecution = false,
-      collectionEnabled = false;
+      collectionEnabled = false,
+      failure = null;
 
   /// Puts the device back in the state it is in when a test starts.
   void reset() {
@@ -111,6 +115,7 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
     unsentReports = false;
     crashedOnPreviousExecution = false;
     collectionEnabled = false;
+    failure = null;
   }
 
   /// Remembers whether the collection is enabled.
@@ -123,18 +128,27 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
 
   /// Tells whether reports are waiting to be sent.
   @override
-  Future<bool> checkForUnsentReports() async => unsentReports;
+  Future<bool> checkForUnsentReports() async {
+    _failIfAsked();
+
+    return unsentReports;
+  }
 
   /// Counts the deletions and forgets the reports waiting.
   @override
   Future<void> deleteUnsentReports() async {
+    _failIfAsked();
     deleteUnsentReportsCount++;
     unsentReports = false;
   }
 
   /// Tells whether the test says the application crashed on its previous execution.
   @override
-  Future<bool> didCrashOnPreviousExecution() async => crashedOnPreviousExecution;
+  Future<bool> didCrashOnPreviousExecution() async {
+    _failIfAsked();
+
+    return crashedOnPreviousExecution;
+  }
 
   /// Records the exception and whether it was fatal.
   @override
@@ -146,30 +160,51 @@ class FakeCrashlytics extends FirebaseCrashlyticsPlatform with MockPlatformInter
     String? buildId,
     List<String> loadingUnits = const [],
     List<Map<String, String>>? stackTraceElements,
-  }) async => errors.add((exception: exception, fatal: fatal));
+  }) async {
+    _failIfAsked();
+    errors.add((exception: exception, fatal: fatal));
+  }
 
   /// Records the message.
   @override
-  Future<void> log(String message) async => logs.add(message);
+  Future<void> log(String message) async {
+    _failIfAsked();
+    logs.add(message);
+  }
 
   /// Counts the sendings and forgets the reports waiting.
   @override
   Future<void> sendUnsentReports() async {
+    _failIfAsked();
     sendUnsentReportsCount++;
     unsentReports = false;
   }
 
   /// Remembers whether the collection is enabled.
   @override
-  Future<void> setCrashlyticsCollectionEnabled(bool enabled) async => collectionEnabled = enabled;
+  Future<void> setCrashlyticsCollectionEnabled(bool enabled) async {
+    _failIfAsked();
+    collectionEnabled = enabled;
+  }
 
   /// Records the identifier.
   @override
-  Future<void> setUserIdentifier(String identifier) async => identifiers.add(identifier);
+  Future<void> setUserIdentifier(String identifier) async {
+    _failIfAsked();
+    identifiers.add(identifier);
+  }
 
   /// Does nothing.
   @override
   Future<void> setCustomKey(String key, String value) async {}
+
+  /// Throws what the test gave as the failure of Crashlytics, when it gave one.
+  void _failIfAsked() {
+    final failure = this.failure;
+    if (failure != null) {
+      Error.throwWithStackTrace(failure, StackTrace.current);
+    }
+  }
 
   /// Starts the Firebase of the test and answers for the Crashlytics of its device.
   ///
