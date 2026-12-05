@@ -5,7 +5,9 @@
 import 'dart:async';
 
 import 'package:act_amplify_api/src/mixins/mixin_amplify_api_config.dart';
+import 'package:act_amplify_api/src/types/amplify_api_status.dart';
 import 'package:act_amplify_core/act_amplify_core.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:amplify_api/amplify_api.dart';
@@ -84,7 +86,14 @@ class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyServi
   ///
   /// The server URL is defined in the Amplify configuration file, the path given is relative to
   /// this server URL
-  Future<AWSHttpResponse?> get(
+  ///
+  /// {@template act_amplify_api.AmplifyApiService.result}
+  /// The value is the response of the server, when there is one: on success, and on an
+  /// [AmplifyApiStatus.httpError], where it carries the status the server refused the request
+  /// with. It is `null` for the other errors, as no response is available. The status is an error
+  /// when the request failed, whatever the cause; the failure is logged.
+  /// {@endtemplate}
+  Future<ResultWithStatus<AmplifyApiStatus, AWSHttpResponse>> get(
     String path, {
     Map<String, String>? headers,
     Map<String, String>? queryParameters,
@@ -101,7 +110,9 @@ class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyServi
   ///
   /// The server URL is defined in the Amplify configuration file, the path given is relative to
   /// this server URL
-  Future<AWSHttpResponse?> head(
+  ///
+  /// {@macro act_amplify_api.AmplifyApiService.result}
+  Future<ResultWithStatus<AmplifyApiStatus, AWSHttpResponse>> head(
     String path, {
     Map<String, String>? headers,
     Map<String, String>? queryParameters,
@@ -118,7 +129,9 @@ class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyServi
   ///
   /// The server URL is defined in the Amplify configuration file, the path given is relative to
   /// this server URL
-  Future<AWSHttpResponse?> put(
+  ///
+  /// {@macro act_amplify_api.AmplifyApiService.result}
+  Future<ResultWithStatus<AmplifyApiStatus, AWSHttpResponse>> put(
     String path, {
     Map<String, String>? headers,
     HttpPayload? body,
@@ -137,7 +150,9 @@ class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyServi
   ///
   /// The server URL is defined in the Amplify configuration file, the path given is relative to
   /// this server URL
-  Future<AWSHttpResponse?> post(
+  ///
+  /// {@macro act_amplify_api.AmplifyApiService.result}
+  Future<ResultWithStatus<AmplifyApiStatus, AWSHttpResponse>> post(
     String path, {
     Map<String, String>? headers,
     HttpPayload? body,
@@ -156,7 +171,9 @@ class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyServi
   ///
   /// The server URL is defined in the Amplify configuration file, the path given is relative to
   /// this server URL
-  Future<AWSHttpResponse?> delete(
+  ///
+  /// {@macro act_amplify_api.AmplifyApiService.result}
+  Future<ResultWithStatus<AmplifyApiStatus, AWSHttpResponse>> delete(
     String path, {
     Map<String, String>? headers,
     HttpPayload? body,
@@ -176,7 +193,7 @@ class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyServi
   ///
   /// The server URL is defined in the Amplify configuration file, the path given is relative to
   /// this server URL
-  Future<AWSHttpResponse?> _callHttpMethod(
+  Future<ResultWithStatus<AmplifyApiStatus, AWSHttpResponse>> _callHttpMethod(
     RestOperation Function(
       String path, {
       Map<String, String>? headers,
@@ -202,7 +219,7 @@ class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyServi
   ///
   /// The server URL is defined in the Amplify configuration file, the path given is relative to
   /// this server URL
-  Future<AWSHttpResponse?> _callHttpMethodWithBody(
+  Future<ResultWithStatus<AmplifyApiStatus, AWSHttpResponse>> _callHttpMethodWithBody(
     RestOperation Function(
       String path, {
       Map<String, String>? headers,
@@ -218,6 +235,7 @@ class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyServi
     String? apiName,
   }) async {
     AWSHttpResponse? response;
+    var status = AmplifyApiStatus.ok;
     try {
       final restOperation = methodToCall(
         path,
@@ -227,15 +245,43 @@ class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyServi
         apiName: apiName,
       );
       response = await restOperation.response;
-    } on Exception catch (error) {
+      if (!_isSuccessStatusCode(response.statusCode)) {
+        _logsHelper.e("The call of: $path was refused with the status: ${response.statusCode}");
+        status = AmplifyApiStatus.httpError;
+      }
+    } catch (error) {
       _logsHelper.e("An error occurred with the call of: $path, error: $error");
-      _parseException(error);
+      if (error is Exception) {
+        _parseException(error);
+      }
+
+      status = _getStatusFromError(error);
       if (error is HttpStatusException) {
         response = error.response;
       }
     }
 
-    return response;
+    return ResultWithStatus(status: status, value: response);
+  }
+
+  /// Get if the HTTP [statusCode] is one of the 2xx family
+  bool _isSuccessStatusCode(int statusCode) => statusCode >= 200 && statusCode < 300;
+
+  /// Get the [AmplifyApiStatus] which matches the [error] thrown by Amplify
+  AmplifyApiStatus _getStatusFromError(Object error) {
+    if (error is HttpStatusException) {
+      return AmplifyApiStatus.httpError;
+    }
+
+    if (error is NetworkException || error is TimeoutException) {
+      return AmplifyApiStatus.networkError;
+    }
+
+    if (error is AuthException) {
+      return AmplifyApiStatus.authError;
+    }
+
+    return AmplifyApiStatus.genericError;
   }
 
   /// React upon few Amplify query exceptions to catch severe authentication issues

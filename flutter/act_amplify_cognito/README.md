@@ -178,7 +178,12 @@ An application which reaches a service of AWS directly, rather than through Ampl
 with the credentials of the session:
 
 ```dart
-final session = await cognitoService.getAwsAuthSession();
+final sessionResult = await cognitoService.getAwsAuthSession();
+final session = sessionResult.value;
+if (sessionResult.isError || session == null) {
+  // the session could not be fetched, which is logged
+  return;
+}
 
 final url = cognitoService.signUrl(
   creds: session.credentialsResult.value,
@@ -260,6 +265,10 @@ Every call is covered on what it sends to the cloud, on the step which comes bac
 exceptions which are turned into a status, including the two which share an exception and are told
 apart by its message. The registering is covered on the values it refuses before sending anything,
 and the address of a user on the attribute it is read from and written to.
+
+The session which is asked for to sign an URL is covered on the one which comes back with its
+credentials refreshed, on the plugin of Cognito which fails with an exception or with an error, and
+on the application which has no Cognito plugin.
 
 The status of the user is covered on the session of the start, on each of the four events of the
 cloud, and on the event which changes nothing and is not pushed again.

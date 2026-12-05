@@ -102,10 +102,23 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
     }
   }
 
-  /// Get the current session of the user
-  Future<CognitoAuthSession> getAwsAuthSession() async =>
-      Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey)
+  /// Get the current session of the user, the credentials of the session are refreshed
+  ///
+  /// On success, the value is the session. The status is an error, and the value `null`, when the
+  /// session could not be fetched: the failure is logged.
+  Future<ResultWithBoolStatus<CognitoAuthSession>> getAwsAuthSession() async {
+    CognitoAuthSession? session;
+    var status = BoolResultStatus.error;
+    try {
+      session = await Amplify.Auth.getPlugin(AmplifyAuthCognito.pluginKey)
           .fetchAuthSession(options: const FetchAuthSessionOptions(forceRefresh: true));
+      status = BoolResultStatus.success;
+    } catch (error) {
+      _logsHelper.e("Error retrieving the AWS auth session: $error");
+    }
+
+    return ResultWithBoolStatus(status: status, value: session);
+  }
 
   /// Sign an url with the AWS signature V4
   Uri signUrl({
