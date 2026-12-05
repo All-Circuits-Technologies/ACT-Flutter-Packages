@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_platform_manager/src/models/mixin_act_platforms.dart';
 import 'package:act_platform_manager/src/platforms_deps/act_platform.dart';
@@ -26,6 +27,8 @@ class PlatformManager extends AbsWithLifeCycle with MixinActPlatforms {
 
   /// Sdk version for Android
   /// OS version for iOS
+  ///
+  /// Null if the platform has no version to read or if the device information can't be read
   int? _sdkVersion;
 
   /// Getter of Platform version
@@ -77,12 +80,19 @@ class PlatformManager extends AbsWithLifeCycle with MixinActPlatforms {
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
     // Set SDK/OS version
-    if (isAndroid) {
-      final androidInfo = await DeviceInfoPlugin().androidInfo;
-      _sdkVersion = androidInfo.version.sdkInt;
-    } else if (isIos) {
-      final iOSInfo = await DeviceInfoPlugin().iosInfo;
-      _sdkVersion = int.tryParse(iOSInfo.systemVersion);
+    //
+    // The application works without it: if the device information can't be read, the error is
+    // logged and the version stays null.
+    try {
+      if (isAndroid) {
+        final androidInfo = await DeviceInfoPlugin().androidInfo;
+        _sdkVersion = androidInfo.version.sdkInt;
+      } else if (isIos) {
+        final iOSInfo = await DeviceInfoPlugin().iosInfo;
+        _sdkVersion = int.tryParse(iOSInfo.systemVersion);
+      }
+    } catch (error) {
+      appLogger().e("Failed to read the version of the system, it stays unknown: $error");
     }
   }
 }

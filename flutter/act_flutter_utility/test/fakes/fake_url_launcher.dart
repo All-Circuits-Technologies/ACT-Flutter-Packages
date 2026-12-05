@@ -17,6 +17,9 @@ class FakeUrlLauncher extends UrlLauncherPlatform with MockPlatformInterfaceMixi
   /// Whether the platform claims it opened the url it was given.
   final bool launchAnswer;
 
+  /// The error the platform throws instead of answering, if the test set one.
+  final Exception? error;
+
   /// The urls the platform was asked about.
   final List<String> askedUrls;
 
@@ -28,7 +31,7 @@ class FakeUrlLauncher extends UrlLauncherPlatform with MockPlatformInterfaceMixi
   LinkDelegate? get linkDelegate => null;
 
   /// Class constructor
-  FakeUrlLauncher({this.canLaunchAnswer = true, this.launchAnswer = true})
+  FakeUrlLauncher({this.canLaunchAnswer = true, this.launchAnswer = true, this.error})
     : askedUrls = [],
       launchedUrls = [];
 
@@ -36,6 +39,11 @@ class FakeUrlLauncher extends UrlLauncherPlatform with MockPlatformInterfaceMixi
   @override
   Future<bool> canLaunch(String url) async {
     askedUrls.add(url);
+
+    final failure = error;
+    if (failure != null) {
+      throw failure;
+    }
 
     return canLaunchAnswer;
   }
@@ -54,12 +62,25 @@ class FakeUrlLauncher extends UrlLauncherPlatform with MockPlatformInterfaceMixi
   }) async {
     launchedUrls.add(url);
 
+    final failure = error;
+    if (failure != null) {
+      throw failure;
+    }
+
     return launchAnswer;
   }
 
   /// Installs the fake as the platform the url launcher talks to.
-  static FakeUrlLauncher install({bool canLaunchAnswer = true, bool launchAnswer = true}) {
-    final launcher = FakeUrlLauncher(canLaunchAnswer: canLaunchAnswer, launchAnswer: launchAnswer);
+  static FakeUrlLauncher install({
+    bool canLaunchAnswer = true,
+    bool launchAnswer = true,
+    Exception? error,
+  }) {
+    final launcher = FakeUrlLauncher(
+      canLaunchAnswer: canLaunchAnswer,
+      launchAnswer: launchAnswer,
+      error: error,
+    );
     UrlLauncherPlatform.instance = launcher;
 
     return launcher;

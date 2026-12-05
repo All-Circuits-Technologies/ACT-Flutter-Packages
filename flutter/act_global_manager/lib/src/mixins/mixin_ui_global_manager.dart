@@ -63,6 +63,9 @@ mixin MixinUiGlobalManager on AbsGlobalManager {
   ///
   /// The method returns false if it has already been initialized or
   /// true if it's the first call
+  ///
+  /// If the initialization of a manager fails, the error is logged and the fatal error page is
+  /// displayed, when the application has a [UiFatalErrorManager].
   /// {@endtemplate}
   @mustCallSuper
   bool initInFirstView(BuildContext context) {
@@ -71,9 +74,7 @@ mixin MixinUiGlobalManager on AbsGlobalManager {
     }
 
     // We don't wait the initialization here to not block the display of the first view
-    unawaited(
-      callUiMethodFollowingOrder(method: (manager) async => manager.initAfterView(context)),
-    );
+    unawaited(_initManagersAfterView(context));
 
     return true;
   }
@@ -153,6 +154,23 @@ mixin MixinUiGlobalManager on AbsGlobalManager {
     condition: (manager) => manager is MixinUiLifeCycle,
     isFollowingOrder: isFollowingOrder,
   );
+
+  /// Initialize the UI managers with the [context] of the first view.
+  ///
+  /// An error is logged, then given to the fatal error page when the application has a
+  /// [UiFatalErrorManager], as [runActApp] does for the errors of the initialization before the
+  /// first view.
+  Future<void> _initManagersAfterView(BuildContext context) async {
+    try {
+      await callUiMethodFollowingOrder(method: (manager) async => manager.initAfterView(context));
+    } catch (error) {
+      appLogger().e(
+        "An error occurred during the initialization of the managers after the first view is "
+        "displayed: $error",
+      );
+      _getUiFatalErrorManager()?.displayFatalErrorPage(error);
+    }
+  }
 
   /// Log the Flutter error given by [details], then give it to the handlers added with
   /// [addFlutterExceptionHandler]

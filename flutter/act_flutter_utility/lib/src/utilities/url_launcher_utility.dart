@@ -10,13 +10,22 @@ sealed class UrlLauncherUtility {
   /// Open the given URL in the app browser
   ///
   /// Returns false if the URI can't be open (for instance, if you haven't added the needed info
-  /// in the Android manifest or Info.plist
+  /// in the Android manifest or Info.plist) or if the url launcher plugin failed (the error is
+  /// logged)
   static Future<bool> openUrlInBrowser(Uri uri) async {
-    if (!(await canLaunchUrl(uri))) {
-      appLogger().w("We can't launch the url: ${uri.path}");
-      return false;
+    var isLaunched = false;
+    try {
+      final canLaunch = await canLaunchUrl(uri);
+      if (canLaunch) {
+        isLaunched = await launchUrl(uri);
+      } else {
+        appLogger().w("We can't launch the url: ${uri.path}");
+      }
+    } catch (error) {
+      appLogger().e("An error occurred when tried to launch the url ${uri.path}: $error");
+      isLaunched = false;
     }
 
-    return launchUrl(uri);
+    return isLaunched;
   }
 }

@@ -2,19 +2,44 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
+import 'package:connectivity_plus_platform_interface/connectivity_plus_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'fakes/fake_internet_config.dart';
+
+/// The platform side of the connectivity plugin, which tells what the test pushes.
+class _FakeConnectivityPlatform extends ConnectivityPlatform with MockPlatformInterfaceMixin {
+  /// The stream the changes of the connectivity are pushed on.
+  final StreamController<List<ConnectivityResult>> changes;
+
+  /// The changes pushed on [changes].
+  @override
+  Stream<List<ConnectivityResult>> get onConnectivityChanged => changes.stream;
+
+  /// Creates the fake, with a stream nobody listens to yet.
+  _FakeConnectivityPlatform() : changes = StreamController<List<ConnectivityResult>>.broadcast();
+
+  /// Always tells that the device is connected to a wifi.
+  @override
+  Future<List<ConnectivityResult>> checkConnectivity() async => [ConnectivityResult.wifi];
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late FakeGlobalManager globalManager;
+  late FakeLogger logger;
 
-  setUp(() => globalManager = FakeGlobalManager.install());
+  setUp(() {
+    logger = FakeLogger();
+    globalManager = FakeGlobalManager.install(logger: logger);
+  });
 
   tearDown(() async {
     FakeAssets.stop();
@@ -60,6 +85,30 @@ void main() {
       final manager = await aManager(host: unreachableHost);
 
       expect(manager.hasConnection, isFalse);
+    });
+
+    test("logs the failure of the lookup of the server and says there is no connection", () async {
+      final manager = await aManager(host: unreachableHost);
+
+      expect(manager.hasConnection, isFalse);
+      expect(
+        logger.records.where((record) => "${record.message}".contains("tried to test internet")),
+        isNotEmpty,
+      );
+    });
+
+    test("logs the error of the connectivity stream and goes on", () async {
+      final platform = _FakeConnectivityPlatform();
+      addTearDown(platform.changes.close);
+      ConnectivityPlatform.instance = platform;
+      final manager = await aManager();
+      final recordsBefore = logger.records.length;
+
+      platform.changes.addError(Exception("the plugin failed"));
+      await pumpEventQueue();
+
+      expect(logger.records.length, recordsBefore + 1);
+      expect(manager.hasConnection, isTrue);
     });
 
     test("pushes the loss of the connection on its stream", () async {

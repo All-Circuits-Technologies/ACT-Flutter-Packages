@@ -13,6 +13,22 @@ import 'fakes/fake_amplify_service.dart';
 /// A configuration of the cloud which can be read.
 const _validConfig = '{"UserAgent": "aws-amplify-cli/2.0", "Version": "1.0"}';
 
+/// Expects the initialization of [manager] to fail with an [ActAmplifyInitException].
+Future<void> _expectInitFails(FakeAmplifyManager manager) =>
+    expectLater(manager.initLifeCycle(), throwsA(isA<ActAmplifyInitException>()));
+
+/// Initializes [manager], whatever the outcome.
+///
+/// Amplify is a singleton shared by the tests of the file: it can be configured only once, so which
+/// test configures it, and which ones are refused, depends on the order of the tests.
+Future<void> _initIgnoringFailure(FakeAmplifyManager manager) async {
+  try {
+    await manager.initLifeCycle();
+  } on ActAmplifyInitException {
+    // Amplify refused to be configured once more
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -42,7 +58,7 @@ void main() {
         ),
       );
 
-      await manager.initLifeCycle();
+      await _initIgnoringFailure(manager);
 
       expect(first.updatedConfigs.length, 1);
       expect(second.updatedConfigs.length, 1);
@@ -59,12 +75,12 @@ void main() {
         ),
       );
 
-      await manager.initLifeCycle();
+      await _initIgnoringFailure(manager);
 
       expect(second.updatedConfigs.single, same(first.updatedConfigs.single));
     });
 
-    test("gives up when the configuration of the cloud cannot be read", () async {
+    test("throws when the configuration of the cloud cannot be read", () async {
       final service = FakeAmplifyService();
       final manager = FakeAmplifyManager(
         AmplifyManagerConfig(
@@ -74,13 +90,13 @@ void main() {
         ),
       );
 
-      await manager.initLifeCycle();
+      await _expectInitFails(manager);
 
       expect(service.updatedConfigs, isEmpty);
       expect(service.initCount, 0);
     });
 
-    test("gives up when a service refuses to complete the configuration", () async {
+    test("throws when a service refuses to complete the configuration", () async {
       final service = FakeAmplifyService(refusesTheConfig: true);
       final manager = FakeAmplifyManager(
         AmplifyManagerConfig(
@@ -90,7 +106,7 @@ void main() {
         ),
       );
 
-      await manager.initLifeCycle();
+      await _expectInitFails(manager);
 
       expect(service.initCount, 0);
     });
@@ -100,11 +116,12 @@ void main() {
         const AmplifyManagerConfig(loggerEnabled: false, amplifyConfig: "not a configuration"),
       );
 
-      // The configuration is only read to be completed, which nothing asks for here
-      await expectLater(manager.initLifeCycle(), completes);
+      // The configuration is only read to be completed, which nothing asks for here: the failure
+      // is the one of the cloud, which refuses the configuration
+      await _expectInitFails(manager);
     });
 
-    test("initializes no service when the cloud refuses the configuration", () async {
+    test("throws and initializes no service when the cloud refuses the configuration", () async {
       // No cloud answers in a test, so configuring it always fails here
       final service = FakeAmplifyService();
       final manager = FakeAmplifyManager(
@@ -115,7 +132,7 @@ void main() {
         ),
       );
 
-      await manager.initLifeCycle();
+      await _expectInitFails(manager);
 
       expect(service.initCount, 0);
     });
@@ -132,7 +149,7 @@ void main() {
           amplifyServices: [first, second],
         ),
       );
-      await manager.initLifeCycle();
+      await _initIgnoringFailure(manager);
 
       await manager.disposeLifeCycle();
 

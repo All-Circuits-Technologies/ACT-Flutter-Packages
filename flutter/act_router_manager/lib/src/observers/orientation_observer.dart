@@ -79,6 +79,9 @@ class OrientationObserver<T extends MixinRoute> extends NavigatorObserver {
   }
 
   /// Set the current preferred orientations for the application
+  ///
+  /// If the platform refuses the orientations, the error is logged and the orientation is left as
+  /// it is.
   Future<void> _setOrientation(Route<dynamic>? route) async {
     var option = _helperCompanion.helper.defaultOrientation;
 
@@ -92,6 +95,12 @@ class OrientationObserver<T extends MixinRoute> extends NavigatorObserver {
       }
     }
 
-    return SystemChrome.setPreferredOrientations(option.orientations);
+    try {
+      await SystemChrome.setPreferredOrientations(option.orientations);
+    } catch (error) {
+      _helperCompanion.helper.logsHelper.e(
+        "Failed to set the preferred orientations $option: $error",
+      );
+    }
   }
 }

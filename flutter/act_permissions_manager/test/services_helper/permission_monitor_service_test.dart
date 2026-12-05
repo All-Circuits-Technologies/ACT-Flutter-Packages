@@ -9,6 +9,7 @@ import 'package:act_permissions_manager/act_permissions_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler_platform_interface/permission_handler_platform_interface.dart';
 
@@ -151,6 +152,16 @@ void main() {
 
       expect(granted, isFalse);
       expect(permissions.settingsCount, 0);
+    });
+
+    test("answers that the permission is not granted when the settings can't be opened", () async {
+      permissions.statuses[_aPermission] = PermissionStatus.permanentlyDenied;
+      permissions.settingsError = PlatformException(code: "failed");
+
+      final granted = await aMonitor().verifyAndAskBeforeAction();
+
+      expect(granted, isFalse);
+      expect(permissions.settingsCount, 1);
     });
 
     test("opens the settings itself when it is told to explain nothing", () async {

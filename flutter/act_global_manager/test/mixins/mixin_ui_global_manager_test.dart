@@ -28,6 +28,16 @@ class _FailingManager extends FakeManager {
   }
 }
 
+/// A UI manager whose initialization after the first view fails.
+class _FailingAfterViewManager extends FakeUiManager {
+  /// {@macro act_life_cycle.MixinUiLifeCycle.initAfterView}
+  @override
+  Future<void> initAfterView(BuildContext context) async {
+    await super.initAfterView(context);
+    throw StateError("the initialization after the view failed");
+  }
+}
+
 /// A builder which hands the logger manager of the test to the global manager, so that the global
 /// manager initializes it as it does the managers of an application.
 class _LoggerManagerBuilder extends AbsLifeCycleFactory<LoggerManager> {
@@ -137,6 +147,42 @@ void main() {
 
       expect(isFirstCall, isFalse);
       expect(uiManager.initAfterViewContexts.length, 1);
+    });
+
+    testWidgets("displays the page of the fatal error when a manager fails after the view", (
+      tester,
+    ) async {
+      final manager = FakeUiGlobalManager(
+        fatalErrorPage: const Text("the error page", textDirection: TextDirection.ltr),
+        onRegisterManagers: (globalManager) async =>
+            globalManager.register(FakeUiManagerBuilder(_FailingAfterViewManager())),
+      );
+      await manager.runActApp(const Text("the app", textDirection: TextDirection.ltr));
+      await tester.pump();
+
+      manager.initInFirstView(tester.element(find.text("the app")));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text("the error page"), findsOneWidget);
+    });
+
+    testWidgets("logs the error when a manager fails after the view and there is no page", (
+      tester,
+    ) async {
+      final logger = FakeLogger();
+      final manager = FakeUiGlobalManager(
+        logger: logger,
+        onRegisterManagers: (globalManager) async =>
+            globalManager.register(FakeUiManagerBuilder(_FailingAfterViewManager())),
+      );
+      await manager.initLifeCycle();
+      await tester.pumpWidget(const SizedBox());
+
+      manager.initInFirstView(tester.element(find.byType(SizedBox)));
+      await tester.pump();
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
 
     testWidgets("advances to the state of the first widget", (tester) async {

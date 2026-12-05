@@ -30,6 +30,10 @@ dependencies:
   act_dart_result:
     path: ../act_dart_result
 
+  # Base errors/exceptions hierarchy
+  act_foundation:
+    path: ../act_foundation
+
   act_halo_abstract:
     path: ../act_halo_abstract
 
@@ -48,7 +52,3 @@ dev_dependencies:
   # Fakes shared by the tests of the ACT packages
   act_dart_test_utility:
     path: ../act_dart_test_utility
-
-  # The levels the tests read the logs of the package at
-  act_foundation:
-    path: ../act_foundation
