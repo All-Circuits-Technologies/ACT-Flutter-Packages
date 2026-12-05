@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_local_storage_manager/src/mixins/mixin_storage_singleton.dart';
 import 'package:act_local_storage_manager/src/models/storage_write_event.dart';
 import 'package:equatable/equatable.dart';
@@ -54,9 +55,11 @@ abstract class AbsStorageItem<T> extends Equatable {
   /// {@template act_local_storage_manager.AbsStorageItem.load}
   /// Load value from storage.
   ///
-  /// Returns null if value is not found or fails to be parsed.
+  /// If the status is a success, the value is the one stored, or null if the key is absent (if it
+  /// has never been stored or if it has been deleted). The status is an error if the read failed,
+  /// or if the value stored cannot be read as a T.
   /// {@endtemplate}
-  Future<T?> load() async => storage.load<T>(key: key, extra: storageExtra);
+  Future<ResultWithBoolStatus<T>> load() async => storage.load<T>(key: key, extra: storageExtra);
 
   /// {@template act_local_storage_manager.AbsStorageItem.store}
   /// Store value to storage.
@@ -70,8 +73,10 @@ abstract class AbsStorageItem<T> extends Equatable {
 
   /// {@template act_local_storage_manager.AbsStorageItem.delete}
   /// Remove value from storage.
+  ///
+  /// Returns false if the value has not been removed.
   /// {@endtemplate}
-  Future<void> delete() async => storage.delete(key: key, extra: storageExtra);
+  Future<bool> delete() async => storage.delete(key: key, extra: storageExtra);
 
   /// {@template act_local_storage_manager.AbsStorageItem.convertStoredValue}
   /// Convert the [value] the storage emitted for [key] to the type of the item.

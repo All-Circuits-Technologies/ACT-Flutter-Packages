@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_local_storage_manager/src/models/abs_storage_item.dart';
 
 /// This class allows to access an item value from storage which needs to be parsed before being
@@ -26,13 +28,24 @@ mixin MixinParserStorageItem<ParsedType, StoredType> on AbsStorageItem<ParsedTyp
 
   /// {@macro act_local_storage_manager.AbsStorageItem.load}
   @override
-  Future<ParsedType?> load() async {
-    final storedValue = await storage.load<StoredType>(key: key, extra: storageExtra);
-    if (storedValue == null) {
-      return null;
+  Future<ResultWithBoolStatus<ParsedType>> load() async {
+    final storedResult = await storage.load<StoredType>(key: key, extra: storageExtra);
+    if (storedResult.isError) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
-    return parser(storedValue);
+    final storedValue = storedResult.value;
+    if (storedValue == null) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.success);
+    }
+
+    final parsedValue = parser(storedValue);
+    if (parsedValue == null) {
+      appLogger().e("The value of key $key cannot be parsed from $storedValue");
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
+
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: parsedValue);
   }
 
   /// {@macro act_local_storage_manager.AbsStorageItem.store}
@@ -41,8 +54,7 @@ mixin MixinParserStorageItem<ParsedType, StoredType> on AbsStorageItem<ParsedTyp
   @override
   Future<bool> store(ParsedType? value) async {
     if (value == null) {
-      await delete();
-      return true;
+      return delete();
     }
 
     final toStoreResult = castTo(value);

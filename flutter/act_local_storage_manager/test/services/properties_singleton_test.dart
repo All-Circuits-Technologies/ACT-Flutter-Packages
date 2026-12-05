@@ -6,19 +6,60 @@ import 'package:act_foundation/act_foundation.dart';
 import 'package:act_local_storage_manager/act_local_storage_manager.dart';
 import 'package:act_local_storage_manager/src/services/properties_singleton.dart';
 import 'package:act_test_utility/act_test_utility.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
+
+/// The in memory preferences, which fail on demand
+///
+/// The singleton keeps the platform it found when it was created, so the test cannot replace it:
+/// it makes it fail instead.
+base class _FailingPrefsPlatform extends InMemorySharedPreferencesAsync {
+  /// When true, the writes (remove, clear) and the reads fail
+  bool isFailing;
+
+  /// Creates the platform, with no preference and which does not fail
+  _FailingPrefsPlatform() : isFailing = false, super.empty();
+
+  /// Fails when [isFailing] is true, clears the preferences otherwise
+  @override
+  Future<bool> clear(ClearPreferencesParameters parameters, SharedPreferencesOptions options) {
+    if (isFailing) {
+      throw PlatformException(code: "failure");
+    }
+
+    return super.clear(parameters, options);
+  }
+
+  /// Fails when [isFailing] is true, reads the integer otherwise
+  @override
+  Future<int?> getInt(String key, SharedPreferencesOptions options) {
+    if (isFailing) {
+      throw PlatformException(code: "failure");
+    }
+
+    return super.getInt(key, options);
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late PropertiesSingleton properties;
+  late _FailingPrefsPlatform platform;
+  late FakeLogger logger;
 
-  setUpAll(() => SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty());
+  setUpAll(() {
+    platform = _FailingPrefsPlatform();
+    SharedPreferencesAsyncPlatform.instance = platform;
+  });
 
   setUp(() async {
-    FakeGlobalManager.install();
+    platform.isFailing = false;
+    logger = FakeLogger();
+    FakeGlobalManager.install(logger: logger);
     properties = PropertiesSingleton.createInstance();
     await properties.deleteAll();
   });
@@ -37,31 +78,31 @@ void main() {
     test("keeps a boolean", () async {
       await properties.store<bool>(key: "aKey", value: true);
 
-      expect(await properties.load<bool>(key: "aKey"), isTrue);
+      expect((await properties.load<bool>(key: "aKey")).value, isTrue);
     });
 
     test("keeps an integer", () async {
       await properties.store<int>(key: "aKey", value: 42);
 
-      expect(await properties.load<int>(key: "aKey"), 42);
+      expect((await properties.load<int>(key: "aKey")).value, 42);
     });
 
     test("keeps a double", () async {
       await properties.store<double>(key: "aKey", value: 4.2);
 
-      expect(await properties.load<double>(key: "aKey"), 4.2);
+      expect((await properties.load<double>(key: "aKey")).value, 4.2);
     });
 
     test("keeps a string", () async {
       await properties.store<String>(key: "aKey", value: "a value");
 
-      expect(await properties.load<String>(key: "aKey"), "a value");
+      expect((await properties.load<String>(key: "aKey")).value, "a value");
     });
 
     test("keeps a list of strings", () async {
       await properties.store<List<String>>(key: "aKey", value: ["a", "b"]);
 
-      expect(await properties.load<List<String>>(key: "aKey"), ["a", "b"]);
+      expect((await properties.load<List<String>>(key: "aKey")).value, ["a", "b"]);
     });
 
     test("returns true once the value is kept", () async {
@@ -73,7 +114,7 @@ void main() {
 
       await properties.store<int>(key: "aKey", value: null);
 
-      expect(await properties.load<int>(key: "aKey"), isNull);
+      expect((await properties.load<int>(key: "aKey")).value, isNull);
     });
 
     test("replaces the value which was kept under the same key", () async {
@@ -81,7 +122,7 @@ void main() {
 
       await properties.store<int>(key: "aKey", value: 43);
 
-      expect(await properties.load<int>(key: "aKey"), 43);
+      expect((await properties.load<int>(key: "aKey")).value, 43);
     });
 
     test("refuses a type it cannot keep", () async {
@@ -93,8 +134,39 @@ void main() {
   });
 
   group("PropertiesSingleton.load", () {
-    test("returns null for a key which was never stored", () async {
-      expect(await properties.load<int>(key: "aKey"), isNull);
+    test("succeeds with a null value for a key which was never stored", () async {
+      final result = await properties.load<int>(key: "aKey");
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("succeeds with the value stored", () async {
+      await properties.store<int>(key: "aKey", value: 42);
+
+      final result = await properties.load<int>(key: "aKey");
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, 42);
+    });
+
+    test("fails when the value stored has another type than the one asked for", () async {
+      await properties.store<String>(key: "aKey", value: "a value");
+
+      final result = await properties.load<int>(key: "aKey");
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+    });
+
+    test("fails and logs the error when the read throws", () async {
+      platform.isFailing = true;
+
+      final result = await properties.load<int>(key: "aKey");
+
+      expect(result.isError, isTrue);
+      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
     });
 
     test("refuses a type it cannot read", () async {
@@ -111,23 +183,56 @@ void main() {
 
       await properties.delete(key: "aKey");
 
-      expect(await properties.load<int>(key: "aKey"), isNull);
+      expect((await properties.load<int>(key: "aKey")).value, isNull);
     });
 
     test("accepts to forget a key which was never stored", () async {
-      await expectLater(properties.delete(key: "aKey"), completes);
+      expect(await properties.delete(key: "aKey"), isTrue);
+    });
+
+    test(
+      "returns false and logs the error when the preferences refuse to remove the key",
+      () async {
+        platform.isFailing = true;
+
+        expect(await properties.delete(key: "aKey"), isFalse);
+        expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+      },
+    );
+
+    test("emits nothing when the key could not be removed", () async {
+      final events = <StorageWriteEvent>[];
+      properties.eventStream.listen(events.add);
+      platform.isFailing = true;
+
+      await properties.delete(key: "aKey");
+      await pumpEventQueue();
+
+      expect(events, isEmpty);
     });
   });
 
   group("PropertiesSingleton.deleteAll", () {
+    test("logs the error and emits nothing when the preferences refuse to clear", () async {
+      final events = <StorageWriteEvent>[];
+      properties.eventStream.listen(events.add);
+      platform.isFailing = true;
+
+      await properties.deleteAll();
+      await pumpEventQueue();
+
+      expect(events, isEmpty);
+      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+    });
+
     test("forgets every value which was kept", () async {
       await properties.store<int>(key: "aKey", value: 42);
       await properties.store<String>(key: "anotherKey", value: "a value");
 
       await properties.deleteAll();
 
-      expect(await properties.load<int>(key: "aKey"), isNull);
-      expect(await properties.load<String>(key: "anotherKey"), isNull);
+      expect((await properties.load<int>(key: "aKey")).value, isNull);
+      expect((await properties.load<String>(key: "anotherKey")).value, isNull);
     });
   });
 

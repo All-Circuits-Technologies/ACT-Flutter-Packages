@@ -177,11 +177,19 @@ registerManagerAsync(
 final properties = globalGetIt().get<AppPropertiesManager>();
 
 await properties.lastOpenedPage.store("home");
-final page = await properties.lastOpenedPage.load();
+final pageResult = await properties.lastOpenedPage.load();
+if (pageResult.isSuccess) {
+  // The value is null when nothing is stored under the key
+  final page = pageResult.value;
+}
 
-// Forget the value
-await properties.lastOpenedPage.delete();
+// Forget the value, false if it could not be removed
+final isDeleted = await properties.lastOpenedPage.delete();
 ```
+
+`load` returns a `ResultWithBoolStatus` (package `act_dart_result`): a success whose value is null
+tells that the key is absent, and an error that the read failed, or that the value stored cannot be
+read as the type of the item. The failures of the storages are logged.
 
 A value which is written elsewhere in the application can be followed:
 

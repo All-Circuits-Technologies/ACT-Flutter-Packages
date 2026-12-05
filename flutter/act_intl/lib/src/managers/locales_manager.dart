@@ -230,7 +230,9 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
         config.env == Environment.development && config.forceWantedLocaleInDev.load();
 
     if (initWantedLocale == null || !forceWantedLocaleInDev) {
-      final tmpStoredLocale = await _propertiesGetter().wantedLocale.load();
+      // If the read failed, the storage logged it and we use the default wanted locale
+      final tmpStoredLocaleResult = await _propertiesGetter().wantedLocale.load();
+      final tmpStoredLocale = tmpStoredLocaleResult.value;
       if (tmpStoredLocale != null) {
         // If there is no stored locale, we want to use the default wanted locale if it exists
         initWantedLocale = tmpStoredLocale;
