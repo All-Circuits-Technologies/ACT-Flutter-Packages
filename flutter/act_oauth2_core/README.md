@@ -88,8 +88,9 @@ sequenceDiagram
 ```
 
 A user is signed in as long as one of the two tokens is still valid. Asking for the tokens when the
-access one has expired refreshes it; when the refresh one has expired too, nothing is given back
-and the user is signed out.
+access one has expired refreshes it; when the refresh one has expired too, the answer is a success
+with no tokens and the user is signed out. When the provider fails to refresh them, the answer is an
+error.
 
 `getTokens(forceRefresh: true)` asks fresh tokens right away, for when the account changed server
 side: the claims of the token in hand are then behind, and waiting for the expiry would mean

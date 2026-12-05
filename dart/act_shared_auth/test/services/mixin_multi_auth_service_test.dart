@@ -323,13 +323,43 @@ void main() {
       expect((await service.deleteAccount()).status, AuthDeleteStatus.genericError);
     });
 
+    test("forwards a signed out user of the provider as a success without value", () async {
+      final service = await aService(currentProvider: FakeProviders.native);
+
+      final userId = await service.getCurrentUserId();
+      final tokens = await service.getTokens();
+
+      expect(userId.isSuccess, isTrue);
+      expect(userId.value, isNull);
+      expect(tokens.isSuccess, isTrue);
+      expect(tokens.value, isNull);
+    });
+
+    test("forwards the user identifier and the tokens of the provider", () async {
+      native
+        ..userId = "a user"
+        ..tokens = const AuthTokens(accessToken: AuthToken(raw: "a token"));
+      final service = await aService(currentProvider: FakeProviders.native);
+
+      expect((await service.getCurrentUserId()).value, "a user");
+      expect((await service.getTokens()).value?.accessToken?.raw, "a token");
+    });
+
+    test("forwards the failure of the provider as an error", () async {
+      native.providerFails = true;
+      final service = await aService(currentProvider: FakeProviders.native);
+
+      expect((await service.getCurrentUserId()).isError, isTrue);
+      expect((await service.getTokens()).isError, isTrue);
+    });
+
     test("answers nothing to the questions asked before the user chose a provider", () async {
       final service = await aService();
 
       expect(await service.signOut(), isFalse);
       expect(await service.isUserSigned(), isFalse);
-      expect(await service.getCurrentUserId(), isNull);
-      expect(await service.getTokens(), isNull);
+      expect((await service.getCurrentUserId()).isError, isTrue);
+      expect((await service.getTokens()).isError, isTrue);
       expect(await service.getEmailAddress(), isNull);
       expect(native.calls, isEmpty);
       expect(external.calls, isEmpty);

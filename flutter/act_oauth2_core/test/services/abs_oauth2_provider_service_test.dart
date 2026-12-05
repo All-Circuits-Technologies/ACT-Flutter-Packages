@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_oauth2_core/act_oauth2_core.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -71,6 +72,12 @@ TokenResponse _tokens({String? accessToken = "another token", String? refreshTok
       const {},
     );
 
+/// Expects [result] to say that no user is signed in: a success which holds no tokens.
+void expectSignedOut(ResultWithBoolStatus<AuthTokens> result) {
+  expect(result.isSuccess, isTrue);
+  expect(result.value, isNull);
+}
+
 void main() {
   late FakeGlobalManager globalManager;
   late FakeExternalLogger logs;
@@ -125,7 +132,7 @@ void main() {
       final service = await aService(storage: storage);
 
       expect(await service.isUserSigned(), isTrue);
-      expect((await service.getTokens())?.accessToken, _validToken);
+      expect((await service.getTokens()).value?.accessToken, _validToken);
     });
 
     test("keeps the tokens of the run over the ones which were kept", () async {
@@ -142,7 +149,7 @@ void main() {
     test("reads nothing from a storage which kept no token", () async {
       final service = await aService(storage: FakeTokensStorage());
 
-      expect(await service.getTokens(), isNull);
+      expectSignedOut(await service.getTokens());
     });
 
     test("forgets the storage of the tokens when it is given none", () async {
@@ -287,7 +294,7 @@ void main() {
 
       expect(result.status, AuthSignInStatus.done);
       expect(appAuth.tokenRequests.single.refreshToken, "a refresh token");
-      expect((await service.getTokens())?.accessToken?.raw, "another token");
+      expect((await service.getTokens()).value?.accessToken?.raw, "another token");
     });
 
     test("gives up when the provider hands no token over at all", () async {
@@ -359,7 +366,7 @@ void main() {
 
       await service.signOut();
 
-      expect(await service.getTokens(), isNull);
+      expectSignedOut(await service.getTokens());
       expect(storage.tokens, isNull);
       expect(storage.clearCount, 1);
       expect(service.authStatus, AuthStatus.signedOut);
@@ -377,7 +384,7 @@ void main() {
 
       expect(service.authStatus, AuthStatus.signedOut);
       expect(storage.tokens, isNull);
-      expect(await service.getTokens(), isNull);
+      expectSignedOut(await service.getTokens());
       expect(await service.isUserSigned(), isFalse);
       expect(appAuth.tokenRequests, isEmpty, reason: "nothing may sign the user in silently");
     });
@@ -420,7 +427,7 @@ void main() {
         storage: FakeTokensStorage(tokens: AuthTokens(accessToken: _validToken)),
       );
 
-      expect((await service.getTokens())?.accessToken, _validToken);
+      expect((await service.getTokens()).value?.accessToken, _validToken);
       expect(appAuth.tokenRequests, isEmpty);
     });
 
@@ -431,25 +438,26 @@ void main() {
       final service = await aService(storage: storage);
       appAuth.tokenAnswer = _tokens();
 
-      final tokens = await service.getTokens();
+      final result = await service.getTokens();
 
-      expect(tokens?.accessToken?.raw, "another token");
+      expect(result.isSuccess, isTrue);
+      expect(result.value?.accessToken?.raw, "another token");
       expect(appAuth.tokenRequests.single.refreshToken, "a token");
       expect(storage.tokens?.accessToken?.raw, "another token");
     });
 
-    test("gives back nothing when the refresh token has expired too", () async {
+    test("gives back a success without tokens when the refresh token has expired too", () async {
       final service = await aService(
         storage: FakeTokensStorage(
           tokens: AuthTokens(accessToken: _expiredToken, refreshToken: _expiredToken),
         ),
       );
 
-      expect(await service.getTokens(), isNull);
+      expectSignedOut(await service.getTokens());
       expect(appAuth.tokenRequests, isEmpty);
     });
 
-    test("gives back nothing when the provider refused to hand a token over", () async {
+    test("gives back an error when the provider refused to hand a token over", () async {
       final service = await aService(
         storage: FakeTokensStorage(
           tokens: AuthTokens(accessToken: _expiredToken, refreshToken: _validToken),
@@ -457,7 +465,10 @@ void main() {
       );
       appAuth.tokenError = Exception("the provider is not there");
 
-      expect(await service.getTokens(), isNull);
+      final result = await service.getTokens();
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
     });
   });
 
@@ -468,18 +479,21 @@ void main() {
       await service.redirectToExternalUserSignIn();
       appAuth.tokenAnswer = _tokens(refreshToken: "a newer refresh token");
 
-      final tokens = await service.getTokens(forceRefresh: true);
+      final tokens = (await service.getTokens(forceRefresh: true)).value;
 
       expect(tokens?.accessToken?.raw, "another token");
       expect(appAuth.tokenRequests.single.refreshToken, "a refresh token");
     });
 
-    test("answers null and asks nothing without a valid refresh token", () async {
-      final service = await aService();
+    test(
+      "answers a success without tokens and asks nothing without a valid refresh token",
+      () async {
+        final service = await aService();
 
-      expect(await service.getTokens(forceRefresh: true), isNull);
-      expect(appAuth.tokenRequests, isEmpty);
-    });
+        expectSignedOut(await service.getTokens(forceRefresh: true));
+        expect(appAuth.tokenRequests, isEmpty);
+      },
+    );
   });
 
   group("AbsOAuth2ProviderService.signInUser", () {

@@ -123,6 +123,9 @@ class FakeKeycloakProvider extends AbsOAuth2ProviderService {
   /// The number of refreshes the service asked of the provider.
   int refreshCalls;
 
+  /// Whether the provider fails to answer when it is asked for its tokens.
+  bool providerFails;
+
   /// Class constructor
   FakeKeycloakProvider()
     : signInParameters = [],
@@ -132,6 +135,7 @@ class FakeKeycloakProvider extends AbsOAuth2ProviderService {
       signOutAnswer = true,
       refreshAnswer = true,
       refreshCalls = 0,
+      providerFails = false,
       super(logsCategory: "fakeKeycloak");
 
   /// {@macro act_oauth2_google.AbsOAuth2ProviderService.getDefaultOAuth2Conf}
@@ -177,13 +181,19 @@ class FakeKeycloakProvider extends AbsOAuth2ProviderService {
   ///
   /// Gives the tokens of the test: a forced refresh is counted, and fails when the test says so.
   @override
-  Future<AuthTokens?> getTokens({bool forceRefresh = false}) async {
+  Future<ResultWithBoolStatus<AuthTokens>> getTokens({bool forceRefresh = false}) async {
+    if (providerFails) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
+
     if (!forceRefresh) {
-      return tokens;
+      return ResultWithBoolStatus(status: BoolResultStatus.success, value: tokens);
     }
 
     refreshCalls++;
-    return refreshAnswer ? tokens : null;
+    return refreshAnswer
+        ? ResultWithBoolStatus(status: BoolResultStatus.success, value: tokens)
+        : const ResultWithBoolStatus(status: BoolResultStatus.error);
   }
 
   /// {@macro act_shared_auth.MixinAuthService.isUserSigned}

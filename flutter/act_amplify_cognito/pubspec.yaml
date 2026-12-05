@@ -36,6 +36,10 @@ dependencies:
   act_amplify_core:
     path: ../act_amplify_core
 
+  # Results and statuses of the requests
+  act_dart_result:
+    path: ../../dart/act_dart_result
+
   # Extend Dart functionalities
   act_dart_utility:
     path: ../../dart/act_dart_utility

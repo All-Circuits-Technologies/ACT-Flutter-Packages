@@ -182,5 +182,15 @@ void main() {
       expect(response.status, RequestStatus.loginError);
       expect(noAuthManager.requestCount, 0);
     });
+
+    test("answers a login error when the auth service fails to answer the tokens", () async {
+      final manager = await aManager();
+      authManager.service.providerFails = true;
+
+      final response = await manager.request((tbClient) async => "an answer");
+
+      expect(response.status, RequestStatus.loginError);
+      expect(noAuthManager.requestCount, 0);
+    });
   });
 }

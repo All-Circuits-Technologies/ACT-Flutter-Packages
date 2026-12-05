@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 
 /// The ways an application under test offers its users to sign in.
@@ -34,6 +35,9 @@ class FakeAuthService with MixinAuthService {
 
   /// The email address of the user the service answers with.
   String? emailAddress;
+
+  /// Whether the service fails to answer when it is asked for the user identifier or the tokens.
+  bool providerFails;
 
   /// Whether the service says it signed the user out.
   bool signOutAnswer;
@@ -70,6 +74,7 @@ class FakeAuthService with MixinAuthService {
     this.emailAddress,
     this.signOutAnswer = true,
     this.isUserSignedAnswer = false,
+    this.providerFails = false,
   }) : calls = [],
        lastSignUpEmail = null,
        _statusCtrl = StreamController<AuthStatus>.broadcast();
@@ -158,18 +163,26 @@ class FakeAuthService with MixinAuthService {
 
   /// {@macro act_shared_auth.MixinAuthService.getCurrentUserId}
   @override
-  Future<String?> getCurrentUserId() async {
+  Future<ResultWithBoolStatus<String>> getCurrentUserId() async {
     calls.add("getCurrentUserId()");
 
-    return userId;
+    if (providerFails) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
+
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: userId);
   }
 
   /// {@macro act_shared_auth.MixinAuthService.getTokens}
   @override
-  Future<AuthTokens?> getTokens() async {
+  Future<ResultWithBoolStatus<AuthTokens>> getTokens() async {
     calls.add("getTokens()");
 
-    return tokens;
+    if (providerFails) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
+
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: tokens);
   }
 
   /// {@macro act_shared_auth.MixinAuthService.resetPassword}

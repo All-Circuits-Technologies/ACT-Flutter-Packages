@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_http_client_manager/act_http_client_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
@@ -110,7 +111,7 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
 
   /// {@macro act_shared_auth.MixinAuthService.getTokens}
   @override
-  Future<AuthTokens?> getTokens() => _mutex.protect(
+  Future<ResultWithBoolStatus<AuthTokens>> getTokens() => _mutex.protect(
     () async => _unSafeGetTokens(initTokensLoading: _noAuthReqManager.readTokensFromClient),
   );
 
@@ -179,45 +180,67 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   ///
   /// Get the tokens without the mutex protection.
   ///
+  /// The value is null (with a success) when there is nothing to log the user from (no tokens and
+  /// no user ids). The status is an error when the user could not be logged from what we have (the
+  /// refresh of the tokens or the sign in failed) or when the client doesn't hold the tokens after
+  /// a successful login.
+  ///
   /// [initTokensLoading] is used to get the tokens from memory at start
-  Future<AuthTokens?> _unSafeGetTokens({
+  Future<ResultWithBoolStatus<AuthTokens>> _unSafeGetTokens({
     required FutureOr<AuthTokens?> Function() initTokensLoading,
-  }) => _wrapSetAuthUser(() async {
-    if (await _tryToLogInFromTokens(loadTokens: initTokensLoading)) {
+  }) => _wrapSetAuthUser(
+    () async {
+      final tokensOutcome = await _tryToLogInFromTokens(loadTokens: initTokensLoading);
+      if (tokensOutcome == _LogInOutcome.loggedIn) {
+        final tokens = _noAuthReqManager.readTokensFromClient();
+        if (tokens == null) {
+          appLogger().e(
+            "We try to log in from tokens, it succeeds but there is no value stored in "
+            "tb client (which can't happen)",
+          );
+          return const ResultWithBoolStatus(status: BoolResultStatus.error);
+        }
+
+        _setAuthStatus(AuthStatus.signedIn);
+        return ResultWithBoolStatus(status: BoolResultStatus.success, value: tokens);
+      }
+
+      // What the tokens tell when nothing can log the user from the user ids
+      final noUserResult = ResultWithBoolStatus<AuthTokens>(
+        status: tokensOutcome == _LogInOutcome.failed
+            ? BoolResultStatus.error
+            : BoolResultStatus.success,
+      );
+
+      final storageService = _storageService;
+      if (storageService == null || !(await storageService.isUserIdsStorageSupported())) {
+        // The storage service doesn't exist or we don't support the user ids storage
+        return noUserResult;
+      }
+
+      final idsOutcome = await _tryToLogInFromUsersInMemory(storageService: storageService);
+      if (idsOutcome == _LogInOutcome.failed) {
+        return const ResultWithBoolStatus(status: BoolResultStatus.error);
+      }
+
+      if (idsOutcome == _LogInOutcome.noCredentials) {
+        // There are no ids in memory
+        return noUserResult;
+      }
+
       final tokens = _noAuthReqManager.readTokensFromClient();
       if (tokens == null) {
         appLogger().e(
-          "We try to log in from tokens, it succeeds but there is no value stored in "
+          "We try to log in from user ids, it succeeds but there is no value stored in "
           "tb client (which can't happen)",
         );
-        return null;
+        return const ResultWithBoolStatus(status: BoolResultStatus.error);
       }
 
-      _setAuthStatus(AuthStatus.signedIn);
-      return tokens;
-    }
-
-    if (_storageService == null || !(await _storageService!.isUserIdsStorageSupported())) {
-      // The storage service doesn't exist or we don't support the user ids storage
-      return null;
-    }
-
-    if (!(await _tryToLogInFromUsersInMemory(storageService: _storageService!))) {
-      // Failed to log user from memory (this may happen if there are no ids in memory)
-      return null;
-    }
-
-    final tokens = _noAuthReqManager.readTokensFromClient();
-    if (tokens == null) {
-      appLogger().e(
-        "We try to log in from user ids, it succeeds but there is no value stored in "
-        "tb client (which can't happen)",
-      );
-      return null;
-    }
-
-    return tokens;
-  }, testResult: (result) => result != null ? AuthStatus.signedIn : AuthStatus.sessionExpired);
+      return ResultWithBoolStatus(status: BoolResultStatus.success, value: tokens);
+    },
+    testResult: (result) => result.value != null ? AuthStatus.signedIn : AuthStatus.sessionExpired,
+  );
 
   /// To call in order to the set the [AuthStatus] and send an event to the [AuthStatus] stream
   void _setAuthStatus(AuthStatus value) {
@@ -233,12 +256,16 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
 
   /// Try to sign in the user from the tokens returned by [loadTokens] method
   ///
-  /// Return true if no problem occurred
-  Future<bool> _tryToLogInFromTokens({required FutureOr<AuthTokens?> Function() loadTokens}) async {
+  /// Return [_LogInOutcome.loggedIn] if the tokens can be used, [_LogInOutcome.noCredentials] if
+  /// there is no valid tokens to use (or if Thingsboard refuses the refresh token) and
+  /// [_LogInOutcome.failed] if the refresh of the tokens failed
+  Future<_LogInOutcome> _tryToLogInFromTokens({
+    required FutureOr<AuthTokens?> Function() loadTokens,
+  }) async {
     final tokens = await loadTokens();
     if (tokens == null) {
       // We can't log the user, there is no tokens to use
-      return false;
+      return _LogInOutcome.noCredentials;
     }
 
     String? validToken;
@@ -253,40 +280,47 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
 
     if (validToken == null && validRefreshToken == null) {
       // The tokens are not valid, nothing to do
-      return false;
+      return _LogInOutcome.noCredentials;
     }
 
     if (validToken != null) {
       // The token is valid no need to test refresh token
-      return true;
+      return _LogInOutcome.loggedIn;
     }
 
     // If we are here the refresh token can't be null
-    final refreshedTokens = await _refreshToken(tokens.refreshToken!);
+    final refreshResult = await _refreshToken(tokens.refreshToken!);
 
     // The token refreshing also update the stored Thingsboard tokens
-    if (refreshedTokens == null) {
-      return false;
+    if (refreshResult.value != null) {
+      return _LogInOutcome.loggedIn;
     }
 
-    return true;
+    // When Thingsboard refuses the refresh token, the tokens can't be used, but it is not a failure
+    return refreshResult.status == RequestStatus.loginError
+        ? _LogInOutcome.noCredentials
+        : _LogInOutcome.failed;
   }
 
   /// Try to sign in the user from the user ids stored in memory
   ///
-  /// Return true if no problem occurred
-  Future<bool> _tryToLogInFromUsersInMemory({
+  /// Return [_LogInOutcome.loggedIn] if the user is signed in, [_LogInOutcome.noCredentials] if
+  /// there are no user ids in memory (or if Thingsboard refuses them) and
+  /// [_LogInOutcome.failed] if the sign in failed
+  ///
+  /// The user ids are cleared from memory only when Thingsboard refuses them
+  Future<_LogInOutcome> _tryToLogInFromUsersInMemory({
     required MixinAuthStorageService storageService,
   }) async {
     if (!(await storageService.isUserIdsStorageSupported())) {
       // We don't support the user ids storage, we can't sign in from memory
-      return false;
+      return _LogInOutcome.noCredentials;
     }
 
     final userIds = await storageService.loadUserIds();
     if (userIds == null) {
       // No user ids in memory
-      return false;
+      return _LogInOutcome.noCredentials;
     }
 
     final signInResult = await _unSafeSignInUser(
@@ -294,23 +328,41 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
       password: userIds.password,
     );
     if (signInResult.status != AuthSignInStatus.done) {
-      // If we failed to signIn user from memory, we clear the storage
+      if (signInResult.status != AuthSignInStatus.sessionExpired) {
+        // The server may not have been reached: the user ids may still be right, we keep them
+        return _LogInOutcome.failed;
+      }
+
+      // Thingsboard refuses the user ids, they can't be used anymore: we clear the storage. The
+      // user can't be signed in, but it is not a failure
       await storageService.clearUserIds();
-      return false;
+      return _LogInOutcome.noCredentials;
     }
 
-    return true;
+    return _LogInOutcome.loggedIn;
   }
 
   /// This method is called to refresh a token thanks to the given [refreshToken]
   ///
-  /// Return the refreshed token and the token, or null if a problem occurred
-  Future<AuthTokens?> _refreshToken(AuthToken refreshToken) async {
-    final tokens = (await _noAuthReqManager.refreshTokens(refreshToken.raw)).value;
-    if (tokens == null) {
+  /// The value of the result is the refreshed tokens, or null if a problem occurred
+  Future<ResultWithStatus<RequestStatus, AuthTokens>> _refreshToken(AuthToken refreshToken) async {
+    final result = await _noAuthReqManager.refreshTokens(refreshToken.raw);
+    if (result.value == null) {
       _logsHelper.w("A problem occurred when tried to refresh the tb token");
     }
 
-    return tokens;
+    return result;
   }
+}
+
+/// This is the outcome of an attempt to log the user in
+enum _LogInOutcome {
+  /// The user is logged in
+  loggedIn,
+
+  /// There is nothing to log the user from (no tokens, no user ids)
+  noCredentials,
+
+  /// The attempt failed (the refresh of the tokens or the sign in)
+  failed,
 }

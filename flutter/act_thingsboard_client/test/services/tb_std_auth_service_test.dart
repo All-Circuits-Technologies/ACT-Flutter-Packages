@@ -133,6 +133,17 @@ void main() {
       expect(storage.storedUserIds, isNull);
       expect(service.authStatus, AuthStatus.sessionExpired);
     });
+
+    test("keeps the identifiers when the server cannot be reached", () async {
+      storage.storedUserIds = (username: "a user", password: "a password");
+      serverAnswers();
+      noAuthManager.answers.add(RequestStatus.failedToFetchError);
+
+      await aService();
+
+      expect(storage.storedUserIds, (username: "a user", password: "a password"));
+      expect(storage.calls, isNot(contains("clearUserIds()")));
+    });
   });
 
   group("TbStdAuthService.signInUser", () {
@@ -261,23 +272,82 @@ void main() {
       final service = await aService(withoutStorage: true);
       clientHolds(token: token);
 
-      final tokens = await service.getTokens();
+      final result = await service.getTokens();
 
-      expect(tokens?.accessToken?.raw, token);
+      expect(result.isSuccess, isTrue);
+      expect(result.value?.accessToken?.raw, token);
     });
 
-    test("answers nothing when the client holds no token", () async {
+    test("answers a success without tokens when the client holds no token", () async {
       final service = await aService(withoutStorage: true);
       clientHolds();
 
-      expect(await service.getTokens(), isNull);
+      final result = await service.getTokens();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
 
-    test("answers nothing when the token the client holds is not a JWT", () async {
+    test("answers a success without tokens when the token the client holds is not a JWT", () async {
       final service = await aService(withoutStorage: true);
       clientHolds(token: "not a token");
 
-      expect(await service.getTokens(), isNull);
+      final result = await service.getTokens();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("answers an error when the server cannot be reached to refresh the token", () async {
+      final service = await aService(withoutStorage: true);
+      clientHolds(
+        token: aJwtToken(validFor: const Duration(hours: -1)),
+        refreshToken: aJwtToken(),
+      );
+      noAuthManager.answers.add(RequestStatus.globalError);
+
+      final result = await service.getTokens();
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("answers a success without tokens when the server refuses the refresh token", () async {
+      final service = await aService(withoutStorage: true);
+      clientHolds(
+        token: aJwtToken(validFor: const Duration(hours: -1)),
+        refreshToken: aJwtToken(),
+      );
+      noAuthManager.answers.add(RequestStatus.loginError);
+
+      final result = await service.getTokens();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("answers an error when the server cannot be reached to sign the user in", () async {
+      final service = await aService();
+      clientHolds();
+      storage.storedUserIds = (username: "a user", password: "a password");
+      noAuthManager.answers.add(RequestStatus.globalError);
+
+      final result = await service.getTokens();
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("answers a success without tokens when the server refuses the identifiers", () async {
+      final service = await aService();
+      clientHolds();
+      storage.storedUserIds = (username: "a user", password: "a password");
+      noAuthManager.answers.add(RequestStatus.loginError);
+
+      final result = await service.getTokens();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
   });
 
