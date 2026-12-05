@@ -431,14 +431,18 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
   /// restricted statuses will be interpreted by the devices on already defined ways.
   ///
   /// Returns the status of the procedure call: [HaloErrorType.noError] if everything went well,
-  /// the error otherwise.
+  /// the error otherwise ([HaloErrorType.formatError] when the raw value of [endComStatus] does
+  /// not fit in an unsigned integer of 8 bits).
   Future<HaloErrorType> quitCommunication({
     required HardwareType hardwareType,
     required MixinHaloType endComStatus,
     Duration? executionTimeout,
   }) async {
     final payload = HaloPayloadPacket();
-    payload.addUInt8(endComStatus.rawValue);
+    if (!payload.addUInt8(endComStatus.rawValue)) {
+      appLogger().w("The end communication status given is not an uint8, we can't quit");
+      return HaloErrorType.formatError;
+    }
 
     final packet = HaloRequestParamsPacket(
       requestId: OcsigenRequestId.quitCommunication,
