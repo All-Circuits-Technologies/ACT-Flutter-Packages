@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
@@ -9,7 +10,9 @@ import 'package:act_http_logging_manager/act_http_logging_manager.dart';
 import 'package:act_http_server_manager/act_http_server_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_websocket_server_manager/act_websocket_server_manager.dart';
+import 'package:stream_channel/stream_channel.dart';
 import 'package:test/test.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'fakes/fake_ws_server.dart';
 
@@ -47,11 +50,75 @@ Future<void> _untilServerSees(bool Function() condition) async {
   }
 }
 
+/// The sink of a WebSocket which refuses to be closed.
+class _UncloseableSink implements WebSocketSink {
+  /// Is done at once.
+  @override
+  Future<void> get done => Future<void>.value();
+
+  /// Does nothing.
+  @override
+  // The data sent can be string or binaries
+  // ignore: avoid_annotating_with_dynamic
+  void add(dynamic data) {}
+
+  /// Does nothing.
+  @override
+  void addError(Object error, [StackTrace? stackTrace]) {}
+
+  /// Does nothing.
+  @override
+  Future<void> addStream(Stream<dynamic> stream) async {}
+
+  /// Fails, the way a WebSocket whose connection is lost can.
+  @override
+  Future<void> close([int? closeCode, String? closeReason]) =>
+      Future<void>.error(StateError("The socket can't be closed"));
+}
+
+/// A WebSocket channel whose sink refuses to be closed.
+class _UncloseableChannel with StreamChannelMixin<dynamic> implements WebSocketChannel {
+  /// The sink which refuses to be closed.
+  final WebSocketSink _sink;
+
+  /// The controller of the stream, which is never closed.
+  final StreamController<dynamic> _stream;
+
+  /// A stream which emits nothing and is never done.
+  @override
+  Stream<dynamic> get stream => _stream.stream;
+
+  /// The sink which refuses to be closed.
+  @override
+  WebSocketSink get sink => _sink;
+
+  /// There is no sub protocol.
+  @override
+  String? get protocol => null;
+
+  /// The channel is never closed.
+  @override
+  int? get closeCode => null;
+
+  /// The channel is never closed.
+  @override
+  String? get closeReason => null;
+
+  /// The channel is ready at once.
+  @override
+  Future<void> get ready => Future<void>.value();
+
+  /// Class constructor
+  _UncloseableChannel() : _sink = _UncloseableSink(), _stream = StreamController<dynamic>();
+}
+
 void main() {
   late FakeHttpLogging logging;
+  late FakeLogger logger;
 
   setUp(() async {
-    FakeGlobalManager.install();
+    logger = FakeLogger();
+    FakeGlobalManager.install(logger: logger);
     logging = FakeHttpLogging();
     await logging.initLifeCycle();
   });
@@ -281,6 +348,25 @@ void main() {
       await channel.sendRawMessage("an answer");
 
       expect(logging.logs.map((log) => log.method), containsAll(["RECEIVED", "SENT"]));
+    });
+
+    test("is disposed and warns when the socket of the client can't be closed", () async {
+      var closedClients = 0;
+      final channel = FakeChannelService(
+        webSocket: _UncloseableChannel(),
+        httpLoggingManager: logging,
+        onClose: (clientUuid) => closedClients++,
+      );
+      await channel.initLifeCycle();
+
+      await channel.disposeLifeCycle();
+
+      expect(channel.isClosed, isTrue);
+      expect(closedClients, 1);
+      expect(
+        logger.records.where((record) => "${record.message}".contains("Failed to close")),
+        hasLength(1),
+      );
     });
 
     test("refuses to send anything on a channel which is closed", () async {

@@ -7,9 +7,11 @@ import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:test/test.dart';
 
-/// Creates the store with the given [configs].
-ConfigStore _createStore(Map<String, dynamic> configs) =>
-    ConfigStore.create(logger: const SilentLogger(), configs: configs);
+/// Creates the store with the given [configs], which logs with [logger].
+ConfigStore _createStore(
+  Map<String, dynamic> configs, {
+  MixinActLogger logger = const SilentLogger(),
+}) => ConfigStore.create(logger: logger, configs: configs);
 
 void main() {
   tearDown(() => ConfigStore.instanceOrNull?.dispose());
@@ -181,6 +183,17 @@ void main() {
       });
 
       expect(store.tryToGetList<int>("ports"), isNull);
+    });
+
+    test("warns when one element of the list is not of the expected type", () {
+      final logger = FakeLogger();
+      final store = _createStore({
+        "ports": [80, "443"],
+      }, logger: logger);
+
+      store.tryToGetList<int>("ports");
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
 
     test("returns an empty list when the stored list is empty", () {

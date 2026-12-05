@@ -40,3 +40,7 @@ The three of them return a result, which is an error when the content cannot be 
 which holds no value (an empty content, only comments, an explicit `null` or `~`) is a success:
 `tryFromYaml` gives a `null` value, `tryFromYamlMap` an empty map and `tryFromYamlList` an empty
 list. `tryFromYamlMap` and `tryFromYamlList` also fail when the root is not of the expected type.
+The three of them take an optional `MixinActLogger`, which is told why a content cannot be parsed.
+
+A JSON object only has string keys, so `YamlToStandardObj` turns the key of a YAML entry which is
+not a string (`1: one`) into its string (`"1"`).

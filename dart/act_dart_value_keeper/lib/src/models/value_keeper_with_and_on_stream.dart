@@ -56,17 +56,22 @@ class BaseValueKeeperWithAndOnStream<S extends T, T, Listened> extends BaseValue
   final bool emitUnchangedValue;
 
   /// Class constructor
+  ///
+  /// [logger] reports the errors of the listened stream and of [initListenedValueGetter], see
+  /// [initStreamListener].
   BaseValueKeeperWithAndOnStream({
     required T initialValue,
     required this.parserCallback,
     required Stream<Listened> listenedStream,
     this.emitUnchangedValue = false,
     FutureOr<Listened?> Function()? initListenedValueGetter,
+    MixinActLogger? logger,
   }) : super(value: initialValue) {
     unawaited(
       initStreamListener(
         listenedStream: listenedStream,
         initListenedValueGetter: initListenedValueGetter,
+        logger: logger,
       ),
     );
   }

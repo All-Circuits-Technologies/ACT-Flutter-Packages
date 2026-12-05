@@ -88,7 +88,8 @@ back and removes the quotes around a value, `getHeaderValue` reads them from a m
 `getHeaderValue` also looks for the key in lower case, because several Dart HTTP packages return
 their headers that way.
 
-`AuthFormatUtility` builds the header of a basic authentication from a username and a password.
+`AuthFormatUtility` builds the header of a basic authentication from a username and a password,
+which are encoded in UTF-8.
 
 ## How to use
 
@@ -152,7 +153,7 @@ The tests cover the value and the safety of every method, the mime type each bod
 with, the parsing of the two enums from a string, the exact code and the family
 `parseFromHttpStatus` answers with including the codes it knows nothing about, the formatting and
 the reading of a header value with its quotes and its separators, and the header a basic
-authentication produces.
+authentication produces, including for credentials which are not ASCII.
 
 ```console
 > dart test

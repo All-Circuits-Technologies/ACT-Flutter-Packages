@@ -48,6 +48,10 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
   /// This is the category used for logging
   static const _logsCategory = "locales";
 
+  /// This is the locale used when Intl reports a locale which can't be parsed and the application
+  /// supports no locale
+  static const _defaultLocale = Locale("en", "US");
+
   /// This is the list of supported locales in the app.
   late final List<Locale> supportedLocales;
 
@@ -201,10 +205,29 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
   /// Resolves the locale to expose before [initAfterView] has resolved [_currentLocale]: the locale
   /// the user asked for when there is one, otherwise the one Intl reports.
   ///
-  /// Intl.getCurrentLocale is assumed never to return an unparsable value, hence the non-null
-  /// assertion.
-  Locale _resolveCurrentLocale() =>
-      _wantedLocale ?? LocaleUtility.localeFromString(string: Intl.getCurrentLocale())!;
+  /// If the locale Intl reports can't be parsed (it has three sub tags or more), a warning is
+  /// logged and the method falls back on the first supported locale, or on `en_US` if the
+  /// application supports none.
+  Locale _resolveCurrentLocale() {
+    final wantedLocale = _wantedLocale;
+    if (wantedLocale != null) {
+      return wantedLocale;
+    }
+
+    final intlLocaleStr = Intl.getCurrentLocale();
+    final intlLocale = LocaleUtility.localeFromString(string: intlLocaleStr);
+    if (intlLocale != null) {
+      return intlLocale;
+    }
+
+    final fallbackLocale = supportedLocales.firstOrNull ?? _defaultLocale;
+    _logsHelper.w(
+      "The locale reported by Intl: '$intlLocaleStr' can't be parsed, we fall back on the "
+      "locale: ${fallbackLocale.toLanguageTag()}",
+    );
+
+    return fallbackLocale;
+  }
 
   /// This method tries to find the given locale in the supported locales.
   ///

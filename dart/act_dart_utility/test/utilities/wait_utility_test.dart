@@ -4,7 +4,9 @@
 
 import 'dart:async';
 
+import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:test/test.dart';
 
 /// A source which holds a status and emits the changes.
@@ -109,6 +111,54 @@ void main() {
       );
 
       expect(status, "idle");
+    });
+
+    test("returns the current status when the stream emits an error", () async {
+      final future = WaitUtility.waitForStatus<String>(
+        isExpectedStatus: (status) => status == "ready",
+        valueGetter: () => source.status,
+        statusEmitter: source.controller.stream,
+      );
+
+      await pumpEventQueue();
+      source.controller.addError(StateError("the plugin failed"));
+
+      expect(await future, "idle");
+    });
+
+    test("returns the current status when the stream fails during the action", () async {
+      final status = await WaitUtility.waitForStatus<String>(
+        isExpectedStatus: (status) => status == "ready",
+        valueGetter: () => source.status,
+        statusEmitter: source.controller.stream,
+        doAction: () async {
+          source.controller.addError(StateError("the plugin failed"));
+          await pumpEventQueue();
+
+          return true;
+        },
+      );
+
+      expect(status, "idle");
+    });
+
+    test("warns through the logger when the stream emits an error", () async {
+      final logger = FakeLogger();
+      final future = WaitUtility.waitForStatus<String>(
+        isExpectedStatus: (status) => status == "ready",
+        valueGetter: () => source.status,
+        statusEmitter: source.controller.stream,
+        logger: logger,
+      );
+
+      await pumpEventQueue();
+      source.controller.addError(StateError("the plugin failed"));
+      await future;
+
+      expect(
+        logger.recordsAtLevel(LogsLevel.warn).single.message.toString(),
+        contains("the plugin failed"),
+      );
     });
 
     test("accepts an asynchronous test of the status", () async {

@@ -56,7 +56,8 @@ class ConfigStore {
 
   /// Load a list of values from config variable.
   ///
-  /// If the variable doesn't exist, it will return null.
+  /// If the variable doesn't exist or if one of its elements isn't a [T], it will return null (the
+  /// second case is logged).
   List<T>? tryToGetList<T>(String key) {
     final tmpList = tryToGet<List<dynamic>>(key);
 
@@ -67,7 +68,8 @@ class ConfigStore {
     List<T>? list;
     try {
       list = List<T>.from(tmpList, growable: false);
-    } catch (_) {
+    } catch (error) {
+      logger.w("The value of '$key' is a list which has an element of an unexpected type: $error");
       list = null;
     }
 

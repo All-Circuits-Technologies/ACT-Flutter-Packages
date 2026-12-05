@@ -191,8 +191,9 @@ Therefore, to use this package, you need to have a dart version superior to 3.11
 
 The tests cover what a keeper returns and accepts, the initialisation flag and the two constructors
 which set it, the values the stream emits and the ones it drops, the effect of `emitUnchangedValue`,
-the parser returning `null`, the initial listened value including an asynchronous one, the move from
-a stream to another one, and what the dispose closes and cancels.
+the parser returning `null`, the initial listened value including an asynchronous one, the errors
+of the stream and of the initial listened value getter which keep the value and are logged, the
+move from a stream to another one, and what the dispose closes and cancels.
 
 ```console
 > dart test

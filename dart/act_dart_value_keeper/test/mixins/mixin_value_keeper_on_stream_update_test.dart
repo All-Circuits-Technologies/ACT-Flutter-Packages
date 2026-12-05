@@ -4,7 +4,9 @@
 
 import 'dart:async';
 
+import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:test/test.dart';
 
 // The mixin is tested through the simplest keeper which carries it.
@@ -97,6 +99,51 @@ void main() {
       );
 
       expect(keeper.value, 42);
+
+      await controller.close();
+      await keeper.disposeLifeCycle();
+    });
+
+    test("keeps the value and warns when the stream emits an error", () async {
+      final controller = StreamController<String>();
+      final logger = FakeLogger();
+      final keeper = ValueKeeperOnStream<int, String>.lateInitStream(
+        initialValue: 42,
+        parserCallback: _lengthOf,
+      );
+
+      await keeper.initStreamListener(listenedStream: controller.stream, logger: logger);
+      controller.addError(StateError("the stream failed"));
+      await pumpEventQueue();
+
+      expect(keeper.value, 42);
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+
+      controller.add("four");
+      await pumpEventQueue();
+
+      expect(keeper.value, 4);
+
+      await controller.close();
+      await keeper.disposeLifeCycle();
+    });
+
+    test("keeps the value and warns when the initial listened value getter fails", () async {
+      final controller = StreamController<String>();
+      final logger = FakeLogger();
+      final keeper = ValueKeeperOnStream<int, String>.lateInitStream(
+        initialValue: 42,
+        parserCallback: _lengthOf,
+      );
+
+      await keeper.initStreamListener(
+        listenedStream: controller.stream,
+        initListenedValueGetter: () => throw StateError("the getter failed"),
+        logger: logger,
+      );
+
+      expect(keeper.value, 42);
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
 
       await controller.close();
       await keeper.disposeLifeCycle();
