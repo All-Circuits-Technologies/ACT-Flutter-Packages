@@ -133,6 +133,17 @@ void main() {
       expect(storage.storedUserIds, isNull);
       expect(service.authStatus, AuthStatus.sessionExpired);
     });
+
+    test("keeps the identifiers when the server cannot be reached", () async {
+      storage.storedUserIds = (username: "a user", password: "a password");
+      serverAnswers();
+      noAuthManager.answers.add(RequestStatus.failedToFetchError);
+
+      await aService();
+
+      expect(storage.storedUserIds, (username: "a user", password: "a password"));
+      expect(storage.calls, isNot(contains("clearUserIds()")));
+    });
   });
 
   group("TbStdAuthService.signInUser", () {

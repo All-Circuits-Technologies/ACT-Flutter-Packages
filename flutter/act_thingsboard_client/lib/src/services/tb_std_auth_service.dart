@@ -307,6 +307,8 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// Return [_LogInOutcome.loggedIn] if the user is signed in, [_LogInOutcome.noCredentials] if
   /// there are no user ids in memory (or if Thingsboard refuses them) and
   /// [_LogInOutcome.failed] if the sign in failed
+  ///
+  /// The user ids are cleared from memory only when Thingsboard refuses them
   Future<_LogInOutcome> _tryToLogInFromUsersInMemory({
     required MixinAuthStorageService storageService,
   }) async {
@@ -326,13 +328,15 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
       password: userIds.password,
     );
     if (signInResult.status != AuthSignInStatus.done) {
-      // If we failed to signIn user from memory, we clear the storage
-      await storageService.clearUserIds();
+      if (signInResult.status != AuthSignInStatus.sessionExpired) {
+        // The server may not have been reached: the user ids may still be right, we keep them
+        return _LogInOutcome.failed;
+      }
 
-      // When Thingsboard refuses the user ids, the user can't be signed in, but it is not a failure
-      return signInResult.status == AuthSignInStatus.sessionExpired
-          ? _LogInOutcome.noCredentials
-          : _LogInOutcome.failed;
+      // Thingsboard refuses the user ids, they can't be used anymore: we clear the storage. The
+      // user can't be signed in, but it is not a failure
+      await storageService.clearUserIds();
+      return _LogInOutcome.noCredentials;
     }
 
     return _LogInOutcome.loggedIn;

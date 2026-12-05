@@ -115,7 +115,7 @@ sequenceDiagram
 
 Three ways of signing a user in again are tried in that order, and the first which works stops the
 others. Identifiers are only read when the storage of the application says it keeps them, and they
-are forgotten as soon as the server refuses them.
+are forgotten only when the server refuses them: a server which cannot be reached leaves them kept.
 
 Every change of the status of the user is pushed on a stream, and a status which did not change is
 never pushed. A user who cannot be signed in again is `sessionExpired` rather than `signedOut`: the
@@ -346,11 +346,12 @@ application which keeps nothing. The manager which requests the server without a
 the configuration which names no server, and on every error of the server which becomes a status.
 
 Signing a user in is covered on the three ways of signing a user in again, on the identifiers which
-are kept and on the ones the server refuses, on the sign out, and on what is pushed on the stream of
-the status. The request which needs a user is covered on the tokens which are handed to the client,
-on the session which is over and has the request done once more, on the second failure which is
-given up on, and on the error which is answered without a second try. The manager is covered on the
-devices it forgets when the user leaves, and keeps while the user stays.
+are kept, on the ones the server refuses and on the ones a server which cannot be reached leaves
+kept, on the sign out, and on what is pushed on the stream of the status. The request which needs a
+user is covered on the tokens which are handed to the client, on the session which is over and has
+the request done once more, on the second failure which is given up on, and on the error which is
+answered without a second try. The manager is covered on the devices it forgets when the user
+leaves, and keeps while the user stays.
 
 The telemetry is covered on the keys which are asked of the server and the order they are asked in,
 on the subscription which is rebuilt when a key is added, on the one which is kept when the server
