@@ -35,6 +35,19 @@ enum AppRequestId with MixinHaloType, MixinHaloRequestId {
   const AppRequestId({required this.rawValue, required this.type});
 }
 
+/// An end of communication status of an application whose raw value is too big for the packet.
+enum AnOutOfRangeEndCom with MixinHaloType {
+  /// A status which does not fit in an unsigned integer of 8 bits.
+  tooBig(rawValue: 0x1FF);
+
+  /// The raw value linked to the enum
+  @override
+  final int rawValue;
+
+  /// Enum constructor
+  const AnOutOfRangeEndCom({required this.rawValue});
+}
+
 /// The requests of a device, answered by the test.
 ///
 /// It records what it was sent, which is what a test reads to know what the feature wrote in the

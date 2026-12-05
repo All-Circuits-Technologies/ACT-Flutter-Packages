@@ -11,13 +11,16 @@ import 'package:act_http_core/src/constants/header_constants.dart';
 sealed class AuthFormatUtility {
   /// Formats a Basic authentication header.
   ///
+  /// The credentials are encoded in UTF-8, so a character which isn't in the ASCII range is
+  /// supported.
+  ///
   /// Returns a tuple containing the header key and the formatted value.
   static ({String key, String value}) formatBasicAuthentication({
     required String username,
     required String password,
   }) {
     final toEncode = "$username${HeaderConstants.credsSeparator}$password";
-    final encoded = base64Encode(toEncode.codeUnits);
+    final encoded = base64Encode(utf8.encode(toEncode));
 
     return (
       key: HeaderConstants.authorizationHeaderKey,

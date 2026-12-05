@@ -9,6 +9,15 @@ import 'package:test/test.dart';
 
 void main() {
   group("AuthFormatUtility.formatBasicAuthentication", () {
+    test("encodes the credentials which are not ASCII in UTF-8", () {
+      final header = AuthFormatUtility.formatBasicAuthentication(
+        username: "someone",
+        password: "pâté€",
+      );
+
+      expect(header.value, "Basic ${base64Encode(utf8.encode("someone:pâté€"))}");
+    });
+
     test("returns the authorization header key", () {
       final header = AuthFormatUtility.formatBasicAuthentication(
         username: "someone",

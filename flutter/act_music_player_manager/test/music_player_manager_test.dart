@@ -7,6 +7,7 @@ import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_music_player_manager/act_music_player_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The sounds an application plays.
@@ -25,6 +26,13 @@ class _SoundHelper extends AbstractMusicSoundHelper<_Sound> {
     : super(
         musicSounds: const {_Sound.click: MusicSound(value: _Sound.click, filePath: "click.mp3")},
       );
+}
+
+/// An audio cache which can't be cleared.
+class _UnclearableAudioCache extends AudioCache {
+  /// Fails, the way a cache whose files can't be deleted does.
+  @override
+  Future<void> clearAll() => Future<void>.error(StateError("The cache can't be cleared"));
 }
 
 void main() {
@@ -68,6 +76,22 @@ void main() {
         ),
         isA<AbsLifeCycleFactory<MusicPlayerManager<_Sound>>>(),
       );
+    });
+  });
+
+  group("MusicPlayerManager.disposeLifeCycle", () {
+    late AudioCache initialCache;
+
+    setUp(() => initialCache = AudioCache.instance);
+
+    tearDown(() => AudioCache.instance = initialCache);
+
+    test("logs an error and ends when the audio cache can't be cleared", () async {
+      AudioCache.instance = _UnclearableAudioCache();
+
+      await expectLater(manager.disposeLifeCycle(), completes);
+
+      expect(logger.recordsAtLevel(LogsLevel.error).length, 1);
     });
   });
 

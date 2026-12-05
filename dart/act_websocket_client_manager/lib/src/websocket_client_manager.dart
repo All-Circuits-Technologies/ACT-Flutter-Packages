@@ -143,12 +143,12 @@ class WebsocketClientManager extends AbsWithLifeCycle {
 
   /// {@template act_websocket_client_manager.WebsocketClientManager.close}
   /// This closes the current WebSocket and disable all the auto reconnection
+  ///
+  /// If the WebSocket can't be closed, the error is logged and the manager is disconnected anyway.
   /// {@endtemplate}
   Future<void> close() => _connectionMutex.protect(() async {
     _stopAutoReconnection();
-    // The WebSocket only accepts the normal closure and the codes an application defines itself:
-    // the ones the protocol reserves for a server are refused when a client sends them.
-    await _channel?.sink.close(status.normalClosure);
+    await _closeSink();
     await _manageWebSocketDisconnect();
   });
 
@@ -167,6 +167,21 @@ class WebsocketClientManager extends AbsWithLifeCycle {
         protocols: const [],
         logReceivedMsg: _configGetter().websocketClientLogReceivedMsg.load(),
       );
+
+  /// Close the sink of the current WebSocket channel, if there is one.
+  ///
+  /// The WebSocket only accepts the normal closure and the codes an application defines itself:
+  /// the ones the protocol reserves for a server are refused when a client sends them.
+  ///
+  /// If the sink can't be closed, the error is logged and the method returns normally, so the
+  /// manager can go on with the disconnection.
+  Future<void> _closeSink() async {
+    try {
+      await _channel?.sink.close(status.normalClosure);
+    } catch (error) {
+      logsHelper.w("Failed to close the WebSocket: $error");
+    }
+  }
 
   /// This is callback called when the auto reconnect is triggered
   Future<bool> _autoReconnectCallback() => _connectionMutex.protect(() async {

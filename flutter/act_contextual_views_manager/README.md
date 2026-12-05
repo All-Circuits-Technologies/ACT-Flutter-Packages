@@ -92,7 +92,7 @@ value of its own:
 | `ok`     | The view did what it was displayed for              |
 | `yes`    | The user said yes                                   |
 | `no`     | The user said no                                    |
-| `cancel` | The user walked away                                |
+| `cancel` | The user walked away, back button included         |
 | `error`  | The view could not be displayed, or something failed |
 | `custom` | Something the application reads itself              |
 
@@ -239,7 +239,9 @@ with, which is pushed nowhere.
 
 The bloc of the page which asks the user is covered on the page which is drawn and the one which is
 over before being drawn, on what is answered elsewhere while the user is being waited for, on the
-user who says yes, no, or refuses to be asked, and on the view which is only declared over once.
+user who says yes, no, or refuses to be asked, on the view which is only declared over once, and on
+the page which is closed before the user answered, which is declared over with `cancel` so that the
+caller does not wait forever.
 
 ```console
 > flutter test

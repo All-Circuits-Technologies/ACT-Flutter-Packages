@@ -40,6 +40,9 @@ class HaloBleCompanion {
   /// characteristics.
   ///
   /// If [bleDevice] is null, this calls the method [_onUnsafeDisconnection]
+  ///
+  /// If the subscription to the characteristics notifications fails, the device is kept and the
+  /// failure is logged as an error.
   Future<void> onNewHaloBleDevice(BleDevice? bleDevice) => _bleMutex.protect(() async {
     if (bleDevice == null) {
       return _onUnsafeDisconnection();
@@ -48,8 +51,12 @@ class HaloBleCompanion {
     _bleDevice = bleDevice;
     _bleDeviceState = _bleDevice!.connectionStateStream.listen(_onDeviceBleStateUpdate);
 
-    if (!(await _subscribeToNotifs(bleDevice: bleDevice))) {
-      return;
+    final isSubscribed = await _subscribeToNotifs(bleDevice: bleDevice);
+    if (!isSubscribed) {
+      appLogger().e(
+        "The HALO BLE device ${bleDevice.name} is kept but its notifications are not all "
+        "subscribed, its answers will not reach the application",
+      );
     }
   });
 

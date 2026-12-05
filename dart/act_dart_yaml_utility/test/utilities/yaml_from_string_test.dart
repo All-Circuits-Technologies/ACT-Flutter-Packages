@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_dart_yaml_utility/act_dart_yaml_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:test/test.dart';
 
 /// The contents of a valid YAML document which holds no value
@@ -54,6 +56,40 @@ void main() {
 
       expect(result.status, BoolResultStatus.error);
       expect(result.value, isNull);
+    });
+  });
+
+  group("YamlFromString logger", () {
+    test("warns through the logger when the content can't be parsed", () {
+      final logger = FakeLogger();
+
+      YamlFromString.tryFromYaml(_invalidContent, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+    });
+
+    test("warns through the logger when the content of a map can't be parsed", () {
+      final logger = FakeLogger();
+
+      YamlFromString.tryFromYamlMap(_invalidContent, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+    });
+
+    test("warns through the logger when the content of a list can't be parsed", () {
+      final logger = FakeLogger();
+
+      YamlFromString.tryFromYamlList(_invalidContent, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+    });
+
+    test("writes nothing when the content is parsed", () {
+      final logger = FakeLogger();
+
+      YamlFromString.tryFromYaml("a: 1", logger: logger);
+
+      expect(logger.records, isEmpty);
     });
   });
 

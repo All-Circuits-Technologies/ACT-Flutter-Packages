@@ -70,6 +70,32 @@ void main() {
       expect(await aPageReading(tester, locale: const Locale("fr", "FR")), isNull);
     });
 
+    testWidgets("reads nothing and warns when the path has no extension", (tester) async {
+      FakeAssets.serve({});
+      late Future<String?> text;
+
+      await tester.pumpWidget(
+        Localizations(
+          locale: const Locale("fr", "FR"),
+          delegates: const [
+            DefaultWidgetsLocalizations.delegate,
+            DefaultMaterialLocalizations.delegate,
+          ],
+          child: Builder(
+            builder: (context) {
+              text = IntlFileUtility.loadTransAssetFileText(context, "assets/texts/readme");
+
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(await text, isNull);
+      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
+    });
+
     testWidgets("warns for every text it could not read", (tester) async {
       FakeAssets.serve({});
 
