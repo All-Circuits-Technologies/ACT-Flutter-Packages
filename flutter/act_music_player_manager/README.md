@@ -137,9 +137,10 @@ should not rely on either for now.
 ## Testing
 
 The tests cover what the manager decides before it reaches a player: the sound it refuses because
-the application never declared it, and the calls which do nothing because the sounds have not been
-loaded. The sounds of an application are covered on the name a sound goes by, on the file every
-sound is read from, and on the two sounds which share one.
+the application never declared it, the calls which do nothing because the sounds have not been
+loaded, and the disposal which goes to its end when the cache of the files can't be cleared. The
+sounds of an application are covered on the name a sound goes by, on the file every sound is read
+from, and on the two sounds which share one.
 
 Playing itself is not covered: the players are the ones of the plugin, they talk to the audio of the
 device, and building one already needs that device to answer.

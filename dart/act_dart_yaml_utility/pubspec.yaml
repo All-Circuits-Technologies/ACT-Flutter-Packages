@@ -17,6 +17,10 @@ dependencies:
   act_dart_result:
     path: ../act_dart_result
 
+  # Logger given to report the content which can't be parsed
+  act_foundation:
+    path: ../act_foundation
+
 dev_dependencies:
   # flutter_lints rather than lints: the root analysis_options.yaml includes
   # package:flutter_lints/flutter.yaml, and when this include does not resolve, `dart format`
@@ -24,3 +28,7 @@ dev_dependencies:
   # lints), so it brings no Flutter dependency.
   flutter_lints: ^6.0.0
   test: ^1.32.0
+
+  # Logger the tests read what is written to
+  act_dart_test_utility:
+    path: ../act_dart_test_utility

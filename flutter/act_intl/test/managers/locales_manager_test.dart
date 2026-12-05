@@ -190,6 +190,17 @@ void main() {
 
       expect(manager.currentLocale, _deviceLocale);
     });
+
+    testWidgets("falls back on the first supported locale when the device locale can't be read", (
+      tester,
+    ) async {
+      final deviceDefaultLocale = Intl.defaultLocale;
+      addTearDown(() => Intl.defaultLocale = deviceDefaultLocale);
+      Intl.defaultLocale = "en_US_POSIX";
+      final manager = await aManager();
+
+      expect(manager.currentLocale, _supportedLocales.first);
+    });
   });
 
   group("LocalesManager.initAfterView", () {

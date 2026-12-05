@@ -18,6 +18,10 @@ mixin MixinValueKeeperOnStreamUpdate<S extends T, T, Listened>
   /// value
   StreamSubscription<Listened>? _listenedStreamSubscription;
 
+  /// The logger given to [initStreamListener], used to report the errors of the listened stream and
+  /// of the initial listened value getter
+  MixinActLogger? _logger;
+
   /// {@template act_dart_value_keeper.MixinValueKeeperOnStreamUpdate.parserCallback}
   /// This callback is called when the listened stream emits a new value, to parse it and update
   /// the value of the value keeper.
@@ -30,15 +34,26 @@ mixin MixinValueKeeperOnStreamUpdate<S extends T, T, Listened>
   /// {@template act_dart_value_keeper.MixinValueKeeperOnStreamUpdate.initStreamListener}
   /// This method should be called to initialize the stream listener, and optionally set the initial
   /// value of the value keeper based on the listened stream.
+  ///
+  /// When the listened stream emits an error or when [initListenedValueGetter] fails, the value is
+  /// kept as it is; the error is logged with [logger] if it is given.
   /// {@endtemplate}
   Future<void> initStreamListener({
     required Stream<Listened> listenedStream,
     FutureOr<Listened?> Function()? initListenedValueGetter,
+    MixinActLogger? logger,
   }) async {
+    _logger = logger;
     await _listenedStreamSubscription?.cancel();
-    _listenedStreamSubscription = listenedStream.listen(onStreamUpdate);
+    _listenedStreamSubscription = listenedStream.listen(onStreamUpdate, onError: _onStreamError);
 
-    final initListenedValue = await initListenedValueGetter?.call();
+    Listened? initListenedValue;
+    try {
+      initListenedValue = await initListenedValueGetter?.call();
+    } catch (error) {
+      _logger?.w("Failed to get the initial listened value, the value is kept: $error");
+    }
+
     if (initListenedValue == null) {
       // Nothing to do
       return;
@@ -61,6 +76,12 @@ mixin MixinValueKeeperOnStreamUpdate<S extends T, T, Listened>
     }
 
     value = parsedValue;
+  }
+
+  /// Called when the listened stream emits an error: the value is kept and the error is logged with
+  /// the logger given to [initStreamListener], if any.
+  void _onStreamError(Object error, StackTrace stackTrace) {
+    _logger?.w("The listened stream emitted an error, the value is kept: $error");
   }
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}

@@ -19,7 +19,7 @@ class IntlFileUtility {
   /// If the file can't be found with the current language, the method tries to
   /// find a file with the the default language (en_US)
   ///
-  /// If nothing is found, it returns null
+  /// If nothing is found, or if the [path] has no extension (no '.'), it returns null
   ///
   /// Ex: if you give the path file: 'assets/texts/readme.me' and if the current
   /// language is 'fr_FR'.
@@ -30,6 +30,10 @@ class IntlFileUtility {
     final localName = Intl.canonicalizedLocale(myLocale.toLanguageTag());
 
     final dotIndex = path.indexOf(".");
+    if (dotIndex < 0) {
+      appLogger().w("The path: $path has no extension, we can't find its translated file");
+      return null;
+    }
 
     final startPath = "${path.substring(0, dotIndex)}_";
     final endPath = path.substring(dotIndex);

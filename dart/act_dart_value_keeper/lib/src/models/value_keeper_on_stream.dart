@@ -40,16 +40,21 @@ class BaseValueKeeperOnStream<S extends T, T, Listened> extends BaseValueKeeper<
   final S? Function(Listened listenedValue) parserCallback;
 
   /// Class constructor
+  ///
+  /// [logger] reports the errors of the listened stream and of [initListenedValueGetter], see
+  /// [initStreamListener].
   BaseValueKeeperOnStream({
     required T initialValue,
     required this.parserCallback,
     required Stream<Listened> listenedStream,
     FutureOr<Listened?> Function()? initListenedValueGetter,
+    MixinActLogger? logger,
   }) : super(value: initialValue) {
     unawaited(
       initStreamListener(
         listenedStream: listenedStream,
         initListenedValueGetter: initListenedValueGetter,
+        logger: logger,
       ),
     );
   }
