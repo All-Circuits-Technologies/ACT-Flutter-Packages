@@ -117,7 +117,9 @@ the raw value the device answered, so that an application can still show what ha
 of the type a project chooses, because most projects have their own reasons for hanging up, and
 `RestrictedEndComStatus` holds the two which are reserved: everything went well, and something went
 wrong. A project which writes its own statuses keeps those two values for what they mean. The
-method returns the status of the call: `HaloErrorType.noError` when the device was told.
+method returns the status of the call: `HaloErrorType.noError` when the device was told, and
+`HaloErrorType.formatError` when the raw value of the status does not fit in a byte, in which case
+the device is not called.
 
 ## How to use
 
@@ -197,8 +199,8 @@ the real one.
 
 Every request is covered on the packet it builds, on the answer it reads back, and on the device
 which could not be reached. The requests which refuse to send something are covered too: a way of
-authenticating a device does not read, a value which does not fit in a byte, and coordinates which
-do not fit in what the device reads.
+authenticating a device does not read, a value which does not fit in a byte (including the status
+of the end of a communication), and coordinates which do not fit in what the device reads.
 
 The models are covered on the answer of a device which carries one value set, several, or none, on
 the answer which is refused because it does not carry whole models, and on the values the package

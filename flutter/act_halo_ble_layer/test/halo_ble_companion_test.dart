@@ -23,6 +23,7 @@ void main() {
   const aShortTimeout = Duration(milliseconds: 20);
 
   late FakeGlobalManager globalManager;
+  late FakeLogger logger;
   late FakeBlePlatform ble;
   late FakeAppLifeCycleManager lifeCycle;
   late BleManager manager;
@@ -34,7 +35,8 @@ void main() {
 
   setUp(() async {
     ble.reset();
-    globalManager = FakeGlobalManager.install();
+    logger = FakeLogger();
+    globalManager = FakeGlobalManager.install(logger: logger);
     FakePermissionsPlatform.install();
     lifeCycle = FakeAppLifeCycleManager();
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
@@ -104,6 +106,17 @@ void main() {
       await companion.onNewHaloBleDevice(null);
 
       expect(ble.subscribed, isEmpty);
+    });
+
+    test("logs an error when the notifications of the device can't be subscribed", () async {
+      final device = await aHaloDevice(connected: false);
+
+      await companion.onNewHaloBleDevice(device);
+
+      expect(
+        logger.records.where((record) => "${record.message}".contains("not all subscribed")),
+        hasLength(1),
+      );
     });
 
     test("stops listening to the device when it is given up", () async {
