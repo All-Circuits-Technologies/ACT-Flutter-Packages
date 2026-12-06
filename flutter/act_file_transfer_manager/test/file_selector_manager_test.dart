@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_file_transfer_manager/act_file_transfer_manager.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,8 +47,8 @@ void main() {
       XFile.fromData(Uint8List.fromList(content.codeUnits), path: name);
 
   group("FileSelectorBuilder", () {
-    test("depends on no other manager", () {
-      expect(const FileSelectorBuilder().dependsOn(), isEmpty);
+    test("depends on the logger manager", () {
+      expect(const FileSelectorBuilder().dependsOn(), [LoggerManager]);
     });
   });
 

@@ -18,7 +18,7 @@ class FileSelectorBuilder extends AbsLifeCycleFactory<FileSelectorManager> {
 
   /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
   @override
-  Iterable<Type> dependsOn() => [];
+  Iterable<Type> dependsOn() => [LoggerManager];
 }
 
 /// Manager for file selection operations
