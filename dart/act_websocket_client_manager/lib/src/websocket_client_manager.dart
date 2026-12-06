@@ -37,6 +37,12 @@ class WebsocketClientDerivedBuilder<C extends MixinWebsocketClientConfig>
   /// Class constructor
   WebsocketClientDerivedBuilder()
     : super(factory: () => WebsocketClientManager(configGetter: globalGetIt().get<C>));
+
+  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
+  ///
+  /// The manager reads the config manager [C] when it's initialized.
+  @override
+  Iterable<Type> dependsOn() => [...super.dependsOn(), C];
 }
 
 /// This is the WebSocket manager
