@@ -59,4 +59,33 @@ void main() {
       expect(service.chosenProvider, isNull);
     });
   });
+
+  group("SimpleMultiAuthService.new", () {
+    test("logs under a sub category of the logger of the manager which owns it", () async {
+      final logs = FakeExternalLogger();
+      final service = FakeMultiAuthService(
+        providers: {FakeProviders.native: native},
+        parentLogsHelper: logs.buildHelper(category: "anAuthManager"),
+      );
+      await service.initLifeCycle();
+
+      service.logsHelper.i("a message");
+
+      expect(logs.records.single.categories, ["anAuthManager", "multiAuth"]);
+    });
+
+    test("logs under the category the application chose", () async {
+      final logs = FakeExternalLogger();
+      final service = FakeMultiAuthService(
+        providers: {FakeProviders.native: native},
+        logsCategory: "aCategory",
+        parentLogsHelper: logs.buildHelper(category: "anAuthManager"),
+      );
+      await service.initLifeCycle();
+
+      service.logsHelper.i("a message");
+
+      expect(logs.records.single.categories, ["anAuthManager", "aCategory"]);
+    });
+  });
 }

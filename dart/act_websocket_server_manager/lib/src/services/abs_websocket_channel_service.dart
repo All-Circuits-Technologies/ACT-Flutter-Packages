@@ -4,7 +4,6 @@
 
 import 'dart:async';
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_life_cycle/act_dart_life_cycle.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_logging_manager/act_http_logging_manager.dart';
@@ -99,8 +98,16 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
     try {
       _webSocket.sink.add(message);
     } catch (error) {
-      appLogger().e(
-        "An error occurred when tried to send a message to the WebSocket client: $clientUuid",
+      _httpLoggingManager.addLog(
+        HttpLog.now(
+          requestId: clientUuid,
+          route: "/",
+          method: _errorMessageLabel,
+          logLevel: LogsLevel.error,
+          message:
+              "An error occurred when tried to send a message to the WebSocket client: "
+              "$clientUuid",
+        ),
       );
       isOk = false;
     }
@@ -158,7 +165,15 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
     try {
       await _webSocket.sink.close(status.normalClosure);
     } catch (error) {
-      appLogger().w("Failed to close the WebSocket of the client: $clientUuid, $error");
+      _httpLoggingManager.addLog(
+        HttpLog.now(
+          requestId: clientUuid,
+          route: "/",
+          method: _errorMessageLabel,
+          logLevel: LogsLevel.warn,
+          message: "Failed to close the WebSocket of the client: $clientUuid, $error",
+        ),
+      );
     }
   }
 

@@ -15,15 +15,20 @@ HttpRouteListeningId _aRoute({
 }) => HttpRouteListeningId.fromRouteListening(method: method, relativeRoute: path);
 
 /// The route the request of [method] on [path] asks for.
-HttpRouteListeningId _aRequest({String method = "GET", String path = "/api/item/123"}) =>
-    HttpRouteListeningId.fromRequest(request: Request(method, Uri.parse("http://a.host$path")));
+HttpRouteListeningId _aRequest({
+  String method = "GET",
+  String path = "/api/item/123",
+  MixinActLogger? logger,
+}) => HttpRouteListeningId.fromRequest(
+  request: Request(method, Uri.parse("http://a.host$path")),
+  logger: logger,
+);
 
 void main() {
   late FakeLogger logger;
 
   setUp(() {
     logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
   });
 
   group("HttpRouteListeningId.fromRouteListening", () {
@@ -53,8 +58,8 @@ void main() {
       expect(_aRequest(method: "BREW").method, isNull);
     });
 
-    test("warns about a method it does not know", () {
-      _aRequest(method: "BREW");
+    test("warns with the given logger about a method it does not know", () {
+      _aRequest(method: "BREW", logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
     });

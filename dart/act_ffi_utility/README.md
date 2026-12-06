@@ -40,7 +40,8 @@ the application writes on top of them.
 A call into a native library is a call out of everything dart guarantees: an argument the library
 does not like ends the isolate rather than throwing where the caller can see it.
 `RuntimeProtectCmd` wraps a call so that whatever it raises is caught, logged with the name the
-caller gave it, and turned into a null answer or into a default value.
+caller gave it, and turned into a null answer or into a default value. The failure is logged with
+the optional `logger` the caller gives; without one, the utility logs with a logger of its own.
 
 | Method                         | Answers when the call fails |
 | ------------------------------ | --------------------------- |
@@ -174,9 +175,10 @@ of the application, the event which is dropped because the application cannot re
 the service reads before any event, the registration the library refuses, the library which throws
 instead of registering, and the callback which is handed back when the service is disposed.
 
-The protection of a call is covered on what it answers, on what it logs, and on the register which
-is freed whether the call answered or threw. The reading of the strings is covered on a real
-structure and on a real buffer, including the buffer which is not there at all.
+The protection of a call is covered on what it answers, on what it logs through the logger it is
+given, and on the register which is freed whether the call answered or threw. The reading of the
+strings is covered on a real structure and on a real buffer, including the buffer which is not
+there at all.
 
 ```console
 > dart test

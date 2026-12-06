@@ -15,7 +15,7 @@ void main() {
 
   setUp(() {
     logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
   });
 
   group("RuntimeProtectCmd.protect", () {
@@ -28,7 +28,7 @@ void main() {
     });
 
     test("warns about the command which threw", () {
-      RuntimeProtectCmd.protect<int>(() => throw StateError("boom"));
+      RuntimeProtectCmd.protect<int>(() => throw StateError("boom"), logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
@@ -37,6 +37,7 @@ void main() {
       RuntimeProtectCmd.protect<int>(
         () => throw StateError("boom"),
         description: "readTemperature",
+        logger: logger,
       );
 
       expect(
@@ -46,7 +47,7 @@ void main() {
     });
 
     test("warns about nothing when the command answers", () {
-      RuntimeProtectCmd.protect<int>(() => 42);
+      RuntimeProtectCmd.protect<int>(() => 42, logger: logger);
 
       expect(logger.records, isEmpty);
     });
@@ -66,6 +67,16 @@ void main() {
 
     test("returns the default value when the command answers null", () {
       expect(RuntimeProtectCmd.protectWithDefault<int?>(() => null, defaultValue: 0), 0);
+    });
+
+    test("warns with the given logger when the command throws", () {
+      RuntimeProtectCmd.protectWithDefault<int>(
+        () => throw StateError("boom"),
+        defaultValue: 0,
+        logger: logger,
+      );
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
   });
 
@@ -116,7 +127,10 @@ void main() {
     });
 
     test("warns about the command which threw", () {
-      RuntimeProtectCmd.protectWithCalloc<int>((register) => throw StateError("boom"));
+      RuntimeProtectCmd.protectWithCalloc<int>(
+        (register) => throw StateError("boom"),
+        logger: logger,
+      );
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
@@ -138,6 +152,16 @@ void main() {
         ),
         0,
       );
+    });
+
+    test("warns with the given logger when the command throws", () {
+      RuntimeProtectCmd.protectWithCallocAndDefault<int>(
+        (register) => throw StateError("boom"),
+        defaultValue: 0,
+        logger: logger,
+      );
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
   });
 }

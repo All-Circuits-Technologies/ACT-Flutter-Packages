@@ -20,8 +20,8 @@ class JwtBuilder extends AbsLifeCycleFactory<JwtManager> {
 ///
 /// Each "kind" of JWT is managed by a specific handler
 class JwtManager extends AbsWithLifeCycle {
-  /// This os the JWT logs category to use
-  static const _jwtLogsCategory = "jwt";
+  /// The logger category linked to the manager
+  static const _loggerCategory = "jwt";
 
   /// The [LogsHelper] linked to the manager
   late final LogsHelper logsHelper;
@@ -36,7 +36,7 @@ class JwtManager extends AbsWithLifeCycle {
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
-    logsHelper = LogsHelper(category: _jwtLogsCategory);
+    logsHelper = LogsHelper(category: _loggerCategory);
   }
 
   /// Add and init a JWT handler

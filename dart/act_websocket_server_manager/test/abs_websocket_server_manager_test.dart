@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_logging_manager/act_http_logging_manager.dart';
 import 'package:act_http_server_manager/act_http_server_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -50,17 +51,27 @@ Future<void> _untilServerSees(bool Function() condition) async {
   }
 }
 
-/// The sink of a WebSocket which refuses to be closed.
+/// The sink of a WebSocket which refuses to be closed, and which can refuse to send too.
 class _UncloseableSink implements WebSocketSink {
+  /// Whether the sink fails when a message is sent.
+  final bool failsToSend;
+
   /// Is done at once.
   @override
   Future<void> get done => Future<void>.value();
 
-  /// Does nothing.
+  /// Class constructor
+  _UncloseableSink({required this.failsToSend});
+
+  /// Does nothing, or fails when the sink was built to fail to send.
   @override
   // The data sent can be string or binaries
   // ignore: avoid_annotating_with_dynamic
-  void add(dynamic data) {}
+  void add(dynamic data) {
+    if (failsToSend) {
+      throw StateError("The socket can't send");
+    }
+  }
 
   /// Does nothing.
   @override
@@ -76,7 +87,7 @@ class _UncloseableSink implements WebSocketSink {
       Future<void>.error(StateError("The socket can't be closed"));
 }
 
-/// A WebSocket channel whose sink refuses to be closed.
+/// A WebSocket channel whose sink refuses to be closed, and can refuse to send.
 class _UncloseableChannel with StreamChannelMixin<dynamic> implements WebSocketChannel {
   /// The sink which refuses to be closed.
   final WebSocketSink _sink;
@@ -109,16 +120,16 @@ class _UncloseableChannel with StreamChannelMixin<dynamic> implements WebSocketC
   Future<void> get ready => Future<void>.value();
 
   /// Class constructor
-  _UncloseableChannel() : _sink = _UncloseableSink(), _stream = StreamController<dynamic>();
+  _UncloseableChannel({bool failsToSend = false})
+    : _sink = _UncloseableSink(failsToSend: failsToSend),
+      _stream = StreamController<dynamic>();
 }
 
 void main() {
   late FakeHttpLogging logging;
-  late FakeLogger logger;
 
   setUp(() async {
-    logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
     logging = FakeHttpLogging();
     await logging.initLifeCycle();
   });
@@ -364,7 +375,28 @@ void main() {
       expect(channel.isClosed, isTrue);
       expect(closedClients, 1);
       expect(
-        logger.records.where((record) => "${record.message}".contains("Failed to close")),
+        logging.logs.where(
+          (log) => log.logLevel == LogsLevel.warn && log.message.contains("Failed to close"),
+        ),
+        hasLength(1),
+      );
+    });
+
+    test("answers false and logs an error when the socket of the client can't send", () async {
+      final channel = FakeChannelService(
+        webSocket: _UncloseableChannel(failsToSend: true),
+        httpLoggingManager: logging,
+        onClose: (clientUuid) {},
+      );
+      await channel.initLifeCycle();
+
+      final isSent = await channel.sendRawMessage("a message");
+
+      expect(isSent, isFalse);
+      expect(
+        logging.logs.where(
+          (log) => log.logLevel == LogsLevel.error && log.message.contains("send a message"),
+        ),
         hasLength(1),
       );
     });
@@ -410,6 +442,20 @@ void main() {
       await pumpEventQueue();
 
       expect(service.opened.single.received, isEmpty);
+    });
+
+    test("logs under a sub category of the logger it is given", () async {
+      final external = FakeExternalLogger();
+      final channel = FakeEventChannelService(
+        webSocket: _UncloseableChannel(),
+        httpLoggingManager: logging,
+        onClose: (clientUuid) {},
+        parentLogger: external.buildHelper(category: "anApiService"),
+      );
+
+      channel.logsHelper.w("a message");
+
+      expect(external.records.single.categories, ["anApiService", "wsEvent"]);
     });
 
     test("sends an event to every client which is connected", () async {

@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_core/act_http_core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:shelf/shelf.dart';
@@ -39,10 +39,12 @@ class HttpRouteListeningId extends Equatable {
   }
 
   /// Creates a new [HttpRouteListeningId] from the given [request]
-  factory HttpRouteListeningId.fromRequest({required Request request}) {
+  ///
+  /// If the method of the request isn't known, it's logged with [logger] (when it's given).
+  factory HttpRouteListeningId.fromRequest({required Request request, MixinActLogger? logger}) {
     final parsedMethod = HttpMethods.parseFromValue(request.method);
     if (parsedMethod == null) {
-      appLogger().w("The request method: ${request.method} isn't known, we can't parse it");
+      logger?.w("The request method: ${request.method} isn't known, we can't parse it");
     }
     final pathSegments = StringListUtility.trim(request.url.pathSegments);
 
