@@ -36,6 +36,14 @@ void main() {
     await globalManager.reset();
   });
 
+  /// The manager of an application, once it is initialized.
+  Future<PermissionsManager> aManager() async {
+    final manager = PermissionsManager();
+    await manager.initLifeCycle();
+
+    return manager;
+  }
+
   group("PermissionsBuilder", () {
     test("depends on the logger, on the life cycle and on the platform", () {
       expect(PermissionsBuilder().dependsOn(), [
@@ -50,7 +58,7 @@ void main() {
     test("answers that a permission the device granted is granted", () async {
       permissions.statuses[Permission.locationWhenInUse] = PermissionStatus.granted;
 
-      final status = await PermissionsManager().getPermission(PermissionElement.locationWhenInUse);
+      final status = await (await aManager()).getPermission(PermissionElement.locationWhenInUse);
 
       expect(status, PermissionStatus.granted);
     });
@@ -58,14 +66,14 @@ void main() {
     test("answers that a permission the device refused is denied", () async {
       permissions.statuses[Permission.locationWhenInUse] = PermissionStatus.denied;
 
-      final status = await PermissionsManager().getPermission(PermissionElement.locationWhenInUse);
+      final status = await (await aManager()).getPermission(PermissionElement.locationWhenInUse);
 
       expect(status, PermissionStatus.denied);
     });
 
     test("answers that an element which asks for nothing is granted", () async {
       expect(
-        await PermissionsManager().getPermission(PermissionElement.wifi),
+        await (await aManager()).getPermission(PermissionElement.wifi),
         PermissionStatus.granted,
       );
     });
@@ -73,7 +81,7 @@ void main() {
     test("answers that a permission is denied when the plugin fails to answer", () async {
       permissions.statusError = PlatformException(code: "failed");
 
-      final status = await PermissionsManager().getPermission(PermissionElement.locationWhenInUse);
+      final status = await (await aManager()).getPermission(PermissionElement.locationWhenInUse);
 
       expect(status, PermissionStatus.denied);
     });
@@ -83,7 +91,7 @@ void main() {
       permissions.statuses[Permission.bluetoothConnect] = PermissionStatus.denied;
 
       expect(
-        await PermissionsManager().getPermission(PermissionElement.ble),
+        await (await aManager()).getPermission(PermissionElement.ble),
         PermissionStatus.denied,
       );
     });
@@ -93,7 +101,7 @@ void main() {
       permissions.statuses[Permission.bluetoothConnect] = PermissionStatus.permanentlyDenied;
 
       expect(
-        await PermissionsManager().getPermission(PermissionElement.ble),
+        await (await aManager()).getPermission(PermissionElement.ble),
         PermissionStatus.permanentlyDenied,
       );
     });
@@ -103,7 +111,7 @@ void main() {
       permissions.statuses[Permission.bluetoothConnect] = PermissionStatus.restricted;
 
       expect(
-        await PermissionsManager().getPermission(PermissionElement.ble),
+        await (await aManager()).getPermission(PermissionElement.ble),
         PermissionStatus.restricted,
       );
     });
@@ -113,7 +121,7 @@ void main() {
       permissions.statuses[Permission.bluetoothConnect] = PermissionStatus.denied;
 
       expect(
-        await PermissionsManager().getPermission(PermissionElement.ble),
+        await (await aManager()).getPermission(PermissionElement.ble),
         PermissionStatus.denied,
       );
     });
@@ -123,7 +131,7 @@ void main() {
       permissions.statuses[Permission.bluetoothConnect] = PermissionStatus.limited;
 
       expect(
-        await PermissionsManager().getPermission(PermissionElement.ble),
+        await (await aManager()).getPermission(PermissionElement.ble),
         PermissionStatus.limited,
       );
     });
@@ -131,7 +139,7 @@ void main() {
     test("stops reading the permissions once one is refused for good", () async {
       permissions.statuses[Permission.bluetoothScan] = PermissionStatus.permanentlyDenied;
       permissions.statuses[Permission.bluetoothConnect] = PermissionStatus.granted;
-      final manager = PermissionsManager();
+      final manager = await aManager();
 
       await manager.getPermission(PermissionElement.ble);
 
@@ -147,13 +155,13 @@ void main() {
       permissions.statuses[Permission.bluetoothScan] = PermissionStatus.granted;
       permissions.statuses[Permission.bluetoothConnect] = PermissionStatus.granted;
 
-      expect(await PermissionsManager().isGranted(PermissionElement.ble), isTrue);
+      expect(await (await aManager()).isGranted(PermissionElement.ble), isTrue);
     });
 
     test("says that an element which is only limited is not granted", () async {
       permissions.statuses[Permission.locationWhenInUse] = PermissionStatus.limited;
 
-      expect(await PermissionsManager().isGranted(PermissionElement.locationWhenInUse), isFalse);
+      expect(await (await aManager()).isGranted(PermissionElement.locationWhenInUse), isFalse);
     });
   });
 
@@ -162,14 +170,14 @@ void main() {
       permissions.rationales.add(Permission.locationWhenInUse);
 
       expect(
-        await PermissionsManager().shouldShowRationale(PermissionElement.locationWhenInUse),
+        await (await aManager()).shouldShowRationale(PermissionElement.locationWhenInUse),
         isTrue,
       );
     });
 
     test("says that a permission the user never refused needs no explanation", () async {
       expect(
-        await PermissionsManager().shouldShowRationale(PermissionElement.locationWhenInUse),
+        await (await aManager()).shouldShowRationale(PermissionElement.locationWhenInUse),
         isFalse,
       );
     });
@@ -177,14 +185,14 @@ void main() {
     test("explains an element as soon as one of its permissions has to be", () async {
       permissions.rationales.add(Permission.bluetoothConnect);
 
-      expect(await PermissionsManager().shouldShowRationale(PermissionElement.ble), isTrue);
+      expect(await (await aManager()).shouldShowRationale(PermissionElement.ble), isTrue);
     });
 
     test("needs no explanation when the plugin fails to answer", () async {
       permissions.rationaleError = PlatformException(code: "failed");
 
       expect(
-        await PermissionsManager().shouldShowRationale(PermissionElement.locationWhenInUse),
+        await (await aManager()).shouldShowRationale(PermissionElement.locationWhenInUse),
         isFalse,
       );
     });
@@ -194,7 +202,7 @@ void main() {
     test("asks the user for a permission which was refused", () async {
       permissions.statuses[Permission.locationWhenInUse] = PermissionStatus.denied;
 
-      final status = await PermissionsManager().requestPermission(
+      final status = await (await aManager()).requestPermission(
         PermissionElement.locationWhenInUse,
       );
 
@@ -205,7 +213,7 @@ void main() {
     test("asks the user for nothing when the permission is already granted", () async {
       permissions.statuses[Permission.locationWhenInUse] = PermissionStatus.granted;
 
-      final status = await PermissionsManager().requestPermission(
+      final status = await (await aManager()).requestPermission(
         PermissionElement.locationWhenInUse,
       );
 
@@ -216,7 +224,7 @@ void main() {
     test("asks the user for nothing when the permission was refused for good", () async {
       permissions.statuses[Permission.locationWhenInUse] = PermissionStatus.permanentlyDenied;
 
-      final status = await PermissionsManager().requestPermission(
+      final status = await (await aManager()).requestPermission(
         PermissionElement.locationWhenInUse,
       );
 
@@ -228,7 +236,7 @@ void main() {
       permissions.statuses[Permission.bluetoothScan] = PermissionStatus.denied;
       permissions.statuses[Permission.bluetoothConnect] = PermissionStatus.denied;
 
-      await PermissionsManager().requestPermission(PermissionElement.ble);
+      await (await aManager()).requestPermission(PermissionElement.ble);
 
       expect(permissions.requested, [Permission.bluetoothScan, Permission.bluetoothConnect]);
     });
@@ -238,7 +246,7 @@ void main() {
       permissions.answersToRequest[Permission.bluetoothScan] = PermissionStatus.permanentlyDenied;
       permissions.statuses[Permission.bluetoothConnect] = PermissionStatus.denied;
 
-      final status = await PermissionsManager().requestPermission(PermissionElement.ble);
+      final status = await (await aManager()).requestPermission(PermissionElement.ble);
 
       expect(status, PermissionStatus.permanentlyDenied);
       expect(permissions.requested, [Permission.bluetoothScan]);
@@ -249,7 +257,7 @@ void main() {
       permissions.answersToRequest[Permission.locationWhenInUse] = PermissionStatus.denied;
       permissions.rationales.add(Permission.locationWhenInUse);
 
-      final status = await PermissionsManager().requestPermission(
+      final status = await (await aManager()).requestPermission(
         PermissionElement.locationWhenInUse,
         checkRationale: true,
       );
@@ -262,7 +270,7 @@ void main() {
       permissions.answersToRequest[Permission.locationWhenInUse] = PermissionStatus.denied;
       permissions.rationales.add(Permission.locationWhenInUse);
 
-      final status = await PermissionsManager().requestPermission(
+      final status = await (await aManager()).requestPermission(
         PermissionElement.locationWhenInUse,
       );
 
@@ -273,7 +281,7 @@ void main() {
       permissions.statuses[Permission.locationWhenInUse] = PermissionStatus.denied;
       permissions.requestError = PlatformException(code: "failed");
 
-      final status = await PermissionsManager().requestPermission(
+      final status = await (await aManager()).requestPermission(
         PermissionElement.locationWhenInUse,
       );
 
@@ -284,7 +292,7 @@ void main() {
       permissions.statusError = PlatformException(code: "failed");
       permissions.requestError = PlatformException(code: "failed");
 
-      final status = await PermissionsManager().requestPermission(
+      final status = await (await aManager()).requestPermission(
         PermissionElement.locationWhenInUse,
       );
 
@@ -294,7 +302,7 @@ void main() {
 
     test("tells the watcher of the element which status it ended on", () async {
       permissions.statuses[Permission.locationWhenInUse] = PermissionStatus.denied;
-      final manager = PermissionsManager();
+      final manager = await aManager();
       final handler = manager.getAHandler(PermissionElement.locationWhenInUse);
       addTearDown(handler.close);
 
@@ -306,14 +314,14 @@ void main() {
 
   group("PermissionsManager.getAHandler", () {
     test("hands over a handler of the element which is asked for", () async {
-      final handler = PermissionsManager().getAHandler(PermissionElement.ble);
+      final handler = (await aManager()).getAHandler(PermissionElement.ble);
       addTearDown(handler.close);
 
       expect(handler.permissionElement, PermissionElement.ble);
     });
 
     test("hands over another handler of the same element", () async {
-      final manager = PermissionsManager();
+      final manager = await aManager();
       final first = manager.getAHandler(PermissionElement.ble);
       addTearDown(first.close);
 
@@ -321,6 +329,12 @@ void main() {
       addTearDown(second.close);
 
       expect(second, isNot(same(first)));
+    });
+  });
+
+  group("PermissionsManager.logsHelper", () {
+    test("logs under the category of the permissions", () async {
+      expect((await aManager()).logsHelper.categories, ["permissions"]);
     });
   });
 }

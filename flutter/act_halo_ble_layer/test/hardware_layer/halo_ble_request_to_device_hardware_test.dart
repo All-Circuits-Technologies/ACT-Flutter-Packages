@@ -25,6 +25,7 @@ void main() {
   const aShortTimeout = Duration(milliseconds: 20);
 
   late FakeGlobalManager globalManager;
+  late FakeExternalLogger external;
   late FakeBlePlatform ble;
   late BleManager manager;
   late FakeBleConfigManager config;
@@ -37,13 +38,18 @@ void main() {
   setUp(() async {
     ble.reset();
     globalManager = FakeGlobalManager.install();
+    external = FakeExternalLogger();
 
     config = await FakeBleConfigManager.withContent(aBleConf);
     manager = BleManager(confGetter: () => config);
     globalGetIt().registerSingleton<BleManager>(manager);
 
     halo = aHaloConfig();
-    companion = FakeHaloCompanion(haloBleConfig: halo, bleManager: manager);
+    companion = FakeHaloCompanion(
+      haloBleConfig: halo,
+      bleManager: manager,
+      parentLogsHelper: external.buildHelper(category: "halo"),
+    );
     hardware = HaloBleRequestToDeviceHardware(bleCompanion: companion);
   });
 
@@ -365,6 +371,19 @@ void main() {
       );
 
       expect(result.status, HaloErrorType.noError);
+    });
+  });
+
+  group("HaloBleRequestToDeviceHardware logger", () {
+    test("logs under a sub category of the logger of the companion", () async {
+      companion.answers.add(const ResultWithRequiredValue(status: HaloErrorType.commError));
+
+      await hardware.callOrder(request: aRequest(requestId: FakeHaloRequestId.anOrder));
+
+      expect(
+        external.records.map((record) => record.categories),
+        everyElement(["halo", "haloBleCompanion", "haloRequestToDevice"]),
+      );
     });
   });
 

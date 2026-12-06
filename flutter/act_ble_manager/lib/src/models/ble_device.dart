@@ -5,15 +5,17 @@
 
 import 'dart:async';
 
-import 'package:act_ble_manager/src/ble_manager.dart';
 import 'package:act_ble_manager/src/models/ble_scanned_device.dart';
 import 'package:act_ble_manager/src/types/bond_state.dart';
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 
 /// BLE Device model
 class BleDevice {
+  /// The logger category linked to the device
+  static const _loggerCategory = "bleDevice";
+
   /// Device name
   final String name;
 
@@ -29,8 +31,11 @@ class BleDevice {
   /// This is the stream controller linked to the [BondState] status
   final StreamController<BondState> _bondStateCtrl;
 
-  /// The logs helper linked to the BLE manager
-  final LogsHelper _logsHelper;
+  /// The logger of the device
+  ///
+  /// It's a sub logger of the parent logger given to the constructor, or a logger on its own when
+  /// there is no parent logger.
+  final MixinActLogger _logger;
 
   /// This is the current [DeviceConnectionState]
   DeviceConnectionState _connectionState;
@@ -70,7 +75,10 @@ class BleDevice {
 
   /// Abstract BLE device constructor
   /// Device state defaults to disconnected
-  BleDevice(BleScannedDevice scannedDevice)
+  ///
+  /// `parentLogger` is the logger the device creates its own logger from (the one of the BLE
+  /// manager, for instance); when it's null, the device logs with a logger which hasn't any parent.
+  BleDevice(BleScannedDevice scannedDevice, {MixinActLogger? parentLogger})
     : name = scannedDevice.name,
       id = scannedDevice.id,
       _bondState = BondState.unknown,
@@ -78,10 +86,14 @@ class BleDevice {
       _bondStateCtrl = StreamController<BondState>.broadcast(),
       _connectionState = DeviceConnectionState.disconnected,
       _characteristics = [],
-      _logsHelper = globalGetIt().get<BleManager>().logsHelper;
+      _logger =
+          parentLogger?.createAbsSubLogger(subCategory: _loggerCategory) ??
+          LogsHelper(category: _loggerCategory);
 
   /// Abstract BLE Device error factory
-  BleDevice.error()
+  ///
+  /// `parentLogger` is the same as the one of the default constructor.
+  BleDevice.error({MixinActLogger? parentLogger})
     : name = '',
       id = '',
       _bondState = BondState.unknown,
@@ -89,7 +101,9 @@ class BleDevice {
       _bondStateCtrl = StreamController<BondState>.broadcast(),
       _connectionState = DeviceConnectionState.disconnected,
       _characteristics = [],
-      _logsHelper = globalGetIt().get<BleManager>().logsHelper;
+      _logger =
+          parentLogger?.createAbsSubLogger(subCategory: _loggerCategory) ??
+          LogsHelper(category: _loggerCategory);
 
   /// Test if BLE device is on error
   bool isError() => name.isEmpty && id.isEmpty;
@@ -100,7 +114,7 @@ class BleDevice {
     _characteristics.clear();
 
     for (final service in servicesDiscovered) {
-      _logsHelper.d('Service uuid: $service');
+      _logger.d('Service uuid: $service');
       for (final characteristic in service.characteristics) {
         _characteristics.add(
           QualifiedCharacteristic(
@@ -146,7 +160,7 @@ class BleDevice {
     } catch (error) {
       // The plugin cancels the connection by a native call, which may fail: the device is let go
       // anyway
-      _logsHelper.w("The disconnection of the device: $id, failed: $error");
+      _logger.w("The disconnection of the device: $id, failed: $error");
     }
 
     _connectionSub = null;
@@ -163,7 +177,7 @@ class BleDevice {
   /// Setter of the connection state, to emit event when the value is updated
   void _setConnectionState(DeviceConnectionState connectionState) {
     if (_connectionState != connectionState) {
-      _logsHelper.d('Connection state: $connectionState of device: $id');
+      _logger.d('Connection state: $connectionState of device: $id');
       _connectionState = connectionState;
       _connectionStateCtrl.add(connectionState);
     }
@@ -177,7 +191,7 @@ class BleDevice {
     }
 
     if (stateUpdate.failure != null) {
-      _logsHelper.w(
+      _logger.w(
         "An error occurred in the process: ${stateUpdate.failure}, "
         "state: ${stateUpdate.connectionState}",
       );
@@ -193,7 +207,7 @@ class BleDevice {
   /// Called when an error occurred in the connection stream of the BLE lib, the device is then
   /// considered as disconnected
   void _onConnectionStreamError(Object error) {
-    _logsHelper.w("An error occurred in the connection stream of the device: $id: $error");
+    _logger.w("An error occurred in the connection stream of the device: $id: $error");
     _setConnectionState(DeviceConnectionState.disconnected);
   }
 

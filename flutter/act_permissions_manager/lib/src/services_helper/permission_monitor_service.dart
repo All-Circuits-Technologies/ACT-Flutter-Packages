@@ -25,6 +25,9 @@ class PermissionMonitorService {
   /// permission status by himself
   static const openAppSettingGetStatusTimeout = Duration(seconds: 4);
 
+  /// The logger category linked to the service
+  static const _loggerCategory = "monitor";
+
   /// The permission element attached to this service monitor
   final PermissionElement _permissionElement;
 
@@ -32,6 +35,8 @@ class PermissionMonitorService {
   final PermissionHandler _permissionHandler;
 
   /// This is the logs helper of the permission monitor service
+  ///
+  /// It is a sub logger of the logger of the [PermissionsManager] which owns the service.
   final LogsHelper _logsHelper;
 
   /// The lock utility linked to the process of this monitor
@@ -56,7 +61,7 @@ class PermissionMonitorService {
   }) : _permissionElement = permissionElement,
        _permissionHandler = permissionsManager.getAHandler(permissionElement),
        _isGranted = false,
-       _logsHelper = LogsHelper(category: PermissionsManager.logsCategory),
+       _logsHelper = permissionsManager.logsHelper.createSubLogger(subCategory: _loggerCategory),
        _verifyMutex = Mutex(),
        _permissionCtrl = StreamController<bool>.broadcast() {
     _hasPermissionSub = _permissionHandler.statusStream.listen(_onPermission);

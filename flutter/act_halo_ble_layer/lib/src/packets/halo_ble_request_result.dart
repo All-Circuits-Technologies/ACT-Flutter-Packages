@@ -4,8 +4,9 @@
 
 import 'dart:typed_data';
 
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 
 /// The HALO BLE request result
 class HaloBleRequestResult extends HaloRequestResult {
@@ -23,6 +24,9 @@ class HaloBleRequestResult extends HaloRequestResult {
 
   /// The index of request id
   static const requestIdIdx = 3;
+
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "haloBleRequestResult";
 
   /// The command id received with the result
   final HaloCmdId cmdId;
@@ -47,12 +51,17 @@ class HaloBleRequestResult extends HaloRequestResult {
       super.error();
 
   /// Parse the result received from device and create [HaloBleRequestResult] from it
+  ///
+  /// The problems are logged with [logger], or with a logger of the class when it's null.
   static HaloBleRequestResult? parseResultFromDevice({
     required MixinHaloRequestId requestId,
     required Uint8List deviceResult,
+    MixinActLogger? logger,
   }) {
+    final parsingLogger = _resolveLogger(logger);
+
     if (deviceResult.length != fixedNumberOfBytesInDataReceived) {
-      appLogger().w(
+      parsingLogger.w(
         "The size of the response received (after an HALO request) isn't equal of what "
         "we expect: $fixedNumberOfBytesInDataReceived",
       );
@@ -61,16 +70,16 @@ class HaloBleRequestResult extends HaloRequestResult {
 
     final cmdId = HaloCmdId.parseValue(deviceResult[cmdIdIdx]);
     if (cmdId == HaloCmdId.unknown) {
-      appLogger().w("The command id received is unknown: $cmdId");
+      parsingLogger.w("The command id received is unknown: $cmdId");
     }
 
     final error = HaloErrorType.parseValue(deviceResult[errorEnumIdx]);
     if (error == HaloErrorType.unknown) {
-      appLogger().w("An error occurred in the device but its unknown: $error");
+      parsingLogger.w("An error occurred in the device but its unknown: $error");
     }
 
     if (requestId.rawValue != deviceResult[requestIdIdx]) {
-      appLogger().w(
+      parsingLogger.w(
         "We expect an answer to the request: $requestId, but we received a result for "
         "the request: ${deviceResult[requestIdIdx]}, can't proceed",
       );
@@ -84,6 +93,10 @@ class HaloBleRequestResult extends HaloRequestResult {
       nbValues: deviceResult[valueNbIdx],
     );
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the class
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Class properties
   @override

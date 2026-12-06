@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
 import 'package:act_global_manager/act_global_manager.dart';
@@ -20,6 +22,18 @@ const _anElement = PermissionElement.locationWhenInUse;
 
 /// The permission of the device the watched element asks for.
 const _aPermission = Permission.locationWhenInUse;
+
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLines(Future<void> Function() body) async {
+  final lines = <String>[];
+
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return lines;
+}
 
 void main() {
   late FakeGlobalManager globalManager;
@@ -52,6 +66,7 @@ void main() {
     addTearDown(contextualViews.disposeLifeCycle);
 
     manager = PermissionsManager();
+    await manager.initLifeCycle();
   });
 
   tearDown(() async {
@@ -162,6 +177,15 @@ void main() {
 
       expect(granted, isFalse);
       expect(permissions.settingsCount, 1);
+    });
+
+    test("logs the failure to open the settings under a sub category of the manager", () async {
+      permissions.statuses[_aPermission] = PermissionStatus.permanentlyDenied;
+      permissions.settingsError = PlatformException(code: "failed");
+
+      final lines = await _consoleLines(() => aMonitor().verifyAndAskBeforeAction());
+
+      expect(lines.single, allOf(contains("[error]"), contains("[permissions/monitor]")));
     });
 
     test("opens the settings itself when it is told to explain nothing", () async {

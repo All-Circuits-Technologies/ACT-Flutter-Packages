@@ -16,6 +16,14 @@ import 'package:reactive_ble_platform_interface/reactive_ble_platform_interface.
 
 import 'fakes/fake_halo_ble.dart';
 
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -24,6 +32,7 @@ void main() {
 
   late FakeGlobalManager globalManager;
   late FakeLogger logger;
+  late FakeExternalLogger external;
   late FakeBlePlatform ble;
   late FakeAppLifeCycleManager lifeCycle;
   late BleManager manager;
@@ -36,6 +45,7 @@ void main() {
   setUp(() async {
     ble.reset();
     logger = FakeLogger();
+    external = FakeExternalLogger();
     globalManager = FakeGlobalManager.install(logger: logger);
     FakePermissionsPlatform.install();
     lifeCycle = FakeAppLifeCycleManager();
@@ -44,7 +54,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager());
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
 
     config = await FakeBleConfigManager.withContent(aBleConf);
     manager = BleManager(confGetter: () => config);
@@ -54,7 +64,11 @@ void main() {
     await manager.checkAndAskPermissions(displayContextualIfNeeded: false);
 
     halo = aHaloConfig();
-    companion = HaloBleCompanion(haloBleConfig: halo, bleManager: manager);
+    companion = HaloBleCompanion(
+      haloBleConfig: halo,
+      bleManager: manager,
+      parentLogsHelper: external.buildHelper(category: "halo"),
+    );
   });
 
   tearDown(() async {
@@ -82,6 +96,20 @@ void main() {
 
   /// The bytes the tests write to the device.
   Uint8List someData() => Uint8List.fromList(const [1, 2, 3]);
+
+  group("HaloBleCompanion.logsHelper", () {
+    test("logs under a sub category of the logger it is given", () async {
+      await companion.onlyWrite(toWriteInto: halo.charJRequestToDeviceCmd, dataToWrite: someData());
+
+      expect(external.records.single.categories, ["halo", "haloBleCompanion"]);
+    });
+
+    test("logs under its own category when it is given no logger", () {
+      final alone = HaloBleCompanion(haloBleConfig: halo, bleManager: manager);
+
+      expect(alone.logsHelper.categories, ["haloBleCompanion"]);
+    });
+  });
 
   group("HaloBleCompanion.onNewHaloBleDevice", () {
     test("listens to every characteristic the device notifies over", () async {
@@ -114,7 +142,7 @@ void main() {
       await companion.onNewHaloBleDevice(device);
 
       expect(
-        logger.records.where((record) => "${record.message}".contains("not all subscribed")),
+        external.records.where((record) => "${record.message}".contains("not all subscribed")),
         hasLength(1),
       );
     });

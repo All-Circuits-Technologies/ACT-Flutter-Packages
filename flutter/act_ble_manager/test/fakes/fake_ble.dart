@@ -202,6 +202,9 @@ class FakeBlePlatform extends ReactiveBlePlatform {
   /// The error the Bluetooth raises when it is given up, if it raises any.
   Exception? deinitError;
 
+  /// The error the Bluetooth raises when a scan is asked for, if it raises any.
+  Exception? scanError;
+
   /// The scans which were asked for, in the order they were.
   final List<({ScanMode mode, List<Uuid> services})> scans;
 
@@ -289,6 +292,7 @@ class FakeBlePlatform extends ReactiveBlePlatform {
     services = [];
     error = null;
     deinitError = null;
+    scanError = null;
     runningScans = 0;
   }
 
@@ -367,6 +371,10 @@ class FakeBlePlatform extends ReactiveBlePlatform {
     required ScanMode scanMode,
     required bool requireLocationServicesEnabled,
   }) {
+    if (scanError != null) {
+      throw scanError!;
+    }
+
     scans.add((mode: scanMode, services: withServices));
 
     return StreamController<void>(

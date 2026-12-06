@@ -14,7 +14,7 @@ class CharHRecordCmd extends AbstractHaloCharacteristic with MixCharNotification
   static const characteristicName = "record_data_command_and_result";
 
   /// Class constructor
-  CharHRecordCmd({required super.uuid})
+  CharHRecordCmd({required super.uuid, super.parentLogsHelper})
     : super(
         name: characteristicName,
         scope: CharacteristicScope.readWrite,

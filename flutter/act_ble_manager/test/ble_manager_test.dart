@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
@@ -12,10 +14,31 @@ import 'package:act_permissions_manager/act_permissions_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reactive_ble_platform_interface/reactive_ble_platform_interface.dart';
 
 import 'fakes/fake_ble.dart';
+
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLines(Future<void> Function() body) async {
+  final lines = <String>[];
+
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return lines;
+}
+
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +63,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager())
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager())
       ..registerSingleton<FakeBleRouterManager>(FakeBleRouterManager());
 
     final contextualViews = ContextualViewsBuilder<FakeBleRouterManager>(viewBuilder: views)
@@ -259,4 +282,42 @@ void main() {
       expect(closed, isTrue);
     });
   });
+
+  group("BleManager.logsHelper", () {
+    test("logs under the category of the Bluetooth", () async {
+      final manager = await aManager();
+
+      expect(manager.logsHelper.categories, ["ble"]);
+    });
+
+    test("is available before the manager is initialized", () {
+      final manager = BleManager(confGetter: () => config);
+
+      expect(manager.logsHelper.categories, ["ble"]);
+    });
+
+    test("logs the failure to open the settings under the category of the Bluetooth", () async {
+      final manager = await aManager(status: BleStatus.poweredOff);
+      FakeAppSettings.onOpened = () async => throw PlatformException(code: "failed");
+
+      final lines = await _consoleLines(manager.checkAndAskForEnabling);
+
+      expect(lines.where((line) => line.contains("[ble]")), isNotEmpty);
+    });
+  });
+
+  group("BleGapService logger", () {
+    test("logs the scan which cannot be started under a sub category of the manager", () async {
+      final manager = await aManager();
+      await manager.checkAndAskPermissions(displayContextualIfNeeded: false);
+      ble.scanError = Exception("the scan is refused");
+      final handler = manager.bleGapService.toGenerateScanHandler();
+      addTearDown(handler.dispose);
+
+      final lines = await _consoleLines(handler.startScan);
+
+      expect(lines.where((line) => line.contains("[ble/gap]")), hasLength(1));
+    });
+  });
+
 }

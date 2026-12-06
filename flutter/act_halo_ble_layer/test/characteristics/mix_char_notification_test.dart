@@ -17,6 +17,14 @@ import 'package:reactive_ble_platform_interface/reactive_ble_platform_interface.
 
 import '../fakes/fake_halo_ble.dart';
 
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -42,7 +50,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager());
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
 
     config = await FakeBleConfigManager.withContent(aBleConf);
     manager = BleManager(confGetter: () => config);
@@ -234,4 +242,21 @@ void main() {
       expect(await answer, isNull);
     });
   });
+
+  group("MixCharNotification.logsHelper", () {
+    test("logs the notifications under the sub category of the characteristic", () async {
+      final external = FakeExternalLogger();
+      halo = aHaloConfig(parentLogsHelper: external.buildHelper(category: "halo"));
+      await aCharacteristic();
+
+      await theDeviceNotifies(const [1, 2, 3]);
+
+      expect(external.records, isNotEmpty);
+      expect(
+        external.records.map((record) => record.categories),
+        everyElement(["halo", "haloCharacteristic"]),
+      );
+    });
+  });
+
 }

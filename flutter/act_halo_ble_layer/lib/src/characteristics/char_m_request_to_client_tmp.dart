@@ -14,7 +14,7 @@ class CharMRequestToClientTmp extends AbstractHaloCharacteristic with MixCharNot
   static const characteristicName = "request_to_client_exchange_zone";
 
   /// Class constructor
-  CharMRequestToClientTmp({required super.uuid})
+  CharMRequestToClientTmp({required super.uuid, super.parentLogsHelper})
     : super(
         name: characteristicName,
         scope: CharacteristicScope.readWrite,

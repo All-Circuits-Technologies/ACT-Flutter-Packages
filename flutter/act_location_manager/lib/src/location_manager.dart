@@ -38,7 +38,7 @@ class DerivedLocationBuilder<T extends LocationManager> extends AbstractPeriphBu
 /// manifest files, depending of what accuracy you want and if you want to get always position
 class LocationManager extends AbstractPeriphManager {
   /// This is the logs category for the location manager
-  static const logsCategory = "location";
+  static const _loggerCategory = "location";
 
   /// Location enabled stream subscription
   late final StreamSubscription _enabledSub;
@@ -47,6 +47,8 @@ class LocationManager extends AbstractPeriphManager {
   late final LocationInitConfig _initConfig;
 
   /// This is the logs helper of location manager
+  ///
+  /// It is created in [initLifeCycle].
   late final LogsHelper _logsHelper;
 
   /// Class constructor
@@ -57,7 +59,7 @@ class LocationManager extends AbstractPeriphManager {
   Future<void> initLifeCycle() async {
     _initConfig = await getInitConfig();
 
-    _logsHelper = LogsHelper(category: logsCategory);
+    _logsHelper = LogsHelper(category: _loggerCategory);
 
     // We get init config before calling super init manager, because [_initConfig] is used in
     // the [getPermissionsConfig] method. And this method is called in the super initLifeCycle
@@ -127,6 +129,7 @@ class LocationManager extends AbstractPeriphManager {
           },
           statusEmitter: Geolocator.getServiceStatusStream(),
           settingsType: AppSettingsType.location,
+          logger: _logsHelper,
         );
 
         final isLocationEnabled = (locationStatus == ServiceStatus.enabled);

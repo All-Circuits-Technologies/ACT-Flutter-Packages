@@ -109,4 +109,18 @@ void main() {
       expect(success, isNot(failure));
     });
   });
+
+  group("HaloBleRequestResult.parseResultFromDevice logger", () {
+    test("logs what it can't read with the logger it is given", () {
+      final logger = FakeLogger(category: "request");
+
+      HaloBleRequestResult.parseResultFromDevice(
+        requestId: FakeHaloRequestId.aFunction,
+        deviceResult: Uint8List.fromList(const [0x06, 0x00, 0x00]),
+        logger: logger,
+      );
+
+      expect(logger.records.single.categories, ["request"]);
+    });
+  });
 }

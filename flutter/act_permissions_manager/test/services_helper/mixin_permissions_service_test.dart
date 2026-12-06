@@ -21,12 +21,20 @@ const _aLocation = Permission.locationWhenInUse;
 /// The permissions of the device the Bluetooth of a recent Android asks for.
 const _aBluetooth = [Permission.bluetoothScan, Permission.bluetoothConnect];
 
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
+
 void main() {
   late FakeGlobalManager globalManager;
   late FakePermissionsPlatform permissions;
   late FakeAppLifeCycleManager lifeCycle;
 
-  setUp(() {
+  setUp(() async {
     globalManager = FakeGlobalManager.install();
     permissions = FakePermissionsPlatform.install();
     lifeCycle = FakeAppLifeCycleManager();
@@ -35,7 +43,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager.android(version: 34))
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager());
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
   });
 
   tearDown(() async {
