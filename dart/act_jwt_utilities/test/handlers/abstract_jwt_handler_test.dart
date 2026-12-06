@@ -113,12 +113,12 @@ void main() {
       expect(await handler.signImpl(const {}), isNull);
     });
 
-    test("warns when the handler has no key to sign with", () async {
+    test("logs an error when the handler has no key to sign with", () async {
       final handler = await aHandler(publicKey: aKey);
 
       await handler.signImpl(const {});
 
-      expect(logs.recordsAtLevel(LogsLevel.warn).length, 1);
+      expect(logs.recordsAtLevel(LogsLevel.error).length, 1);
     });
 
     test("returns null when the options carry no expiration time", () async {
@@ -195,12 +195,12 @@ void main() {
       expect(await handler.verify(token: signed!.jwt), isNull);
     });
 
-    test("warns when the handler has no key to verify with", () async {
+    test("logs an error when the handler has no key to verify with", () async {
       final handler = await aHandler(privateKey: aKey);
 
       await handler.verify(token: "aToken");
 
-      expect(logs.recordsAtLevel(LogsLevel.warn).length, 1);
+      expect(logs.recordsAtLevel(LogsLevel.error).length, 1);
     });
   });
 
@@ -241,13 +241,13 @@ void main() {
       expect(await handler.testSignAndVerify(), isFalse);
     });
 
-    test("warns about the step which failed", () async {
+    test("logs an error about the step which failed", () async {
       final handler = await aHandler(privateKey: aKey);
 
       await handler.testSignAndVerify();
 
-      // One warning for the missing key, one for the step of the test which failed
-      expect(logs.recordsAtLevel(LogsLevel.warn).length, 2);
+      // One error for the missing key, one for the step of the test which failed
+      expect(logs.recordsAtLevel(LogsLevel.error).length, 2);
     });
   });
 }

@@ -30,6 +30,10 @@ void main() {
   List<String> warnings() =>
       logs.recordsAtLevel(LogsLevel.warn).map((record) => "${record.message}").toList();
 
+  /// The errors the formatting wrote.
+  List<String> errors() =>
+      logs.recordsAtLevel(LogsLevel.error).map((record) => "${record.message}").toList();
+
   /// Formats the request of a call which carries [body].
   BaseRequest? formatRequest({
     Object? body,
@@ -276,12 +280,12 @@ void main() {
 
     test("refuses a body the encoding of the request cannot encode", () {
       expect(formatRequest(body: "é", encoding: ascii), isNull);
-      expect(warnings().single, contains("encoding"));
+      expect(errors().single, contains("encoding"));
     });
 
     test("refuses the fields of a form body the encoding of the request cannot encode", () {
       expect(formatRequest(body: <String, String>{"name": "é"}, encoding: ascii), isNull);
-      expect(warnings().single, contains("encoding"));
+      expect(errors().single, contains("encoding"));
     });
 
     test("keeps the charset of the MIME type the request already carries in its headers", () {
@@ -307,12 +311,12 @@ void main() {
 
     test("refuses a body of a type no MIME type carries", () {
       expect(formatRequest(body: 42), isNull);
-      expect(warnings().single, contains("can't guess the body type"));
+      expect(errors().single, contains("can't guess the body type"));
     });
 
     test("refuses a body which is not what the MIME type of the request announces", () {
       expect(formatRequest(body: "a body", requestMimeType: HttpMimeTypes.formUrlEncoded), isNull);
-      expect(warnings().single, contains("Map<String, String>"));
+      expect(errors().single, contains("Map<String, String>"));
     });
 
     test("refuses files which are not files", () {
@@ -320,7 +324,7 @@ void main() {
         formatRequest(body: ["a file"], requestMimeType: HttpMimeTypes.multipartFormData),
         isNull,
       );
-      expect(warnings().single, contains("MultipartFile"));
+      expect(errors().single, contains("MultipartFile"));
     });
 
     test("refuses bytes which are not bytes", () {
@@ -328,12 +332,12 @@ void main() {
         formatRequest(body: "a body", requestMimeType: HttpMimeTypes.applicationOctetStream),
         isNull,
       );
-      expect(warnings().single, contains("Uint8List"));
+      expect(errors().single, contains("Uint8List"));
     });
 
     test("refuses a json body which is written as a string the server could not read", () {
       expect(formatRequest(body: "not json", requestMimeType: HttpMimeTypes.json), isNull);
-      expect(warnings().single, contains("valid JSON String"));
+      expect(errors().single, contains("valid JSON String"));
     });
 
     test("refuses a json body which cannot be encoded", () {
@@ -344,7 +348,7 @@ void main() {
         ),
         isNull,
       );
-      expect(warnings().single, contains("error when encoding"));
+      expect(errors().single, contains("error when encoding"));
     });
   });
 
@@ -478,7 +482,7 @@ void main() {
 
       expect(response.status, RequestStatus.globalError);
       expect(response.value, isNull);
-      expect(warnings().single, contains("hasn't the same type as the parsed body"));
+      expect(errors().single, contains("hasn't the same type as the parsed body"));
     });
   });
 }
