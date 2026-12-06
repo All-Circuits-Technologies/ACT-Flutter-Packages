@@ -16,7 +16,7 @@ class PlatformBuilder extends AbsLifeCycleFactory<PlatformManager> {
 
   /// List of manager dependencies
   @override
-  Iterable<Type> dependsOn() => [];
+  Iterable<Type> dependsOn() => [LoggerManager];
 }
 
 /// Retrieve phone platform OS.

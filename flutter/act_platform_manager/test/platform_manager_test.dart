@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -154,8 +155,8 @@ void main() {
   });
 
   group("PlatformBuilder", () {
-    test("depends on no other manager", () {
-      expect(const PlatformBuilder().dependsOn(), isEmpty);
+    test("depends on the logger manager", () {
+      expect(const PlatformBuilder().dependsOn(), [LoggerManager]);
     });
 
     test("builds a platform manager", () {
