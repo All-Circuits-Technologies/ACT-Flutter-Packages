@@ -139,7 +139,7 @@ void main() {
     test("refuses a sound the application never declared", () async {
       final (_, lines) = await _withConsoleLines(() => manager.play(_Sound.unknown));
 
-      expect(lines.single, contains("[warn]"));
+      expect(lines.single, contains("[error]"));
     });
 
     test("plays nothing when the sounds have not been loaded yet", () async {
@@ -151,7 +151,7 @@ void main() {
     test("refuses a sound the application never declared", () async {
       final (_, lines) = await _withConsoleLines(() => manager.stop(_Sound.unknown));
 
-      expect(lines.single, contains("[warn]"));
+      expect(lines.single, contains("[error]"));
     });
 
     test("stops nothing when the sounds have not been loaded yet", () async {
@@ -164,7 +164,7 @@ void main() {
       final (duration, lines) = await _withConsoleLines(() => manager.getDuration(_Sound.unknown));
 
       expect(duration, isNull);
-      expect(lines.single, contains("[warn]"));
+      expect(lines.single, contains("[error]"));
     });
 
     test("returns nothing for a sound which has not been loaded yet", () async {
@@ -179,7 +179,7 @@ void main() {
       );
 
       expect(stream, isNull);
-      expect(lines.single, contains("[warn]"));
+      expect(lines.single, contains("[error]"));
     });
 
     test("returns no stream for a sound which has not been loaded yet", () {

@@ -162,12 +162,12 @@ void main() {
       expect(document.cookie, contains(key));
     });
 
-    test("warns the application which asked for it", () async {
+    test("logs an error for the application which asked for it", () async {
       final cookies = CookieSessionSingleton.createInstance();
 
       final (_, lines) = await _withConsoleLines(cookies.deleteAll);
 
-      expect(lines.single, allOf(contains("[warn]"), contains("[cookieSession]")));
+      expect(lines.single, allOf(contains("[error]"), contains("[cookieSession]")));
     });
 
     test("emits nothing, since it clears nothing", () async {

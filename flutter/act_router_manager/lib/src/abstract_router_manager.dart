@@ -551,7 +551,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
   T? getRouteFromContext({required BuildContext context}) {
     final settingsName = ModalRoute.of(context)?.settings.name;
     if (settingsName == null) {
-      _logsHelper.d("We can't get the current location: the current configuration is empty");
+      _logsHelper.d("We can't get the route of the context: it has no route name");
       return null;
     }
 
@@ -575,7 +575,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     }
 
     if (_routerRedirect != null) {
-      _logsHelper.w("A redirect is already set, only one is supported at the time");
+      _logsHelper.e("A redirect is already set, only one is supported at the time");
       return false;
     }
 
@@ -596,7 +596,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     }
 
     if (_routerRedirect != routerRedirect) {
-      _logsHelper.w("You try to unregister a router redirect which not the one used for now");
+      _logsHelper.e("You try to unregister a router redirect which not the one used for now");
       return false;
     }
 

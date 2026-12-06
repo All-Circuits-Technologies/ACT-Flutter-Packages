@@ -42,7 +42,7 @@ class IntlFileUtility {
 
     final dotIndex = path.indexOf(".");
     if (dotIndex < 0) {
-      fileLogger.w("The path: $path has no extension, we can't find its translated file");
+      fileLogger.e("The path: $path has no extension, we can't find its translated file");
       return null;
     }
 
@@ -67,7 +67,7 @@ class IntlFileUtility {
         translated = await DefaultAssetBundle.of(context)
             .loadString(startPath + Intl.systemLocale + endPath);
       } catch (_) {
-        fileLogger.w(
+        fileLogger.e(
           "Cannot found the file: "
           "$startPath${Intl.systemLocale}$endPath",
         );

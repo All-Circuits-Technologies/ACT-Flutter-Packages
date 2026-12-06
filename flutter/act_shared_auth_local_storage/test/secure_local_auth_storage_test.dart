@@ -215,6 +215,15 @@ void main() {
 
       expect(logger.records.single.categories, ["auth", "secureAuthStorage"]);
     });
+
+    test("logs an error when the application does not allow keeping credentials", () async {
+      final logger = FakeLogger();
+      final storage = await aStorage(saveUserIds: false, parentLogger: logger);
+
+      await storage.storeUserIds(username: "a user", password: "a password");
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
   });
 
   group("SecureLocalAuthStorage.loadUserIds", () {
@@ -238,6 +247,15 @@ void main() {
       await storage.loadUserIds();
 
       expect(logger.records.single.categories, ["auth", "secureAuthStorage"]);
+    });
+
+    test("logs an error when the application does not allow keeping credentials", () async {
+      final logger = FakeLogger();
+      final storage = await aStorage(saveUserIds: false, parentLogger: logger);
+
+      await storage.loadUserIds();
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });
 
@@ -267,6 +285,15 @@ void main() {
       await storage.clearUserIds();
 
       expect(logger.records.single.categories, ["auth", "secureAuthStorage"]);
+    });
+
+    test("logs an error when the application does not allow keeping credentials", () async {
+      final logger = FakeLogger();
+      final storage = await aStorage(saveUserIds: false, parentLogger: logger);
+
+      await storage.clearUserIds();
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });
 }
