@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_ocsigen_halo_manager/act_ocsigen_halo_manager.dart';
 import 'package:test/test.dart';
@@ -51,6 +52,17 @@ void main() {
       );
 
       expect(helper.requestIds[OcsigenRequestId.echo.uniqueId], AppRequestId.echo);
+    });
+
+    test("warns with the given logger about the request of the application it replaces", () {
+      final logger = FakeLogger();
+
+      OcsigenRequestIdHelper(
+        childRequests: {AppRequestId.echo.uniqueId: AppRequestId.echo},
+        logger: logger,
+      );
+
+      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
     });
 
     test("keeps the timeouts the application asked for", () {

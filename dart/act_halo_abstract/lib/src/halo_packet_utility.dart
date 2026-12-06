@@ -4,10 +4,11 @@
 
 import 'dart:typed_data';
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/src/models/halo_timestamped_value.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 
 /// Represents the payload packet element (the elements between the
 /// [HaloPacketUtility._elementSeparator]), the bytes contains in it are escaped
@@ -18,7 +19,13 @@ typedef PayloadPacketElem = Uint8List;
 typedef PayloadPacket = Uint8List;
 
 /// This class is helpful to manage the exchanged HALO packets
+///
+/// The methods which log take an optional [MixinActLogger]: when it's null, the utility logs with a
+/// logger of its own.
 abstract class HaloPacketUtility {
+  /// The logger category linked to this utility, used when the caller gives no logger
+  static const _loggerCategory = "haloPacketUtility";
+
   /// This is the start byte of each payload packets which are exchanged
   static const int _startByte = 0xC0;
 
@@ -107,9 +114,14 @@ abstract class HaloPacketUtility {
   }
 
   /// Extract a list of payload packet element from a [payloadPacket] received from Device
-  static List<PayloadPacketElem>? extractFromPayloadPacket(Uint8List payloadPacket) {
+  ///
+  /// The problems are logged with [logger].
+  static List<PayloadPacketElem>? extractFromPayloadPacket(
+    Uint8List payloadPacket, {
+    MixinActLogger? logger,
+  }) {
     if (payloadPacket.isEmpty) {
-      appLogger().w("The HALO payload packet is empty, nothing can't be extracted");
+      _resolveLogger(logger).w("The HALO payload packet is empty, nothing can't be extracted");
       return null;
     }
 
@@ -117,7 +129,7 @@ abstract class HaloPacketUtility {
 
     if (payloadPacket[0] != HaloPacketUtility._startByte ||
         payloadPacket[payloadLength - 1] != HaloPacketUtility._endByte) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "The HALO payload packet received isn't complete, we haven't the start and/or "
         "end byte",
       );
@@ -152,14 +164,15 @@ abstract class HaloPacketUtility {
 
   /// Parse the [element] given to extract a string, and the optional DateTime if it's present
   ///
-  /// Returns an error if a problem occurred in the process
+  /// Returns an error if a problem occurred in the process (it's logged with [logger])
   static BoolResultWithRequiredValue<HaloTimestampedValue<String>> getString(
-    PayloadPacketElem element,
-  ) {
-    final tmp = _extractDataFromPacketElem(element);
+    PayloadPacketElem element, {
+    MixinActLogger? logger,
+  }) {
+    final tmp = _extractDataFromPacketElem(element, logger);
 
     if (tmp.isError) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "A problem occurred when tried to get the string representation from a payload "
         "packet element",
       );
@@ -192,14 +205,15 @@ abstract class HaloPacketUtility {
 
   /// Parse the [element] given to extract a boolean, and the optional DateTime if it's present
   ///
-  /// Returns an error if a problem occurred in the process
+  /// Returns an error if a problem occurred in the process (it's logged with [logger])
   static BoolResultWithRequiredValue<HaloTimestampedValue<bool>> getBoolean(
-    PayloadPacketElem element,
-  ) {
-    final tmp = _extractDataFromPacketElem(element);
+    PayloadPacketElem element, {
+    MixinActLogger? logger,
+  }) {
+    final tmp = _extractDataFromPacketElem(element, logger);
 
     if (tmp.isError) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "A problem occurred when tried to get the boolean representation from a "
         "payload packet element",
       );
@@ -210,7 +224,7 @@ abstract class HaloPacketUtility {
     final data = extracted.data;
 
     if (data.isEmpty) {
-      appLogger().w("We can't get a boolean from an empty payload packet element");
+      _resolveLogger(logger).w("We can't get a boolean from an empty payload packet element");
       return const BoolResultWithRequiredValue.error();
     }
 
@@ -226,70 +240,113 @@ abstract class HaloPacketUtility {
   /// the [number] unsigned integer of 8bits given and the optional [ts] DateTime
   ///
   /// Returns null if a problem occurred in the process (for instance if the [number] given
-  /// overflows the expected integer size)
-  static PayloadPacketElem? formatUInt8(int number, {DateTime? ts}) =>
-      HaloPacketUtility._formatNumber(number, ByteUtility.bytesNbUInt8, false, ts: ts);
+  /// overflows the expected integer size), the problem is logged with [logger]
+  static PayloadPacketElem? formatUInt8(int number, {DateTime? ts, MixinActLogger? logger}) =>
+      HaloPacketUtility._formatNumber(
+        number,
+        ByteUtility.bytesNbUInt8,
+        false,
+        ts: ts,
+        logger: logger,
+      );
 
   /// Format a [PayloadPacketElem] (with the needed escaped bytes and the timestamp prepend) from
   /// the [number] unsigned integer of 16bits given and the optional [ts] DateTime
   ///
   /// Returns null if a problem occurred in the process (for instance if the [number] given
-  /// overflows the expected integer size)
-  static PayloadPacketElem? formatUInt16(int number, {DateTime? ts}) =>
-      HaloPacketUtility._formatNumber(number, ByteUtility.bytesNbUInt16, false, ts: ts);
+  /// overflows the expected integer size), the problem is logged with [logger]
+  static PayloadPacketElem? formatUInt16(int number, {DateTime? ts, MixinActLogger? logger}) =>
+      HaloPacketUtility._formatNumber(
+        number,
+        ByteUtility.bytesNbUInt16,
+        false,
+        ts: ts,
+        logger: logger,
+      );
 
   /// Format a [PayloadPacketElem] (with the needed escaped bytes and the timestamp prepend) from
   /// the [number] unsigned integer of 32bits given and the optional [ts] DateTime
   ///
   /// Returns null if a problem occurred in the process (for instance if the [number] given
-  /// overflows the expected integer size)
-  static PayloadPacketElem? formatUInt32(int number, {DateTime? ts}) =>
-      HaloPacketUtility._formatNumber(number, ByteUtility.bytesNbUInt32, false, ts: ts);
+  /// overflows the expected integer size), the problem is logged with [logger]
+  static PayloadPacketElem? formatUInt32(int number, {DateTime? ts, MixinActLogger? logger}) =>
+      HaloPacketUtility._formatNumber(
+        number,
+        ByteUtility.bytesNbUInt32,
+        false,
+        ts: ts,
+        logger: logger,
+      );
 
   /// Format a [PayloadPacketElem] (with the needed escaped bytes and the timestamp prepend) from
   /// the [number] signed integer of 8bits given and the optional [ts] DateTime
   ///
   /// Returns null if a problem occurred in the process (for instance if the [number] given
-  /// overflows the expected integer size)
-  static PayloadPacketElem? formatInt8(int number, {DateTime? ts}) =>
-      HaloPacketUtility._formatNumber(number, ByteUtility.bytesNbUInt8, true, ts: ts);
+  /// overflows the expected integer size), the problem is logged with [logger]
+  static PayloadPacketElem? formatInt8(int number, {DateTime? ts, MixinActLogger? logger}) =>
+      HaloPacketUtility._formatNumber(
+        number,
+        ByteUtility.bytesNbUInt8,
+        true,
+        ts: ts,
+        logger: logger,
+      );
 
   /// Format a [PayloadPacketElem] (with the needed escaped bytes and the timestamp prepend) from
   /// the [number] signed integer of 16bits given and the optional [ts] DateTime
   ///
   /// Returns null if a problem occurred in the process (for instance if the [number] given
-  /// overflows the expected integer size)
-  static PayloadPacketElem? formatInt16(int number, {DateTime? ts}) =>
-      HaloPacketUtility._formatNumber(number, ByteUtility.bytesNbUInt16, true, ts: ts);
+  /// overflows the expected integer size), the problem is logged with [logger]
+  static PayloadPacketElem? formatInt16(int number, {DateTime? ts, MixinActLogger? logger}) =>
+      HaloPacketUtility._formatNumber(
+        number,
+        ByteUtility.bytesNbUInt16,
+        true,
+        ts: ts,
+        logger: logger,
+      );
 
   /// Format a [PayloadPacketElem] (with the needed escaped bytes and the timestamp prepend) from
   /// the [number] signed integer of 32bits given and the optional [ts] DateTime
   ///
   /// Returns null if a problem occurred in the process (for instance if the [number] given
-  /// overflows the expected integer size)
-  static PayloadPacketElem? formatInt32(int number, {DateTime? ts}) =>
-      HaloPacketUtility._formatNumber(number, ByteUtility.bytesNbUInt32, true, ts: ts);
+  /// overflows the expected integer size), the problem is logged with [logger]
+  static PayloadPacketElem? formatInt32(int number, {DateTime? ts, MixinActLogger? logger}) =>
+      HaloPacketUtility._formatNumber(
+        number,
+        ByteUtility.bytesNbUInt32,
+        true,
+        ts: ts,
+        logger: logger,
+      );
 
   /// Format a [PayloadPacketElem] (with the needed escaped bytes and the timestamp prepend) from
   /// the [number] signed integer of 64bits given and the optional [ts] DateTime
   ///
   /// Returns null if a problem occurred in the process (for instance if the [number] given
-  /// overflows the expected integer size)
-  static PayloadPacketElem? formatInt64(int number, {DateTime? ts}) =>
-      HaloPacketUtility._formatNumber(number, ByteUtility.bytesNbUInt64, true, ts: ts);
+  /// overflows the expected integer size), the problem is logged with [logger]
+  static PayloadPacketElem? formatInt64(int number, {DateTime? ts, MixinActLogger? logger}) =>
+      HaloPacketUtility._formatNumber(
+        number,
+        ByteUtility.bytesNbUInt64,
+        true,
+        ts: ts,
+        logger: logger,
+      );
 
   /// Parse the [element] given to extract an integer, and the optional DateTime if it's present
   /// [isSigned] is useful to know if the number you want to get is signed or not
   ///
-  /// Returns an error if a problem occurred in the process
+  /// Returns an error if a problem occurred in the process (it's logged with [logger])
   static BoolResultWithRequiredValue<HaloTimestampedValue<int>> getNumber(
     PayloadPacketElem element, {
     required bool isSigned,
+    MixinActLogger? logger,
   }) {
-    final tmp = _extractDataFromPacketElem(element);
+    final tmp = _extractDataFromPacketElem(element, logger);
 
     if (tmp.isError) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "A problem occurred when tried to get the number representation from a "
         "payload packet element",
       );
@@ -301,7 +358,8 @@ abstract class HaloPacketUtility {
     final value = ByteUtility.convertFromLsb(lsbNumber: extracted.data, isSigned: isSigned);
 
     if (value == null) {
-      appLogger().w("A problem occurred when tried to convert the byte list to a number");
+      _resolveLogger(logger)
+          .w("A problem occurred when tried to convert the byte list to a number");
       return const BoolResultWithRequiredValue.error();
     }
 
@@ -312,7 +370,9 @@ abstract class HaloPacketUtility {
 
   /// This method tests if the packet given has the endByte as last byte
   /// This is useful to know if all the expected packet are received from the device
-  static bool? isLastElementPacket(Uint8List packet) {
+  ///
+  /// The problems are logged with [logger].
+  static bool? isLastElementPacket(Uint8List packet, {MixinActLogger? logger}) {
     if (packet.isEmpty) {
       return false;
     }
@@ -322,7 +382,7 @@ abstract class HaloPacketUtility {
     }
 
     if (packet.contains(HaloPacketUtility._endByte)) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "The end byte has been seen in the middle of packet received but this should never "
         "happen. The end byte has to be the last byte of the packet",
       );
@@ -336,7 +396,9 @@ abstract class HaloPacketUtility {
   ///
   /// If the [packet] given has 0x00 bytes after the end packet, the method removes it.
   /// If the [packet] has other bytes than 0x00, the method returns null.
-  static Uint8List? tryToCleanLastElementPacket(Uint8List packet) {
+  ///
+  /// The problems are logged with [logger].
+  static Uint8List? tryToCleanLastElementPacket(Uint8List packet, {MixinActLogger? logger}) {
     final endByteIndex = packet.indexOf(HaloPacketUtility._endByte);
     final packetLastIdx = packet.length - 1;
 
@@ -348,12 +410,12 @@ abstract class HaloPacketUtility {
     final newPacket = List<int>.from(packet);
     for (var idx = endByteIndex + 1; idx <= packetLastIdx; ++idx) {
       if (newPacket[idx] != 0x00) {
-        appLogger().w("After the end byte, there are non zero bytes. We can't proceed.");
+        _resolveLogger(logger).w("After the end byte, there are non zero bytes. We can't proceed.");
         return null;
       }
     }
 
-    appLogger().w(
+    _resolveLogger(logger).w(
       "After the end byte, there are only 0x00 bytes; therefore, we remove them "
       "considering they don't exist, but they can be relevant data",
     );
@@ -367,12 +429,18 @@ abstract class HaloPacketUtility {
   /// if the [number] contains a signed number or not.
   ///
   /// Returns null if a problem occurred in the process (for instance if the [number] given
-  /// overflows the expected integer size)
-  static PayloadPacketElem? _formatNumber(int number, int bytesNb, bool isSigned, {DateTime? ts}) {
+  /// overflows the expected integer size), the problem is logged with [logger]
+  static PayloadPacketElem? _formatNumber(
+    int number,
+    int bytesNb,
+    bool isSigned, {
+    DateTime? ts,
+    MixinActLogger? logger,
+  }) {
     final tmp = ByteUtility.convertToLsbFirst(number: number, bytesNb: bytesNb, isSigned: isSigned);
 
     if (tmp == null) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "A problem occurred when tried to convert the number: $number to LSB, with "
         "bytes number: $bytesNb, and is it signed ? $isSigned",
       );
@@ -424,8 +492,8 @@ abstract class HaloPacketUtility {
 
   /// This method unescape the given element to remove all the escape byte and convert back all the
   /// escaped byte
-  /// The method returns null if a problem occurred in the process
-  static Uint8List? _unescapeGivenElementIfNeeded(Uint8List toUnescape) {
+  /// The method returns null if a problem occurred in the process (it's logged with [logger])
+  static Uint8List? _unescapeGivenElementIfNeeded(Uint8List toUnescape, MixinActLogger? logger) {
     final tmp = toUnescape.toList();
 
     for (var idx = 0; idx < tmp.length; ++idx) {
@@ -433,7 +501,7 @@ abstract class HaloPacketUtility {
       if (value == HaloPacketUtility._escapeElement) {
         if (idx == (tmp.length - 1)) {
           // This case should never happen (it means that the packet hasn't well formatted
-          appLogger().w(
+          _resolveLogger(logger).w(
             "There is an escape character at the end of a payload element, this case "
             "should never happen, but it happened.",
           );
@@ -452,9 +520,10 @@ abstract class HaloPacketUtility {
   /// The method extract the data from packet element: it extracts the datetime and the value, and
   /// also unescape both before returning the values.
   ///
-  /// Returns an error if a problem occurred in the process
+  /// Returns an error if a problem occurred in the process (it's logged with [logger])
   static BoolResultWithRequiredValue<HaloTimestampedValue<Uint8List>> _extractDataFromPacketElem(
     PayloadPacketElem element,
+    MixinActLogger? logger,
   ) {
     var tmpElement = PayloadPacketElem.fromList(element);
     DateTime? ts;
@@ -462,9 +531,9 @@ abstract class HaloPacketUtility {
     final tsSepIndex = element.indexOf(HaloPacketUtility._tsSeparator);
     if (tsSepIndex >= 0) {
       // We have a timestamp to extract
-      final tmpTs = _unescapeGivenElementIfNeeded(element.sublist(0, tsSepIndex));
+      final tmpTs = _unescapeGivenElementIfNeeded(element.sublist(0, tsSepIndex), logger);
       if (tmpTs == null) {
-        appLogger().w(
+        _resolveLogger(logger).w(
           "A problem occurred when tried to unescape a timestamp from a payload packet "
           "element",
         );
@@ -473,9 +542,10 @@ abstract class HaloPacketUtility {
 
       // The protocol carries the timestamp as a number of seconds, not of milliseconds
       final tsInS = ByteUtility.unsafeConvertFromLsb(lsbNumber: tmpTs, isSigned: false);
-      ts = DateTimeUtility.fromSecondsSinceEpochUtc(tsInS, logger: appLogger());
+      ts = DateTimeUtility.fromSecondsSinceEpochUtc(tsInS, logger: _resolveLogger(logger));
       if (ts == null) {
-        appLogger().w("The timestamp of a payload packet element is out of the supported range");
+        _resolveLogger(logger)
+            .w("The timestamp of a payload packet element is out of the supported range");
         return const BoolResultWithRequiredValue.error();
       }
 
@@ -483,10 +553,10 @@ abstract class HaloPacketUtility {
       tmpElement = element.sublist(tsSepIndex + 1);
     }
 
-    final unTmpElem = _unescapeGivenElementIfNeeded(tmpElement);
+    final unTmpElem = _unescapeGivenElementIfNeeded(tmpElement, logger);
 
     if (unTmpElem == null) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "A problem occurred when tried to unescape a value from a payload packet "
         "element",
       );
@@ -497,4 +567,8 @@ abstract class HaloPacketUtility {
       value: HaloTimestampedValue(data: unTmpElem, timestamp: ts),
     );
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the utility
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 }

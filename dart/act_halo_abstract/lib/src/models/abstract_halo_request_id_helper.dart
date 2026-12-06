@@ -2,11 +2,15 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/src/mixins/mixin_halo_request_id.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 
 /// Defines the HALO request ID helper to list all the request ID managed
 abstract class AbstractHaloRequestIdHelper {
+  /// The logger category linked to the helper, used when the caller gives no logger
+  static const _loggerCategory = "haloRequestIdHelper";
+
   /// The list of request ids managed by the app
   ///
   /// The key of the map is the [MixinHaloRequestId.uniqueId] and not [MixinHaloRequestId.rawValue].
@@ -36,9 +40,12 @@ abstract class AbstractHaloRequestIdHelper {
   /// The elements contained in the [toOverwriteWith] map have the supremacy over the
   /// [elementRequests] elements; nevertheless, it's not advised to overwrite ids because that
   /// means that you are losing methods.
+  ///
+  /// The overwritten ids are logged with [logger], or with a logger of the class when it's null.
   static Map<int, MixinHaloRequestId> mergeRequestElement({
     required Map<int, MixinHaloRequestId> elementRequests,
     required Map<int, MixinHaloRequestId> toOverwriteWith,
+    MixinActLogger? logger,
   }) {
     final requestIds = Map<int, MixinHaloRequestId>.from(elementRequests);
 
@@ -46,7 +53,7 @@ abstract class AbstractHaloRequestIdHelper {
       final uniqueId = tmpRequest.key;
 
       if (requestIds.containsKey(uniqueId)) {
-        appLogger().w(
+        _resolveLogger(logger).w(
           "A request already exists: ${requestIds[uniqueId]}, we overwrite it with: "
           "${tmpRequest.value}, the common key is: $uniqueId",
         );
@@ -57,4 +64,8 @@ abstract class AbstractHaloRequestIdHelper {
 
     return requestIds;
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the class
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 }
