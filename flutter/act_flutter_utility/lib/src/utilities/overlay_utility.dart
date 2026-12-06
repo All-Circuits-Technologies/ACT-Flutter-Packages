@@ -6,7 +6,8 @@
 
 import 'dart:async';
 
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter/widgets.dart';
 
 /// Defines a factory to build the widget which will overlay the current view
@@ -20,21 +21,39 @@ class OverlayUtility {
   /// This methods allows to display a widget above the current view
   ///
   /// [widgetFactory] allows to give a factory for creating an overlay widget
-  static void show(BuildContext context, BuildWidgetToOverlay widgetFactory) {
-    final overlay = _OverlayController(widgetFactory, context);
+  ///
+  /// The problems are logged with [logger], or with a logger of the utility when it's null.
+  static void show(
+    BuildContext context,
+    BuildWidgetToOverlay widgetFactory, {
+    MixinActLogger? logger,
+  }) {
+    final overlay = _OverlayController(widgetFactory, context, logger: logger);
     overlay.show(context);
   }
 }
 
 /// This class manages the creation, displaying and closing of the overlay
 class _OverlayController {
+  /// The logger category linked to the controller, used when the caller gives no logger
+  static const _loggerCategory = "overlay";
+
   /// The entry which holds the overlay widget, inserted in the overlay of the view by [show].
   late final OverlayEntry entry;
+
+  /// The logger of the controller
+  final MixinActLogger _logger;
 
   /// Class constructor
   ///
   /// [widgetContext] is necessary to call function with context inside Overlay
-  _OverlayController(BuildWidgetToOverlay widgetFactory, BuildContext widgetContext) {
+  ///
+  /// [logger] is the logger to log with, a logger of the controller is used when it's null.
+  _OverlayController(
+    BuildWidgetToOverlay widgetFactory,
+    BuildContext widgetContext, {
+    MixinActLogger? logger,
+  }) : _logger = logger ?? LogsHelper(category: _loggerCategory) {
     entry = OverlayEntry(
       builder: (BuildContext context) => _OverlayContainer(
         hideCallback: _onHideAsked,
@@ -49,7 +68,7 @@ class _OverlayController {
     final overlayState = Overlay.maybeOf(context);
 
     if (overlayState == null) {
-      appLogger().w(
+      _logger.w(
         "Can't show overlay on the current build context owned "
         "by ${context.owner}",
       );

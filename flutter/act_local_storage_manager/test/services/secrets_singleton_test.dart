@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_local_storage_manager/act_local_storage_manager.dart';
 import 'package:act_local_storage_manager/src/services/secrets_singleton.dart';
@@ -41,15 +43,24 @@ class _FailingSecureStoragePlatform extends TestFlutterSecureStoragePlatform {
   }) async => throw PlatformException(code: "failure");
 }
 
+/// Runs [body] and returns what it returned, with the lines it wrote to the console.
+Future<(T, List<String>)> _withConsoleLines<T>(Future<T> Function() body) async {
+  final lines = <String>[];
+
+  final result = await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return (result, lines);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late SecretsSingleton secrets;
-  late FakeLogger logger;
-
   setUp(() {
-    logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
     FlutterSecureStorage.setMockInitialValues({});
     secrets = SecretsSingleton.createInstance();
   });
@@ -117,8 +128,12 @@ void main() {
     test("returns false and logs the error when the keystore refuses the write", () async {
       failTheKeystore();
 
-      expect(await secrets.store<String>(key: "aKey", value: "a value"), isFalse);
-      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+      final (stored, lines) = await _withConsoleLines(
+        () => secrets.store<String>(key: "aKey", value: "a value"),
+      );
+
+      expect(stored, isFalse);
+      expect(lines.single, allOf(contains("[error]"), contains("[secrets]")));
     });
 
     test("refuses a type it cannot keep", () async {
@@ -149,10 +164,10 @@ void main() {
     test("fails and logs the error when the keystore refuses the read", () async {
       failTheKeystore();
 
-      final result = await secrets.load<String>(key: "aKey");
+      final (result, lines) = await _withConsoleLines(() => secrets.load<String>(key: "aKey"));
 
       expect(result.isError, isTrue);
-      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+      expect(lines.single, contains("[error]"));
     });
   });
 
@@ -172,8 +187,10 @@ void main() {
     test("returns false and logs the error when the keystore refuses the delete", () async {
       failTheKeystore();
 
-      expect(await secrets.delete(key: "aKey"), isFalse);
-      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+      final (deleted, lines) = await _withConsoleLines(() => secrets.delete(key: "aKey"));
+
+      expect(deleted, isFalse);
+      expect(lines.single, contains("[error]"));
     });
 
     test("emits nothing when the secret could not be deleted", () async {
@@ -200,11 +217,13 @@ void main() {
       secrets.eventStream.listen(events.add);
       failTheKeystore();
 
-      await secrets.deleteAll();
-      await pumpEventQueue();
+      final (_, lines) = await _withConsoleLines(() async {
+        await secrets.deleteAll();
+        await pumpEventQueue();
+      });
 
       expect(events, isEmpty);
-      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+      expect(lines.single, contains("[error]"));
     });
 
     test("forgets every secret which was kept", () async {

@@ -7,8 +7,8 @@ import 'dart:typed_data';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_file_transfer_manager/act_file_transfer_manager.dart';
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:file_selector/file_selector.dart';
 
 /// Builder for the [FileSelectorManager]
@@ -23,8 +23,23 @@ class FileSelectorBuilder extends AbsLifeCycleFactory<FileSelectorManager> {
 
 /// Manager for file selection operations
 class FileSelectorManager extends AbsWithLifeCycle {
+  /// The logger category linked to the manager
+  static const _loggerCategory = "fileSelector";
+
+  /// The [LogsHelper] linked to the manager
+  ///
+  /// It is created in [initLifeCycle].
+  late final LogsHelper _logsHelper;
+
   /// Class constructor
-  const FileSelectorManager();
+  FileSelectorManager();
+
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    _logsHelper = LogsHelper(category: _loggerCategory);
+  }
 
   /// Open a file selector dialog
   Future<ResultWithBoolStatus<XFile>> openSelector({
@@ -39,7 +54,7 @@ class FileSelectorManager extends AbsWithLifeCycle {
         acceptedTypeGroups: <XTypeGroup>[XTypeGroup(label: label, extensions: allowedExtensions)],
       );
     } catch (error) {
-      appLogger().e("An error occurred when tried to open file selector: $error");
+      _logsHelper.e("An error occurred when tried to open file selector: $error");
       anErrorOccurred = true;
     }
 
@@ -51,7 +66,7 @@ class FileSelectorManager extends AbsWithLifeCycle {
       final fileExtension = PathUtility.extensionWithoutDot(file.name);
 
       if (!allowedExtensions.contains(fileExtension)) {
-        appLogger().w(
+        _logsHelper.w(
           "The selected file: ${file.name}, has not one of the allowed extension: "
           "$allowedExtensions",
         );
@@ -79,7 +94,7 @@ class FileSelectorManager extends AbsWithLifeCycle {
     }
 
     final file = result.value!;
-    final bytes = await XFileUtilities.getBinaryFileContent(xFile: file);
+    final bytes = await XFileUtilities.getBinaryFileContent(xFile: file, logger: _logsHelper);
 
     if (bytes == null) {
       return const ResultWithBoolStatus(status: BoolResultStatus.error);

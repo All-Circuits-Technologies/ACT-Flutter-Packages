@@ -48,6 +48,12 @@ void main() {
 
       expect(manager.initialRoute, FakeRoute.home);
     });
+
+    testWidgets("gives the routes helper a sub logger of its own logger", (tester) async {
+      final manager = await pumpManager(tester);
+
+      expect(manager.routesHelper.logsHelper.categories, ["router", "routesHelper"]);
+    });
   });
 
   group("AbstractRouterManager.push", () {
@@ -370,6 +376,7 @@ void main() {
 
       expect(manager.registerRedirect(_noRedirection), isTrue);
     });
+
   });
 
   group("AbstractRouterManager.unregisterRedirect", () {
@@ -394,6 +401,7 @@ void main() {
       expect(manager.unregisterRedirect(_toHome), isFalse);
       expect(manager.hasARouterRedirection, isTrue);
     });
+
   });
 
   group("AbstractRouterManager", () {

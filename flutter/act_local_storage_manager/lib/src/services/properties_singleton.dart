@@ -4,9 +4,9 @@
 
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_local_storage_manager/src/mixins/mixin_storage_singleton.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// This is the singleton used to (only) access the local storage.
@@ -47,6 +47,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - List\<String\>
 /// {@endtemplate}
 class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
+  /// The logger category linked to the singleton
+  static const _loggerCategory = "properties";
+
   /// This is the singleton instance
   static PropertiesSingleton? _instance;
 
@@ -64,8 +67,14 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
   /// This is the properties storage instance to use for the items
   final SharedPreferencesAsync _prefs;
 
+  /// The [LogsHelper] linked to the singleton
+  ///
+  /// The singleton has no owner when it's created, it logs with a logger of its own.
+  final LogsHelper _logsHelper;
+
   /// Private constructor
-  PropertiesSingleton._({required this._prefs});
+  PropertiesSingleton._({required this._prefs})
+    : _logsHelper = LogsHelper(category: _loggerCategory);
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.load}
   @override
@@ -92,7 +101,7 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
       default:
         // An unsupported T item was added to PropertiesManager.
         // Dear developer, please add the support for your specific T.
-        appLogger().e("Unsupported type $T for key $key");
+        _logsHelper.e("Unsupported type $T for key $key");
         throw ActUnsupportedTypeError<T>(context: "key: $key");
     }
   }
@@ -133,7 +142,7 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
       default:
         // An unsupported T item was added to PropertiesManager.
         // Dear developer, please add the support for your specific T.
-        appLogger().e("Unsupported type $T");
+        _logsHelper.e("Unsupported type $T");
         throw ActUnsupportedTypeError<T>(context: "key: $key");
     }
 
@@ -148,7 +157,7 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
       await _prefs.remove(key);
       deleted = true;
     } catch (error) {
-      appLogger().e(
+      _logsHelper.e(
         "An error occurred when tried to delete the key: $key, from the properties: $error",
       );
     }
@@ -164,16 +173,10 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
       await _prefs.clear();
       cleared = true;
     } catch (error) {
-      appLogger().e("An error occurred when tried to clear the properties: $error");
+      _logsHelper.e("An error occurred when tried to clear the properties: $error");
     }
 
     return cleared;
-  }
-
-  /// Create the [PropertiesSingleton] singleton.
-  static PropertiesSingleton createInstance() {
-    _instance ??= PropertiesSingleton._(prefs: SharedPreferencesAsync());
-    return _instance!;
   }
 
   /// Useful method to get an element from memory
@@ -183,7 +186,7 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
   ///
   /// The status is a success, with a null value if there is no element for [key]. It is an error
   /// if the read failed or if the element has not the expected type.
-  static Future<ResultWithBoolStatus<ResultType>> _getElement<ResultType, RetrievedFromPrefsType>({
+  Future<ResultWithBoolStatus<ResultType>> _getElement<ResultType, RetrievedFromPrefsType>({
     required String key,
     required Future<RetrievedFromPrefsType?> Function(String key) prefsGetter,
     ResultType Function(RetrievedFromPrefsType)? castMethod,
@@ -193,7 +196,7 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
     try {
       result = await prefsGetter(key);
     } catch (error) {
-      appLogger().e(
+      _logsHelper.e(
         "An error occurred when tried to get the shared preferences from key: $key, "
         "the error: $error",
       );
@@ -212,7 +215,7 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
 
     if (castMethod == null) {
       if (result is! ResultType) {
-        appLogger().e("Key $key loaded as $result instead of type $ResultType");
+        _logsHelper.e("Key $key loaded as $result instead of type $ResultType");
         return const ResultWithBoolStatus(status: BoolResultStatus.error);
       }
 
@@ -223,7 +226,7 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
   }
 
   /// Useful method to set an element to memory
-  static Future<bool> _setElement<StoredType>({
+  Future<bool> _setElement<StoredType>({
     required String key,
     required Future<void> Function(String key, StoredType value) prefsSetter,
     required StoredType value,
@@ -233,11 +236,17 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
       await prefsSetter(key, value);
       result = true;
     } catch (error) {
-      appLogger().e(
+      _logsHelper.e(
         "An error occurred when tried to store the value: $value, of key: $key, into "
         "the properties",
       );
     }
     return result;
+  }
+
+  /// Create the [PropertiesSingleton] singleton.
+  static PropertiesSingleton createInstance() {
+    _instance ??= PropertiesSingleton._(prefs: SharedPreferencesAsync());
+    return _instance!;
   }
 }

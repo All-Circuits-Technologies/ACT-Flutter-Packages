@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_licenses_manager/src/models/abs_license_packages.dart';
 import 'package:flutter/foundation.dart';
 
@@ -21,7 +22,7 @@ class StringLicensePackages extends AbsLicensePackages {
 
   /// {@macro act_licenses_manager.abs_license_packages.paragraphs_loader}
   @override
-  Future<LicenseEntry?> paragraphsLoader() async =>
+  Future<LicenseEntry?> paragraphsLoader({MixinActLogger? logger}) async =>
       LicenseEntryWithLineBreaks(packageNames, licenseText);
 
   /// {@macro act_licenses_manager.AbsLicensePackages.props}

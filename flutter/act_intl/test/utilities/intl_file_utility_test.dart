@@ -14,17 +14,10 @@ const _path = "assets/texts/readme.md";
 
 void main() {
   late FakeLogger logger;
-  late FakeGlobalManager globalManager;
 
-  setUp(() {
-    logger = FakeLogger();
-    globalManager = FakeGlobalManager.install(logger: logger);
-  });
+  setUp(() => logger = FakeLogger());
 
-  tearDown(() async {
-    FakeAssets.stop();
-    await globalManager.reset();
-  });
+  tearDown(FakeAssets.stop);
 
   /// Reads the text of [_path] from a page shown in [locale].
   Future<String?> aPageReading(WidgetTester tester, {required Locale locale}) async {
@@ -39,7 +32,7 @@ void main() {
         ],
         child: Builder(
           builder: (context) {
-            text = IntlFileUtility.loadTransAssetFileText(context, _path);
+            text = IntlFileUtility.loadTransAssetFileText(context, _path, logger: logger);
 
             return const SizedBox.shrink();
           },
@@ -83,7 +76,11 @@ void main() {
           ],
           child: Builder(
             builder: (context) {
-              text = IntlFileUtility.loadTransAssetFileText(context, "assets/texts/readme");
+              text = IntlFileUtility.loadTransAssetFileText(
+                context,
+                "assets/texts/readme",
+                logger: logger,
+              );
 
               return const SizedBox.shrink();
             },

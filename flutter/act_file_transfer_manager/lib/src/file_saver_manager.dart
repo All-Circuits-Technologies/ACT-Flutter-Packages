@@ -4,7 +4,6 @@
 
 import 'dart:typed_data';
 
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:file_saver/file_saver.dart';
@@ -25,8 +24,23 @@ class FileSaverBuilder extends AbsLifeCycleFactory<FileSaverManager> {
 /// please refer to the documentation of the package used to save files:
 /// https://pub.dev/packages/file_saver#storage-permissions--network-permissions
 class FileSaverManager extends AbsWithLifeCycle {
+  /// The logger category linked to the manager
+  static const _loggerCategory = "fileSaver";
+
+  /// The [LogsHelper] linked to the manager
+  ///
+  /// It is created in [initLifeCycle].
+  late final LogsHelper _logsHelper;
+
   /// Class constructor
-  const FileSaverManager();
+  FileSaverManager();
+
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    _logsHelper = LogsHelper(category: _loggerCategory);
+  }
 
   /// The method save the file in the device from the given [bytes]
   ///
@@ -37,7 +51,7 @@ class FileSaverManager extends AbsWithLifeCycle {
     try {
       filePath = await FileSaver.instance.saveFile(name: fileName, bytes: bytes);
     } catch (error) {
-      appLogger().e("A problem occurred when tried to save the file: $fileName, error: $error");
+      _logsHelper.e("A problem occurred when tried to save the file: $fileName, error: $error");
     }
 
     return filePath;

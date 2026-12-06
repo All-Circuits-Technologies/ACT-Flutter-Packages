@@ -13,14 +13,8 @@ const _fadeDuration = Duration(milliseconds: 250);
 
 void main() {
   late FakeLogger logger;
-  late FakeGlobalManager globalManager;
 
-  setUp(() {
-    logger = FakeLogger();
-    globalManager = FakeGlobalManager.install(logger: logger);
-  });
-
-  tearDown(() => globalManager.reset());
+  setUp(() => logger = FakeLogger());
 
   /// Builds a page whose only widget shows an overlay saying "over" when it is tapped.
   ///
@@ -39,7 +33,7 @@ void main() {
           onOverlayBuilt(hide);
 
           return const Text("over", textDirection: TextDirection.ltr);
-        }),
+        }, logger: logger),
         child: const SizedBox(width: 100, height: 100),
       ),
     );

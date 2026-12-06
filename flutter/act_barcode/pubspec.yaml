@@ -45,6 +45,10 @@ dependencies:
   act_flutter_utility:
     path: ../act_flutter_utility
 
+  # Base errors/exceptions hierarchy and log levels
+  act_foundation:
+    path: ../../dart/act_foundation
+
   # Default global manager
   act_global_manager:
     path: ../act_global_manager
@@ -74,10 +78,6 @@ dev_dependencies:
   # Life cycle of the application, driven by the tests
   act_app_life_cycle_manager:
     path: ../act_app_life_cycle_manager
-
-  # Log levels the tests assert on
-  act_foundation:
-    path: ../../dart/act_foundation
 
   # Fakes shared by the tests of the ACT packages
   act_test_utility:

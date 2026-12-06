@@ -35,8 +35,8 @@ dependencies:
   act_dart_utility:
     path: ../../dart/act_dart_utility
 
-  act_global_manager:
-    path: ../act_global_manager
+  act_foundation:
+    path: ../../dart/act_foundation
 
   act_life_cycle:
     path: ../act_life_cycle
@@ -51,10 +51,6 @@ dev_dependencies:
   # The dialog of the platform, which the tests answer for
   file_selector_platform_interface: ^2.7.0
   flutter_lints: ^6.0.0
-
-  # Log levels the tests assert on
-  act_foundation:
-    path: ../../dart/act_foundation
 
   # Fakes shared by the tests of the ACT packages
   act_test_utility:

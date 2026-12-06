@@ -3,13 +3,17 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_utility/act_dart_utility.dart';
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_licenses_manager/src/models/element_licenses_model.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:equatable/equatable.dart';
 
 /// This class represents the information of a license, it contains the name of the package and the
 /// license key.
 class LicensesKeysInfoModel extends Equatable {
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "licensesKeysInfo";
+
   /// The licenses of elements (which can be packages, images, the application, fonts, etc.)
   final Map<String, ElementLicensesKeysModel> packageLicenses;
 
@@ -24,8 +28,10 @@ class LicensesKeysInfoModel extends Equatable {
       LicensesKeysInfoModel(packageLicenses: packageLicenses ?? this.packageLicenses);
 
   /// This method creates an instance of the class from a json object
-  static LicensesKeysInfoModel fromJson(Map<String, dynamic> json) {
-    final logger = appLogger();
+  ///
+  /// The parsing problems are logged with [logger], or with a logger of the class when it's null.
+  static LicensesKeysInfoModel fromJson(Map<String, dynamic> json, {MixinActLogger? logger}) {
+    final parsingLogger = _resolveLogger(logger);
     final packageLicenses = <String, ElementLicensesKeysModel>{};
 
     for (final entry in json.entries) {
@@ -34,11 +40,11 @@ class LicensesKeysInfoModel extends Equatable {
       final tmpLicenses = JsonUtility.getNotNullPrimaryElementsList<String>(
         json: json,
         key: key,
-        logger: logger,
+        logger: parsingLogger,
       );
 
       if (tmpLicenses == null) {
-        logger.w("The licenses of the package $key are not valid, skipping it.");
+        parsingLogger.w("The licenses of the package $key are not valid, skipping it.");
         continue;
       }
 
@@ -47,6 +53,10 @@ class LicensesKeysInfoModel extends Equatable {
 
     return LicensesKeysInfoModel(packageLicenses: packageLicenses);
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the model
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Class properties
   @override

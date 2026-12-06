@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
@@ -22,8 +23,10 @@ abstract class AbsLicensePackages extends Equatable {
   /// {@template act_licenses_manager.abs_license_packages.paragraphs_loader}
   /// This method should load the license text and return a [LicenseEntry] with the license key, the
   /// package names and the license text.
+  ///
+  /// The problems are logged with [logger].
   /// {@endtemplate}
-  Future<LicenseEntry?> paragraphsLoader();
+  Future<LicenseEntry?> paragraphsLoader({MixinActLogger? logger});
 
   /// {@template act_licenses_manager.AbsLicensePackages.props}
   /// The properties of the class for the license packages

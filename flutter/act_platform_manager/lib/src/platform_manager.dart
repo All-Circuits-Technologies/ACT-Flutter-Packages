@@ -3,8 +3,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_platform_manager/src/models/mixin_act_platforms.dart';
 import 'package:act_platform_manager/src/platforms_deps/act_platform.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -22,6 +22,14 @@ class PlatformBuilder extends AbsLifeCycleFactory<PlatformManager> {
 /// Retrieve phone platform OS.
 /// This class can only be called from a UI build.
 class PlatformManager extends AbsWithLifeCycle with MixinActPlatforms {
+  /// The logger category linked to the manager
+  static const _loggerCategory = "platform";
+
+  /// The [LogsHelper] linked to the manager
+  ///
+  /// It is created in [initLifeCycle].
+  late final LogsHelper _logsHelper;
+
   /// Contains the platform information
   final ActPlatform _platform;
 
@@ -79,6 +87,7 @@ class PlatformManager extends AbsWithLifeCycle with MixinActPlatforms {
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    _logsHelper = LogsHelper(category: _loggerCategory);
     // Set SDK/OS version
     //
     // The application works without it: if the device information can't be read, the error is
@@ -92,7 +101,7 @@ class PlatformManager extends AbsWithLifeCycle with MixinActPlatforms {
         _sdkVersion = int.tryParse(iOSInfo.systemVersion);
       }
     } catch (error) {
-      appLogger().e("Failed to read the version of the system, it stays unknown: $error");
+      _logsHelper.e("Failed to read the version of the system, it stays unknown: $error");
     }
   }
 }

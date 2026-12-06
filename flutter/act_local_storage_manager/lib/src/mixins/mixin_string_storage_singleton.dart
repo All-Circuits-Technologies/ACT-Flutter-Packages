@@ -5,8 +5,8 @@
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_foundation/act_foundation.dart';
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_local_storage_manager/act_local_storage_manager.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter/foundation.dart';
 
 /// This is a helpful mixin to define a storage singleton which only store string values
@@ -20,6 +20,12 @@ import 'package:flutter/foundation.dart';
 /// - String
 /// {@endtemplate}
 mixin MixinStringStorageSingleton on MixinStorageSingleton {
+  /// {@template act_local_storage_manager.MixinStringStorageSingleton.logsHelper}
+  /// The logs helper the singleton logs with
+  /// {@endtemplate}
+  @protected
+  LogsHelper get logsHelper;
+
   /// {@macro act_local_storage_manager.MixinStorageSingleton.load}
   @override
   Future<ResultWithBoolStatus<T>> load<T>({required String key, Object? extra}) async {
@@ -35,7 +41,7 @@ mixin MixinStringStorageSingleton on MixinStorageSingleton {
 
     final parsedValue = StringUtility.parseStrValue<T>(value);
     if (parsedValue == null) {
-      appLogger().e("Key $key loaded as $value, which cannot be parsed as type $T");
+      logsHelper.e("Key $key loaded as $value, which cannot be parsed as type $T");
       return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
@@ -88,12 +94,12 @@ mixin MixinStringStorageSingleton on MixinStorageSingleton {
   });
 
   /// This is the method used to cast the value to be stored in storage
-  static String? _castTo<T>(String key, T value) {
+  String? _castTo<T>(String key, T value) {
     final valueStrResult = StringUtility.castToString<T>(value);
     if (valueStrResult.isError) {
       // A _SecretItem<unsupported T> member was added to SecretsManager.
       // Dear developer, please add the support for your specific T.
-      appLogger().e('Unsupported type $T');
+      logsHelper.e('Unsupported type $T');
       throw ActUnsupportedTypeError<T>(context: "key: $key");
     }
 
