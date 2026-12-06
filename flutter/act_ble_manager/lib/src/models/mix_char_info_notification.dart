@@ -73,7 +73,7 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
   /// used to cancel the waiting
   Future<ResponseWaiter?> prepareWaitResponse() async {
     if (_notifyStreamSubscription == null) {
-      logsHelper.w(
+      logsHelper.e(
         "We can't wait for a notification of the "
         "characteristic: $name (uuid: $uuid), because the characteristic hasn't subscribed the "
         "BLE Device",
@@ -161,7 +161,7 @@ class _ResponseWaiter implements ResponseWaiter {
           return;
         }
 
-        _parentToRegister.logsHelper.w(
+        _parentToRegister.logsHelper.e(
           "The timeout raised before we retrieved the "
           "expected value from characteristic: ${_parentToRegister.name} "
           "(uuid: ${_parentToRegister.uuid}),",

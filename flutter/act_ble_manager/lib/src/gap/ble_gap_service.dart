@@ -334,7 +334,7 @@ class BleGapService extends AbsWithLifeCycle {
           .listen(_onDeviceScanned, onError: _onScanError);
     } catch (error) {
       result = false;
-      _logsHelper.w('An exception occurred when scanning devices: $error');
+      _logsHelper.e('An exception occurred when scanning devices: $error');
     }
 
     return result;
@@ -423,7 +423,7 @@ class BleGapService extends AbsWithLifeCycle {
     final stringError = error.toString();
 
     if (stringError.contains(error_messages.scanThrottle)) {
-      _logsHelper.e(
+      _logsHelper.w(
         "The scan fails with an unknown error, we try to relaunch it with "
         "the scan timeout",
       );

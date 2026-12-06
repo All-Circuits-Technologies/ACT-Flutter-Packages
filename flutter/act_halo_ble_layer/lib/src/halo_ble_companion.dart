@@ -91,7 +91,7 @@ class HaloBleCompanion {
     required Uint8List dataToWrite,
   }) => _bleMutex.protect(() async {
     if (_bleDevice == null) {
-      logsHelper.w("The BLE device isn't connected we can't write data to it");
+      logsHelper.e("The BLE device isn't connected we can't write data to it");
       return HaloErrorType.commError;
     }
 
@@ -107,7 +107,7 @@ class HaloBleCompanion {
     Duration? timeout = halo_ble_constants.maxWaitForResponseDuration,
   }) => _bleMutex.protect(() async {
     if (_bleDevice == null) {
-      logsHelper.w("The BLE device isn't connected we can't write data to it");
+      logsHelper.e("The BLE device isn't connected we can't write data to it");
       return const ResultWithRequiredValue(status: HaloErrorType.commError);
     }
 
@@ -169,7 +169,7 @@ class HaloBleCompanion {
       toWriteInto.uuid,
       dataToWrite,
     )).isSuccess) {
-      logsHelper.w(
+      logsHelper.e(
         "A problem occurred when tried to write in the HALO characteristic: "
         "${toWriteInto.name} (uuid: ${toWriteInto.uuid})",
       );
