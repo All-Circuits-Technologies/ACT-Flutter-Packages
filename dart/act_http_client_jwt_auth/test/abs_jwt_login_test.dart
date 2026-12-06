@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_client_jwt_auth/act_http_client_jwt_auth.dart';
 import 'package:act_http_client_manager/act_http_client_manager.dart';
 import 'package:test/test.dart';
@@ -10,8 +12,12 @@ import 'fakes/fake_jwt_login.dart';
 
 void main() {
   late FakeServerRequester server;
+  late FakeExternalLogger logs;
 
-  setUp(() => server = FakeServerRequester());
+  setUp(() {
+    server = FakeServerRequester();
+    logs = FakeExternalLogger();
+  });
 
   /// The login of an application which signs in with a request of its own.
   ///
@@ -23,6 +29,7 @@ void main() {
     String headerAuthKey = "Authorization",
     String headerAuthValueFormatted = "Bearer {token}",
   }) => FakeJwtLogin(
+    logs: logs,
     serverRequester: server,
     loginAnswer: answered,
     canBuildLoginRequest: canBuildLoginRequest,
@@ -113,6 +120,22 @@ void main() {
       final status = await login.manageLogInWithRequest(aRequest());
 
       expect(status, RequestStatus.timeoutError);
+    });
+
+    test("logs an error when it cannot build the request which signs the user in", () async {
+      final login = aLogin(canBuildLoginRequest: false);
+
+      await login.manageLogInWithRequest(aRequest());
+
+      expect(logs.recordsAtLevel(LogsLevel.error).length, 1);
+    });
+
+    test("logs an error when the answer of the server holds no token", () async {
+      final login = aLogin();
+
+      await login.manageLogInWithRequest(aRequest());
+
+      expect(logs.recordsAtLevel(LogsLevel.error).length, 1);
     });
 
     test("gives up when the answer of the server holds no token", () async {

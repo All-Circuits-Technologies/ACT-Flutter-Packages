@@ -25,7 +25,7 @@ sealed class RuntimeProtectCmd {
     try {
       result = cmd();
     } catch (error) {
-      _resolveLogger(logger).w(
+      _resolveLogger(logger).e(
         "An exception occurred during a runtime command call"
         "${description != null ? ' ($description)' : ''}: $error",
       );
@@ -63,7 +63,7 @@ sealed class RuntimeProtectCmd {
     try {
       result = cmd(register);
     } catch (error) {
-      _resolveLogger(logger).w(
+      _resolveLogger(logger).e(
         "An exception occurred during a runtime command call with calloc"
         "${description != null ? ' ($description)' : ''}: $error",
       );

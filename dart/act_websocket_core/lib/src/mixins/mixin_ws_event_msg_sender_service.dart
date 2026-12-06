@@ -25,7 +25,7 @@ mixin MixinWsEventMsgSenderService<Event extends MixinStringValueType>
     try {
       strMsg = jsonEncode(jsonMsg);
     } catch (error) {
-      logsHelper.w(
+      logsHelper.e(
         "An error occurred when tried to encode the json message to send to the WebSocket: $error",
       );
     }

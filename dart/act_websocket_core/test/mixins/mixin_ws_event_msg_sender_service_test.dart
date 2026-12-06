@@ -80,10 +80,10 @@ void main() {
       expect(service.sentMessages, isEmpty);
     });
 
-    test("warns about the data it cannot encode", () async {
+    test("logs an error about the data it cannot encode", () async {
       await service.sendMessage(event: FakeEvent.measure, data: Object());
 
-      expect(logs.recordsAtLevel(LogsLevel.warn).length, 1);
+      expect(logs.recordsAtLevel(LogsLevel.error).length, 1);
     });
 
     test("writes what it sends back through the parser of the same service", () async {
