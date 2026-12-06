@@ -51,7 +51,7 @@ abstract class AbstractHaloRequestToDeviceHardware extends AbstractHaloComponent
     final result = await implCallFunction(request: request, executionTimeout: executionTimeout);
 
     if (result.isSuccess && result.value == null) {
-      logger.w("The function: ${request.requestId} succeeds but no result has been returned");
+      logger.e("The function: ${request.requestId} succeeds but no result has been returned");
       return HaloRequestResult.error(
         requestId: request.requestId,
         status: HaloErrorType.genericError,
@@ -118,7 +118,7 @@ abstract class AbstractHaloRequestToDeviceHardware extends AbstractHaloComponent
     required HaloRequestType expectedType,
   }) {
     if (request.requestId.type != expectedType) {
-      logger.w(
+      logger.e(
         "A problem occurred in the HALO lib, you tried to call a request: "
         "$expectedType, but the request id is: ${request.requestId}",
       );

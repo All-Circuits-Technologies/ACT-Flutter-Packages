@@ -54,7 +54,7 @@ void main() {
         zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
       );
 
-      expect(lines, contains(allOf(contains("[warn]"), contains("[halo/haloFeature]"))));
+      expect(lines, contains(allOf(contains("[error]"), contains("[halo/haloFeature]"))));
     });
   });
 

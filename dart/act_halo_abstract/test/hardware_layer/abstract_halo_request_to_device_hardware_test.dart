@@ -81,13 +81,26 @@ void main() {
       expect(hardware.calledRequests, isEmpty);
     });
 
-    test("warns about the request it refuses, with a sub logger of the given one", () async {
+    test("logs the request it refuses as an error, with a sub logger of the given one", () async {
       await hardware.callFunction(
         request: HaloRequestParamsPacket.voidParams(requestId: FakeRequestId.startHeating),
       );
 
-      final warning = logger.recordsAtLevel(LogsLevel.warn).single;
-      expect(warning.categories, ["haloRequestToDevice"]);
+      final error = logger.recordsAtLevel(LogsLevel.error).single;
+      expect(error.categories, ["haloRequestToDevice"]);
+    });
+
+    test("logs the success without any value as an error", () async {
+      hardware.functionResult = const HaloRequestResult(
+        requestId: FakeRequestId.readTemperature,
+        status: HaloErrorType.noError,
+      );
+
+      await hardware.callFunction(
+        request: HaloRequestParamsPacket.voidParams(requestId: FakeRequestId.readTemperature),
+      );
+
+      expect(logger.recordsAtLevel(LogsLevel.error).length, 1);
     });
 
     test("returns an error when the device answers a success without any value", () async {

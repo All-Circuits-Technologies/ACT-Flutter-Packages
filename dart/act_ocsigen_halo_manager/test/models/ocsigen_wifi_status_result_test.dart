@@ -82,5 +82,23 @@ void main() {
 
       expect(logger.recordsAtLevel(LogsLevel.warn), isNotEmpty);
     });
+
+    test("tells the index of the urc it cannot read", () {
+      final logger = FakeLogger();
+      // The element of the urc carries more bytes than a number holds
+      final packet = HaloPayloadPacket()
+        ..addString("a network")
+        ..addString("192.168.1.20")
+        ..addString("255.255.255.0")
+        ..addString("192.168.1.1")
+        ..addString("far too long for a number");
+
+      OcsigenWiFiStatusResult.parseFromDevice(packet, logger: logger);
+
+      expect(
+        logger.recordsAtLevel(LogsLevel.warn).map((record) => record.message).join(),
+        contains("idx: ${OcsigenWiFiStatusResult.urcIdx} isn't a uint8 urc"),
+      );
+    });
   });
 }

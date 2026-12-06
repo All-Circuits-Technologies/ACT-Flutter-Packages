@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:typed_data';
+
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
@@ -473,6 +475,73 @@ void main() {
       final warning = logger.recordsAtLevel(LogsLevel.warn).single;
       expect(warning.categories, ["haloFeature"]);
       expect(logger.recordsAtLevel(LogsLevel.error), isEmpty);
+    });
+
+    test(
+      "logs the value which is not a string list as an error, naming the right request",
+      () async {
+        final feature = aFeature(
+          result: HaloPayloadPacket.fromDevice([
+            Uint8List.fromList([0xC0, 0x41, 0x7D, 0xC1]),
+          ]),
+          parentLogger: logger,
+        );
+
+        final result = await feature.wiFiSsidScan(hardwareType: FakeHwType.ble);
+
+        expect(result.status, HaloErrorType.formatError);
+        final errors = logger.recordsAtLevel(LogsLevel.error);
+        expect(errors.map((record) => record.message), [
+          "The wifi ssid scan returned value isn't a string list",
+        ]);
+      },
+    );
+
+    test("logs the value which does not fit in the device as an error", () async {
+      final feature = aFeature(parentLogger: logger);
+
+      await feature.echo(hardwareType: FakeHwType.ble, uInt8ToRepeat: 300);
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs the coordinates which do not fit in the device as an error", () async {
+      final feature = aFeature(parentLogger: logger);
+
+      await feature.setGpsCoordinates(
+        hardwareType: FakeHwType.ble,
+        latitude: 1000000,
+        longitude: 1,
+        decimalPoint: 5,
+      );
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs the missing payload as an error", () async {
+      final feature = _PayloadlessFeature(
+        haloManagerConfig: HaloManagerConfig<FakeHwType>(
+          hardwareLayer: FakeHwTypeHelper.only(device: FakeOcsigenDevice()),
+          requestIdHelper: OcsigenRequestIdHelper(),
+        ),
+        parentLogger: logger,
+      );
+
+      await feature.wiFiGetStatus(materialType: FakeHwType.ble);
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs the status which is not well formatted as an error", () async {
+      final feature = aFeature(
+        result: HaloPayloadPacket()..addString("a network"),
+        parentLogger: logger,
+      );
+
+      await feature.wiFiGetStatus(materialType: FakeHwType.ble);
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+      expect(logger.recordsAtLevel(LogsLevel.warn), isNotEmpty);
     });
   });
 }

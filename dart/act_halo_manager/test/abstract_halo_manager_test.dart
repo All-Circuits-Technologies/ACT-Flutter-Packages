@@ -112,7 +112,7 @@ void main() {
         ),
       );
 
-      expect(lines.single, allOf(contains("[warn]"), contains("[halo/haloFeature]")));
+      expect(lines.single, allOf(contains("[error]"), contains("[halo/haloFeature]")));
     });
   });
 

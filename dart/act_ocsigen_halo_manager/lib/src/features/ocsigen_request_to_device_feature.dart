@@ -63,14 +63,14 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     final resultPacket = result.value;
 
     if (resultPacket == null) {
-      logger.w("The wifi ssid scan function hasn't returned a payload");
+      logger.e("The wifi ssid scan function hasn't returned a payload");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
     final value = resultPacket.getListString(0, logger: logger).data;
 
     if (value == null) {
-      logger.w("The claim device returned value isn't a string list");
+      logger.e("The wifi ssid scan returned value isn't a string list");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -100,14 +100,14 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     final resultPacket = result.value;
 
     if (resultPacket == null) {
-      logger.w("The wifi complete scan function hasn't returned a payload");
+      logger.e("The wifi complete scan function hasn't returned a payload");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
     final parsed = OcsigenWiFiCompleteScanResult.parseFromDevice(resultPacket, logger: logger);
 
     if (parsed == null) {
-      logger.w("The wifi complete scan returned value isn't well formatted");
+      logger.e("The wifi complete scan returned value isn't well formatted");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -131,7 +131,7 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     Duration? executionTimeout,
   }) async {
     if (authMode != defaultAuthMode && !supportAuthMode) {
-      logger.w(
+      logger.e(
         "We don't support the auth mode but the calling method has set an auth mode, "
         "different to the default mode: $defaultAuthMode",
       );
@@ -165,14 +165,14 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     final resultPacket = result.value;
 
     if (resultPacket == null) {
-      logger.w("The wifi connect function hasn't returned a payload");
+      logger.e("The wifi connect function hasn't returned a payload");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
     final parsed = OcsigenWiFiConnectResult.parseFromDevice(resultPacket, logger: logger);
 
     if (parsed == null) {
-      logger.w("The wifi connect returned value isn't well formatted");
+      logger.e("The wifi connect returned value isn't well formatted");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -217,14 +217,14 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     final resultPacket = result.value;
 
     if (resultPacket == null) {
-      logger.w("The wifi get status function hasn't returned a payload");
+      logger.e("The wifi get status function hasn't returned a payload");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
     final parsed = OcsigenWiFiStatusResult.parseFromDevice(resultPacket, logger: logger);
 
     if (parsed == null) {
-      logger.w("The wifi get status returned value isn't well formatted");
+      logger.e("The wifi get status returned value isn't well formatted");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -281,7 +281,7 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
   }) async {
     final payload = HaloPayloadPacket();
     if (!payload.addUInt8(uInt8ToRepeat, logger: logger)) {
-      logger.w("The parameter given is not an uint8, we can't call the echo function");
+      logger.e("The parameter given is not an uint8, we can't call the echo function");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -332,17 +332,17 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
   }) async {
     final payload = HaloPayloadPacket();
     if (!payload.addDoubleViaInt32(latitude, decimalPoint, logger: logger)) {
-      logger.w("We can't add the latitude value to the payload packet");
+      logger.e("We can't add the latitude value to the payload packet");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
     if (!payload.addDoubleViaInt32(longitude, decimalPoint, logger: logger)) {
-      logger.w("We can't add the longitude value to the payload packet");
+      logger.e("We can't add the longitude value to the payload packet");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
     if (!payload.addUInt8(decimalPoint, logger: logger)) {
-      logger.w("We can't add the decimal point value to the payload packet");
+      logger.e("We can't add the decimal point value to the payload packet");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -381,14 +381,14 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     final resultPacket = result.value;
 
     if (resultPacket == null) {
-      logger.w("The get saved WiFi function hasn't returned a payload");
+      logger.e("The get saved WiFi function hasn't returned a payload");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
     final value = resultPacket.getListString(0, logger: logger).data;
 
     if (value == null) {
-      logger.w("The saved WiFi returned value isn't a string list");
+      logger.e("The saved WiFi returned value isn't a string list");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -439,7 +439,7 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
   }) async {
     final payload = HaloPayloadPacket();
     if (!payload.addUInt8(endComStatus.rawValue, logger: logger)) {
-      logger.w("The end communication status given is not an uint8, we can't quit");
+      logger.e("The end communication status given is not an uint8, we can't quit");
       return HaloErrorType.formatError;
     }
 
