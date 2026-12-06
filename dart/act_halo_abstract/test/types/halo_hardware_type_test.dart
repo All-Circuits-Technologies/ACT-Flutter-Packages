@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:test/test.dart';
 
@@ -17,6 +18,8 @@ enum _Transport {
 }
 
 void main() {
+  setUp(FakeGlobalManager.install);
+
   group("HaloHardwareType", () {
     test("equals another type which carries the same transport and the same layer", () {
       final hardware = FakeHaloHardware();

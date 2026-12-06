@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_ocsigen_halo_manager/act_ocsigen_halo_manager.dart';
 import 'package:test/test.dart';
@@ -20,7 +21,7 @@ HaloPayloadPacket _aPayload(void Function(HaloPayloadPacket packet) fill) {
 /// A feature whose function calls succeed without carrying any payload.
 class _PayloadlessFeature extends OcsigenRequestToDeviceFeature<FakeHwType> {
   /// Class constructor
-  _PayloadlessFeature({required super.haloManagerConfig});
+  _PayloadlessFeature({required super.haloManagerConfig, super.parentLogger});
 
   /// Answers a successful result without any payload, whatever the request is, and without reaching
   /// the hardware.
@@ -41,6 +42,7 @@ void main() {
   OcsigenRequestToDeviceFeature<FakeHwType> aFeature({
     HaloPayloadPacket? result,
     HaloErrorType error = HaloErrorType.noError,
+    FakeLogger? parentLogger,
   }) {
     device = FakeOcsigenDevice(result: result, error: error);
 
@@ -49,6 +51,7 @@ void main() {
         hardwareLayer: FakeHwTypeHelper.only(device: device),
         requestIdHelper: OcsigenRequestIdHelper(),
       ),
+      parentLogger: parentLogger,
     );
   }
 
@@ -454,6 +457,22 @@ void main() {
 
       expect(result.status, HaloErrorType.formatError);
       expect(result.value, isNull);
+    });
+  });
+
+  group("OcsigenRequestToDeviceFeature logs", () {
+    late FakeLogger logger;
+
+    setUp(() => logger = FakeLogger());
+
+    test("logs the failure of the device call at warn level, under a sub logger", () async {
+      final feature = aFeature(error: HaloErrorType.commError, parentLogger: logger);
+
+      await feature.wiFiSsidScan(hardwareType: FakeHwType.ble);
+
+      final warning = logger.recordsAtLevel(LogsLevel.warn).single;
+      expect(warning.categories, ["haloFeature"]);
+      expect(logger.recordsAtLevel(LogsLevel.error), isEmpty);
     });
   });
 }

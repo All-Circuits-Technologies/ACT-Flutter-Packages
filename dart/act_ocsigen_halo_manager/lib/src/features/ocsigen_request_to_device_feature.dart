@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_manager/act_halo_manager.dart';
@@ -15,7 +14,7 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
   static const defaultAuthMode = OcsigenWiFiAuthMode.wiFiAuthAuto;
 
   /// Class constructor
-  OcsigenRequestToDeviceFeature({required super.haloManagerConfig});
+  OcsigenRequestToDeviceFeature({required super.haloManagerConfig, super.parentLogger});
 
   /// Claim a device for a particular user
   ///
@@ -57,21 +56,21 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     );
 
     if (result.isError) {
-      appLogger().w("A problem occurred when calling the wifi ssid scan function, can't proceed");
+      logger.w("A problem occurred when calling the wifi ssid scan function, can't proceed");
       return ResultWithRequiredValue(status: result.status);
     }
 
     final resultPacket = result.value;
 
     if (resultPacket == null) {
-      appLogger().w("The wifi ssid scan function hasn't returned a payload");
+      logger.w("The wifi ssid scan function hasn't returned a payload");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
-    final value = resultPacket.getListString(0).data;
+    final value = resultPacket.getListString(0, logger: logger).data;
 
     if (value == null) {
-      appLogger().w("The claim device returned value isn't a string list");
+      logger.w("The claim device returned value isn't a string list");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -91,7 +90,7 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     );
 
     if (result.isError) {
-      appLogger().w(
+      logger.w(
         "A problem occurred when calling the wifi complete scan function, can't "
         "proceed",
       );
@@ -101,14 +100,14 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     final resultPacket = result.value;
 
     if (resultPacket == null) {
-      appLogger().w("The wifi complete scan function hasn't returned a payload");
+      logger.w("The wifi complete scan function hasn't returned a payload");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
-    final parsed = OcsigenWiFiCompleteScanResult.parseFromDevice(resultPacket);
+    final parsed = OcsigenWiFiCompleteScanResult.parseFromDevice(resultPacket, logger: logger);
 
     if (parsed == null) {
-      appLogger().w("The wifi complete scan returned value isn't well formatted");
+      logger.w("The wifi complete scan returned value isn't well formatted");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -132,7 +131,7 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     Duration? executionTimeout,
   }) async {
     if (authMode != defaultAuthMode && !supportAuthMode) {
-      appLogger().w(
+      logger.w(
         "We don't support the auth mode but the calling method has set an auth mode, "
         "different to the default mode: $defaultAuthMode",
       );
@@ -143,7 +142,7 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     payload.addString(ssid);
     payload.addString(password);
     if (supportAuthMode) {
-      payload.addUInt8(authMode.rawValue);
+      payload.addUInt8(authMode.rawValue, logger: logger);
     }
 
     final packet = HaloRequestParamsPacket(
@@ -159,21 +158,21 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     );
 
     if (result.isError) {
-      appLogger().w("A problem occurred when calling the wifi connect function, can't proceed");
+      logger.w("A problem occurred when calling the wifi connect function, can't proceed");
       return ResultWithRequiredValue(status: result.status);
     }
 
     final resultPacket = result.value;
 
     if (resultPacket == null) {
-      appLogger().w("The wifi connect function hasn't returned a payload");
+      logger.w("The wifi connect function hasn't returned a payload");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
-    final parsed = OcsigenWiFiConnectResult.parseFromDevice(resultPacket);
+    final parsed = OcsigenWiFiConnectResult.parseFromDevice(resultPacket, logger: logger);
 
     if (parsed == null) {
-      appLogger().w("The wifi connect returned value isn't well formatted");
+      logger.w("The wifi connect returned value isn't well formatted");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -208,7 +207,7 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     );
 
     if (result.isError) {
-      appLogger().w(
+      logger.w(
         "A problem occurred when calling the wifi get status function, can't "
         "proceed",
       );
@@ -218,14 +217,14 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     final resultPacket = result.value;
 
     if (resultPacket == null) {
-      appLogger().w("The wifi get status function hasn't returned a payload");
+      logger.w("The wifi get status function hasn't returned a payload");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
-    final parsed = OcsigenWiFiStatusResult.parseFromDevice(resultPacket);
+    final parsed = OcsigenWiFiStatusResult.parseFromDevice(resultPacket, logger: logger);
 
     if (parsed == null) {
-      appLogger().w("The wifi get status returned value isn't well formatted");
+      logger.w("The wifi get status returned value isn't well formatted");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -281,8 +280,8 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     Duration? executionTimeout,
   }) async {
     final payload = HaloPayloadPacket();
-    if (!payload.addUInt8(uInt8ToRepeat)) {
-      appLogger().w("The parameter given is not an uint8, we can't call the echo function");
+    if (!payload.addUInt8(uInt8ToRepeat, logger: logger)) {
+      logger.w("The parameter given is not an uint8, we can't call the echo function");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -332,18 +331,18 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     Duration? executionTimeout,
   }) async {
     final payload = HaloPayloadPacket();
-    if (!payload.addDoubleViaInt32(latitude, decimalPoint)) {
-      appLogger().w("We can't add the latitude value to the payload packet");
+    if (!payload.addDoubleViaInt32(latitude, decimalPoint, logger: logger)) {
+      logger.w("We can't add the latitude value to the payload packet");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
-    if (!payload.addDoubleViaInt32(longitude, decimalPoint)) {
-      appLogger().w("We can't add the longitude value to the payload packet");
+    if (!payload.addDoubleViaInt32(longitude, decimalPoint, logger: logger)) {
+      logger.w("We can't add the longitude value to the payload packet");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
-    if (!payload.addUInt8(decimalPoint)) {
-      appLogger().w("We can't add the decimal point value to the payload packet");
+    if (!payload.addUInt8(decimalPoint, logger: logger)) {
+      logger.w("We can't add the decimal point value to the payload packet");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -375,21 +374,21 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     );
 
     if (result.isError) {
-      appLogger().w("A problem occurred when calling the get saved WiFi function, can't proceed");
+      logger.w("A problem occurred when calling the get saved WiFi function, can't proceed");
       return ResultWithRequiredValue(status: result.status);
     }
 
     final resultPacket = result.value;
 
     if (resultPacket == null) {
-      appLogger().w("The get saved WiFi function hasn't returned a payload");
+      logger.w("The get saved WiFi function hasn't returned a payload");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
-    final value = resultPacket.getListString(0).data;
+    final value = resultPacket.getListString(0, logger: logger).data;
 
     if (value == null) {
-      appLogger().w("The saved WiFi returned value isn't a string list");
+      logger.w("The saved WiFi returned value isn't a string list");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -439,8 +438,8 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     Duration? executionTimeout,
   }) async {
     final payload = HaloPayloadPacket();
-    if (!payload.addUInt8(endComStatus.rawValue)) {
-      appLogger().w("The end communication status given is not an uint8, we can't quit");
+    if (!payload.addUInt8(endComStatus.rawValue, logger: logger)) {
+      logger.w("The end communication status given is not an uint8, we can't quit");
       return HaloErrorType.formatError;
     }
 
@@ -457,7 +456,7 @@ class OcsigenRequestToDeviceFeature<HardwareType> extends HaloRequestToDeviceFea
     );
 
     if (result.isError) {
-      appLogger().w(
+      logger.w(
         "A problem occurred when calling the QUIT Communication procedure, can't "
         "proceed",
       );

@@ -2,21 +2,30 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
-import 'package:act_foundation/act_foundation.dart';
+import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_manager/act_halo_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:test/test.dart';
 
 import 'fakes/fake_halo.dart';
 
-void main() {
-  late FakeLogger logger;
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLines(Future<void> Function() body) async {
+  final lines = <String>[];
 
-  setUp(() {
-    logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
-  });
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return lines;
+}
+
+void main() {
+  setUp(FakeGlobalManager.install);
 
   /// The configuration of an application which reaches its device over one way.
   ({HaloManagerConfig<FakeHwType> config, FakeRequestToDeviceHardware device}) aConfig() {
@@ -72,12 +81,38 @@ void main() {
       await expectLater(manager.initLifeCycle(), throwsA(isA<ActHaloManagerInitException>()));
     });
 
-    test("logs an error when the application could not build a configuration", () async {
+    test("logs an error, under its own category, when the configuration can't be built", () async {
       final manager = FakeHaloManager();
 
-      await expectLater(manager.initLifeCycle(), throwsA(isA<ActHaloManagerInitException>()));
+      final lines = await _consoleLines(
+        () => expectLater(manager.initLifeCycle(), throwsA(isA<ActHaloManagerInitException>())),
+      );
 
-      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+      expect(lines.single, allOf(contains("[error]"), contains("[halo]")));
+    });
+
+    test("owns a logger of its own category", () async {
+      final (:config, device: _) = aConfig();
+      final manager = FakeHaloManager(config: config);
+
+      await manager.initLifeCycle();
+
+      expect(manager.logsHelper.categories, ["halo"]);
+    });
+
+    test("gives the feature a sub logger of its own logger", () async {
+      final (:config, device: _) = aConfig();
+      final manager = FakeHaloManager(config: config);
+      await manager.initLifeCycle();
+
+      final lines = await _consoleLines(
+        () => manager.requestToDeviceFeature.callFunction(
+          hardwareType: FakeHwType.serial,
+          request: HaloRequestParamsPacket.voidParams(requestId: FakeRequestId.readTemperature),
+        ),
+      );
+
+      expect(lines.single, allOf(contains("[warn]"), contains("[halo/haloFeature]")));
     });
   });
 

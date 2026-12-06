@@ -16,8 +16,7 @@ void main() {
 
   setUp(() {
     logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
-    hardware = FakeRequestToDeviceHardware();
+    hardware = FakeRequestToDeviceHardware(parentLogger: logger);
   });
 
   group("AbstractHaloRequestToDeviceHardware.callFunction", () {
@@ -82,12 +81,13 @@ void main() {
       expect(hardware.calledRequests, isEmpty);
     });
 
-    test("warns about the request it refuses", () async {
+    test("warns about the request it refuses, with a sub logger of the given one", () async {
       await hardware.callFunction(
         request: HaloRequestParamsPacket.voidParams(requestId: FakeRequestId.startHeating),
       );
 
-      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+      final warning = logger.recordsAtLevel(LogsLevel.warn).single;
+      expect(warning.categories, ["haloRequestToDevice"]);
     });
 
     test("returns an error when the device answers a success without any value", () async {

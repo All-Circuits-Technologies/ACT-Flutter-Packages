@@ -47,6 +47,12 @@ for a feature anyway has a bug of its own to fix.
 
 Disposing the manager closes the ways to the device.
 
+The manager owns a `logsHelper`, once it is initialized, and the default feature it builds logs
+with a sub logger of it, so that the messages of the HALO features are found under the `halo`
+category. An application which overrides `createRequestToDeviceFeature` gives its feature the
+`logsHelper` as `parentLogger`. A feature built without a parent logger logs with a logger of its
+own.
+
 ### Asking the device
 
 `HaloRequestToDeviceFeature` is what an application calls. The protocol tells three kinds of
@@ -170,8 +176,9 @@ device the configuration does not know, the errors which are asked again and the
 not, the number of times the application allows, the four ways the waiting time is decided, and
 the ways to the device being closed with the manager.
 
-The application which cannot build a configuration is covered too: the manager keeps none, warns,
-and builds no feature.
+The application which cannot build a configuration is covered too: the manager keeps none, logs an
+error, and builds no feature. The messages of the feature are checked too: the failures it detects
+are logged at error level, and under the sub logger of the logger it was given.
 
 ```console
 > dart test

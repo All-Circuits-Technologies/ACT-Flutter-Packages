@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_life_cycle/act_dart_life_cycle.dart';
 import 'package:act_halo_manager/src/errors/act_halo_manager_init_exception.dart';
 import 'package:act_halo_manager/src/features/halo_request_to_device_feature.dart';
@@ -24,6 +23,15 @@ abstract class AbstractHaloBuilder<T extends AbstractHaloManager> extends AbsLif
 /// The HardwareType template can be enum which list all the hardware layer which can be used to
 /// exchange information with the device
 abstract class AbstractHaloManager<HardwareType> extends AbsWithLifeCycle {
+  /// The logger category linked to the manager
+  static const _loggerCategory = "halo";
+
+  /// The [LogsHelper] linked to the manager
+  ///
+  /// It is available once [initLifeCycle] is over. The HALO features and the hardware layers log
+  /// with sub loggers of this logger: give it to them when you build them.
+  late final LogsHelper logsHelper;
+
   /// The config needed by the HALO manager
   ///
   /// It is available once [initLifeCycle] is over
@@ -48,13 +56,14 @@ abstract class AbstractHaloManager<HardwareType> extends AbsWithLifeCycle {
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    logsHelper = LogsHelper(category: _loggerCategory);
     final config = await initHaloManagerConfig();
 
     if (config == null) {
       const message =
           "A problem occurred when initializing the HALO manager and trying to get the "
           "configuration";
-      appLogger().e(message);
+      logsHelper.e(message);
       throw ActHaloManagerInitException(message);
     }
 
@@ -71,10 +80,15 @@ abstract class AbstractHaloManager<HardwareType> extends AbsWithLifeCycle {
 
   /// This method may be overridden to define a derived Request to Device feature (in the case, you
   /// define default request method)
+  ///
+  /// The feature should be given the [logsHelper] as parent logger.
   @protected
   Future<HaloRequestToDeviceFeature<HardwareType>> createRequestToDeviceFeature({
     required HaloManagerConfig<HardwareType> haloManagerConfig,
-  }) async => HaloRequestToDeviceFeature<HardwareType>(haloManagerConfig: haloManagerConfig);
+  }) async => HaloRequestToDeviceFeature<HardwareType>(
+    haloManagerConfig: haloManagerConfig,
+    parentLogger: logsHelper,
+  );
 
   /// To call to dispose the manager
   @override

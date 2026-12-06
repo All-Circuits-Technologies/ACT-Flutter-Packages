@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_ocsigen_halo_manager/act_ocsigen_halo_manager.dart';
@@ -39,6 +41,20 @@ void main() {
 
       expect(manager.requestToDeviceFeature, isA<OcsigenRequestToDeviceFeature<FakeHwType>>());
       expect(manager.ocsigenRequestToDevice, manager.requestToDeviceFeature);
+    });
+  });
+
+  group("AbstractOcsigenHaloManager logs", () {
+    test("gives the OCSIGEN feature a sub logger of its own logger", () async {
+      final manager = await aManager();
+
+      final lines = <String>[];
+      await runZoned(
+        () => manager.ocsigenRequestToDevice.echo(hardwareType: FakeHwType.ble, uInt8ToRepeat: 300),
+        zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+      );
+
+      expect(lines, contains(allOf(contains("[warn]"), contains("[halo/haloFeature]"))));
     });
   });
 

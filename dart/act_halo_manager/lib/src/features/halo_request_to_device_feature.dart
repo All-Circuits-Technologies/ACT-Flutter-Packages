@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_manager/src/features/abstract_halo_feature.dart';
@@ -25,7 +24,7 @@ enum _OneReturnType {
 /// This is the definition of feature when calling the requests
 class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<HardwareType> {
   /// Class constructor
-  HaloRequestToDeviceFeature({required super.haloManagerConfig});
+  HaloRequestToDeviceFeature({required super.haloManagerConfig, super.parentLogger});
 
   /// Call function in the device and wait for the result
   /// With [hardwareType] you specify through what hardware you want to request the device
@@ -148,7 +147,7 @@ class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<Hardw
     );
 
     if (result.isError) {
-      appLogger().w(
+      logger.w(
         "A problem occurred when calling the ${request.requestId} function, can't "
         "proceed",
       );
@@ -158,7 +157,7 @@ class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<Hardw
     final resultPacket = result.value;
 
     if (resultPacket == null || resultPacket.elementsNb != 1) {
-      appLogger().w("The ${request.requestId} call hasn't returned the expected return");
+      logger.w("The ${request.requestId} call hasn't returned the expected return");
       return ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -180,7 +179,7 @@ class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<Hardw
     }
 
     if (decoded == null) {
-      appLogger().w("The ${request.requestId} returned value isn't a $type");
+      logger.w("The ${request.requestId} returned value isn't a $type");
       return ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -234,7 +233,7 @@ class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<Hardw
     final service = haloManagerConfig.hardwareLayer.hardwareServices[hardwareType]?.haloHardware;
 
     if (service == null) {
-      appLogger().w("The hardware layer is unknown, we can't call request to the device");
+      logger.w("The hardware layer is unknown, we can't call request to the device");
       return errorDefaultResult;
     }
 

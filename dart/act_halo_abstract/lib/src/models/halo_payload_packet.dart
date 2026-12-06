@@ -4,18 +4,25 @@
 
 import 'dart:typed_data';
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/src/halo_packet_utility.dart';
 import 'package:act_halo_abstract/src/models/halo_timestamped_value.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 
 /// Represents the payload packet element (the elements between the
 /// [HaloPacketUtility._elementSeparator]), the bytes contains in it are escaped
 typedef _PayloadPacketElem = Uint8List;
 
 /// Represents the payload of a packet, it has a specific format
+///
+/// The methods which log take an optional [MixinActLogger]: when it's null, the packet logs with a
+/// logger of its own.
 class HaloPayloadPacket {
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "haloPayloadPacket";
+
   /// The list of packet element stored in the payload
   final List<_PayloadPacketElem> _elements;
 
@@ -54,16 +61,21 @@ class HaloPayloadPacket {
   /// If a problem occurred (because the element has not the type you expect or the index overflows
   /// the list length) the method returns an error
   /// If a timestamp is attached to the element, it will be returned
-  BoolResultWithRequiredValue<HaloTimestampedValue<String>> getString(int elemIdx) {
+  ///
+  /// The problems are logged with [logger].
+  BoolResultWithRequiredValue<HaloTimestampedValue<String>> getString(
+    int elemIdx, {
+    MixinActLogger? logger,
+  }) {
     if (elemIdx >= elementsNb) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "We can't get a string where the idx: $elemIdx, overflows the payload packet "
         "element list size: $elementsNb",
       );
       return const BoolResultWithRequiredValue.error();
     }
 
-    return HaloPacketUtility.getString(_elements[elemIdx]);
+    return HaloPacketUtility.getString(_elements[elemIdx], logger: logger);
   }
 
   /// Helpful method to get a string list from the packet elements list thanks to the
@@ -73,18 +85,20 @@ class HaloPayloadPacket {
   /// returns an error, if it overflows the list
   /// If [fromStartIdx] is equals to 0
   ///
-  ///
   /// If a problem occurred (because the element has not the type you expect or the index overflows
   /// the list length) the method returns an error
   /// If a timestamp is attached to the element, it will be returned
+  ///
+  /// The problems are logged with [logger].
   BoolResultWithRequiredValue<HaloTimestampedValue<List<String>>> getListString(
-    int fromStartIdx, [
+    int fromStartIdx, {
     int length = -1,
-  ]) {
+    MixinActLogger? logger,
+  }) {
     if (fromStartIdx > elementsNb) {
       // If the [fromStartIdx] is equal to the elementsNb this can mean that the list you want to
       // get is empty
-      appLogger().w(
+      _resolveLogger(logger).w(
         "We can't get a string list where the idx: $fromStartIdx, overflows the "
         "payload packet element list size: $elementsNb",
       );
@@ -92,7 +106,7 @@ class HaloPayloadPacket {
     }
 
     if (length != -1 && (fromStartIdx + length - 1) >= elementsNb) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "We can't get a string list where the last idx: ${fromStartIdx + length - 1}, "
         "overflows the payload packet element list size: $elementsNb",
       );
@@ -104,7 +118,7 @@ class HaloPayloadPacket {
     DateTime? firstTimestamp;
     final elements = <String>[];
     for (var idx = 0; idx < realLength; ++idx) {
-      final tmp = HaloPacketUtility.getString(_elements[fromStartIdx + idx]);
+      final tmp = HaloPacketUtility.getString(_elements[fromStartIdx + idx], logger: logger);
 
       if (tmp.isError) {
         return const BoolResultWithRequiredValue.error();
@@ -148,22 +162,29 @@ class HaloPayloadPacket {
   /// If a problem occurred (because the element has not the type you expect or the index overflows
   /// the list length) the method returns an error
   /// If a timestamp is attached to the element, it will be returned
-  BoolResultWithRequiredValue<HaloTimestampedValue<bool>> getBoolean(int elemIdx) {
+  ///
+  /// The problems are logged with [logger].
+  BoolResultWithRequiredValue<HaloTimestampedValue<bool>> getBoolean(
+    int elemIdx, {
+    MixinActLogger? logger,
+  }) {
     if (elemIdx >= elementsNb) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "We can't a boolean where the idx: $elemIdx, overflows the payload packet "
         "element list size: $elementsNb",
       );
       return const BoolResultWithRequiredValue.error();
     }
 
-    return HaloPacketUtility.getBoolean(_elements[elemIdx]);
+    return HaloPacketUtility.getBoolean(_elements[elemIdx], logger: logger);
   }
 
   /// Helpful method to add an unsigned integer of 8bits in the list of packet element, you may
   /// also prepend the value with a [ts] timestamp
-  bool addUInt8(int toSend, {DateTime? ts}) {
-    final element = HaloPacketUtility.formatUInt8(toSend, ts: ts);
+  ///
+  /// The problems are logged with [logger].
+  bool addUInt8(int toSend, {DateTime? ts, MixinActLogger? logger}) {
+    final element = HaloPacketUtility.formatUInt8(toSend, ts: ts, logger: logger);
 
     if (element == null) {
       return false;
@@ -175,8 +196,10 @@ class HaloPayloadPacket {
 
   /// Helpful method to add an unsigned integer of 16bits in the list of packet element, you may
   /// also prepend the value with a [ts] timestamp
-  bool addUInt16(int toSend, {DateTime? ts}) {
-    final element = HaloPacketUtility.formatUInt16(toSend, ts: ts);
+  ///
+  /// The problems are logged with [logger].
+  bool addUInt16(int toSend, {DateTime? ts, MixinActLogger? logger}) {
+    final element = HaloPacketUtility.formatUInt16(toSend, ts: ts, logger: logger);
 
     if (element == null) {
       return false;
@@ -188,8 +211,10 @@ class HaloPayloadPacket {
 
   /// Helpful method to add an unsigned integer of 32bits in the list of packet element, you may
   /// also prepend the value with a [ts] timestamp
-  bool addUInt32(int toSend, {DateTime? ts}) {
-    final element = HaloPacketUtility.formatUInt32(toSend, ts: ts);
+  ///
+  /// The problems are logged with [logger].
+  bool addUInt32(int toSend, {DateTime? ts, MixinActLogger? logger}) {
+    final element = HaloPacketUtility.formatUInt32(toSend, ts: ts, logger: logger);
 
     if (element == null) {
       return false;
@@ -201,8 +226,10 @@ class HaloPayloadPacket {
 
   /// Helpful method to add a signed integer of 8bits in the list of packet element, you may
   /// also prepend the value with a [ts] timestamp
-  bool addInt8(int toSend, {DateTime? ts}) {
-    final element = HaloPacketUtility.formatInt8(toSend, ts: ts);
+  ///
+  /// The problems are logged with [logger].
+  bool addInt8(int toSend, {DateTime? ts, MixinActLogger? logger}) {
+    final element = HaloPacketUtility.formatInt8(toSend, ts: ts, logger: logger);
 
     if (element == null) {
       return false;
@@ -214,8 +241,10 @@ class HaloPayloadPacket {
 
   /// Helpful method to add a signed integer of 16bits in the list of packet element, you may
   /// also prepend the value with a [ts] timestamp
-  bool addInt16(int toSend, {DateTime? ts}) {
-    final element = HaloPacketUtility.formatInt16(toSend, ts: ts);
+  ///
+  /// The problems are logged with [logger].
+  bool addInt16(int toSend, {DateTime? ts, MixinActLogger? logger}) {
+    final element = HaloPacketUtility.formatInt16(toSend, ts: ts, logger: logger);
 
     if (element == null) {
       return false;
@@ -227,8 +256,10 @@ class HaloPayloadPacket {
 
   /// Helpful method to add a signed integer of 32bits in the list of packet element, you may
   /// also prepend the value with a [ts] timestamp
-  bool addInt32(int toSend, {DateTime? ts}) {
-    final element = HaloPacketUtility.formatInt32(toSend, ts: ts);
+  ///
+  /// The problems are logged with [logger].
+  bool addInt32(int toSend, {DateTime? ts, MixinActLogger? logger}) {
+    final element = HaloPacketUtility.formatInt32(toSend, ts: ts, logger: logger);
 
     if (element == null) {
       return false;
@@ -248,14 +279,25 @@ class HaloPayloadPacket {
   ///
   /// If you want to set [powerOfTenCoeff] to 0, it's better to use the method [double.toInt] and
   /// uses the add integer methods
-  bool addDoubleViaInt8(double toSend, int powerOfTenCoeff, {DateTime? ts}) {
-    final intValue = NumUtility.convertDoubleToInt8(toSend, powerOfTenCoeff, logger: appLogger());
+  ///
+  /// The problems are logged with [logger].
+  bool addDoubleViaInt8(
+    double toSend,
+    int powerOfTenCoeff, {
+    DateTime? ts,
+    MixinActLogger? logger,
+  }) {
+    final intValue = NumUtility.convertDoubleToInt8(
+      toSend,
+      powerOfTenCoeff,
+      logger: _resolveLogger(logger),
+    );
 
     if (intValue == null) {
       return false;
     }
 
-    return addInt8(intValue, ts: ts);
+    return addInt8(intValue, ts: ts, logger: logger);
   }
 
   /// Helpful method to add a double via a signed integer of 16 bits in the list of packet elements,
@@ -268,14 +310,25 @@ class HaloPayloadPacket {
   ///
   /// If you want to set [powerOfTenCoeff] to 0, it's better to use the method [double.toInt] and
   /// uses the add integer methods
-  bool addDoubleViaInt16(double toSend, int powerOfTenCoeff, {DateTime? ts}) {
-    final intValue = NumUtility.convertDoubleToInt16(toSend, powerOfTenCoeff, logger: appLogger());
+  ///
+  /// The problems are logged with [logger].
+  bool addDoubleViaInt16(
+    double toSend,
+    int powerOfTenCoeff, {
+    DateTime? ts,
+    MixinActLogger? logger,
+  }) {
+    final intValue = NumUtility.convertDoubleToInt16(
+      toSend,
+      powerOfTenCoeff,
+      logger: _resolveLogger(logger),
+    );
 
     if (intValue == null) {
       return false;
     }
 
-    return addInt16(intValue, ts: ts);
+    return addInt16(intValue, ts: ts, logger: logger);
   }
 
   /// Helpful method to add a double via a signed integer of 32 bits in the list of packet elements,
@@ -288,14 +341,25 @@ class HaloPayloadPacket {
   ///
   /// If you want to set [powerOfTenCoeff] to 0, it's better to use the method [double.toInt] and
   /// uses the add integer methods
-  bool addDoubleViaInt32(double toSend, int powerOfTenCoeff, {DateTime? ts}) {
-    final intValue = NumUtility.convertDoubleToInt32(toSend, powerOfTenCoeff, logger: appLogger());
+  ///
+  /// The problems are logged with [logger].
+  bool addDoubleViaInt32(
+    double toSend,
+    int powerOfTenCoeff, {
+    DateTime? ts,
+    MixinActLogger? logger,
+  }) {
+    final intValue = NumUtility.convertDoubleToInt32(
+      toSend,
+      powerOfTenCoeff,
+      logger: _resolveLogger(logger),
+    );
 
     if (intValue == null) {
       return false;
     }
 
-    return addInt32(intValue, ts: ts);
+    return addInt32(intValue, ts: ts, logger: logger);
   }
 
   /// Helpful method to add a double via an unsigned integer of 8 bits in the list of packet
@@ -308,14 +372,25 @@ class HaloPayloadPacket {
   ///
   /// If you want to set [powerOfTenCoeff] to 0, it's better to use the method [double.toInt] and
   /// uses the add integer methods
-  bool addDoubleViaUInt8(double toSend, int powerOfTenCoeff, {DateTime? ts}) {
-    final intValue = NumUtility.convertDoubleToUInt8(toSend, powerOfTenCoeff, logger: appLogger());
+  ///
+  /// The problems are logged with [logger].
+  bool addDoubleViaUInt8(
+    double toSend,
+    int powerOfTenCoeff, {
+    DateTime? ts,
+    MixinActLogger? logger,
+  }) {
+    final intValue = NumUtility.convertDoubleToUInt8(
+      toSend,
+      powerOfTenCoeff,
+      logger: _resolveLogger(logger),
+    );
 
     if (intValue == null) {
       return false;
     }
 
-    return addUInt8(intValue, ts: ts);
+    return addUInt8(intValue, ts: ts, logger: logger);
   }
 
   /// Helpful method to add a double via an unsigned integer of 16 bits in the list of packet
@@ -328,14 +403,25 @@ class HaloPayloadPacket {
   ///
   /// If you want to set [powerOfTenCoeff] to 0, it's better to use the method [double.toInt] and
   /// uses the add integer methods
-  bool addDoubleViaUInt16(double toSend, int powerOfTenCoeff, {DateTime? ts}) {
-    final intValue = NumUtility.convertDoubleToUInt16(toSend, powerOfTenCoeff, logger: appLogger());
+  ///
+  /// The problems are logged with [logger].
+  bool addDoubleViaUInt16(
+    double toSend,
+    int powerOfTenCoeff, {
+    DateTime? ts,
+    MixinActLogger? logger,
+  }) {
+    final intValue = NumUtility.convertDoubleToUInt16(
+      toSend,
+      powerOfTenCoeff,
+      logger: _resolveLogger(logger),
+    );
 
     if (intValue == null) {
       return false;
     }
 
-    return addUInt16(intValue, ts: ts);
+    return addUInt16(intValue, ts: ts, logger: logger);
   }
 
   /// Helpful method to add a double via an unsigned integer of 32 bits in the list of packet
@@ -348,14 +434,25 @@ class HaloPayloadPacket {
   ///
   /// If you want to set [powerOfTenCoeff] to 0, it's better to use the method [double.toInt] and
   /// uses the add integer methods
-  bool addDoubleViaUInt32(double toSend, int powerOfTenCoeff, {DateTime? ts}) {
-    final intValue = NumUtility.convertDoubleToUInt32(toSend, powerOfTenCoeff, logger: appLogger());
+  ///
+  /// The problems are logged with [logger].
+  bool addDoubleViaUInt32(
+    double toSend,
+    int powerOfTenCoeff, {
+    DateTime? ts,
+    MixinActLogger? logger,
+  }) {
+    final intValue = NumUtility.convertDoubleToUInt32(
+      toSend,
+      powerOfTenCoeff,
+      logger: _resolveLogger(logger),
+    );
 
     if (intValue == null) {
       return false;
     }
 
-    return addUInt32(intValue, ts: ts);
+    return addUInt32(intValue, ts: ts, logger: logger);
   }
 
   /// Helpful method to get an unsigned integer from the packet elements list thanks to the
@@ -363,16 +460,24 @@ class HaloPayloadPacket {
   /// If a problem occurred (because the element has not the type you expect or the index overflows
   /// the list length) the method returns an error
   /// If a timestamp is attached to the element, it will be returned
-  BoolResultWithRequiredValue<HaloTimestampedValue<int>> getUInt(int elemIdx) =>
-      getNumber(elemIdx, isSigned: false);
+  ///
+  /// The problems are logged with [logger].
+  BoolResultWithRequiredValue<HaloTimestampedValue<int>> getUInt(
+    int elemIdx, {
+    MixinActLogger? logger,
+  }) => getNumber(elemIdx, isSigned: false, logger: logger);
 
   /// Helpful method to get a signed integer from the packet elements list thanks to the
   /// [elemIdx] idx given.
   /// If a problem occurred (because the element has not the type you expect or the index overflows
   /// the list length) the method returns an error
   /// If a timestamp is attached to the element, it will be returned
-  BoolResultWithRequiredValue<HaloTimestampedValue<int>> getInt(int elemIdx) =>
-      getNumber(elemIdx, isSigned: true);
+  ///
+  /// The problems are logged with [logger].
+  BoolResultWithRequiredValue<HaloTimestampedValue<int>> getInt(
+    int elemIdx, {
+    MixinActLogger? logger,
+  }) => getNumber(elemIdx, isSigned: true, logger: logger);
 
   /// Helpful method to get an integer from the packet elements list thanks to the
   /// [elemIdx] idx given.
@@ -380,19 +485,22 @@ class HaloPayloadPacket {
   /// If a problem occurred (because the element has not the type you expect or the index overflows
   /// the list length) the method returns an error
   /// If a timestamp is attached to the element, it will be returned
+  ///
+  /// The problems are logged with [logger].
   BoolResultWithRequiredValue<HaloTimestampedValue<int>> getNumber(
     int elemIdx, {
     required bool isSigned,
+    MixinActLogger? logger,
   }) {
     if (elemIdx >= elementsNb) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "We can't a number where the idx: $elemIdx, overflows the payload packet "
         "element list size: $elementsNb",
       );
       return const BoolResultWithRequiredValue.error();
     }
 
-    return HaloPacketUtility.getNumber(_elements[elemIdx], isSigned: isSigned);
+    return HaloPacketUtility.getNumber(_elements[elemIdx], isSigned: isSigned, logger: logger);
   }
 
   /// This helpful method parses the packet received from the device (the packet may be split
@@ -400,12 +508,14 @@ class HaloPayloadPacket {
   /// process
   ///
   /// [payloadPackets] are joined in the method and are considered as one packet
-  static HaloPayloadPacket? fromDevice(List<Uint8List> payloadPackets) {
+  ///
+  /// The problems are logged with [logger].
+  static HaloPayloadPacket? fromDevice(List<Uint8List> payloadPackets, {MixinActLogger? logger}) {
     final payloadPacket = Uint8List.fromList(payloadPackets.expand((element) => element).toList());
 
-    final elements = HaloPacketUtility.extractFromPayloadPacket(payloadPacket);
+    final elements = HaloPacketUtility.extractFromPayloadPacket(payloadPacket, logger: logger);
     if (elements == null) {
-      appLogger().w("We can't create a HaloPayloadPacket, a problem occurred");
+      _resolveLogger(logger).w("We can't create a HaloPayloadPacket, a problem occurred");
       return null;
     }
 
@@ -414,13 +524,21 @@ class HaloPayloadPacket {
 
   /// This method tests if the packet given has the endByte as last byte
   /// This is useful to know if all the expected packet are received from the device
-  static bool? isLastElementPacket(Uint8List packet) =>
-      HaloPacketUtility.isLastElementPacket(packet);
+  ///
+  /// The problems are logged with [logger].
+  static bool? isLastElementPacket(Uint8List packet, {MixinActLogger? logger}) =>
+      HaloPacketUtility.isLastElementPacket(packet, logger: logger);
 
   /// Try to clean the last element packet
   ///
   /// If the [packet] given has 0x00 bytes after the end packet, the method removes it.
   /// If the [packet] has other bytes than 0x00, the method returns null.
-  static Uint8List? tryToCleanLastElementPacket(Uint8List packet) =>
-      HaloPacketUtility.tryToCleanLastElementPacket(packet);
+  ///
+  /// The problems are logged with [logger].
+  static Uint8List? tryToCleanLastElementPacket(Uint8List packet, {MixinActLogger? logger}) =>
+      HaloPacketUtility.tryToCleanLastElementPacket(packet, logger: logger);
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the class
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 }
