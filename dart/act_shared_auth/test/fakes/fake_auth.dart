@@ -376,7 +376,12 @@ class FakeMultiAuthService extends SimpleMultiAuthService<FakeProviders> {
   FakeProviders? get chosenProvider => currentProviderKey;
 
   /// Class constructor
-  FakeMultiAuthService({required super.providers, super.currentProvider});
+  FakeMultiAuthService({
+    required super.providers,
+    super.currentProvider,
+    super.logsCategory,
+    super.parentLogsHelper,
+  });
 
   /// Signs the user in through [key] from now on.
   Future<void> chooseProvider(FakeProviders? key) => setCurrentProviderKey(key);

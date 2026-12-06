@@ -95,6 +95,21 @@ void main() {
       await expectLater(client.initLifeCycle(), throwsA(isA<ActMissingConfigException>()));
     });
 
+    test("logs under a sub category of the logger it is given", () async {
+      final external = FakeExternalLogger();
+      final client = TbExtenderBrokerClient(
+        baseUrlGetter: () => null,
+        parentLogsHelper: external.buildHelper(category: "anAuthService"),
+      );
+
+      await expectLater(client.initLifeCycle(), throwsA(isA<ActMissingConfigException>()));
+
+      expect(external.recordsAtLevel(LogsLevel.error).single.categories, [
+        "anAuthService",
+        "tbExtenderBroker",
+      ]);
+    });
+
     test("reads the base URL when it starts, not when it is built", () async {
       String? baseUrl;
       late Uri capturedUri;

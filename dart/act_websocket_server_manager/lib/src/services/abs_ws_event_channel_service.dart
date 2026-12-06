@@ -12,7 +12,7 @@ abstract class AbsWsEventChannelService<Event extends MixinStringValueType>
     extends AbsWebsocketChannelService
     with MixinWsEventMsgParserService<Event>, MixinWsEventMsgSenderService<Event> {
   /// This is the logs category for the WebSocket event channel service
-  static const _eventLogsCategory = "wsEvent";
+  static const _loggerCategory = "wsEvent";
 
   /// {@macro act_websocket_core.MixinWsEventMsgParserService.eventJsonKey}
   @override
@@ -35,6 +35,10 @@ abstract class AbsWsEventChannelService<Event extends MixinStringValueType>
   final LogsHelper logsHelper;
 
   /// Class constructor
+  ///
+  /// [parentLogger] is the logger the service creates its own logger from, usually the one of the
+  /// API service which creates the channel service. When it's null, the service logs with a logger
+  /// which hasn't any parent.
   AbsWsEventChannelService({
     required super.webSocket,
     required super.httpLoggingManager,
@@ -42,6 +46,9 @@ abstract class AbsWsEventChannelService<Event extends MixinStringValueType>
     required this.eventsList,
     this.eventJsonKey = MixinWsEventMsgParserService.defaultJsonEventKey,
     this.dataJsonKey = MixinWsEventMsgParserService.defaultJsonDataKey,
-  }) : logsHelper = LogsHelper(category: _eventLogsCategory),
+    LogsHelper? parentLogger,
+  }) : logsHelper =
+           parentLogger?.createSubLogger(subCategory: _loggerCategory) ??
+           LogsHelper(category: _loggerCategory),
        eventCallbacks = {};
 }

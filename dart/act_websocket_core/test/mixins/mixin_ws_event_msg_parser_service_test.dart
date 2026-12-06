@@ -109,25 +109,29 @@ void main() {
     test("refuses a string which is not JSON", () async {
       await service.onRawMessageReceived("not json");
 
-      expect(logs.recordsAtLevel(LogsLevel.warn).length, 1);
+      // One warning for the string which isn't read, one for the message which is refused
+      expect(logs.recordsAtLevel(LogsLevel.warn).length, 2);
     });
 
     test("refuses a message which is a JSON value but not an object", () async {
       await service.onRawMessageReceived("[1, 2, 3]");
 
-      expect(logs.recordsAtLevel(LogsLevel.warn).length, 1);
+      // One warning for the value which isn't read, one for the message which is refused
+      expect(logs.recordsAtLevel(LogsLevel.warn).length, 2);
     });
 
     test("refuses a message which carries no event", () async {
       await service.onRawMessageReceived('{"data": 42}');
 
-      expect(logs.recordsAtLevel(LogsLevel.warn).length, 1);
+      // One warning for the event which isn't read, one for the message which is refused
+      expect(logs.recordsAtLevel(LogsLevel.warn).length, 2);
     });
 
     test("refuses a message whose event is not one of the service", () async {
       await service.onRawMessageReceived('{"event": "unknown", "data": 42}');
 
-      expect(logs.recordsAtLevel(LogsLevel.warn).length, 1);
+      // Two warnings for the event which isn't read, one for the message which is refused
+      expect(logs.recordsAtLevel(LogsLevel.warn).length, 3);
     });
 
     test("refuses a message which carries no data for an event it listens to", () async {

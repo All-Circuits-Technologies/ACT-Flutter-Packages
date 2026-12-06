@@ -18,10 +18,6 @@ dependencies:
 
   meta: ^1.17.0
 
-  # Default global manager
-  act_dart_global_manager:
-    path: ../act_dart_global_manager
-
   act_dart_life_cycle:
     path: ../act_dart_life_cycle
 
@@ -30,6 +26,10 @@ dependencies:
 
   act_dart_value_keeper:
     path: ../act_dart_value_keeper
+
+  # Logger interface
+  act_foundation:
+    path: ../act_foundation
 
   act_logger_manager:
     path: ../act_logger_manager
@@ -45,7 +45,3 @@ dev_dependencies:
   # Fakes shared by the tests of the ACT packages
   act_dart_test_utility:
     path: ../act_dart_test_utility
-
-  # Log levels the tests assert on
-  act_foundation:
-    path: ../act_foundation

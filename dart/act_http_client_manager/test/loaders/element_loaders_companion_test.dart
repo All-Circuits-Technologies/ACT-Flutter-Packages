@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_client_manager/act_http_client_manager.dart';
 import 'package:test/test.dart';
 
@@ -14,9 +15,10 @@ int _ascending(int first, int second) => first.compareTo(second);
 void main() {
   late FakeProvider even;
   late FakeProvider odd;
+  late FakeLogger logger;
 
   setUp(() {
-    FakeGlobalManager.install();
+    logger = FakeLogger();
     even = FakeProvider([0, 2, 4, 6, 8]);
     odd = FakeProvider([1, 3, 5, 7, 9]);
   });
@@ -29,6 +31,7 @@ void main() {
           sortItems: _ascending,
           extraAppFilters: filters,
         ),
+        parentLogger: logger,
       );
 
   group("ElementLoadersCompanion.load", () {
@@ -82,6 +85,17 @@ void main() {
       odd.fails = true;
 
       expect(await companion.load(offset: 0, limit: 4), isNull);
+    });
+
+    test("warns with a sub logger of the given logger when a source failed", () async {
+      final companion = aCompanion();
+      odd.fails = true;
+
+      await companion.load(offset: 0, limit: 4);
+
+      final warnings = logger.recordsAtLevel(LogsLevel.warn);
+      expect(warnings.map((record) => record.categories), everyElement(["elementLoader"]));
+      expect(warnings, isNotEmpty);
     });
 
     test("answers two calls which are made at the same time one after the other", () async {

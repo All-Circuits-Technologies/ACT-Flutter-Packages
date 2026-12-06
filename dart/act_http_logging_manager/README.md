@@ -48,14 +48,15 @@ logs of a server can be read side by side whatever their time zones.
 ```mermaid
 flowchart LR
     client["HTTP client or server"] --> manager["HttpLoggingManager"]
-    manager --> logger["Logger of the application"]
+    manager --> logger["Logger of the manager"]
     manager --> stream["logStream"]
     stream --> page["A page of the application"]
 ```
 
-Every log goes to both: to the logger of the application, at the level the log carries, and to the
-stream, which is where a page of the application reads the logs it displays. The stream is a
-broadcast one, so several pages may read it at once, and it is closed when the manager is disposed.
+Every log goes to both: to the logger of the manager (the category `httpLogging`, under the logger
+given to the constructor when there is one), at the level the log carries, and to the stream, which
+is where a page of the application reads the logs it displays. The stream is a broadcast one, so
+several pages may read it at once, and it is closed when the manager is disposed.
 
 ### Naming the source
 

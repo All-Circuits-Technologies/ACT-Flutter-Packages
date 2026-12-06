@@ -4,7 +4,6 @@
 
 import 'dart:async';
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_life_cycle/act_dart_life_cycle.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_client_manager/src/abs_http_client_login.dart';
@@ -36,6 +35,11 @@ abstract class AbsHttpClientBuilder<T extends AbsHttpClientManager> extends AbsL
 ///
 /// A login process may be added to it, if the third server needs a login to execute requests
 abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWithLifeCycle {
+  /// The category of the sub logger given to the [ServerRequester]
+  ///
+  /// The category of the manager logger itself is given by [RequesterConfig.loggerCategory].
+  static const _requesterLoggerCategory = "requester";
+
   /// {@template act_http_client_manager.AbsServerReqManager.serverUrls}
   /// This contains the base of all URL to request the server: the default one and the overrided
   /// URLs depending of the relative routes
@@ -62,6 +66,10 @@ abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWi
 
   /// {@macro act_http_client_manager.AbsServerReqManager.absServerLogin}
   T get absServerLogin => _absServerLogin;
+
+  /// The logger of the manager, which is available once the manager is initialized
+  @protected
+  LogsHelper get logsHelper => _logsHelper;
 
   /// Call this method to initialize the manager
   @override
@@ -97,7 +105,7 @@ abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWi
     );
 
     _serverRequester = ServerRequester(
-      logsHelper: _logsHelper,
+      logsHelper: _logsHelper.createSubLogger(subCategory: _requesterLoggerCategory),
       serverUrls: _serverUrls,
       defaultTimeout: config.defaultTimeout,
       maxParallelRequestsNb: config.maxParallelRequestsNb,
@@ -272,8 +280,11 @@ abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWi
     ifExistUseAuth: ifExistUseAuth,
     retryRequestIfErrorNb: retryRequestIfErrorNb,
     retryTimeout: retryTimeout,
-    parseRespBody: (bodyList) =>
-        _parseJsonObjectArray(jsonArray: bodyList, parseRespBody: parseRespBody),
+    parseRespBody: (bodyList) => _parseJsonObjectArray(
+      jsonArray: bodyList,
+      parseRespBody: parseRespBody,
+      logsHelper: _logsHelper,
+    ),
   );
 
   /// {@template act_http_client_manager.AbsServerReqManager.getRequesterConfig}
@@ -294,20 +305,23 @@ abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWi
   /// Parse a JSON object to a [RespBody] object
   ///
   /// This method is used to parse a JSON array which contains JSON object
+  ///
+  /// The parsing problems are logged with [logsHelper].
   static List<RespBody>? _parseJsonObjectArray<RespBody>({
     required List<dynamic> jsonArray,
     required RespBody? Function(Map<String, dynamic> body) parseRespBody,
+    required LogsHelper logsHelper,
   }) {
     final tmpList = <RespBody>[];
     for (final obj in jsonArray) {
       if (obj is! Map<String, dynamic>) {
-        appLogger().w("The element in the list isn't a JSON object");
+        logsHelper.w("The element in the list isn't a JSON object");
         return null;
       }
 
       final tmpParsed = parseRespBody(obj);
       if (tmpParsed == null) {
-        appLogger().w("The JSON object in the received array isn't the type we expect");
+        logsHelper.w("The JSON object in the received array isn't the type we expect");
         return null;
       }
 

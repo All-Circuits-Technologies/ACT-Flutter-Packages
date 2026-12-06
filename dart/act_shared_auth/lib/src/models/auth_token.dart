@@ -2,13 +2,17 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_jwt_utilities/act_jwt_utilities.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:equatable/equatable.dart';
 
 /// Represents a token. The token isn't necessarily a JWT.
 class AuthToken extends Equatable {
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "authToken";
+
   /// This is the key used to stringify or parse the raw token from a JSON object
   static const _rawKey = "raw";
 
@@ -59,11 +63,14 @@ class AuthToken extends Equatable {
   }
 
   /// Parse the auth token from a JSON object
-  static AuthToken? fromJson(Map<String, dynamic> json) {
+  ///
+  /// The parsing problems are logged with [logger], or with a logger of the class when it's null.
+  static AuthToken? fromJson(Map<String, dynamic> json, {MixinActLogger? logger}) {
+    final parsingLogger = _resolveLogger(logger);
     final raw = JsonUtility.getNotNullOnePrimaryElement<String>(
       json: json,
       key: _rawKey,
-      logger: appLogger(),
+      logger: parsingLogger,
     );
 
     final expirationResult = JsonUtility.getOneElement<DateTime, int>(
@@ -73,11 +80,11 @@ class AuthToken extends Equatable {
       // Because the toJson method store an expiration time in milliseconds, the fromJson must also
       // parse it in milliseconds
       castValueFunc: DateTimeUtility.fromMillisecondsSinceEpochUtc,
-      logger: appLogger(),
+      logger: parsingLogger,
     );
 
     if (raw == null || expirationResult.isError) {
-      appLogger().w("A problem occurred when tried to parse the token from the given JSON");
+      parsingLogger.w("A problem occurred when tried to parse the token from the given JSON");
       return null;
     }
 
@@ -90,19 +97,30 @@ class AuthToken extends Equatable {
   ///
   /// If [isTsInSeconds] is equals to true, it means that all the timestamps are in seconds.
   /// If [isTsInSeconds] is equals to false, it means that all the timestamps are in milliseconds.
-  static AuthToken? fromJwtToken(String token, {bool isTsInSeconds = true}) {
-    final jwt = JwtParserUtility.tryToParseToken(token);
+  ///
+  /// The parsing problems are logged with [logger], or with a logger of the class when it's null.
+  static AuthToken? fromJwtToken(
+    String token, {
+    bool isTsInSeconds = true,
+    MixinActLogger? logger,
+  }) {
+    final parsingLogger = _resolveLogger(logger);
+    final jwt = JwtParserUtility.tryToParseToken(token, logger: parsingLogger);
     if (jwt == null) {
       return null;
     }
 
-    final expResult = JwtParserUtility.getExpiration(jwt: jwt);
+    final expResult = JwtParserUtility.getExpiration(jwt: jwt, logger: parsingLogger);
     if (expResult.isError) {
       return null;
     }
 
     return AuthToken(raw: token, expiration: expResult.value);
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the model
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Object properties
   @override
