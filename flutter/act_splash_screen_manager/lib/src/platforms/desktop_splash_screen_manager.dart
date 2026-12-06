@@ -19,15 +19,20 @@ class DesktopSplashScreenManager extends AbsSplashScreenManager {
   static const channel = MethodChannel("act_splash_screen");
 
   /// Category the messages of the manager are logged under.
-  static const _logsCategory = "splashScreen";
+  static const _loggerCategory = "splashScreen";
 
-  /// Logger given to the manager, null when it logs where the application logs.
-  final MixinActLogger? _givenLogger;
+  /// Logger of the manager.
+  ///
+  /// It is created in the constructor and not in [initLifeCycle]: the splash screen is also removed
+  /// when the initialization of another manager fails, which may happen before this one is
+  /// initialized.
+  final MixinActLogger _logger;
 
   /// Class constructor
   ///
   /// A logger is only given by a test which asserts on what the manager says.
-  DesktopSplashScreenManager({MixinActLogger? logger}) : _givenLogger = logger;
+  DesktopSplashScreenManager({MixinActLogger? logger})
+    : _logger = logger ?? LogsHelper(category: _loggerCategory);
 
   /// {@macro act_splash_screen_manager.AbsSplashScreenManager.hideNativeSplashScreen}
   ///
@@ -39,14 +44,11 @@ class DesktopSplashScreenManager extends AbsSplashScreenManager {
       await channel.invokeMethod<void>("hide");
     } on MissingPluginException {
       // The runner of the application draws no splash screen: there is nothing to remove, and the
-      // application has to start anyway. The logger of the application is only reached for here,
-      // when there is something to say.
-      final logger = _givenLogger ?? LogsHelper(category: _logsCategory);
-      logger.w("The runner of the application draws no splash screen to remove");
+      // application has to start anyway.
+      _logger.w("The runner of the application draws no splash screen to remove");
     } on PlatformException catch (error) {
       // The runner failed to remove its splash screen: the application has to start anyway
-      final logger = _givenLogger ?? LogsHelper(category: _logsCategory);
-      logger.e("The runner of the application failed to remove the splash screen: $error");
+      _logger.e("The runner of the application failed to remove the splash screen: $error");
     }
   }
 }

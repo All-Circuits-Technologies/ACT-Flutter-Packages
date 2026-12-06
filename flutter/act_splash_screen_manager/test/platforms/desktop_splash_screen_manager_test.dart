@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_splash_screen_manager/act_splash_screen_manager.dart';
 import 'package:act_splash_screen_manager/src/platforms/desktop_splash_screen_manager.dart';
@@ -12,6 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(FakeGlobalManager.install);
 
   group("DesktopSplashScreenManager", () {
     test("is a splash screen manager", () {
@@ -42,6 +46,21 @@ void main() {
 
       expect(tester.binding.sendFramesToEngine, isTrue);
       expect(logger.records.map((record) => record.level), [LogsLevel.warn]);
+    });
+
+    testWidgets("logs under its own category when it is given no logger", (tester) async {
+      FakeGlobalManager.install();
+      _answerTheRunner(tester, null);
+      final manager = DesktopSplashScreenManager();
+      await manager.initLifeCycle();
+      final lines = <String>[];
+
+      await runZoned(
+        () => manager.initAfterView(_aContext(tester)),
+        zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+      );
+
+      expect(lines.single, allOf(contains("[warn]"), contains("[splashScreen]")));
     });
 
     testWidgets("starts the application anyway when the runner fails to remove the splash screen", (

@@ -113,8 +113,8 @@ asked for: answering null lets the page through, answering another page displays
 
 Only one redirection can be registered at a time. Registering a second one is refused rather than
 silently replacing the first, and unregistering is refused to anyone but the service which
-registered it. A service which redirects has to be careful not to send back a page which redirects
-again, which would loop.
+registered it. Both refusals are logged as errors. A service which redirects has to be careful not
+to send back a page which redirects again, which would loop.
 
 ## How to use
 
@@ -182,6 +182,9 @@ class AppRouterManager extends AbstractRouterManager<AppRoute> {
       AppRoutesHelper(logsHelper: logsHelper);
 }
 ```
+
+The `logsHelper` the manager hands to `createRoutesHelper` is a sub logger of the logger of the
+manager, in the `routesHelper` category.
 
 ```dart
 // In the registerManagers() of the global manager of the application:

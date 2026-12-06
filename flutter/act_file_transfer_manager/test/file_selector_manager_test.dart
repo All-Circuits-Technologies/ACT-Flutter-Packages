@@ -2,27 +2,39 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_file_transfer_manager/act_file_transfer_manager.dart';
-import 'package:act_foundation/act_foundation.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes/fake_file_selector.dart';
 
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLines(Future<void> Function() body) async {
+  final lines = <String>[];
+
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return lines;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late FakeLogger logger;
   late FakeFileSelector selector;
-  const manager = FileSelectorManager();
+  late FileSelectorManager manager;
 
-  setUp(() {
-    logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+  setUp(() async {
+    FakeGlobalManager.install();
+    manager = FileSelectorManager();
+    await manager.initLifeCycle();
     selector = FakeFileSelector();
     FileSelectorPlatform.instance = selector;
   });
@@ -75,26 +87,32 @@ void main() {
 
     test("reports an error when the dialog cannot be opened", () async {
       selector.fails = true;
+      late ResultWithBoolStatus<XFile> result;
 
-      final result = await manager.openSelector(
-        allowedExtensions: const [FileExtensions.zip],
-        label: "archives",
-      );
+      final lines = await _consoleLines(() async {
+        result = await manager.openSelector(
+          allowedExtensions: const [FileExtensions.zip],
+          label: "archives",
+        );
+      });
 
       expect(result.status, BoolResultStatus.error);
-      expect(logger.recordsAtLevel(LogsLevel.error).length, 1);
+      expect(lines.single, allOf(contains("[error]"), contains("[fileSelector]")));
     });
 
     test("refuses a file whose extension is not one of the allowed ones", () async {
       selector.picked = aFile("notes.txt");
+      late ResultWithBoolStatus<XFile> result;
 
-      final result = await manager.openSelector(
-        allowedExtensions: const [FileExtensions.zip],
-        label: "archives",
-      );
+      final lines = await _consoleLines(() async {
+        result = await manager.openSelector(
+          allowedExtensions: const [FileExtensions.zip],
+          label: "archives",
+        );
+      });
 
       expect(result.status, BoolResultStatus.error);
-      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+      expect(lines.single, allOf(contains("[warn]"), contains("[fileSelector]")));
     });
 
     test("accepts a file of any extension when the caller does not insist", () async {
@@ -165,6 +183,19 @@ void main() {
       );
 
       expect(result.status, BoolResultStatus.error);
+    });
+
+    test("logs the file it cannot read under its own category", () async {
+      selector.picked = XFile("a/file/which/does/not/exist.zip");
+
+      final lines = await _consoleLines(
+        () => manager.openSelectorAndGetBytes(
+          allowedExtensions: const [FileExtensions.zip],
+          label: "archives",
+        ),
+      );
+
+      expect(lines.single, allOf(contains("[error]"), contains("[fileSelector]")));
     });
   });
 }

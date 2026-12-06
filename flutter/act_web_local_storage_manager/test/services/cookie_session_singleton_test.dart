@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 library;
 
+import 'dart:async';
+
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_local_storage_manager/act_local_storage_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -11,13 +13,20 @@ import 'package:act_web_local_storage_manager/src/services/cookie_session_single
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web/web.dart';
 
-void main() {
-  late FakeLogger logger;
+/// Runs [body] and returns what it returned, with the lines it wrote to the console.
+Future<(T, List<String>)> _withConsoleLines<T>(Future<T> Function() body) async {
+  final lines = <String>[];
 
-  setUp(() {
-    logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
-  });
+  final result = await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return (result, lines);
+}
+
+void main() {
+  setUp(FakeGlobalManager.install);
 
   /// The number of keys the tests have used, which is what keeps them apart.
   var keyCount = 0;
@@ -156,9 +165,9 @@ void main() {
     test("warns the application which asked for it", () async {
       final cookies = CookieSessionSingleton.createInstance();
 
-      await cookies.deleteAll();
+      final (_, lines) = await _withConsoleLines(cookies.deleteAll);
 
-      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
+      expect(lines.single, allOf(contains("[warn]"), contains("[cookieSession]")));
     });
 
     test("emits nothing, since it clears nothing", () async {

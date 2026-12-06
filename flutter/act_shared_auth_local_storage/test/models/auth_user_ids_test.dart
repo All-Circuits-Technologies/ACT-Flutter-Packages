@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_shared_auth_local_storage/act_shared_auth_local_storage.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,14 @@ void main() {
 
     test("reads nothing from a value whose credentials are not written as text", () {
       expect(AuthUserIds.fromJson(const {"username": 42, "password": "a password"}), isNull);
+    });
+
+    test("logs what it cannot read with the logger it is given", () {
+      final logger = FakeLogger();
+
+      AuthUserIds.fromJson(const {"password": "a password"}, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn), isNotEmpty);
     });
   });
 

@@ -2,12 +2,14 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_foundation/act_foundation.dart';
+import 'dart:async';
+
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_music_player_manager/act_music_player_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The sounds an application plays.
@@ -35,17 +37,53 @@ class _UnclearableAudioCache extends AudioCache {
   Future<void> clearAll() => Future<void>.error(StateError("The cache can't be cleared"));
 }
 
+/// Runs [body] and returns what it returned, with the lines it wrote to the console.
+Future<(T, List<String>)> _withConsoleLines<T>(Future<T> Function() body) async {
+  final lines = <String>[];
+
+  final result = await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return (result, lines);
+}
+
+/// Initializes [manager] without loading any sound.
+///
+/// The audio platform answers nothing, and the audio cache already holds a file: the manager
+/// considers that another one loaded the sounds, and loads none itself.
+Future<void> _initWithoutLoadingSounds(MusicPlayerManager<_Sound> manager) async {
+  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  messenger
+    ..setMockMethodCallHandler(
+      const MethodChannel("xyz.luan/audioplayers.global"),
+      (call) async => null,
+    )
+    ..setMockStreamHandler(
+      const EventChannel("xyz.luan/audioplayers.global/events"),
+      MockStreamHandler.inline(onListen: (arguments, events) {}),
+    );
+
+  final initialCache = AudioCache.instance;
+  addTearDown(() => AudioCache.instance = initialCache);
+  AudioCache.instance = AudioCache()..loadedFiles["click.mp3"] = Uri.file("/click.mp3");
+
+  await manager.initLifeCycle();
+}
+
 void main() {
-  late FakeLogger logger;
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late MusicPlayerManager<_Sound> manager;
 
-  setUp(() {
-    logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+  setUp(() async {
+    FakeGlobalManager.install();
     manager = MusicPlayerManager<_Sound>(
       audioFilePrefix: "assets/sounds/",
       musicSoundsHelper: _SoundHelper(),
     );
+    await _initWithoutLoadingSounds(manager);
   });
 
   group("MusicPlayerBuilder", () {
@@ -89,17 +127,19 @@ void main() {
     test("logs an error and ends when the audio cache can't be cleared", () async {
       AudioCache.instance = _UnclearableAudioCache();
 
-      await expectLater(manager.disposeLifeCycle(), completes);
+      final (_, lines) = await _withConsoleLines(() async {
+        await expectLater(manager.disposeLifeCycle(), completes);
+      });
 
-      expect(logger.recordsAtLevel(LogsLevel.error).length, 1);
+      expect(lines.single, allOf(contains("[error]"), contains("[musicPlayer]")));
     });
   });
 
   group("MusicPlayerManager.play", () {
     test("refuses a sound the application never declared", () async {
-      await manager.play(_Sound.unknown);
+      final (_, lines) = await _withConsoleLines(() => manager.play(_Sound.unknown));
 
-      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+      expect(lines.single, contains("[warn]"));
     });
 
     test("plays nothing when the sounds have not been loaded yet", () async {
@@ -109,9 +149,9 @@ void main() {
 
   group("MusicPlayerManager.stop", () {
     test("refuses a sound the application never declared", () async {
-      await manager.stop(_Sound.unknown);
+      final (_, lines) = await _withConsoleLines(() => manager.stop(_Sound.unknown));
 
-      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+      expect(lines.single, contains("[warn]"));
     });
 
     test("stops nothing when the sounds have not been loaded yet", () async {
@@ -121,8 +161,10 @@ void main() {
 
   group("MusicPlayerManager.getDuration", () {
     test("returns nothing for a sound the application never declared", () async {
-      expect(await manager.getDuration(_Sound.unknown), isNull);
-      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+      final (duration, lines) = await _withConsoleLines(() => manager.getDuration(_Sound.unknown));
+
+      expect(duration, isNull);
+      expect(lines.single, contains("[warn]"));
     });
 
     test("returns nothing for a sound which has not been loaded yet", () async {
@@ -131,9 +173,13 @@ void main() {
   });
 
   group("MusicPlayerManager.onPlayerComplete", () {
-    test("returns no stream for a sound the application never declared", () {
-      expect(manager.onPlayerComplete(_Sound.unknown), isNull);
-      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+    test("returns no stream for a sound the application never declared", () async {
+      final (stream, lines) = await _withConsoleLines(
+        () async => manager.onPlayerComplete(_Sound.unknown),
+      );
+
+      expect(stream, isNull);
+      expect(lines.single, contains("[warn]"));
     });
 
     test("returns no stream for a sound which has not been loaded yet", () {

@@ -13,7 +13,7 @@ void main() {
 
   setUp(() {
     logs = FakeLogger();
-    FakeGlobalManager.install(logger: logs);
+    FakeGlobalManager.install();
   });
 
   group("MemoryStorageUtility.convertAuthTokensForStorage", () {
@@ -44,13 +44,19 @@ void main() {
     });
 
     test("reads nothing from a value which is not written as a json object", () {
-      expect(MemoryStorageUtility.convertAuthTokensFromStorage("not json"), isNull);
+      expect(MemoryStorageUtility.convertAuthTokensFromStorage("not json", logger: logs), isNull);
       expect(logs.recordsAtLevel(LogsLevel.warn), isNotEmpty);
     });
 
     test("reads nothing from a value which is a json array", () {
-      expect(MemoryStorageUtility.convertAuthTokensFromStorage("[]"), isNull);
+      expect(MemoryStorageUtility.convertAuthTokensFromStorage("[]", logger: logs), isNull);
       expect(logs.recordsAtLevel(LogsLevel.warn), isNotEmpty);
+    });
+
+    test("logs the problems of the tokens it parses with the logger it is given", () {
+      MemoryStorageUtility.convertAuthTokensFromStorage('{"accessToken": 42}', logger: logs);
+
+      expect(logs.records, isNotEmpty);
     });
   });
 
@@ -75,6 +81,18 @@ void main() {
 
     test("reads nothing from a value which is not written as a json object", () {
       expect(MemoryStorageUtility.convertAuthUserIdsFromStorage("not json"), isNull);
+    });
+
+    test("logs the value which is not written as a json object with the logger it is given", () {
+      MemoryStorageUtility.convertAuthUserIdsFromStorage("not json", logger: logs);
+
+      expect(logs.recordsAtLevel(LogsLevel.warn), hasLength(1));
+    });
+
+    test("logs the missing user name with the logger it is given", () {
+      MemoryStorageUtility.convertAuthUserIdsFromStorage('{"password": "a"}', logger: logs);
+
+      expect(logs.records, isNotEmpty);
     });
   });
 }

@@ -4,12 +4,16 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// Contains helper methods to manage files
 class IntlFileUtility {
+  /// The logger category linked to this utility, used when the caller gives no logger
+  static const _loggerCategory = "intlFile";
+
   /// This method allow to load an asset file which contains translated text
   ///
   /// The [path] given is the raw path without the language tag. Thanks to the
@@ -25,13 +29,20 @@ class IntlFileUtility {
   /// language is 'fr_FR'.
   /// The method tries to find the file: 'assets/texts/readme_fr_FR.me'
   /// If it doesn't find it, it will try: 'assets/texts/readme_en_US.me'
-  static Future<String?> loadTransAssetFileText(BuildContext context, String path) async {
+  ///
+  /// The problems are logged with [logger], or with a logger of the utility when it's null.
+  static Future<String?> loadTransAssetFileText(
+    BuildContext context,
+    String path, {
+    MixinActLogger? logger,
+  }) async {
+    final fileLogger = _resolveLogger(logger);
     final myLocale = Localizations.localeOf(context);
     final localName = Intl.canonicalizedLocale(myLocale.toLanguageTag());
 
     final dotIndex = path.indexOf(".");
     if (dotIndex < 0) {
-      appLogger().w("The path: $path has no extension, we can't find its translated file");
+      fileLogger.w("The path: $path has no extension, we can't find its translated file");
       return null;
     }
 
@@ -43,7 +54,7 @@ class IntlFileUtility {
     try {
       translated = await DefaultAssetBundle.of(context).loadString(startPath + localName + endPath);
     } catch (_) {
-      appLogger().w(
+      fileLogger.w(
         "Cannot found the file: $startPath$localName$endPath, try "
         "to load the file: $startPath${Intl.systemLocale}$endPath",
       );
@@ -56,7 +67,7 @@ class IntlFileUtility {
         translated = await DefaultAssetBundle.of(context)
             .loadString(startPath + Intl.systemLocale + endPath);
       } catch (_) {
-        appLogger().w(
+        fileLogger.w(
           "Cannot found the file: "
           "$startPath${Intl.systemLocale}$endPath",
         );
@@ -65,4 +76,8 @@ class IntlFileUtility {
 
     return translated;
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the utility
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 }

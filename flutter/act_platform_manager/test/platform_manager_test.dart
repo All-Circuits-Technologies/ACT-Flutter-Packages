@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
@@ -20,6 +22,18 @@ class _MobilePlatformManager extends PlatformManager {
 
   /// Creates the manager of an Android device when [isAndroid] is true, of an iOS one otherwise
   _MobilePlatformManager({required this.isAndroid}) : isIos = !isAndroid;
+}
+
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLines(Future<void> Function() body) async {
+  final lines = <String>[];
+
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return lines;
 }
 
 void main() {
@@ -76,6 +90,8 @@ void main() {
     });
 
     test("stays unknown on a platform which has no SDK version to read", () async {
+      final globalManager = FakeGlobalManager.install();
+      addTearDown(globalManager.reset);
       final manager = PlatformManager();
 
       if (manager.isMobile) {
@@ -92,12 +108,10 @@ void main() {
   group("PlatformManager.initLifeCycle", () {
     const channel = MethodChannel("dev.fluttercommunity.plus/device_info");
 
-    late FakeLogger logger;
     late FakeGlobalManager globalManager;
 
     setUp(() {
-      logger = FakeLogger();
-      globalManager = FakeGlobalManager.install(logger: logger);
+      globalManager = FakeGlobalManager.install();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
         channel,
         (call) async => throw PlatformException(code: "failed"),
@@ -115,19 +129,27 @@ void main() {
     test("logs the error and keeps no version when the Android device can't be read", () async {
       final manager = _MobilePlatformManager(isAndroid: true);
 
-      await manager.initLifeCycle();
+      final lines = await _consoleLines(manager.initLifeCycle);
 
       expect(manager.version, isNull);
-      expect(logger.records, hasLength(1));
+      expect(lines, hasLength(1));
     });
 
     test("logs the error and keeps no version when the iOS device can't be read", () async {
       final manager = _MobilePlatformManager(isAndroid: false);
 
-      await manager.initLifeCycle();
+      final lines = await _consoleLines(manager.initLifeCycle);
 
       expect(manager.version, isNull);
-      expect(logger.records, hasLength(1));
+      expect(lines, hasLength(1));
+    });
+
+    test("logs the error under its own category", () async {
+      final manager = _MobilePlatformManager(isAndroid: true);
+
+      final lines = await _consoleLines(manager.initLifeCycle);
+
+      expect(lines.single, allOf(contains("[error]"), contains("[platform]")));
     });
   });
 

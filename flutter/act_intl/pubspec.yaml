@@ -37,6 +37,9 @@ dependencies:
   act_dart_utility:
     path: ../../dart/act_dart_utility
 
+  act_foundation:
+    path: ../../dart/act_foundation
+
   # Global manager
   act_global_manager:
     path: ../act_global_manager
@@ -65,10 +68,6 @@ dev_dependencies:
 
   # The in memory storage the tests keep the properties in
   shared_preferences_platform_interface: ^2.4.1
-
-  # The levels the tests read the logs of the package at
-  act_foundation:
-    path: ../../dart/act_foundation
 
   # Fakes shared by the tests of the ACT packages
   act_test_utility:

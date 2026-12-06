@@ -5,6 +5,7 @@
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
 import 'package:act_enable_service_utility/act_enable_service_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter/services.dart';
@@ -22,7 +23,7 @@ void main() {
 
   setUp(() async {
     logger = FakeLogger();
-    globalManager = FakeGlobalManager.install(logger: logger);
+    globalManager = FakeGlobalManager.install();
     lifeCycle = FakeAppLifeCycleManager();
     views = FakeServiceViewBuilder();
     FakeAppSettings.serve();
@@ -235,11 +236,14 @@ void main() {
       FakeAppSettings.error = PlatformException(code: "failed");
       final service = aService();
 
-      final enabled = await service.openSettings(timeout: const Duration(milliseconds: 50));
+      final enabled = await service.openSettings(
+        timeout: const Duration(milliseconds: 50),
+        logger: logger,
+      );
 
       expect(enabled, isFalse);
       expect(lifeCycle.waitCount, 1);
-      expect(logger.records, isNotEmpty);
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
 
     test("gives up once the timeout is over", () async {

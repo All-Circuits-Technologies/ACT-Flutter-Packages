@@ -27,7 +27,7 @@ class ActLicensesBuilder<C extends MixinLicensesConfig>
 /// This is the manager of the licenses
 class ActLicensesManager extends AbsWithLifeCycle {
   /// The log category of the manager
-  static const String _logCategory = "licenses";
+  static const String _loggerCategory = "licenses";
 
   /// The logger of the manager
   late final LogsHelper _logsHelper;
@@ -51,7 +51,7 @@ class ActLicensesManager extends AbsWithLifeCycle {
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
 
-    _logsHelper = LogsHelper(category: _logCategory);
+    _logsHelper = LogsHelper(category: _loggerCategory);
 
     unawaited(_loadLicenses(logger: _logsHelper));
     LicenseRegistry.addLicense(_collector);
@@ -63,7 +63,7 @@ class ActLicensesManager extends AbsWithLifeCycle {
     await _loadLicensesLock.wait();
 
     for (final licensePackage in _loadedLicensesPackages) {
-      final licenseEntry = await licensePackage.paragraphsLoader();
+      final licenseEntry = await licensePackage.paragraphsLoader(logger: _logsHelper);
 
       if (licenseEntry != null) {
         yield licenseEntry;

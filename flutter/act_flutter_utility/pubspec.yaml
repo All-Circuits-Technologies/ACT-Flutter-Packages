@@ -73,6 +73,10 @@ dependencies:
   act_life_cycle:
     path: ../act_life_cycle
 
+  # Logger manager
+  act_logger_manager:
+    path: ../../dart/act_logger_manager
+
 # Dependencies used by developer
 dev_dependencies:
   # API to test Flutter applications

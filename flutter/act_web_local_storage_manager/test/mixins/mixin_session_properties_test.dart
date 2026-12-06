@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 library;
 
-import 'package:act_foundation/act_foundation.dart';
+import 'dart:async';
+
 import 'package:act_local_storage_manager/act_local_storage_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:act_web_local_storage_manager/act_web_local_storage_manager.dart';
@@ -26,17 +27,27 @@ class _Properties extends AbstractPropertiesManager with MixinSessionProperties 
       aStoredValue = const SharedPreferencesItem<String>("aStoredValue");
 }
 
+/// Runs [body] and returns what it returned, with the lines it wrote to the console.
+Future<(T, List<String>)> _withConsoleLines<T>(Future<T> Function() body) async {
+  final lines = <String>[];
+
+  final result = await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return (result, lines);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() => SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty());
 
-  late FakeLogger logger;
   late _Properties properties;
 
   setUp(() async {
-    logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
     properties = _Properties();
     await properties.initLifeCycle();
   });
@@ -61,10 +72,10 @@ void main() {
     test("keeps the cookies of the page, which are not all its own", () async {
       await properties.aSessionValue.store("a value");
 
-      await properties.deleteAll();
+      final (_, lines) = await _withConsoleLines(properties.deleteAll);
 
       expect((await properties.aSessionValue.load()).value, "a value");
-      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
+      expect(lines.where((line) => line.contains("[warn]")), hasLength(1));
     });
   });
 }

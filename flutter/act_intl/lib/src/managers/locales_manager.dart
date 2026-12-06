@@ -46,7 +46,7 @@ class LocalesManagerBuilder<C extends MixinLocaleConfig, P extends MixinLocalePr
 /// getter with the locale property of the MaterialApp widget.
 class LocalesManager extends AbsWithLifeCycleAndUi {
   /// This is the category used for logging
-  static const _logsCategory = "locales";
+  static const _loggerCategory = "locales";
 
   /// This is the locale used when Intl reports a locale which can't be parsed and the application
   /// supports no locale
@@ -160,7 +160,7 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
 
-    _logsHelper = LogsHelper(category: _logsCategory);
+    _logsHelper = LogsHelper(category: _loggerCategory);
     supportedLocales = _getSupportedLocales();
     await _initWantedLocale();
   }

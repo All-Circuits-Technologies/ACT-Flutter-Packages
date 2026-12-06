@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_local_storage_manager/act_local_storage_manager.dart';
 import 'package:act_local_storage_manager/src/services/properties_singleton.dart';
@@ -44,13 +46,23 @@ base class _FailingPrefsPlatform extends InMemorySharedPreferencesAsync {
   }
 }
 
+/// Runs [body] and returns what it returned, with the lines it wrote to the console.
+Future<(T, List<String>)> _withConsoleLines<T>(Future<T> Function() body) async {
+  final lines = <String>[];
+
+  final result = await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return (result, lines);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late PropertiesSingleton properties;
   late _FailingPrefsPlatform platform;
-  late FakeLogger logger;
-
   setUpAll(() {
     platform = _FailingPrefsPlatform();
     SharedPreferencesAsyncPlatform.instance = platform;
@@ -58,8 +70,7 @@ void main() {
 
   setUp(() async {
     platform.isFailing = false;
-    logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
     properties = PropertiesSingleton.createInstance();
     await properties.deleteAll();
   });
@@ -153,20 +164,20 @@ void main() {
     test("fails when the value stored has another type than the one asked for", () async {
       await properties.store<String>(key: "aKey", value: "a value");
 
-      final result = await properties.load<int>(key: "aKey");
+      final (result, lines) = await _withConsoleLines(() => properties.load<int>(key: "aKey"));
 
       expect(result.isError, isTrue);
       expect(result.value, isNull);
-      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+      expect(lines.single, contains("[error]"));
     });
 
     test("fails and logs the error when the read throws", () async {
       platform.isFailing = true;
 
-      final result = await properties.load<int>(key: "aKey");
+      final (result, lines) = await _withConsoleLines(() => properties.load<int>(key: "aKey"));
 
       expect(result.isError, isTrue);
-      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+      expect(lines.single, allOf(contains("[error]"), contains("[properties]")));
     });
 
     test("refuses a type it cannot read", () async {
@@ -195,8 +206,10 @@ void main() {
       () async {
         platform.isFailing = true;
 
-        expect(await properties.delete(key: "aKey"), isFalse);
-        expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+        final (deleted, lines) = await _withConsoleLines(() => properties.delete(key: "aKey"));
+
+        expect(deleted, isFalse);
+        expect(lines.single, contains("[error]"));
       },
     );
 
@@ -218,11 +231,13 @@ void main() {
       properties.eventStream.listen(events.add);
       platform.isFailing = true;
 
-      await properties.deleteAll();
-      await pumpEventQueue();
+      final (_, lines) = await _withConsoleLines(() async {
+        await properties.deleteAll();
+        await pumpEventQueue();
+      });
 
       expect(events, isEmpty);
-      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+      expect(lines.single, contains("[error]"));
     });
 
     test("forgets every value which was kept", () async {
