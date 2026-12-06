@@ -330,6 +330,33 @@ void main() {
         expect(warning.categories, ["haloFeature"]);
       },
     );
+
+    test("logs the answer which has not the expected shape as an error", () async {
+      final (:feature, device: _) = aFeature(result: _aPayload((packet) {}), parentLogger: logger);
+
+      await feature.callBooleanFunction(hardwareType: FakeHwType.ble, request: aRequest());
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs the value of the wrong type as an error", () async {
+      final (:feature, device: _) = aFeature(
+        result: _aPayload((packet) => packet.addString("20 degrees")),
+        parentLogger: logger,
+      );
+
+      await feature.callIntFunction(hardwareType: FakeHwType.ble, request: aRequest());
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs the unknown hardware layer as an error", () async {
+      final (:feature, device: _) = aFeature(hardwareType: FakeHwType.serial, parentLogger: logger);
+
+      await feature.callFunction(hardwareType: FakeHwType.ble, request: aRequest());
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
   });
 
   group("HaloRequestToDeviceFeature.callProcedure", () {

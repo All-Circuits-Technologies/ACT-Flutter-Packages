@@ -170,7 +170,7 @@ class HaloPayloadPacket {
   }) {
     if (elemIdx >= elementsNb) {
       _resolveLogger(logger).w(
-        "We can't a boolean where the idx: $elemIdx, overflows the payload packet "
+        "We can't get a boolean where the idx: $elemIdx, overflows the payload packet "
         "element list size: $elementsNb",
       );
       return const BoolResultWithRequiredValue.error();
@@ -494,7 +494,7 @@ class HaloPayloadPacket {
   }) {
     if (elemIdx >= elementsNb) {
       _resolveLogger(logger).w(
-        "We can't a number where the idx: $elemIdx, overflows the payload packet "
+        "We can't get a number where the idx: $elemIdx, overflows the payload packet "
         "element list size: $elementsNb",
       );
       return const BoolResultWithRequiredValue.error();

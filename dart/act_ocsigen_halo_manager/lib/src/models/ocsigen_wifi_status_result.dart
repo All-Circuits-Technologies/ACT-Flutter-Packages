@@ -121,7 +121,7 @@ class OcsigenWiFiStatusResult extends Equatable {
 
       if (urcValue == null) {
         parsingLogger.w(
-          "The element at the idx: ${idx + gatewayIdx} isn't a uint8 urc, we "
+          "The element at the idx: ${idx + urcIdx} isn't a uint8 urc, we "
           "can't parse the Ocsigen WiFi status result",
         );
         return null;

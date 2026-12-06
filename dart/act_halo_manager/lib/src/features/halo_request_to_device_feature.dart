@@ -157,7 +157,7 @@ class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<Hardw
     final resultPacket = result.value;
 
     if (resultPacket == null || resultPacket.elementsNb != 1) {
-      logger.w("The ${request.requestId} call hasn't returned the expected return");
+      logger.e("The ${request.requestId} call hasn't returned the expected return");
       return ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -179,7 +179,7 @@ class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<Hardw
     }
 
     if (decoded == null) {
-      logger.w("The ${request.requestId} returned value isn't a $type");
+      logger.e("The ${request.requestId} returned value isn't a $type");
       return ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 
@@ -233,7 +233,7 @@ class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<Hardw
     final service = haloManagerConfig.hardwareLayer.hardwareServices[hardwareType]?.haloHardware;
 
     if (service == null) {
-      logger.w("The hardware layer is unknown, we can't call request to the device");
+      logger.e("The hardware layer is unknown, we can't call request to the device");
       return errorDefaultResult;
     }
 
