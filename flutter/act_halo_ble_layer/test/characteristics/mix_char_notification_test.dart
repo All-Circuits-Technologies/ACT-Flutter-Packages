@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_ble_manager/act_ble_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_halo_ble_layer/act_halo_ble_layer.dart';
 import 'package:act_permissions_manager/act_permissions_manager.dart';
@@ -259,4 +260,15 @@ void main() {
     });
   });
 
+  group("MixCharNotification.prepareWaitResponse errors", () {
+    test("logs an error when the characteristic is not listened to", () async {
+      final external = FakeExternalLogger();
+      halo = aHaloConfig(parentLogsHelper: external.buildHelper(category: "halo"));
+      final characteristic = await aCharacteristic(subscribed: false);
+
+      await characteristic.prepareWaitResponse();
+
+      expect(external.records.single.level, LogsLevel.error);
+    });
+  });
 }

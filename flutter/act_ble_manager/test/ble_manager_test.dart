@@ -320,4 +320,17 @@ void main() {
     });
   });
 
+  group("BleGapService.scan", () {
+    test("logs an error when the scan cannot be started", () async {
+      final manager = await aManager();
+      await manager.checkAndAskPermissions(displayContextualIfNeeded: false);
+      ble.scanError = Exception("the scan is refused");
+      final handler = manager.bleGapService.toGenerateScanHandler();
+      addTearDown(handler.dispose);
+
+      final lines = await _consoleLines(handler.startScan);
+
+      expect(lines.where((line) => line.contains("[error]")), hasLength(1));
+    });
+  });
 }

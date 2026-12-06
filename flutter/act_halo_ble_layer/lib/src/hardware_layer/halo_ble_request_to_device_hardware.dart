@@ -79,7 +79,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     );
 
     if (result.isError) {
-      logger.w(
+      logger.e(
         "A problem occurred when trying to reset the request channel to device, before "
         "executing the request: $requestId in the device",
       );
@@ -107,7 +107,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     );
 
     if (result.isError) {
-      logger.w("A problem occurred when calling the request: $requestId in the device");
+      logger.e("A problem occurred when calling the request: $requestId in the device");
       return result;
     }
 
@@ -133,7 +133,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
       );
 
       if (result.isError) {
-        logger.w(
+        logger.e(
           "A problem occurred when sending the parameters to the request: "
           "$requestId in the device",
         );
@@ -203,7 +203,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     );
 
     if (result.isError) {
-      logger.w(
+      logger.e(
         "A problem occurred when tried to write a command without response, for "
         "the request: $requestId to the device",
       );
@@ -238,7 +238,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     );
 
     if (result.isError) {
-      logger.w(
+      logger.e(
         "A problem occurred when tried to write a command, for the request: $requestId "
         "to the device",
       );
@@ -252,7 +252,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     );
 
     if (requestResult == null) {
-      logger.w(
+      logger.e(
         "A problem occurred when tried to parse the result of the request: "
         "$requestId, received from the device",
       );
@@ -260,7 +260,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     }
 
     if (requestResult.isError) {
-      logger.w(
+      logger.e(
         "An error occurred on the device, when waiting for the result of the request: "
         "$requestId",
       );
@@ -301,7 +301,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
       );
 
       if (result.isError) {
-        logger.w(
+        logger.e(
           "A problem occurred when tried to read a result from the exchange zone "
           "from the device",
         );
@@ -318,7 +318,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
         final tmpData = HaloPayloadPacket.tryToCleanLastElementPacket(cleanedData, logger: logger);
 
         if (tmpData == null) {
-          logger.w(
+          logger.e(
             "We tried to cleaned the last element packet to solve the problem, but it "
             "failed",
           );
@@ -334,7 +334,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     final packet = HaloPayloadPacket.fromDevice(allPackets, logger: logger);
 
     if (packet == null) {
-      logger.w("A problem occurred in the packet received, we can't parse it");
+      logger.e("A problem occurred in the packet received, we can't parse it");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 

@@ -360,4 +360,43 @@ void main() {
     });
   });
 
+  group("BleGattCharacteristicService errors", () {
+    test("logs an error when the device which is interacted with is not connected", () async {
+      final device = await aDevice(connected: false);
+
+      final lines = await _consoleLines(
+        () => manager.bleGattService.readBleCharacteristic(device, aCharacteristicUuid.toString()),
+      );
+
+      expect(lines.single, contains("[error]"));
+    });
+
+    test("logs an error when the device does not carry the characteristic", () async {
+      final device = await aDevice();
+
+      final lines = await _consoleLines(
+        () => manager.bleGattService.readBleCharacteristic(device, _anUnknownCharacteristic),
+      );
+
+      expect(lines.single, contains("[error]"));
+    });
+
+    test("logs an error when the interaction with the characteristic fails", () async {
+      final device = await aDevice();
+      ble.error = Exception("the device is confused");
+
+      final lines = await _consoleLines(
+        () => manager.bleGattService.writeBleCharacteristic(
+          device,
+          aCharacteristicUuid.toString(),
+          const [1, 2, 3],
+        ),
+      );
+
+      expect(
+        lines.where((line) => line.contains("[error]") && line.contains("failed")),
+        hasLength(1),
+      );
+    });
+  });
 }

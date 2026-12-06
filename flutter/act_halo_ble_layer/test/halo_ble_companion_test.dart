@@ -4,6 +4,7 @@
 
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_ble_manager/act_ble_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_ble_layer/act_halo_ble_layer.dart';
@@ -108,6 +109,14 @@ void main() {
       final alone = HaloBleCompanion(haloBleConfig: halo, bleManager: manager);
 
       expect(alone.logsHelper.categories, ["haloBleCompanion"]);
+    });
+  });
+
+  group("HaloBleCompanion.onlyWrite", () {
+    test("logs an error when there is no device to write to", () async {
+      await companion.onlyWrite(toWriteInto: halo.charJRequestToDeviceCmd, dataToWrite: someData());
+
+      expect(external.records.single.level, LogsLevel.error);
     });
   });
 

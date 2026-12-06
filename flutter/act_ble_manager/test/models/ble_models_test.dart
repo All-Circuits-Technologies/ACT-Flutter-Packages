@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_ble_manager/act_ble_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_permissions_manager/act_permissions_manager.dart';
@@ -466,4 +467,14 @@ void main() {
     });
   });
 
+  group("MixCharInfoNotification.prepareWaitResponse", () {
+    test("logs an error when the characteristic hasn't subscribed the device", () async {
+      final external = FakeExternalLogger();
+      final characteristic = _FakeNotifiedCharacteristic(logsHelper: external.buildHelper());
+
+      await characteristic.prepareWaitResponse();
+
+      expect(external.records.single.level, LogsLevel.error);
+    });
+  });
 }

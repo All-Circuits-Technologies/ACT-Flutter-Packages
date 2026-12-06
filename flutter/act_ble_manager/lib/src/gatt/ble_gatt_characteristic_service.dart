@@ -180,7 +180,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
   Future<ResultWithStatus<CharacteristicsError, QualifiedCharacteristic>>
   _verifyDeviceAndGetWantedChar({required BleDevice device, required String uuid}) async {
     if (device.connectionState != DeviceConnectionState.connected) {
-      _logsHelper.w(
+      _logsHelper.e(
         "The device you want to interact with, isn't connected: "
         "${device.id}",
       );
@@ -200,7 +200,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
     final characteristic = device.findCharacteristic(uuid);
 
     if (characteristic == null) {
-      _logsHelper.w(
+      _logsHelper.e(
         "The characteristic: $uuid, hasn't been found in the "
         "device: ${device.id}, can't manage writing",
       );
@@ -218,14 +218,14 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
   }) async {
     var charError = CharacteristicsError.genericError;
 
-    _logsHelper.w(
+    _logsHelper.e(
       'The interaction with ble characteristic: '
       '${characteristic.characteristicId}, on device: ${device.id}, failed: $error',
     );
 
     // Check if iOS bonding error
     if (_isIosBondingError(error)) {
-      _logsHelper.i("Device bonded not done");
+      _logsHelper.w("Device bonded not done");
       device.bondState = BondState.bondingFailed;
     } else if (_isMissingAuthorization(error)) {
       charError = CharacteristicsError.missAuthorization;
@@ -263,7 +263,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
     final errString = error.toString();
 
     if (errString.contains(error_messages.gattSuccessDisconnectedError)) {
-      _logsHelper.e(
+      _logsHelper.w(
         "A disconnection has been detected, we disconnect the last "
         "connected ble device",
       );
