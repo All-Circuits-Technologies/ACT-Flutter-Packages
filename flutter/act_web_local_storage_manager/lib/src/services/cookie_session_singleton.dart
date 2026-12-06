@@ -75,7 +75,7 @@ class CookieSessionSingleton extends AbsWithLifeCycle
   Future<bool> deleteAllImpl({Object? extra}) async {
     // We don't know to update cookies we don't manage; therefore, we don't do anything in this
     // method
-    _logsHelper.w("The delete all for cookie session doesn't work, don't use it");
+    _logsHelper.e("The delete all for cookie session doesn't work, don't use it");
     return false;
   }
 

@@ -75,7 +75,7 @@ void main() {
       final (_, lines) = await _withConsoleLines(properties.deleteAll);
 
       expect((await properties.aSessionValue.load()).value, "a value");
-      expect(lines.where((line) => line.contains("[warn]")), hasLength(1));
+      expect(lines.where((line) => line.contains("[error]")), hasLength(1));
     });
   });
 }

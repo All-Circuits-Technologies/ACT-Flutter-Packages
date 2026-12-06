@@ -63,7 +63,7 @@ void main() {
       expect(await aPageReading(tester, locale: const Locale("fr", "FR")), isNull);
     });
 
-    testWidgets("reads nothing and warns when the path has no extension", (tester) async {
+    testWidgets("reads nothing and logs an error when the path has no extension", (tester) async {
       FakeAssets.serve({});
       late Future<String?> text;
 
@@ -90,15 +90,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(await text, isNull);
-      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
 
-    testWidgets("warns for every text it could not read", (tester) async {
+    testWidgets("warns then logs an error for the texts it could not read", (tester) async {
       FakeAssets.serve({});
 
       await aPageReading(tester, locale: const Locale("fr", "FR"));
 
-      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(2));
+      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
 
     testWidgets("warns once when it falls back on the locale of the device", (tester) async {

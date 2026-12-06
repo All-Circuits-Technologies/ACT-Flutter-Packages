@@ -95,7 +95,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
     final tmpMusicSound = _musicSoundsHelper.musicSounds[musicSound];
 
     if (tmpMusicSound == null) {
-      _logsHelper.w(
+      _logsHelper.e(
         "The music sound $musicSound doesn't exist in manager, "
         "can't play the wanted sound",
       );
@@ -152,7 +152,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
     final tmpMusicSound = _musicSoundsHelper.musicSounds[musicSound];
 
     if (tmpMusicSound == null) {
-      _logsHelper.w(
+      _logsHelper.e(
         "The music sound $musicSound doesn't exist in manager, "
         "can't stop the wanted sound",
       );

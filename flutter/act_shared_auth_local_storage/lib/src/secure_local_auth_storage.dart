@@ -84,7 +84,7 @@ class SecureLocalAuthStorage<C extends MixinAuthLocalStorageConf, S extends Mixi
   Future<bool> storeUserIds({required String username, required String password}) async {
     final isStorageSupported = await isUserIdsStorageSupported();
     if (!isStorageSupported) {
-      _storageLogger.w("The storage of the user ids isn't supported, can't store the information");
+      _storageLogger.e("The storage of the user ids isn't supported, can't store the information");
       return false;
     }
 
@@ -97,7 +97,7 @@ class SecureLocalAuthStorage<C extends MixinAuthLocalStorageConf, S extends Mixi
   Future<({String password, String username})?> loadUserIds() async {
     final isStorageSupported = await isUserIdsStorageSupported();
     if (!isStorageSupported) {
-      _storageLogger.w("The storage of the user ids isn't supported, can't load the information");
+      _storageLogger.e("The storage of the user ids isn't supported, can't load the information");
       return null;
     }
 
@@ -117,7 +117,7 @@ class SecureLocalAuthStorage<C extends MixinAuthLocalStorageConf, S extends Mixi
   Future<void> clearUserIds() async {
     final isStorageSupported = await isUserIdsStorageSupported();
     if (!isStorageSupported) {
-      _storageLogger.w("The storage of the user ids isn't supported, can't clear the information");
+      _storageLogger.e("The storage of the user ids isn't supported, can't clear the information");
       return;
     }
 
