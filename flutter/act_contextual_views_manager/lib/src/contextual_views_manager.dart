@@ -36,7 +36,7 @@ class ContextualViewsBuilder<R extends AbstractRouterManager>
 /// The application has to define by itself how it wants to display those views
 class ContextualViewsManager extends AbsWithLifeCycle {
   /// The category of the logs of the manager.
-  static const _logsCategory = "contextView";
+  static const _loggerCategory = "contextView";
 
   /// The view builder linked to the manager
   final AbstractViewBuilder _viewBuilder;
@@ -45,6 +45,8 @@ class ContextualViewsManager extends AbsWithLifeCycle {
   final _RouterManagerGetter _routerManagerGetter;
 
   /// This is the logs helper linked to the contextual views manager
+  ///
+  /// It is created in [initLifeCycle].
   late final LogsHelper _logsHelper;
 
   /// Class constructor
@@ -54,7 +56,7 @@ class ContextualViewsManager extends AbsWithLifeCycle {
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
-    _logsHelper = LogsHelper(category: _logsCategory);
+    _logsHelper = LogsHelper(category: _loggerCategory);
 
     await _viewBuilder.initBuilder(routerManager: _routerManagerGetter(), logsHelper: _logsHelper);
   }

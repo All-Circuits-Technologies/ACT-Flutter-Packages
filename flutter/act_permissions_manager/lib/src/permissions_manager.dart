@@ -28,9 +28,6 @@ class PermissionsBuilder extends AbsLifeCycleFactory<PermissionsManager> {
 
 /// The WiFi manager allows to manage the WiFi features of the mobile
 class PermissionsManager extends AbsWithLifeCycle {
-  /// This is the logs category of the permissions manager
-  static const logsCategory = "permissions";
-
   /// Sometimes a permission request returns "denied" even though we have accepted the permission
   /// (it's a problem with the library). To compensate the problem we try to get the status
   /// multiple times after the request.
@@ -43,15 +40,28 @@ class PermissionsManager extends AbsWithLifeCycle {
   /// The following is the number of try we do
   static const deniedRequestMaxTryNb = 3;
 
+  /// This is the logs category of the permissions manager
+  static const _loggerCategory = "permissions";
+
+  /// This is the logs helper of the permissions manager
+  ///
+  /// It is created by `initLifeCycle`: the services which work with the manager are built after
+  /// its init and log with sub loggers of this logger.
+  late final LogsHelper logsHelper;
+
   /// This map contains all the permission watchers
   late final Map<PermissionElement, PermissionWatcher> _watchers;
 
-  /// This is the logs helper of the permissions manager
-  final LogsHelper _logsHelper;
-
   /// Class constructor
-  PermissionsManager() : _logsHelper = LogsHelper(category: logsCategory), super() {
+  PermissionsManager() : super() {
     _watchers = _initWatchers(this);
+  }
+
+  /// Called at the manager initialization
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    logsHelper = LogsHelper(category: _loggerCategory);
   }
 
   /// Has the user already denied the request
@@ -64,7 +74,7 @@ class PermissionsManager extends AbsWithLifeCycle {
       try {
         shouldShowRationale = await permission.shouldShowRequestRationale;
       } catch (error) {
-        _logsHelper.e("Failed to know if we should show the rationale of $permission: $error");
+        logsHelper.e("Failed to know if we should show the rationale of $permission: $error");
       }
 
       if (shouldShowRationale) {
@@ -104,7 +114,7 @@ class PermissionsManager extends AbsWithLifeCycle {
           try {
             tmpStatus = await permission.request();
           } catch (error) {
-            _logsHelper.e("Failed to request the permission $permission: $error");
+            logsHelper.e("Failed to request the permission $permission: $error");
             tmpStatus = permission_handler.PermissionStatus.denied;
           }
           break;
@@ -184,7 +194,7 @@ class PermissionsManager extends AbsWithLifeCycle {
     try {
       status = await permission.status;
     } catch (error) {
-      _logsHelper.e("Failed to get the status of the permission $permission: $error");
+      logsHelper.e("Failed to get the status of the permission $permission: $error");
       status = permission_handler.PermissionStatus.denied;
     }
 

@@ -66,7 +66,7 @@ class BleConnectToDeviceBloc extends BlocForMixin<BleConnectToDeviceState> {
         (deviceToConnectTo != null && event.deviceToConnectTo.id == deviceToConnectTo.id);
 
     if (!sameDevice) {
-      deviceToConnectTo = BleDevice(event.deviceToConnectTo);
+      deviceToConnectTo = BleDevice(event.deviceToConnectTo, parentLogger: bleManager.logsHelper);
     }
 
     await _focusOnNewDevice(deviceToConnectTo);

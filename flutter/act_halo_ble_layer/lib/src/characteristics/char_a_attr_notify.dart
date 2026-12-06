@@ -14,6 +14,6 @@ class CharAAttrNotify extends AbstractHaloCharacteristic with MixCharNotificatio
   static const characteristicName = "attribute_notification";
 
   /// Class constructor
-  CharAAttrNotify({required super.uuid})
+  CharAAttrNotify({required super.uuid, super.parentLogsHelper})
     : super(name: characteristicName, scope: CharacteristicScope.readOnly, receiveType: Uint8List);
 }

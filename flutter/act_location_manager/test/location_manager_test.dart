@@ -13,12 +13,33 @@ import 'package:act_permissions_manager/act_permissions_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 import 'package:permission_handler_platform_interface/permission_handler_platform_interface.dart'
     hide ServiceStatus;
 
 import 'fakes/fake_location.dart';
+
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLines(Future<void> Function() body) async {
+  final lines = <String>[];
+
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return lines;
+}
+
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,7 +62,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager())
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager())
       ..registerSingleton<FakeLocationRouterManager>(FakeLocationRouterManager());
 
     final contextualViews = ContextualViewsBuilder<FakeLocationRouterManager>(viewBuilder: views)
@@ -242,6 +263,17 @@ void main() {
       expect(views.displayed.single.uniqueKey, contains("enable_service"));
       expect(lifeCycle.waitCount, 1);
       expect(FakeAppSettings.opened, isNotEmpty);
+    });
+
+    test("logs the failure to open the settings under the category of the location", () async {
+      device.serviceEnabled = false;
+      final manager = await aManager();
+      views.userAgrees = true;
+      FakeAppSettings.error = PlatformException(code: "failed");
+
+      final lines = await _consoleLines(manager.checkAndAskForEnabling);
+
+      expect(lines.single, allOf(contains("[error]"), contains("[location]")));
     });
 
     test("says that the location is switched on when the user switched it on", () async {

@@ -5,10 +5,9 @@
 
 import 'dart:async';
 
-import 'package:act_ble_manager/src/ble_manager.dart';
 import 'package:act_ble_manager/src/models/abstract_characteristic_info.dart';
 import 'package:act_ble_manager/src/models/response_waiter.dart';
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:async/async.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 
@@ -29,6 +28,13 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
   /// Redefined the has notification getter
   @override
   bool get hasNotification => true;
+
+  /// {@template act_ble_manager.MixCharInfoNotification.logsHelper}
+  /// The logs helper the characteristic logs with
+  ///
+  /// The class which mixes [MixCharInfoNotification] in has to provide it.
+  /// {@endtemplate}
+  LogsHelper get logsHelper;
 
   /// Has to be called when succeeded to subscribe to the characteristic (in order to give the
   /// stream update)
@@ -67,7 +73,7 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
   /// used to cancel the waiting
   Future<ResponseWaiter?> prepareWaitResponse() async {
     if (_notifyStreamSubscription == null) {
-      globalGetIt().get<BleManager>().logsHelper.w(
+      logsHelper.w(
         "We can't wait for a notification of the "
         "characteristic: $name (uuid: $uuid), because the characteristic hasn't subscribed the "
         "BLE Device",
@@ -155,7 +161,7 @@ class _ResponseWaiter implements ResponseWaiter {
           return;
         }
 
-        globalGetIt().get<BleManager>().logsHelper.w(
+        _parentToRegister.logsHelper.w(
           "The timeout raised before we retrieved the "
           "expected value from characteristic: ${_parentToRegister.name} "
           "(uuid: ${_parentToRegister.uuid}),",

@@ -20,8 +20,17 @@ abstract class AbstractConsentService<T extends MixinConsentOptions> extends Abs
   /// Delay before retrying the load operation when it failed
   static const Duration _retryLoadLaterDelay = Duration(seconds: 30);
 
+  /// The logger category linked to the service, a sub category of the consent manager one
+  static const _loggerCategory = "service";
+
+  /// The logger the service creates its own logger from, null when it has no parent
+  final LogsHelper? _parentLogsHelper;
+
   /// This is the consent service logs helper
-  final LogsHelper _logsHelper;
+  ///
+  /// It is a sub logger of the parent logger given to the constructor, or a logger on its own when
+  /// there is no parent logger. It is created in [initLifeCycle].
+  late final LogsHelper _logsHelper;
 
   /// Stream controller for the state of the consent
   final StreamController<ConsentStateEnum> _stateController;
@@ -72,16 +81,29 @@ abstract class AbstractConsentService<T extends MixinConsentOptions> extends Abs
   LogsHelper get logsHelper => _logsHelper;
 
   /// Class constructor
+  ///
+  /// `parentLogsHelper` is the logger the service creates its own logger from, usually the one of
+  /// the [AbstractConsentManager] which owns it. When it's null, the service logs with a logger
+  /// which hasn't any parent.
   AbstractConsentService({
-    required this._logsHelper,
     required List<T> optionsList,
     required this._observers,
+    this._parentLogsHelper,
   }) : _optionKeys = optionsList,
        _stateController = StreamController<ConsentStateEnum>.broadcast(),
        _loadTextWidgetMutex = Mutex(),
        _stateMutex = Mutex(),
        _observersSubs = [],
        super();
+
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    _logsHelper =
+        _parentLogsHelper?.createSubLogger(subCategory: _loggerCategory) ??
+        LogsHelper(category: _loggerCategory);
+  }
 
   /// {@macro act_life_cycle.MixinUiLifeCycle.initAfterView}
   @override

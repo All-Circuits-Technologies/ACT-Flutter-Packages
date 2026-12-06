@@ -13,7 +13,7 @@ class CharFInstTmp extends AbstractHaloCharacteristic {
   static const characteristicName = "instant_data_exchange_zone";
 
   /// Class constructor
-  CharFInstTmp({required super.uuid})
+  CharFInstTmp({required super.uuid, super.parentLogsHelper})
     : super(
         name: characteristicName,
         scope: CharacteristicScope.readWrite,

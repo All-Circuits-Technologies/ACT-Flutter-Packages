@@ -16,6 +16,14 @@ import 'package:reactive_ble_platform_interface/reactive_ble_platform_interface.
 
 import '../fakes/fake_ble_ui.dart';
 
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -38,7 +46,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager())
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager())
       ..registerSingleton<FakeBleRouterManager>(FakeBleRouterManager());
 
     final contextualViews = ContextualViewsBuilder<FakeBleRouterManager>(

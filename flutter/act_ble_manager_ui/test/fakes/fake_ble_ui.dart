@@ -572,6 +572,16 @@ class FakeBleManagerWithGatt extends BleManager {
   /// The devices of the application, answered by the test.
   late final FakeGattService gatt;
 
+  /// The logger the test reads the messages of the manager, and of what it owns, from.
+  final FakeExternalLogger logs = FakeExternalLogger();
+
+  /// The logger which writes to [logs]
+  late final LogsHelper _fakeLogsHelper = logs.buildHelper(category: "ble");
+
+  /// The logger of the manager, replaced so the test reads its messages in [logs]
+  @override
+  LogsHelper get logsHelper => _fakeLogsHelper;
+
   /// {@macro act_ble_manager.BleManager.bleGattService}
   @override
   BleGattService get bleGattService => gatt;

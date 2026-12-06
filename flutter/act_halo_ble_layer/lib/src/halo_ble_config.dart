@@ -17,6 +17,7 @@ import 'package:act_halo_ble_layer/src/characteristics/char_k_request_to_device_
 import 'package:act_halo_ble_layer/src/characteristics/char_l_request_to_client_cmd.dart';
 import 'package:act_halo_ble_layer/src/characteristics/char_m_request_to_client_tmp.dart';
 import 'package:act_halo_ble_layer/src/characteristics/mix_char_notification.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:equatable/equatable.dart';
 import 'package:uuid/uuid.dart';
 
@@ -71,6 +72,10 @@ class HaloBleConfig extends Equatable {
   late final List<MixCharNotification> notifiableHaloCharacteristics;
 
   /// Class constructor
+  ///
+  /// `parentLogsHelper` is the logger the characteristics create their own logger from (the one of
+  /// the BLE manager, for instance); when it's null, they log with a logger which hasn't any
+  /// parent.
   HaloBleConfig({
     required UuidValue charAAttrNotifyUuid,
     required UuidValue charBAttrCmdUuid,
@@ -86,23 +91,51 @@ class HaloBleConfig extends Equatable {
     required UuidValue charLRequestToClientCmdUuid,
     required UuidValue charMRequestToClientTmpUuid,
     required this.maxCharacteristicByteSize,
+    LogsHelper? parentLogsHelper,
   }) : assert(
          maxCharacteristicByteSize >= 0,
          "The max characteristic content size: $maxCharacteristicByteSize can't be negative",
        ),
-       charAAttrNotify = CharAAttrNotify(uuid: charAAttrNotifyUuid.uuid),
-       charBAttrCmd = CharBAttrCmd(uuid: charBAttrCmdUuid.uuid),
-       charCAttrTmp = CharCAttrTmp(uuid: charCAttrTmpUuid.uuid),
-       charDInstNotify = CharDInstNotify(uuid: charDInstNotifyUuid.uuid),
-       charEInstCmd = CharEInstCmd(uuid: charEInstCmdUuid.uuid),
-       charFInstTmp = CharFInstTmp(uuid: charFInstTmpUuid.uuid),
-       charGRecordNotify = CharGRecordNotify(uuid: charGRecordNotifyUuid.uuid),
-       charHRecordCmd = CharHRecordCmd(uuid: charHRecordCmdUuid.uuid),
-       charIRecordTmp = CharIRecordTmp(uuid: charIRecordTmpUuid.uuid),
-       charJRequestToDeviceCmd = CharJRequestToDeviceCmd(uuid: charJRequestToDeviceCmdUuid.uuid),
-       charKRequestToDeviceTmp = CharKRequestToDeviceTmp(uuid: charKRequestToDeviceTmpUuid.uuid),
-       charLRequestToClientCmd = CharLRequestToClientCmd(uuid: charLRequestToClientCmdUuid.uuid),
-       charMRequestToClientTmp = CharMRequestToClientTmp(uuid: charMRequestToClientTmpUuid.uuid) {
+       charAAttrNotify = CharAAttrNotify(
+         uuid: charAAttrNotifyUuid.uuid,
+         parentLogsHelper: parentLogsHelper,
+       ),
+       charBAttrCmd = CharBAttrCmd(uuid: charBAttrCmdUuid.uuid, parentLogsHelper: parentLogsHelper),
+       charCAttrTmp = CharCAttrTmp(uuid: charCAttrTmpUuid.uuid, parentLogsHelper: parentLogsHelper),
+       charDInstNotify = CharDInstNotify(
+         uuid: charDInstNotifyUuid.uuid,
+         parentLogsHelper: parentLogsHelper,
+       ),
+       charEInstCmd = CharEInstCmd(uuid: charEInstCmdUuid.uuid, parentLogsHelper: parentLogsHelper),
+       charFInstTmp = CharFInstTmp(uuid: charFInstTmpUuid.uuid, parentLogsHelper: parentLogsHelper),
+       charGRecordNotify = CharGRecordNotify(
+         uuid: charGRecordNotifyUuid.uuid,
+         parentLogsHelper: parentLogsHelper,
+       ),
+       charHRecordCmd = CharHRecordCmd(
+         uuid: charHRecordCmdUuid.uuid,
+         parentLogsHelper: parentLogsHelper,
+       ),
+       charIRecordTmp = CharIRecordTmp(
+         uuid: charIRecordTmpUuid.uuid,
+         parentLogsHelper: parentLogsHelper,
+       ),
+       charJRequestToDeviceCmd = CharJRequestToDeviceCmd(
+         uuid: charJRequestToDeviceCmdUuid.uuid,
+         parentLogsHelper: parentLogsHelper,
+       ),
+       charKRequestToDeviceTmp = CharKRequestToDeviceTmp(
+         uuid: charKRequestToDeviceTmpUuid.uuid,
+         parentLogsHelper: parentLogsHelper,
+       ),
+       charLRequestToClientCmd = CharLRequestToClientCmd(
+         uuid: charLRequestToClientCmdUuid.uuid,
+         parentLogsHelper: parentLogsHelper,
+       ),
+       charMRequestToClientTmp = CharMRequestToClientTmp(
+         uuid: charMRequestToClientTmpUuid.uuid,
+         parentLogsHelper: parentLogsHelper,
+       ) {
     allHaloCharacteristics = [
       charAAttrNotify,
       charBAttrCmd,

@@ -5,7 +5,6 @@
 import 'dart:async';
 
 import 'package:act_ble_manager/act_ble_manager.dart' hide ResponseWaiter;
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_halo_ble_layer/src/characteristics/abstract_halo_characteristic.dart';
 import 'package:act_halo_ble_layer/src/characteristics/response_waiter.dart';
 import "package:act_halo_ble_layer/src/data/halo_ble_constants.dart" as halo_ble_constants;
@@ -43,7 +42,7 @@ mixin MixCharNotification on AbstractHaloCharacteristic {
   /// used to cancel the waiting
   Future<ResponseWaiter?> prepareWaitResponse() async {
     if (_notifyStreamSubscription == null) {
-      appLogger().w(
+      logsHelper.w(
         "We can't wait for a notification of the characteristic: $name (uuid: $uuid), "
         "because the characteristic hasn't subscribed the BLE Device",
       );
@@ -68,7 +67,7 @@ mixin MixCharNotification on AbstractHaloCharacteristic {
   /// Received when a new value is received from the notification
   /// We free all the pending [ResponseWaiter]
   Future<void> _onNotificationReceived(List<int> value) async {
-    globalGetIt().get<BleManager>().logsHelper.d(
+    logsHelper.d(
       'Notification received for characteristic: '
       '$uuid, with value: $value',
     );
@@ -136,7 +135,7 @@ class _ResponseWaiter implements ResponseWaiter {
           return;
         }
 
-        appLogger().w(
+        _parentToRegister.logsHelper.w(
           "The timeout raised before we retrieved the expected value from "
           "characteristic: ${_parentToRegister.name} (uuid: ${_parentToRegister.uuid}),",
         );
