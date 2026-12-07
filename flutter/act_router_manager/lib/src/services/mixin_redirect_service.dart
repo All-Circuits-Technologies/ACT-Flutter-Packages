@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_router_manager/act_router_manager.dart';
 import 'package:flutter/widgets.dart';
 
@@ -14,7 +15,7 @@ import 'package:flutter/widgets.dart';
 /// You may add Mixins to extends this. In that case, the order of your mixins is important:
 /// consider that the order of the mixins if also the order of priority; which means: if super asked
 /// for a redirection, you have to return this redirection and not impose another one.
-mixin MixinRedirectService<T extends MixinRoute> {
+mixin MixinRedirectService<T extends MixinRoute> on MixinWithLifeCycleDispose {
   /// This is the router manager
   late final AbstractRouterManager<T> _routerManager;
 
@@ -32,7 +33,7 @@ mixin MixinRedirectService<T extends MixinRoute> {
   /// {@template act_router_manager.MixinRedirectService.initRedirectService}
   /// This method has to be called to initialize the redirect service. It will register the router
   /// redirection.
-  /// When the class is no more used don't forget to call [closeRedirectService] method.
+  /// When the class is no more used don't forget to call [disposeLifeCycle] method.
   /// {@endtemplate}
   @protected
   @mustCallSuper
@@ -61,11 +62,14 @@ mixin MixinRedirectService<T extends MixinRoute> {
   @mustCallSuper
   Future<T?> onRedirect(BuildContext context, T route, GoRouterState state) async => null;
 
-  /// {@template act_router_manager.MixinRedirectService.closeRedirectService}
+  /// {@template act_router_manager.MixinRedirectService.disposeLifeCycle}
   /// This method has to be called to close the redirect service. It will unregister the router
   /// redirection.
   /// {@endtemplate}
-  @protected
-  @mustCallSuper
-  Future<void> closeRedirectService() async => _routerManager.unregisterRedirect(onRedirect);
+  @override
+  Future<void> disposeLifeCycle() async {
+    _routerManager.unregisterRedirect(onRedirect);
+
+    await super.disposeLifeCycle();
+  }
 }
