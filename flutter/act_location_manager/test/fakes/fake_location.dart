@@ -356,10 +356,6 @@ class FakeLocationViewBuilder extends AbstractViewBuilder {
       }
     }
   }
-
-  /// {@macro act_contextual_views_manager.AbstractViewBuilder.dispose}
-  @override
-  Future<void> dispose() async {}
 }
 
 /// A location manager whose configuration is the one of the test.

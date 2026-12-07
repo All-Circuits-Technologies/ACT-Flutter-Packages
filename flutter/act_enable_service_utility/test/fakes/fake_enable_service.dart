@@ -165,10 +165,6 @@ class FakeServiceViewBuilder extends AbstractViewBuilder {
       );
     }
   }
-
-  /// {@macro act_contextual_views_manager.AbstractViewBuilder.dispose}
-  @override
-  Future<void> dispose() async {}
 }
 
 /// A service of an application which asks the user to enable a system service.

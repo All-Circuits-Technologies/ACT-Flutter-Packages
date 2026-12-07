@@ -39,6 +39,9 @@ dependencies:
   act_flutter_utility:
     path: ../act_flutter_utility
 
+  act_foundation:
+    path: ../../dart/act_foundation
+
   act_global_manager:
     path: ../act_global_manager
 
@@ -57,10 +60,6 @@ dev_dependencies:
 
   # Recommended lints for Flutter apps
   flutter_lints: ^6.0.0
-
-  # The levels the tests read the logs of the package at
-  act_foundation:
-    path: ../../dart/act_foundation
 
   # Fakes shared by the tests of the ACT packages
   act_test_utility:
