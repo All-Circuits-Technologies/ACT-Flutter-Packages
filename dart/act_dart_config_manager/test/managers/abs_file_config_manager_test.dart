@@ -39,8 +39,8 @@ void main() {
     directory = Directory.systemTemp.createTempSync("act_dart_config_manager_test");
   });
 
-  tearDown(() {
-    ConfigStore.instanceOrNull?.dispose();
+  tearDown(() async {
+    await ConfigStore.instanceOrNull?.disposeLifeCycle();
     directory.deleteSync(recursive: true);
   });
 

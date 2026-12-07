@@ -36,7 +36,7 @@ void main() {
 
   tearDown(() async {
     FakeAssets.stop();
-    ConfigStore.instanceOrNull?.dispose();
+    await ConfigStore.instanceOrNull?.disposeLifeCycle();
   });
 
   group("AbstractConfigManager", () {

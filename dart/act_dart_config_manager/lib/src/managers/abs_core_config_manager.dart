@@ -88,7 +88,7 @@ abstract class AbsCoreConfigManager extends AbsWithLifeCycle {
   Future<void> disposeLifeCycle() async {
     // The store doesn't exist when the manager is disposed before it has been initialized, for
     // instance when its initialization failed
-    ConfigStore.instanceOrNull?.dispose();
+    await ConfigStore.instanceOrNull?.disposeLifeCycle();
     await super.disposeLifeCycle();
   }
 }
