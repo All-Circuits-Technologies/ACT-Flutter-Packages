@@ -12,6 +12,8 @@ export 'src/errors/act_config_null_value_error.dart';
 export 'src/loaders/abs_config_reader.dart';
 export 'src/loaders/config_loader.dart';
 export 'src/managers/abs_core_config_manager.dart';
+export 'src/models/abs_config_var.dart';
+export 'src/models/abs_parser_config_var.dart';
 export 'src/models/config_var.dart';
 export 'src/models/config_var_list.dart';
 export 'src/models/env_config_mapping_model.dart';

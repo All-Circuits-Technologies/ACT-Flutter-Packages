@@ -4,6 +4,7 @@
 
 library;
 
+export "package:act_shared_auth_ui/src/models/abs_auth_page_extra.dart";
 export "package:act_shared_auth_ui/src/models/confirm_sign_up_page_extra.dart";
 export "package:act_shared_auth_ui/src/models/reset_pwd_page_extra.dart";
 export "package:act_shared_auth_ui/src/models/sign_in_page_extra.dart";

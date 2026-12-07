@@ -5,10 +5,17 @@
 import 'package:act_thingsboard_client/act_thingsboard_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Tests of the types the barrel of act_thingsboard_client exports
 void main() {
   group('act_thingsboard_client', () {
     test('re-exports the request status of the requests it answers with', () {
       expect(RequestStatus.values, isNotEmpty);
+    });
+
+    test('exports the types of the telemetry handlers the device values expose', () {
+      expect(<ATbTelemetry<dynamic>>[], isEmpty);
+      expect(<TbDeviceAttributes>[], isEmpty);
+      expect(<TbDeviceTimeSeries>[], isEmpty);
     });
 
     test('re-exports the claim models of the server', () {

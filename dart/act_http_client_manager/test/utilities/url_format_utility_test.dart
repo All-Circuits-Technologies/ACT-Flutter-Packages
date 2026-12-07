@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_http_client_manager/act_http_client_manager.dart';
-import 'package:act_http_client_manager/src/models/server_urls.dart';
 import 'package:act_http_client_manager/src/utilities/url_format_utility.dart';
 import 'package:test/test.dart';
 
