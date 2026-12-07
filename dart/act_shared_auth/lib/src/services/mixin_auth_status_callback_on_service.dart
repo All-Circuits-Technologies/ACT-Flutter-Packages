@@ -18,12 +18,4 @@ mixin MixinAuthStatusCallbackOnService<AuthManager extends AbsAuthManager>
 
     await initUpdate();
   }
-
-  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
-  @override
-  Future<void> disposeLifeCycle() async {
-    await disposeUpdate();
-
-    return super.disposeLifeCycle();
-  }
 }
