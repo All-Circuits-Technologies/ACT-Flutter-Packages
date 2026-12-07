@@ -17,7 +17,7 @@ import 'package:thingsboard_client/thingsboard_client.dart';
 /// This is the service used to authenticate the user with the standard Thingsboard authentications
 class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// This is the log category linked to the auth service
-  static const _logsCategory = "tbAuth";
+  static const _loggerCategory = "tbAuth";
 
   /// This is the controller linked to the authentication status
   final StreamController<AuthStatus> _authStatusCtrl;
@@ -28,8 +28,14 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// The mutex is used to prevent to authenticate the server in parallel
   final Mutex _mutex;
 
+  /// The logger the service creates its own logger from, null when it has no parent
+  final LogsHelper? _parentLogsHelper;
+
   /// This is the logs helper
-  final LogsHelper _logsHelper;
+  ///
+  /// It is a sub logger of the parent logger given to the constructor, or a logger on its own when
+  /// there is no parent logger. It is created in [initLifeCycle].
+  late final LogsHelper _logsHelper;
 
   /// The current authentication status
   AuthStatus _authStatus;
@@ -50,16 +56,22 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   Stream<AuthStatus> get authStatusStream => _authStatusCtrl.stream;
 
   /// Class constructor
-  TbStdAuthService()
+  ///
+  /// `parentLogsHelper` is the logger the service creates its own logger from, usually the one of
+  /// the auth manager which owns it. When it's null, the service logs with a logger which hasn't
+  /// any parent.
+  TbStdAuthService({this._parentLogsHelper})
     : _authStatus = AuthStatus.signedOut,
       _authStatusCtrl = StreamController<AuthStatus>.broadcast(),
-      _logsHelper = LogsHelper(category: _logsCategory),
       _mutex = Mutex();
 
   /// Init the service
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    _logsHelper =
+        _parentLogsHelper?.createSubLogger(subCategory: _loggerCategory) ??
+        LogsHelper(category: _loggerCategory);
 
     _noAuthReqManager = globalGetIt().get<TbNoAuthServerReqManager>();
 
@@ -194,7 +206,7 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
       if (tokensOutcome == _LogInOutcome.loggedIn) {
         final tokens = _noAuthReqManager.readTokensFromClient();
         if (tokens == null) {
-          appLogger().e(
+          _logsHelper.e(
             "We try to log in from tokens, it succeeds but there is no value stored in "
             "tb client (which can't happen)",
           );
@@ -230,7 +242,7 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
 
       final tokens = _noAuthReqManager.readTokensFromClient();
       if (tokens == null) {
-        appLogger().e(
+        _logsHelper.e(
           "We try to log in from user ids, it succeeds but there is no value stored in "
           "tb client (which can't happen)",
         );

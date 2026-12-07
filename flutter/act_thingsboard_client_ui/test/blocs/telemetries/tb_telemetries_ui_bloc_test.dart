@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
@@ -12,6 +14,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thingsboard_client/thingsboard_client.dart';
 
 import '../../fakes/fake_tb_telemetries_ui.dart';
+
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLinesOf(Future<void> Function() body) async {
+  final lines = <String>[];
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+  return lines;
+}
 
 void main() {
   late FakeGlobalManager globalManager;
@@ -207,4 +219,19 @@ void main() {
       expect((await callback()).isError, isTrue);
     });
   });
+
+  group("TbTelemetriesUiBloc logger", () {
+    test("logs under its own category", () async {
+      final lines = await _consoleLinesOf(() async {
+        final bloc = TbTelemetriesUiBloc<FakeTbReqManager>(
+          getDeviceInfo: () async => const ResultWithBoolStatus(status: BoolResultStatus.success),
+        );
+        addTearDown(bloc.close);
+        await pumpEventQueue();
+      });
+
+      expect(lines.single, contains("[tbTelemetriesUiBloc]"));
+    });
+  });
+
 }

@@ -46,7 +46,7 @@ class AwsIotMqttService<
   static const _qosLevel = MqttQos.atLeastOnce;
 
   /// Log category for the mqtt service
-  static const _logCategory = 'mqtt';
+  static const _loggerCategory = 'mqtt';
 
   /// The URL path for MQTT connections.
   static const _urlPath = '/mqtt';
@@ -139,7 +139,7 @@ class AwsIotMqttService<
        _onMessageReceivedController = StreamController.broadcast(),
        _mqttClientMutex = Mutex(),
        _isDisconnectingFlag = false,
-       super(logsCategory: _logCategory, iotManagerLogsHelper: iotManagerLogsHelper) {
+       super(logsCategory: _loggerCategory, iotManagerLogsHelper: iotManagerLogsHelper) {
     // Create the reconnect timer. We can't create it before because it needs to call the _connect
     // method which is not available before the object is fully created.
     _reconnectTimer = ProgressingRestartableTimer.expFactor(

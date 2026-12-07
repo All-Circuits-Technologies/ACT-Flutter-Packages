@@ -7,7 +7,8 @@ import 'dart:convert';
 import 'package:act_aws_iot_core/src/types/shadow_error_code.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
@@ -48,10 +49,15 @@ mixin MixinAwsIotShadowDoc on Equatable {
   @protected
   static const reportedTag = 'reported';
 
+  /// The logger category linked to the mixin, used when the caller gives no logger
+  static const _loggerCategory = "awsIotShadowDoc";
+
   /// Get the error code of the document
+  ///
+  /// The problems are logged with [logger], or with a logger of the mixin when it's null.
   @protected
-  static ShadowErrorCode? getErrorCode(Map<String, dynamic> json) {
-    final code = _getInt(json, errorCodeTag);
+  static ShadowErrorCode? getErrorCode(Map<String, dynamic> json, {MixinActLogger? logger}) {
+    final code = _getInt(json, errorCodeTag, logger);
 
     if (code == null) {
       return null;
@@ -61,23 +67,37 @@ mixin MixinAwsIotShadowDoc on Equatable {
   }
 
   /// Get the version of the document
+  ///
+  /// The problems are logged with [logger], or with a logger of the mixin when it's null.
   @protected
-  static int? getVersion(Map<String, dynamic> json) => _getInt(json, versionTag);
+  static int? getVersion(Map<String, dynamic> json, {MixinActLogger? logger}) =>
+      _getInt(json, versionTag, logger);
 
   /// Get the client token of the document
+  ///
+  /// The problems are logged with [logger], or with a logger of the mixin when it's null.
   @protected
-  static String? getClientToken(Map<String, dynamic> json) => _getString(json, clientTokenTag);
+  static String? getClientToken(Map<String, dynamic> json, {MixinActLogger? logger}) =>
+      _getString(json, clientTokenTag, logger);
 
   /// Get the timestamp of the document
+  ///
+  /// The problems are logged with [logger], or with a logger of the mixin when it's null.
   @protected
-  static int? getTimestamp(Map<String, dynamic> json) => _getInt(json, timestampTag);
+  static int? getTimestamp(Map<String, dynamic> json, {MixinActLogger? logger}) =>
+      _getInt(json, timestampTag, logger);
 
   /// Get the desired state of the document
   ///
   /// The desired state retrieved from shadow can be null
+  ///
+  /// The problems are logged with [logger], or with a logger of the mixin when it's null.
   @protected
-  static Map<String, dynamic>? getDesiredState(Map<String, dynamic> json) {
-    final result = _getNullableJsonObject(json, desiredTag);
+  static Map<String, dynamic>? getDesiredState(
+    Map<String, dynamic> json, {
+    MixinActLogger? logger,
+  }) {
+    final result = _getNullableJsonObject(json, desiredTag, logger);
     if (result.isError) {
       return null;
     }
@@ -86,14 +106,20 @@ mixin MixinAwsIotShadowDoc on Equatable {
   }
 
   /// Get the reported state of the document
+  ///
+  /// The problems are logged with [logger], or with a logger of the mixin when it's null.
   @protected
-  static Map<String, dynamic>? getReportedState(Map<String, dynamic> json) =>
-      _getJsonObject(json, reportedTag);
+  static Map<String, dynamic>? getReportedState(
+    Map<String, dynamic> json, {
+    MixinActLogger? logger,
+  }) => _getJsonObject(json, reportedTag, logger);
 
   /// Get the state of the document
+  ///
+  /// The problems are logged with [logger], or with a logger of the mixin when it's null.
   @protected
-  static Map<String, dynamic>? getState(Map<String, dynamic> json) =>
-      _getJsonObject(json, stateTag);
+  static Map<String, dynamic>? getState(Map<String, dynamic> json, {MixinActLogger? logger}) =>
+      _getJsonObject(json, stateTag, logger);
 
   /// Get the json object for an update request
   @protected
@@ -108,28 +134,36 @@ mixin MixinAwsIotShadowDoc on Equatable {
   };
 
   /// Get a json from a string
+  ///
+  /// The problems are logged with [logger], or with a logger of the mixin when it's null.
   @protected
-  static Map<String, dynamic>? getJsonFromString(String jsonStr) =>
-      JsonUtility.parseJsonBodyToObj(jsonStr, logger: appLogger());
+  static Map<String, dynamic>? getJsonFromString(String jsonStr, {MixinActLogger? logger}) =>
+      JsonUtility.parseJsonBodyToObj(jsonStr, logger: _resolveLogger(logger));
 
   /// Get the error message of the document
+  ///
+  /// The problems are logged with [logger], or with a logger of the mixin when it's null.
   @protected
-  static String? getErrorMessage(Map<String, dynamic> json) => _getString(json, errorMessageTag);
+  static String? getErrorMessage(Map<String, dynamic> json, {MixinActLogger? logger}) =>
+      _getString(json, errorMessageTag, logger);
 
   /// Get a json string from a json
   ///
   /// On success, the value is the json string. The status is an error when the json can't be
   /// encoded (for example when it contains an object which has no json representation): the
-  /// failure is logged.
+  /// failure is logged with [logger], or with a logger of the mixin when it's null.
   @protected
-  static ResultWithBoolStatus<String> getJsonAsString(Map<String, dynamic> json) {
+  static ResultWithBoolStatus<String> getJsonAsString(
+    Map<String, dynamic> json, {
+    MixinActLogger? logger,
+  }) {
     String? jsonStr;
     var status = BoolResultStatus.error;
     try {
       jsonStr = jsonEncode(json);
       status = BoolResultStatus.success;
     } catch (error) {
-      appLogger().e('Failed to encode the json document. Error: $error');
+      _resolveLogger(logger).e('Failed to encode the json document. Error: $error');
     }
 
     return ResultWithBoolStatus(status: status, value: jsonStr);
@@ -137,23 +171,36 @@ mixin MixinAwsIotShadowDoc on Equatable {
 
   /// Get an integer from a json
   @protected
-  static int? _getInt(Map<String, dynamic> json, String key) =>
-      JsonUtility.getNotNullOneElement(json: json, key: key, logger: appLogger());
+  static int? _getInt(Map<String, dynamic> json, String key, MixinActLogger? logger) =>
+      JsonUtility.getNotNullOneElement(json: json, key: key, logger: _resolveLogger(logger));
 
   /// Get a string from a json
   @protected
-  static String? _getString(Map<String, dynamic> json, String key) =>
-      JsonUtility.getNotNullOneElement(json: json, key: key, logger: appLogger());
+  static String? _getString(Map<String, dynamic> json, String key, MixinActLogger? logger) =>
+      JsonUtility.getNotNullOneElement(json: json, key: key, logger: _resolveLogger(logger));
 
   /// Get a json object from a json
   @protected
-  static Map<String, dynamic>? _getJsonObject(Map<String, dynamic> json, String key) =>
-      JsonUtility.getNotNullJsonObject(json: json, key: key, logger: appLogger());
+  static Map<String, dynamic>? _getJsonObject(
+    Map<String, dynamic> json,
+    String key,
+    MixinActLogger? logger,
+  ) => JsonUtility.getNotNullJsonObject(json: json, key: key, logger: _resolveLogger(logger));
 
   /// Get a nullabel json object from a json
   @protected
   static ResultWithBoolStatus<Map<String, dynamic>> _getNullableJsonObject(
     Map<String, dynamic> json,
     String key,
-  ) => JsonUtility.getJsonObject(json: json, key: key, canBeUndefined: true, logger: appLogger());
+    MixinActLogger? logger,
+  ) => JsonUtility.getJsonObject(
+    json: json,
+    key: key,
+    canBeUndefined: true,
+    logger: _resolveLogger(logger),
+  );
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the mixin
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 }

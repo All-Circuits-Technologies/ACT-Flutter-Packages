@@ -95,4 +95,25 @@ void main() {
       expect(read(mqttPort: 1883), isNot(read(mqttPort: 8883)));
     });
   });
+
+  group("AwsIotMqttConfigModel.get logger", () {
+    test("logs the missing value with the logger the caller gives", () async {
+      await anApplicationConfiguredWith("aws:\n  iot:\n    endpoint: an-endpoint.example.com");
+      final logger = FakeLogger();
+
+      AwsIotMqttConfigModel.get<FakeAwsIotConfigManager>(cognitoService: cognito, logger: logger);
+
+      expect(logger.records, hasLength(1));
+    });
+
+    test("logs nothing when the configuration is right", () async {
+      await anApplicationConfiguredWith(anAwsIotConf);
+      final logger = FakeLogger();
+
+      AwsIotMqttConfigModel.get<FakeAwsIotConfigManager>(cognitoService: cognito, logger: logger);
+
+      expect(logger.records, isEmpty);
+    });
+  });
+
 }

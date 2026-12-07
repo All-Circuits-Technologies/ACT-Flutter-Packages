@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_thingsboard_client/src/mixins/mixin_telemetries_keys.dart';
 import 'package:act_thingsboard_client/src/models/tb_ext_attribute_data.dart';
 import 'package:act_thingsboard_client/src/models/tb_ts_value.dart';
@@ -17,6 +18,9 @@ import 'package:thingsboard_client/thingsboard_client.dart';
 /// Useful class to use by bloc or manager, to observe particular telemetry values linked to a
 /// particular device
 class TbTelemetryHandler {
+  /// The logger category of the handler, a sub category of the one of the device values
+  static const _loggerCategory = "handler";
+
   /// The list of client attributes listened by this handler
   final List<String> clientAttrKeys;
 
@@ -34,6 +38,9 @@ class TbTelemetryHandler {
 
   /// The [TbDeviceValues] parent attached to this handler
   final TbDeviceValues _deviceValues;
+
+  /// The logger of the handler, a sub logger of the one of the [_deviceValues]
+  final LogsHelper _logsHelper;
 
   /// The attribute controller used to emit messages when scrutinise attributes are updated on
   /// thingsboard
@@ -76,7 +83,8 @@ class TbTelemetryHandler {
       timeSeriesKeys = [],
       _attrCtrl = StreamController.broadcast(),
       _tsCtrl = StreamController.broadcast(),
-      _mutex = Mutex() {
+      _mutex = Mutex(),
+      _logsHelper = _deviceValues.logsHelper.createSubLogger(subCategory: _loggerCategory) {
     _clientAttrSub = _deviceValues.clientAttributes.telemetryStream.listen(
       (values) => _onReceivedAttribute(values, AttributeScope.CLIENT_SCOPE),
     );
@@ -102,7 +110,7 @@ class TbTelemetryHandler {
           currentList: clientAttrKeys,
           telemetry: _deviceValues.clientAttributes,
         ))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to add subscription to the client "
         "attribute keys: $clientKeys",
       );
@@ -115,7 +123,7 @@ class TbTelemetryHandler {
           currentList: sharedAttrKeys,
           telemetry: _deviceValues.sharedAttributes,
         ))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to add subscription to the shared "
         "attribute keys: $sharedKeys",
       );
@@ -128,7 +136,7 @@ class TbTelemetryHandler {
           currentList: serverAttrKeys,
           telemetry: _deviceValues.serverAttributes,
         ))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to add subscription to the server "
         "attribute keys: $serverKeys",
       );
@@ -141,7 +149,7 @@ class TbTelemetryHandler {
           currentList: timeSeriesKeys,
           telemetry: _deviceValues.timeSeries,
         ))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to add subscription to the time "
         "series keys: $tsKeys",
       );
@@ -179,7 +187,7 @@ class TbTelemetryHandler {
           currentList: clientAttrKeys,
           telemetry: _deviceValues.clientAttributes,
         ))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to remove subscription from the "
         "client attribute keys: $clientKeys",
       );
@@ -192,7 +200,7 @@ class TbTelemetryHandler {
           currentList: sharedAttrKeys,
           telemetry: _deviceValues.sharedAttributes,
         ))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to remove subscription from the "
         "shared attribute keys: $sharedKeys",
       );
@@ -205,7 +213,7 @@ class TbTelemetryHandler {
           currentList: serverAttrKeys,
           telemetry: _deviceValues.serverAttributes,
         ))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to remove subscription from the "
         "server attribute keys: $serverKeys",
       );
@@ -218,7 +226,7 @@ class TbTelemetryHandler {
           currentList: timeSeriesKeys,
           telemetry: _deviceValues.timeSeries,
         ))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to remove subscription from the "
         "time series keys: $tsKeys",
       );
@@ -251,7 +259,7 @@ class TbTelemetryHandler {
       currentList: clientAttrKeys,
       telemetry: _deviceValues.clientAttributes,
     ))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to remove all the subscription to "
         "client attribute keys: $clientAttrKeys",
       );
@@ -262,7 +270,7 @@ class TbTelemetryHandler {
       currentList: serverAttrKeys,
       telemetry: _deviceValues.serverAttributes,
     ))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to remove all the subscription to "
         "server attribute keys: $serverAttrKeys",
       );
@@ -273,7 +281,7 @@ class TbTelemetryHandler {
       currentList: sharedAttrKeys,
       telemetry: _deviceValues.sharedAttributes,
     ))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to remove all the subscription to "
         "shared attribute keys: $sharedAttrKeys",
       );
@@ -281,7 +289,7 @@ class TbTelemetryHandler {
     }
 
     if (!(await _toRemoveAll(currentList: timeSeriesKeys, telemetry: _deviceValues.timeSeries))) {
-      _deviceValues.logsHelper.w(
+      _logsHelper.w(
         "A problem occurred when tried to remove all the subscription to "
         "time series keys: $timeSeriesKeys",
       );

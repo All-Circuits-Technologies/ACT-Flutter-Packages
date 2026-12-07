@@ -14,7 +14,7 @@ import 'package:thingsboard_client/thingsboard_client.dart';
 /// This service manages the Thingsboard devices
 class TbDevicesService extends AbsWithLifeCycle {
   /// The logs category linked to devices
-  static const _tbLogsCategory = "devices";
+  static const _loggerCategory = "devices";
 
   /// The default devices number to get by page
   static const _devicesNumberByPage = 50;
@@ -22,16 +22,33 @@ class TbDevicesService extends AbsWithLifeCycle {
   /// The thingsboard request service
   final AbsTbServerReqManager _requestManager;
 
+  /// The logger the service creates its own logger from, null when it has no parent
+  final LogsHelper? _parentLogsHelper;
+
   /// The logs helper linked to the manager
+  ///
+  /// It is a sub logger of the parent logger given to the constructor, or a logger on its own when
+  /// there is no parent logger. It is created in [initLifeCycle].
   late final LogsHelper _logsHelper;
 
   /// The device values linked to the known devices
   final Map<String, TbDeviceValues> _deviceValues;
 
   /// Class constructor
-  TbDevicesService({required this._requestManager, required LogsHelper logsHelper})
-    : _deviceValues = {},
-      _logsHelper = logsHelper.createSubLogger(subCategory: _tbLogsCategory);
+  ///
+  /// `parentLogsHelper` is the logger the service creates its own logger from, usually the one of
+  /// the [AbsTbServerReqManager] which owns it. When it's null, the service logs with a logger
+  /// which hasn't any parent.
+  TbDevicesService({required this._requestManager, this._parentLogsHelper}) : _deviceValues = {};
+
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    _logsHelper =
+        _parentLogsHelper?.createSubLogger(subCategory: _loggerCategory) ??
+        LogsHelper(category: _loggerCategory);
+  }
 
   /// The method creates and returns a [TbTelemetryHandler] linked to the [deviceId] given
   TbTelemetryHandler createTelemetryHandler(String deviceId) {

@@ -51,7 +51,7 @@ abstract class AwsIotManager<
 >
     extends AbsWithLifeCycle {
   /// Class logger category
-  static const String _awsIotManagerLogCategory = 'aws_iot';
+  static const _loggerCategory = 'aws_iot';
 
   /// Mqtt client iot service.
   late final AwsIotMqttService mqttService;
@@ -81,11 +81,14 @@ abstract class AwsIotManager<
   @mustCallSuper
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
-    logsHelper = LogsHelper(category: _awsIotManagerLogCategory);
+    logsHelper = LogsHelper(category: _loggerCategory);
     logsHelper.d('Starting aws iot services...');
 
     // Create the configuration for the services
-    final mqttConfig = AwsIotMqttConfigModel.get<ConfigManager>(cognitoService: cognitoService);
+    final mqttConfig = AwsIotMqttConfigModel.get<ConfigManager>(
+      cognitoService: cognitoService,
+      logger: logsHelper,
+    );
     if (mqttConfig == null) {
       const configName = "AWS IoT MQTT";
       logsHelper.e("The configuration value: $configName, is missing or hasn't been given");

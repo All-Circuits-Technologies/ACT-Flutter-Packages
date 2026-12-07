@@ -360,4 +360,44 @@ void main() {
       expect(mqtt.unsubscribed, contains(aTopicName(ShadowTopicsEnum.getAccepted)));
     });
   });
+
+  /// A shadow of the device which logs with [logs], and which the server already answered.
+  Future<AwsIotNamedShadow> aSyncedShadowLoggingTo(
+    FakeExternalLogger logs, {
+    Map<String, dynamic>? desired,
+  }) async {
+    final shadow = AwsIotNamedShadow(
+      mqttService: mqtt,
+      logsHelper: logs.buildHelper(category: "shadow"),
+      thingName: aThingName,
+      shadowName: FakeShadow.main.shadowName,
+    );
+    addTearDown(shadow.dispose);
+    await shadow.init();
+    await pumpAwsIot();
+    await theServerAnswers(ShadowTopicsEnum.getAccepted, aShadowDoc(desired: desired));
+    mqtt.published.clear();
+    logs.clearRecords();
+
+    return shadow;
+  }
+
+  group("AwsIotShadowAttribute logger", () {
+    test("logs under a sub category of the logger of its parent", () async {
+      final logs = FakeExternalLogger();
+      final shadow = await aSyncedShadowLoggingTo(logs);
+      final attribute = AwsIotShadowAttribute<bool>(
+        attributeName: "led",
+        shadow: shadow,
+        writable: false,
+        parentLogger: logs.buildHelper(category: "parent"),
+      );
+      addTearDown(attribute.dispose);
+
+      await attribute.setDesired(true);
+
+      expect(logs.records.single.categories, ["parent", "attribute"]);
+    });
+  });
+
 }

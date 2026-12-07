@@ -64,7 +64,7 @@ abstract class AbsTbServerReqManager extends AbsWithLifeCycle {
     _logsHelper = LogsHelper(category: tb_constants.getTbLogCategory(subCategory: _logCategory));
 
     _noAuthManager = globalGetIt().get<TbNoAuthServerReqManager>();
-    devicesService = TbDevicesService(requestManager: this, logsHelper: _logsHelper);
+    devicesService = TbDevicesService(requestManager: this, parentLogsHelper: _logsHelper);
 
     await devicesService.initLifeCycle();
   }

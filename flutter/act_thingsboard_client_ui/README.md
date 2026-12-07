@@ -160,11 +160,16 @@ class DevicePageBloc extends BlocForMixin<DevicePageState>
   final GetDeviceInfo getDeviceInfo;
 
   @override
+  final LogsHelper logsHelper = LogsHelper(category: "devicePageBloc");
+
+  @override
   List<MixinTelemetriesKeys> get timeSeriesKeys => [AppTelemetryKeys.temperature];
 
   ...
 }
 ```
+
+The mixin logs with the `logsHelper` the bloc gives it.
 
 ## Testing
 
@@ -183,6 +188,9 @@ The state is covered on the values which are merged into the ones which are held
 key which is received a second time, on the update which carries nothing and leaves the page
 loading, on the errors which can be tried again and the ones which cannot, and on the reading of a
 value and of the moment it was received.
+
+The logs are covered on the category the bloc logs under, and on the level of the device which
+carries no identifier.
 
 ```console
 > flutter test
