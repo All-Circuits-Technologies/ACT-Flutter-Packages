@@ -273,6 +273,24 @@ void main() {
       expect(bucket.urlPaths.single, "aFolder/anObject");
     });
 
+    test("asks for a link which stays valid five minutes by default", () async {
+      final service = await aService();
+
+      await service.getDownloadUrl("aFolder/anObject");
+
+      final options = bucket.urlOptions.single!.pluginOptions! as S3GetUrlPluginOptions;
+      expect(options.expiresIn, const Duration(minutes: 5));
+    });
+
+    test("asks for a link which stays valid as long as the caller wants", () async {
+      final service = await aService();
+
+      await service.getDownloadUrl("aFolder/anObject", expiresIn: const Duration(hours: 1));
+
+      final options = bucket.urlOptions.single!.pluginOptions! as S3GetUrlPluginOptions;
+      expect(options.expiresIn, const Duration(hours: 1));
+    });
+
     test("hands back the link the bucket answered with", () async {
       final service = await aService();
       bucket.url = Uri.parse("https://a.bucket/aFolder/anObject?signature=aSignature");

@@ -57,6 +57,9 @@ class FakeStoragePlugin extends StoragePluginInterface {
   /// Whether the bucket holds a page after the one it answers with.
   bool hasNextPage;
 
+  /// The options a link was asked with, in the order they were asked.
+  final List<StorageGetUrlOptions?> urlOptions;
+
   /// The link the bucket answers with.
   Uri url;
 
@@ -71,6 +74,7 @@ class FakeStoragePlugin extends StoragePluginInterface {
     : listCalls = [],
       downloadedPaths = [],
       urlPaths = [],
+      urlOptions = [],
       items = const [],
       hasNextPage = false,
       url = Uri.parse("https://a.bucket/anObject"),
@@ -117,6 +121,7 @@ class FakeStoragePlugin extends StoragePluginInterface {
   @override
   StorageGetUrlOperation getUrl({required StoragePath path, StorageGetUrlOptions? options}) {
     urlPaths.add(_pathOf(path));
+    urlOptions.add(options);
 
     return StorageGetUrlOperation(
       request: StorageGetUrlRequest(path: path, options: options),

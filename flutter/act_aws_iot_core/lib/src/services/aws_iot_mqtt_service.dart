@@ -502,8 +502,8 @@ class AwsIotMqttService<
     client.useWebSocket = true; // Use websockets, no choice when using Amplify to authenticate
     client.secure = false; // Secure connection is handled by Amplify
     client.autoReconnect = false; // No auto reconnect, we handle it ourselves
-    client.disconnectOnNoResponsePeriod = 45;
-    client.keepAlivePeriod = 30;
+    client.disconnectOnNoResponsePeriod = config.noResponseDisconnectionPeriod.inSeconds;
+    client.keepAlivePeriod = config.keepAlivePeriod.inSeconds;
 
     // Set the clientId as conneection message since it is required by AWS IoT
     final connMess = MqttConnectMessage().withClientIdentifier(clientId);
