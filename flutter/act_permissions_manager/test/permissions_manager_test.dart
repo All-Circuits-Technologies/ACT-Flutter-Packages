@@ -304,7 +304,7 @@ void main() {
       permissions.statuses[Permission.locationWhenInUse] = PermissionStatus.denied;
       final manager = await aManager();
       final handler = manager.getAHandler(PermissionElement.locationWhenInUse);
-      addTearDown(handler.close);
+      addTearDown(handler.disposeLifeCycle);
 
       await manager.requestPermission(PermissionElement.locationWhenInUse);
 
@@ -315,7 +315,7 @@ void main() {
   group("PermissionsManager.getAHandler", () {
     test("hands over a handler of the element which is asked for", () async {
       final handler = (await aManager()).getAHandler(PermissionElement.ble);
-      addTearDown(handler.close);
+      addTearDown(handler.disposeLifeCycle);
 
       expect(handler.permissionElement, PermissionElement.ble);
     });
@@ -323,10 +323,10 @@ void main() {
     test("hands over another handler of the same element", () async {
       final manager = await aManager();
       final first = manager.getAHandler(PermissionElement.ble);
-      addTearDown(first.close);
+      addTearDown(first.disposeLifeCycle);
 
       final second = manager.getAHandler(PermissionElement.ble);
-      addTearDown(second.close);
+      addTearDown(second.disposeLifeCycle);
 
       expect(second, isNot(same(first)));
     });

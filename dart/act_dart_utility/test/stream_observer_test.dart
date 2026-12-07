@@ -29,7 +29,7 @@ void main() {
 
       expect(observer.isValid, isTrue);
 
-      await observer.dispose();
+      await observer.disposeLifeCycle();
     });
 
     test("reports an invalid current value", () async {
@@ -37,7 +37,7 @@ void main() {
 
       expect(observer.isValid, isFalse);
 
-      await observer.dispose();
+      await observer.disposeLifeCycle();
     });
 
     test("follows the values brought by the stream", () async {
@@ -53,7 +53,7 @@ void main() {
 
       expect(observer.isValid, isTrue);
 
-      await observer.dispose();
+      await observer.disposeLifeCycle();
     });
   });
 
@@ -71,7 +71,7 @@ void main() {
       expect(emitted, [false, true]);
 
       await subscription.cancel();
-      await observer.dispose();
+      await observer.disposeLifeCycle();
     });
 
     test("stays quiet while the validity does not change", () async {
@@ -87,7 +87,7 @@ void main() {
       expect(emitted, isEmpty);
 
       await subscription.cancel();
-      await observer.dispose();
+      await observer.disposeLifeCycle();
     });
 
     test("does not emit the validity it started with", () async {
@@ -100,7 +100,7 @@ void main() {
       expect(emitted, isEmpty);
 
       await subscription.cancel();
-      await observer.dispose();
+      await observer.disposeLifeCycle();
     });
 
     test("serves several listeners at once", () async {
@@ -118,16 +118,16 @@ void main() {
 
       await subscription.cancel();
       await otherSubscription.cancel();
-      await observer.dispose();
+      await observer.disposeLifeCycle();
     });
   });
 
-  group("StreamObserver.dispose", () {
+  group("StreamObserver.disposeLifeCycle", () {
     test("closes the stream", () async {
       final observer = _LevelObserver(stream: controller.stream, get: () => 5);
       final done = expectLater(observer.stream, emitsDone);
 
-      await observer.dispose();
+      await observer.disposeLifeCycle();
 
       await done;
     });
@@ -135,7 +135,7 @@ void main() {
     test("stops following the observed stream", () async {
       final observer = _LevelObserver(stream: controller.stream, get: () => 5);
 
-      await observer.dispose();
+      await observer.disposeLifeCycle();
       controller.add(0);
       await pumpEventQueue();
 

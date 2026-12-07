@@ -48,7 +48,7 @@ void main() {
   /// A handler of the element the tests watch, closed once the test is over.
   PermissionHandler aHandler() {
     final handler = manager.getAHandler(_anElement);
-    addTearDown(handler.close);
+    addTearDown(handler.disposeLifeCycle);
 
     return handler;
   }
@@ -183,7 +183,7 @@ void main() {
       permissions.statuses[_aPermission] = PermissionStatus.granted;
       final handler = manager.getAHandler(_anElement);
       await handler.currentStatus;
-      await handler.close();
+      await handler.disposeLifeCycle();
       final reads = permissions.checked.length;
 
       await lifeCycle.goTo(AppLifecycleState.paused);
@@ -198,7 +198,7 @@ void main() {
       final first = manager.getAHandler(_anElement);
       final second = aHandler();
       await second.currentStatus;
-      await first.close();
+      await first.disposeLifeCycle();
       final reads = permissions.checked.length;
 
       await lifeCycle.goTo(AppLifecycleState.paused);

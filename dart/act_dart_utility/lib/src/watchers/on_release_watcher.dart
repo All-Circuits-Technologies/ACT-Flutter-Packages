@@ -35,7 +35,7 @@ class OnReleaseWatcher extends SharedWatcher<OnReleaseHandler> {
     try {
       return await criticalSection();
     } finally {
-      await handler.close();
+      await handler.disposeLifeCycle();
     }
   }
 }

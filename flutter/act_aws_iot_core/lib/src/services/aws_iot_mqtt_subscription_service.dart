@@ -82,7 +82,7 @@ class AwsIotMqttSubcriptionService extends AbsAwsIotService {
   Future<void> disposeLifeCycle() async {
     // Close the watchers.
     for (final watcher in _watchers.values) {
-      await watcher.close();
+      await watcher.disposeLifeCycle();
     }
 
     // Dispose the subscriptions.

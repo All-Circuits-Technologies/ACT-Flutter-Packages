@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:act_dart_utility/src/watchers/shared_watcher.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:meta/meta.dart';
 
 /// Useful class attached to a watcher
@@ -12,8 +13,8 @@ import 'package:meta/meta.dart';
 /// This class is like a token which allows to stop features if the last of its
 /// kind has been closed, or to start if at least one has been created.
 ///
-/// When you do not more use the class instance, don't forget to call [close] method.
-abstract class SharedHandler {
+/// When you do not more use the class instance, don't forget to call [disposeLifeCycle] method.
+abstract class SharedHandler with MixinWithLifeCycleDispose {
   /// The watcher which this handler takes one place in, until it is closed.
   final SharedWatcher _watcher;
 
@@ -29,8 +30,10 @@ abstract class SharedHandler {
   /// Call to close the [SharedHandler]
   ///
   /// Closing a handler which is already closed has no effect.
-  @mustCallSuper
-  Future<void> close() async {
+  @override
+  Future<void> disposeLifeCycle() async {
     await _watcher.detach(this);
+
+    await super.disposeLifeCycle();
   }
 }

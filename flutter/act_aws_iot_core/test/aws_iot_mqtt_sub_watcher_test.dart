@@ -158,7 +158,7 @@ void main() {
       final watcher = aWatcher();
       final handler = await aReaderOf(watcher);
 
-      await handler.close();
+      await handler.disposeLifeCycle();
       await pumpAwsIot();
 
       expect(mqtt.unsubscribed, [aTopic]);
@@ -170,7 +170,7 @@ void main() {
       final handler = await aReaderOf(watcher);
       await aReaderOf(watcher);
 
-      await handler.close();
+      await handler.disposeLifeCycle();
       await pumpAwsIot();
 
       expect(mqtt.unsubscribed, isEmpty);
@@ -181,7 +181,7 @@ void main() {
       final watcher = aWatcher();
       final handler = await aReaderOf(watcher, messages: messages);
       await aReaderOf(watcher);
-      await handler.close();
+      await handler.disposeLifeCycle();
 
       watcher.onMsgCb("a message");
       await pumpAwsIot();
@@ -282,7 +282,7 @@ void main() {
       watcher.onMsgStream.listen(null, onDone: () => closed++);
       watcher.onEventStream.listen(null, onDone: () => closed++);
 
-      await watcher.close();
+      await watcher.disposeLifeCycle();
       await pumpAwsIot();
 
       expect(closed, 2);

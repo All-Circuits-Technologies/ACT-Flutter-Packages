@@ -4,11 +4,12 @@
 
 import 'dart:async';
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:meta/meta.dart';
 
 /// [StreamObserver] is an abstract class that listens to a [Stream] and checks if the value
 /// received on the stream is valid or not. The validity of the value is published on a [Stream].
-abstract class StreamObserver<T> {
+abstract class StreamObserver<T> with MixinWithLifeCycleDispose {
   /// Subscription to the [Stream] we listen to.
   late final StreamSubscription _subscription;
 
@@ -53,8 +54,11 @@ abstract class StreamObserver<T> {
   }
 
   /// Cancel the subscription to the stream and close the stream controller.
-  Future<void> dispose() async {
+  @override
+  Future<void> disposeLifeCycle() async {
     await _subscription.cancel();
     await _streamController.close();
+
+    await super.disposeLifeCycle();
   }
 }
