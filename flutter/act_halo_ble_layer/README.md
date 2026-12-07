@@ -188,6 +188,14 @@ The device which is gone is told about, so that the characteristics are given up
 await companion.onDisconnection();
 ```
 
+The application creates the companion, so it owns it: it disposes it when it no longer needs it. The
+hardware and its components don't dispose it, and the companion doesn't dispose the BLE device
+either.
+
+```dart
+await companion.disposeLifeCycle();
+```
+
 ### Ask the device for a request
 
 ```dart

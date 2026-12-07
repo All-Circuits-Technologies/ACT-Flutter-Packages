@@ -145,6 +145,61 @@ void main() {
       expect(manager.gatt.connected.length, 1);
     });
 
+    test("disposes the device it replaces once the new one is connected", () async {
+      final bloc = await aBloc();
+      await chooseDevice(bloc, aScannedDevice());
+      final first = bloc.state.device!;
+      final closed = expectLater(first.connectionStateStream, emitsDone);
+
+      await chooseDevice(bloc, aScannedDevice(id: "another-device"));
+
+      await closed;
+      expect(bloc.state.device?.id, "another-device");
+    });
+
+    test(
+      "disposes the device it failed to connect to when it goes back to the connected one",
+      () async {
+        final connected = BleDevice(aScannedDevice());
+        addTearDown(connected.disposeLifeCycle);
+        manager.gatt.lastDevice = connected;
+        manager.gatt.connectAnswer = false;
+        final bloc = await aBloc();
+        await chooseDevice(bloc, aScannedDevice(id: "another-device"));
+        final closed = expectLater(bloc.state.device!.connectionStateStream, emitsDone);
+
+        await chooseDevice(bloc, aScannedDevice());
+
+        await closed;
+        expect(bloc.state.device, connected);
+      },
+    );
+
+    test("disposes the device it forgets when the page asks for a disconnection", () async {
+      final bloc = await aBloc();
+      await chooseDevice(bloc, aScannedDevice());
+      final closed = expectLater(bloc.state.device!.connectionStateStream, emitsDone);
+      // The connection of the BLE manager keeps the device it is connected to
+      manager.gatt.lastDevice = null;
+
+      bloc.add(const DisconnectDeviceEvent());
+
+      await closed;
+      expect(bloc.state.device, isNull);
+    });
+
+    test("disposes the device it created when it is closed", () async {
+      final bloc = await aBloc();
+      await chooseDevice(bloc, aScannedDevice());
+      final closed = expectLater(bloc.state.device!.connectionStateStream, emitsDone);
+      // The connection of the BLE manager keeps the device it is connected to
+      manager.gatt.lastDevice = null;
+
+      await bloc.close();
+
+      await closed;
+    });
+
     test("tells the page when the device connects", () async {
       final bloc = await aBloc();
       await chooseDevice(bloc, aScannedDevice());

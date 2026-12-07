@@ -61,6 +61,7 @@ class BleConnectToDeviceBloc extends BlocForMixin<BleConnectToDeviceState> {
     Emitter<BleConnectToDeviceState> emitter,
   ) => _connectionMutex.protect(() async {
     final bleManager = globalGetIt().get<BleManager>();
+    final previousDevice = state.device;
     var deviceToConnectTo = bleManager.bleGattService.lastConnectedDevice;
     final sameDevice =
         (deviceToConnectTo != null && event.deviceToConnectTo.id == deviceToConnectTo.id);
@@ -74,7 +75,8 @@ class BleConnectToDeviceBloc extends BlocForMixin<BleConnectToDeviceState> {
     emitter(state.copyWithNewDevice(device: deviceToConnectTo));
 
     if (sameDevice) {
-      // Nothing more to do
+      // The device is already connected: only the device the bloc held before is released
+      await _disposeReplacedDevice(previous: previousDevice, current: deviceToConnectTo);
       return;
     }
 
@@ -85,12 +87,33 @@ class BleConnectToDeviceBloc extends BlocForMixin<BleConnectToDeviceState> {
       onLowLevelConnect: onLowLevelConnectionCallback,
     );
 
+    await _disposeReplacedDevice(previous: previousDevice, current: deviceToConnectTo);
+
     // If the connection succeeds, there is nothing more to do: the connected state will be
     // retrieved by the device connection state listening
     emitter(
       state.copyWithConnectionResult(result: BoolResultStatus.convertBoolReturn(isConnected)),
     );
   });
+
+  /// Dispose the [previous] device, which the connection to the [current] one replaced
+  ///
+  /// The bloc is the receiver of the devices it creates: it disposes them. The device which the BLE
+  /// manager still keeps as its last connected device is not disposed.
+  Future<void> _disposeReplacedDevice({
+    required BleDevice? previous,
+    required BleDevice current,
+  }) async {
+    if (previous == null || previous == current || _isLastConnectedDevice(previous)) {
+      return;
+    }
+
+    await previous.disposeLifeCycle();
+  }
+
+  /// Returns true if the [device] is the last connected device of the BLE manager
+  bool _isLastConnectedDevice(BleDevice device) =>
+      globalGetIt().get<BleManager>().bleGattService.lastConnectedDevice == device;
 
   /// This method update the device states subscriptions with he new device
   /// If [newDevice] is null, we simply cancel the subscriptions
@@ -153,12 +176,20 @@ class BleConnectToDeviceBloc extends BlocForMixin<BleConnectToDeviceState> {
   /// Called when the [DisconnectDeviceEvent] event is emitted
   ///
   /// This method manages the disconnection to the currently connected device
+  ///
+  /// The device the bloc forgets is disposed, unless the BLE manager keeps it as its last connected
+  /// device.
   Future<void> _onDisconnectDeviceEvent(
     DisconnectDeviceEvent event,
     Emitter<BleConnectToDeviceState> emitter,
   ) => _connectionMutex.protect(() async {
+    final device = state.device;
     await _focusOnNewDevice(null);
     emitter(state.copyToDisconnectedState());
+
+    if (device != null && !_isLastConnectedDevice(device)) {
+      await device.disposeLifeCycle();
+    }
   });
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
@@ -180,6 +211,11 @@ class BleConnectToDeviceBloc extends BlocForMixin<BleConnectToDeviceState> {
     }
 
     await Future.wait(futures);
+
+    final device = state.device;
+    if (device != null && !_isLastConnectedDevice(device)) {
+      await device.disposeLifeCycle();
+    }
 
     await super.disposeLifeCycle();
   }

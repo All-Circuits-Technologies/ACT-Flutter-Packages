@@ -12,7 +12,12 @@ import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 
 /// BLE Device model
-class BleDevice {
+///
+/// The device owns its connection and its streams. The code which receives a [BleDevice] (for
+/// example from `BleGattService.getBleDevice` or `BleGattService.findDeviceByMac`) disposes it with
+/// [disposeLifeCycle], when it no longer needs it: the device is then disconnected and its streams
+/// are closed.
+class BleDevice with MixinWithLifeCycleDispose {
   /// The logger category linked to the device
   static const _loggerCategory = "bleDevice";
 
@@ -211,13 +216,16 @@ class BleDevice {
     _setConnectionState(DeviceConnectionState.disconnected);
   }
 
-  /// Close stream on remove device
+  /// Disconnect the device and close its streams
   ///
   /// The disconnection happens first, because it emits the state of a device which was connected
   /// and that state has to be emitted before the streams are closed.
-  Future<void> dispose() async {
+  @override
+  Future<void> disposeLifeCycle() async {
     await disconnect();
 
     await Future.wait([_connectionStateCtrl.close(), _bondStateCtrl.close()]);
+
+    await super.disposeLifeCycle();
   }
 }

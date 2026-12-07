@@ -338,7 +338,7 @@ void main() {
       await manager.checkAndAskPermissions(displayContextualIfNeeded: false);
       ble.scanError = Exception("the scan is refused");
       final handler = manager.bleGapService.toGenerateScanHandler();
-      addTearDown(handler.dispose);
+      addTearDown(handler.disposeLifeCycle);
 
       final lines = await _consoleLines(handler.startScan);
 
@@ -352,11 +352,25 @@ void main() {
       await manager.checkAndAskPermissions(displayContextualIfNeeded: false);
       ble.scanError = Exception("the scan is refused");
       final handler = manager.bleGapService.toGenerateScanHandler();
-      addTearDown(handler.dispose);
+      addTearDown(handler.disposeLifeCycle);
 
       final lines = await _consoleLines(handler.startScan);
 
       expect(lines.where((line) => line.contains("[error]")), hasLength(1));
+    });
+  });
+
+  group("BleScanHandler.disposeLifeCycle", () {
+    test("stops the scan the handler asked for", () async {
+      final manager = await aManager();
+      await manager.checkAndAskPermissions(displayContextualIfNeeded: false);
+      final handler = manager.bleGapService.toGenerateScanHandler();
+      await handler.startScan();
+      expect(handler.active, isTrue);
+
+      await handler.disposeLifeCycle();
+
+      expect(handler.active, isFalse);
     });
   });
 }

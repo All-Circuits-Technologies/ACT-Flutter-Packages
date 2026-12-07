@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_ble_manager/src/data/error_messages.dart' as error_messages;
 import 'package:act_ble_manager/src/data/scan_constants.dart' as ble_scan_constants;
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter/foundation.dart';
@@ -509,7 +510,7 @@ class BleGapService extends AbsWithLifeCycle {
 }
 
 /// The implementation of the [BleScanHandler], created by the [BleGapService]
-class _BleScanHandler implements BleScanHandler {
+class _BleScanHandler with MixinWithLifeCycleDispose implements BleScanHandler {
   /// The GAP service which does the scan this handler takes part in.
   final BleGapService _bleGapService;
 
@@ -578,7 +579,11 @@ class _BleScanHandler implements BleScanHandler {
     return _bleGapService._deviceMap[id];
   }
 
-  /// {@macro act_ble_manager.BleScanHandler.dispose}
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
-  Future<void> dispose() async => stopScan();
+  Future<void> disposeLifeCycle() async {
+    await stopScan();
+
+    await super.disposeLifeCycle();
+  }
 }
