@@ -18,12 +18,12 @@ class FakeSpecificColors extends AbsAppSpecificColors<FakeSpecificColors> {
   /// Class constructor
   const FakeSpecificColors({required this.highlight});
 
-  /// {@macro flutter.widgets.ThemeExtension.copyWith}
+  /// Copies the colors, replacing the highlight color when one is given.
   @override
   FakeSpecificColors copyWith({Color? highlight}) =>
       FakeSpecificColors(highlight: highlight ?? this.highlight);
 
-  /// {@macro flutter.widgets.ThemeExtension.lerp}
+  /// Gives the colors of [other], without any interpolation, unless [other] is null.
   @override
   FakeSpecificColors lerp(FakeSpecificColors? other, double t) =>
       other == null ? this : FakeSpecificColors(highlight: other.highlight);

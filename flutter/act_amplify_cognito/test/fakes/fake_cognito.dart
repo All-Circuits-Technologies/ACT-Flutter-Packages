@@ -91,7 +91,7 @@ class FakeAuthPlugin extends AuthPluginInterface {
     return _signInResult();
   }
 
-  /// {@macro amplify_core.AuthPluginInterface.signOut}
+  /// Signs the user out of the application.
   ///
   /// The results of a sign out are built by Cognito itself: both the one which says that it went
   /// through and the one which says that it did not have a constructor a test can call, so the

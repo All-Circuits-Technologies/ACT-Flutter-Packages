@@ -53,7 +53,7 @@ mixin MixinAuthStorageJwtLogin on AbsJwtLogin {
     }
   }
 
-  /// {@macro act_server_req_jwt_logins.AbsJwtLogin.clearLogins}
+  /// {@macro act_http_client_jwt_auth.AbsJwtLogin.clearLogins}
   @override
   Future<void> clearLogins() async {
     await super.clearLogins();

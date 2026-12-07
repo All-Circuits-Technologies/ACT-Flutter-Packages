@@ -80,10 +80,14 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   /// This is the getter of the config manager
   final MixinInternetTestConfig Function() _configGetter;
 
-  /// Consent values getter
+  /// {@template act_internet_connectivity_manager.InternetConnectivityManager.hasConnection}
+  /// Whether the device is connected to the internet
+  /// {@endtemplate}
   bool get hasConnection => _connectionValue;
 
-  /// Consent streams getter
+  /// {@template act_internet_connectivity_manager.InternetConnectivityManager.hasInternetStream}
+  /// The stream of the changes of the connection to the internet
+  /// {@endtemplate}
   Stream<bool> get hasInternetStream => _connectionCtrl.stream;
 
   /// Class constructor

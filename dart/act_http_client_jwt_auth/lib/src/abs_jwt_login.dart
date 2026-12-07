@@ -84,7 +84,9 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
     return RequestStatus.ok;
   }
 
+  /// {@template act_http_client_jwt_auth.AbsJwtLogin.clearLogins}
   /// {@macro act_http_client_manager.AbsServerLogin.clearLogins}
+  /// {@endtemplate}
   @override
   Future<void> clearLogins() async {
     if (_tokensInfo != null) {

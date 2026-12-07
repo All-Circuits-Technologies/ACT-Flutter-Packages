@@ -52,8 +52,10 @@ abstract class AbsFirebaseManager extends AbsWithLifeCycle {
     }
   }
 
+  /// {@template act_firebase_core.AbsFirebaseManager.getFirebaseConfig}
   /// Get the configuration linked to Firebase
   /// This has to be overridden by the derived class
+  /// {@endtemplate}
   @protected
   Future<FirebaseManagerConfig> getFirebaseConfig();
 

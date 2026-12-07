@@ -8,7 +8,9 @@ import 'package:flutter/widgets.dart';
 
 /// This is the abstract skeleton for the firebase services
 abstract class AbsFirebaseService extends AbsWithLifeCycle {
+  /// {@template act_firebase_core.AbsFirebaseService.initLifeCycle}
   /// Asynchronous initialization of the service
+  /// {@endtemplate}
   @mustCallSuper
   @override
   Future<void> initLifeCycle({LogsHelper? parentLogsHelper});
