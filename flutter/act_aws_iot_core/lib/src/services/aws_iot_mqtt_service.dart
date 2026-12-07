@@ -36,6 +36,13 @@ class AwsIotMqttService<
   AmplifyManager extends AbsAmplifyManager
 >
     extends AbsAwsIotService {
+  /// This is the time, in seconds, after which the client is disconnected when the broker does not
+  /// answer.
+  static const _noResponseDisconnectionPeriodInS = 45;
+
+  /// This is the time, in seconds, between two keep alive messages sent to the broker.
+  static const _keepAlivePeriodInS = 30;
+
   /// This is the base period for the reconnect timer.
   static const _reconnectTimerBasePeriod = Duration(seconds: 1);
 
@@ -502,8 +509,8 @@ class AwsIotMqttService<
     client.useWebSocket = true; // Use websockets, no choice when using Amplify to authenticate
     client.secure = false; // Secure connection is handled by Amplify
     client.autoReconnect = false; // No auto reconnect, we handle it ourselves
-    client.disconnectOnNoResponsePeriod = 45;
-    client.keepAlivePeriod = 30;
+    client.disconnectOnNoResponsePeriod = _noResponseDisconnectionPeriodInS;
+    client.keepAlivePeriod = _keepAlivePeriodInS;
 
     // Set the clientId as conneection message since it is required by AWS IoT
     final connMess = MqttConnectMessage().withClientIdentifier(clientId);

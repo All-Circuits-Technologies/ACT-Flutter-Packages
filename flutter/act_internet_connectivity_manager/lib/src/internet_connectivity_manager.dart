@@ -126,6 +126,13 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   @protected
   Future<Uri> getTheServerUriToTest() async => _configGetter().serverUriToTest.load();
 
+  /// {@template act_internet_connectivity_manager.InternetConnectivityManager.getRequestTimeout}
+  /// Get the time to wait for the answer of the server, before considering that the internet is
+  /// lost
+  /// {@endtemplate}
+  @protected
+  Future<Duration> getRequestTimeout() async => _configGetter().requestTimeout.load();
+
   /// {@template act_internet_connectivity_manager.InternetConnectivityManager.getTestPeriod}
   /// Get the period for retesting internet connection and verify if the internet connection
   /// is constant
@@ -212,6 +219,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
 
     final constantValueNb = await getConstantValueNb();
     final testPeriod = await getTestPeriod();
+    final requestTimeout = await getRequestTimeout();
 
     final resultValues = <bool>[];
     var constantValue = false;
@@ -219,6 +227,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
     while (!constantValue) {
       final connection = await InternetTest.requestUriAndTestIfConnectionOk(
         uri: _serverTestUri,
+        timeout: requestTimeout,
         logger: _logsHelper,
       );
 
