@@ -79,8 +79,8 @@ strings of an application, and written in HTML.
 
 The path a page gives is the one without the locale: the widget inserts the locale of the page
 before the extension, so `assets/texts/terms.html` is read as `assets/texts/terms_fr_FR.html`. A
-text which is translated in no locale of the application is replaced by a message which says so
-rather than leaving the page empty.
+text which is translated in no locale of the application is replaced by the `fallbackText` the
+application gave, rather than leaving the page empty.
 
 The text is read once, when the widget is first built: a spinner is shown until it is there, and the
 text is then shown in a view the user can scroll.
@@ -143,6 +143,7 @@ context.read<LocalePageBloc>().add(const NewLocaleWantedByUserEvent(wantedLocale
 ```dart
 const TranslatedHtmlText(
   textPath: "assets/texts/terms.html",
+  fallbackText: "<p>This text is not available in your language.</p>",
   horizontalPadding: 16,
   bodyFontSize: FontSize(14),
 );
