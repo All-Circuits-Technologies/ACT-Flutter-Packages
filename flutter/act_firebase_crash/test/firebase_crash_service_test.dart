@@ -491,6 +491,16 @@ void main() {
     });
   });
 
+  group("FirebaseCrashService.sendCrashDebugReport level (RFL27)", () {
+    test("logs at error level that no session was opened", () async {
+      final service = await aService();
+
+      await service.sendCrashDebugReport();
+
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+  });
+
   group("FirebaseCrashService.setCrashDebugConfig", () {
     test("keeps the session named when its logger cannot be added", () async {
       final service = await aService();

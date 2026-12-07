@@ -123,7 +123,7 @@ class CacheService extends AbsWithLifeCycle {
     }
 
     if (fileResponse is! FileInfo) {
-      _logsHelper.w("The image file response retrieved for: $fileId, is not a FileInfo");
+      _logsHelper.e("The image file response retrieved for: $fileId, is not a FileInfo");
       return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 

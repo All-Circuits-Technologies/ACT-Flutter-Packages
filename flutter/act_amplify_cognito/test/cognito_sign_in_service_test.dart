@@ -178,4 +178,13 @@ void main() {
       expect(service.logsHelper.categories, ["cognito", "signIn"]);
     });
   });
+  group("CognitoSignInService.signInUser step messages (copy-paste fix)", () {
+    test("names the e-mail MFA setup the sign in asks for", () async {
+      cloud.signInStep = AuthSignInStep.continueSignInWithEmailMfaSetup;
+
+      await service.signInUser(username: "a user", password: "a password");
+
+      expect(logs.records.map((record) => record.message), contains(contains("email MFA setup")));
+    });
+  });
 }

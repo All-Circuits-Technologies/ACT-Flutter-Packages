@@ -121,7 +121,7 @@ class CognitoSignInService extends AbsWithLifeCycle {
         actResult = const AuthSignInResult(status: AuthSignInStatus.notSupportedYet);
         break;
       case AuthSignInStep.continueSignInWithEmailMfaSetup:
-        logsHelper.d("Continue sign in with MFA setup selection");
+        logsHelper.d("Continue sign in with email MFA setup");
         actResult = const AuthSignInResult(status: AuthSignInStatus.notSupportedYet);
         break;
       case AuthSignInStep.confirmSignInWithOtpCode:

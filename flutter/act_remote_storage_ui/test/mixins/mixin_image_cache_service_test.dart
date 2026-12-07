@@ -124,6 +124,18 @@ void main() {
     });
   });
 
+  group("MixinImageCacheService.getImageFile size notice level (RFL27)", () {
+    test("warns that the size is ignored when the image comes from the storage", () async {
+      final manager = await aManager();
+
+      final lines = await _consoleLines(
+        () => manager.getImageFile("aFile", useCache: false, maxWidth: 20),
+      );
+
+      expect(lines.single, contains("[warn]"));
+    });
+  });
+
   group("MixinImageCacheService.clearImageFileFromCache", () {
     /// Puts the image of [key] in the cache Flutter paints from, and tells whether it is still
     /// there.

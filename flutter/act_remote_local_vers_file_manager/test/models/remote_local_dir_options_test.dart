@@ -64,6 +64,16 @@ void main() {
     });
   });
 
+  group("RemoteLocalDirOptions.parseFromJson failure message (copy-paste fix)", () {
+    test("names the class it fails to parse", () {
+      final logger = FakeLogger();
+
+      RemoteLocalDirOptions.parseFromJson(const {"cacheFile": "yes"}, logger: logger);
+
+      expect(logger.records.last.message, contains("RemoteLocalDirOptions"));
+    });
+  });
+
   group("RemoteLocalDirOptions.copyWith", () {
     test("keeps what is not named", () {
       const options = RemoteLocalDirOptions(

@@ -44,7 +44,7 @@ class CognitoUserService extends AbsWithLifeCycle {
     try {
       amplifyResult = await Amplify.Auth.fetchAuthSession();
     } on AuthException catch (e) {
-      logsHelper.d("Error retrieving auth session: ${e.message}");
+      logsHelper.e("Error retrieving auth session: ${e.message}");
       amplifyResult = null;
     }
 
@@ -70,7 +70,7 @@ class CognitoUserService extends AbsWithLifeCycle {
         userId = amplifyResult.userPoolTokensResult.value.userId;
       }
     } on AuthException catch (e) {
-      logsHelper.d("Error retrieving auth session: ${e.message}");
+      logsHelper.e("Error retrieving auth session: ${e.message}");
       hasFailed = true;
     }
 
@@ -105,7 +105,7 @@ class CognitoUserService extends AbsWithLifeCycle {
         );
       }
     } on AuthException catch (e) {
-      logsHelper.d("Error retrieving auth session: ${e.message}");
+      logsHelper.e("Error retrieving auth session: ${e.message}");
       hasFailed = true;
     }
 
@@ -129,7 +129,7 @@ class CognitoUserService extends AbsWithLifeCycle {
           .firstWhereOrNull((attribute) => attribute.userAttributeKey == AuthUserAttributeKey.email)
           ?.value;
     } on AuthException catch (e) {
-      logsHelper.d("Error retrieving user email address: ${e.message}");
+      logsHelper.e("Error retrieving user email address: ${e.message}");
       emailAddress = null;
     }
 
@@ -168,7 +168,7 @@ class CognitoUserService extends AbsWithLifeCycle {
           ? const AuthPropertyResult(status: AuthPropertyStatus.done)
           : AuthPropertyResult(status: AuthPropertyStatus.confirmWithCode, extra: amplifyResult);
     } on AuthException catch (e) {
-      logsHelper.d("Error modifying user email address: ${e.message}");
+      logsHelper.e("Error modifying user email address: ${e.message}");
       result = AuthPropertyResult(status: _parsePropertyException(e), extra: e);
     }
 
@@ -188,7 +188,7 @@ class CognitoUserService extends AbsWithLifeCycle {
       );
       result = const AuthPropertyResult(status: AuthPropertyStatus.done);
     } on AuthException catch (e) {
-      logsHelper.d("Error modifying user email address: ${e.message}");
+      logsHelper.e("Error modifying user email address: ${e.message}");
       result = AuthPropertyResult(status: _parsePropertyException(e), extra: e);
     }
 
