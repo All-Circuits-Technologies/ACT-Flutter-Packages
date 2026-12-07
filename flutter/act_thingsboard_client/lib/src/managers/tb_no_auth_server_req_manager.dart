@@ -140,10 +140,15 @@ class TbNoAuthServerReqManager extends AbsWithLifeCycle {
         status = RequestStatus.forbiddenError;
       }
 
-      _logsHelper.w(
-        "Thingsboard answered an error (code: ${error.errorCode}, status: $status) when tried "
-        "to request it: $error",
-      );
+      final message =
+          "Thingsboard answered an error (code: ${error.errorCode}, status: $status) when tried "
+          "to request it: $error";
+      if (status == RequestStatus.loginError) {
+        // The tokens are expired or refused: the callers log in again
+        _logsHelper.w(message);
+      } else {
+        _logsHelper.e(message);
+      }
       if (error.errorCode == ThingsBoardErrorCode.general) {
         _logsHelper.w("Source of the error: ${error.error}");
       }

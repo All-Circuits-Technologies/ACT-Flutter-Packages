@@ -226,7 +226,7 @@ abstract class ATbTelemetry<T> {
   /// Called when new values linked to the subscribed telemetry elements are received
   Future<void> _onUpdateValues(SubscriptionUpdate subUpdate) async {
     if (subUpdate.errorCode != 0) {
-      _logsHelper.d(
+      _logsHelper.w(
         "A problem occurred when receiving telemetries from thingsboard, error "
         "message: ${subUpdate.errorMsg}",
       );

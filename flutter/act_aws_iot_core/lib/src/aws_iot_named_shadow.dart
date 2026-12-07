@@ -158,7 +158,7 @@ class AwsIotNamedShadow {
 
     final jsonPayload = jsonResult.value;
     if (jsonPayload == null) {
-      _logsHelper.e('There is no change in the requested new desired state');
+      _logsHelper.d('There is no change in the requested new desired state');
       return false;
     }
 
@@ -232,7 +232,7 @@ class AwsIotNamedShadow {
     if (!isRequestPublished) {
       // If we failed to publish (likely because the mqtt client is not connected), we don't need
       // to wait for the shadow to respond
-      _logsHelper.e('Failed to publish the get request');
+      _logsHelper.e('Failed to publish the request on the ${requestTopic.relativePath} topic');
 
       // Check if the completer is still waiting for a result
       // In some case the request might have been completed by the subscription event
@@ -245,7 +245,7 @@ class AwsIotNamedShadow {
     final result = await requestResultCompleter.future.timeout(
       _shadowRequestTimeout,
       onTimeout: () {
-        _logsHelper.e('Request update timed out');
+        _logsHelper.e('The request on the ${requestTopic.relativePath} topic timed out');
         return false;
       },
     );

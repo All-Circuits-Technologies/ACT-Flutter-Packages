@@ -186,7 +186,7 @@ mixin MixinTbTelemetriesUiBloc<
     final deviceId = deviceInfo.id?.id;
 
     if (deviceId == null) {
-      logsHelper.w(
+      logsHelper.e(
         "A problem occurred when tried to get the device id of the thingsboard device, "
         "when getting to try to get its telemetries",
       );
