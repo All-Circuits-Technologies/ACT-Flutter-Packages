@@ -21,6 +21,9 @@ class FakeClientLogin extends AbsHttpClientLogin {
   /// The number of times the logins were cleared.
   int clearCount;
 
+  /// The number of times the login was disposed.
+  int disposeCount;
+
   /// What the login answers once the lined up answers have all been given.
   RequestStatus defaultResult;
 
@@ -33,7 +36,8 @@ class FakeClientLogin extends AbsHttpClientLogin {
     this.defaultResult = RequestStatus.ok,
   }) : results = [],
        signed = [],
-       clearCount = 0;
+       clearCount = 0,
+       disposeCount = 0;
 
   /// {@macro act_http_client_manager.AbsServerLogin.initLogin}
   @override
@@ -53,6 +57,14 @@ class FakeClientLogin extends AbsHttpClientLogin {
   // ignore: must_call_super
   @override
   Future<void> clearLogins() async => clearCount++;
+
+  /// Remembers that the login was disposed, then disposes it.
+  @override
+  Future<void> disposeLifeCycle() async {
+    disposeCount++;
+
+    await super.disposeLifeCycle();
+  }
 }
 
 /// The builder of the manager of an application which requests a server.
