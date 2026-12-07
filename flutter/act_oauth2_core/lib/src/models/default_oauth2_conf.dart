@@ -3,12 +3,16 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_utility/act_dart_utility.dart';
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_oauth2_core/src/models/provider_url_conf.dart';
 import 'package:equatable/equatable.dart';
 
 /// Contains the OAuth 2 configuration to use for a given provider
 class DefaultOAuth2Conf extends Equatable {
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "defaultOAuth2Conf";
+
   /// This is the client id key used to parse information from a JSON conf object
   static const _clientIdKey = "clientId";
 
@@ -87,8 +91,14 @@ class DefaultOAuth2Conf extends Equatable {
   ///
   /// If not null, [defaultIssuer] is used to set a default issuer if [_issuerKey] isn't in the
   /// given [json].
-  static DefaultOAuth2Conf? tryToParseFromJson(Map<String, dynamic> json, {String? defaultIssuer}) {
-    final loggerManager = appLogger();
+  ///
+  /// The problems are logged with [logger], or with a logger of the class when it's null.
+  static DefaultOAuth2Conf? tryToParseFromJson(
+    Map<String, dynamic> json, {
+    String? defaultIssuer,
+    MixinActLogger? logger,
+  }) {
+    final loggerManager = _resolveLogger(logger);
     final clientId = JsonUtility.getNotNullOnePrimaryElement<String>(
       json: json,
       key: _clientIdKey,
@@ -148,7 +158,10 @@ class DefaultOAuth2Conf extends Equatable {
 
     ProviderUrlConf? providerUrlConf;
     if (serviceConfJson.value != null) {
-      providerUrlConf = ProviderUrlConf.tryToParseFromJson(serviceConfJson.value!);
+      providerUrlConf = ProviderUrlConf.tryToParseFromJson(
+        serviceConfJson.value!,
+        logger: loggerManager,
+      );
       if (providerUrlConf == null) {
         loggerManager.w("The provider url conf can't be parsed form key: $_serviceConfKey");
         return null;
@@ -173,6 +186,10 @@ class DefaultOAuth2Conf extends Equatable {
       ephemeralSession: ephemeralSessionResult.value ?? true,
     );
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the class
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Class properties
   @override

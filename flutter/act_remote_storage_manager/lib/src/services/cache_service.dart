@@ -21,14 +21,20 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 /// The [CacheWithImagesManager] only adds methods and no properties. Therefore, its ok to add it,
 /// even if we don't use the cache service for images.
 class CacheService extends AbsWithLifeCycle {
-  /// This is the log category linked to the cache service
-  static const _logsCategory = "cache";
+  /// This is the log category linked to the cache service, a sub category of the one of the storage
+  /// manager
+  static const _loggerCategory = "cache";
 
   /// Instance of [CacheWithImagesManager] to handle the logic of caching files.
   final CacheWithImagesManager _cacheManager;
 
+  /// The logger the service creates its own logger from, the one of the storage manager
+  final LogsHelper _parentLogsHelper;
+
   /// This is the logs helper linked to the cache service
-  final LogsHelper _logsHelper;
+  ///
+  /// It is a sub logger of the parent logger, created in [initLifeCycle].
+  late final LogsHelper _logsHelper;
 
   /// Factory method to create a [CacheService].
   factory CacheService({
@@ -36,8 +42,6 @@ class CacheService extends AbsWithLifeCycle {
     required MixinStorageService storageService,
     required LogsHelper parentLogger,
   }) {
-    final logsHelper = parentLogger.createSubLogger(subCategory: _logsCategory);
-
     // Create a the httpFileService that will use the method implemented in the storageService.
     final httpFileService = StorageHttpFileService(storageService: storageService);
 
@@ -51,16 +55,17 @@ class CacheService extends AbsWithLifeCycle {
       ),
     );
 
-    return CacheService._(cacheManager: cacheManager, logsHelper: logsHelper);
+    return CacheService._(cacheManager: cacheManager, parentLogsHelper: parentLogger);
   }
 
   /// Constructor for [CacheService].
-  CacheService._({required this._cacheManager, required this._logsHelper}) : super();
+  CacheService._({required this._cacheManager, required this._parentLogsHelper}) : super();
 
   /// Init the service
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    _logsHelper = _parentLogsHelper.createSubLogger(subCategory: _loggerCategory);
     _logsHelper.i('Using cache service.');
   }
 

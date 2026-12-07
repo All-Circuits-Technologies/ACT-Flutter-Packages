@@ -126,6 +126,39 @@ void main() {
     });
   });
 
+  group("DefaultOAuth2Conf.tryToParseFromJson logger", () {
+    test("logs the configuration it refuses with the logger the caller gives", () {
+      final logger = FakeLogger();
+
+      DefaultOAuth2Conf.tryToParseFromJson(_confWithout("clientId"), logger: logger);
+
+      expect(logger.records, isNotEmpty);
+    });
+
+    test("gives its logger to the endpoints it reads", () {
+      final logger = FakeLogger();
+      final json = _confWithout(
+        "discoveryUrl",
+        and: {
+          "serviceConfiguration": {"tokenEndpoint": "https://a.provider/token"},
+        },
+      );
+
+      DefaultOAuth2Conf.tryToParseFromJson(json, logger: logger);
+
+      // The endpoints say what is missing, then the configuration says it is refused
+      expect(logger.records.length, greaterThan(1));
+    });
+
+    test("logs nothing when the configuration is right", () {
+      final logger = FakeLogger();
+
+      DefaultOAuth2Conf.tryToParseFromJson(_json, logger: logger);
+
+      expect(logger.records, isEmpty);
+    });
+  });
+
   group("DefaultOAuth2Conf", () {
     test("is the same configuration as another one which names the same provider", () {
       expect(

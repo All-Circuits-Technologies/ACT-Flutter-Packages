@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_amplify_core/act_amplify_core.dart';
-import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:equatable/equatable.dart';
 
 /// Contains the configuration needed by the AmplifyManager
@@ -16,9 +15,6 @@ class AmplifyManagerConfig extends Equatable {
   /// True to enable the logger for this requester
   final bool loggerEnabled;
 
-  /// The parent logs helper if one is needed
-  final LogsHelper? parentLogsHelper;
-
   /// This is the config returned by the Amplify generated code
   final String amplifyConfig;
 
@@ -28,12 +24,11 @@ class AmplifyManagerConfig extends Equatable {
   /// Class constructor
   const AmplifyManagerConfig({
     required this.loggerEnabled,
-    this.parentLogsHelper,
     required this.amplifyConfig,
     this.amplifyServices = const [],
   });
 
   /// Class properties
   @override
-  List<Object?> get props => [loggerEnabled, parentLogsHelper, amplifyConfig, amplifyServices];
+  List<Object?> get props => [loggerEnabled, amplifyConfig, amplifyServices];
 }

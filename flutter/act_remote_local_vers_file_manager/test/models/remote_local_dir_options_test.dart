@@ -46,6 +46,24 @@ void main() {
     });
   });
 
+  group("RemoteLocalDirOptions.parseFromJson logger", () {
+    test("logs the option it refuses with the logger the caller gives", () {
+      final logger = FakeLogger();
+
+      RemoteLocalDirOptions.parseFromJson(const {"cacheFile": "yes"}, logger: logger);
+
+      expect(logger.records, isNotEmpty);
+    });
+
+    test("logs nothing when the options are right", () {
+      final logger = FakeLogger();
+
+      RemoteLocalDirOptions.parseFromJson(const {"cacheFile": true}, logger: logger);
+
+      expect(logger.records, isEmpty);
+    });
+  });
+
   group("RemoteLocalDirOptions.copyWith", () {
     test("keeps what is not named", () {
       const options = RemoteLocalDirOptions(

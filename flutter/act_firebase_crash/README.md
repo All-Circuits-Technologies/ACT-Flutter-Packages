@@ -216,6 +216,8 @@ application and the Crashlytics which serves it for the whole test file. So one 
 installed for the file and each test puts it back in the state it starts from, rather than
 installing another one.
 
+The level of the failure which says that no crash debug session is open is covered too.
+
 ```console
 > flutter test
 ```

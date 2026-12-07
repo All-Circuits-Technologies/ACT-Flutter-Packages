@@ -215,8 +215,11 @@ with a separator and the one which would climb out of the folder it serves, and 
 refuses. The file service of the cache is covered on the download it gives up on because the
 storage cannot say where the file is.
 
-The cache itself is not covered: it writes on the device, through a database and a folder a test has
-no access to.
+The cache itself is not covered beyond its logger: it writes on the device, through a database and a
+folder a test has no access to.
+
+The logs are covered on the cache service, which logs under a sub category of the logger of the
+manager once it is initialized.
 
 ```console
 > flutter test

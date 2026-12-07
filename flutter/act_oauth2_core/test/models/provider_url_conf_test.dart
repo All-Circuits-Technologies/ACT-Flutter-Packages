@@ -50,6 +50,25 @@ void main() {
     });
   });
 
+  group("ProviderUrlConf.tryToParseFromJson logger", () {
+    test("logs the provider it refuses with the logger the caller gives", () {
+      final logger = FakeLogger();
+      final json = Map<String, dynamic>.from(_json)..remove("tokenEndpoint");
+
+      ProviderUrlConf.tryToParseFromJson(json, logger: logger);
+
+      expect(logger.records, isNotEmpty);
+    });
+
+    test("logs nothing when the provider is right", () {
+      final logger = FakeLogger();
+
+      ProviderUrlConf.tryToParseFromJson(_json, logger: logger);
+
+      expect(logger.records, isEmpty);
+    });
+  });
+
   group("ProviderUrlConf.toServiceConf", () {
     test("hands the endpoints to the library which speaks to the provider", () {
       final serviceConf = ProviderUrlConf.tryToParseFromJson(_json)!.toServiceConf();

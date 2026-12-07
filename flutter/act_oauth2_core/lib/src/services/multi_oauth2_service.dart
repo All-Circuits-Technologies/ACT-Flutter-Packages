@@ -13,14 +13,14 @@ import 'package:act_shared_auth/act_shared_auth.dart';
 /// Other providers than [AbsOAuth2ProviderService] services can be set
 class MultiOAuth2Service<P extends Enum> extends SimpleMultiAuthService<P> {
   /// This is the logs category linked to this class
-  static const _logsCategory = "multiOauth2";
+  static const _loggerCategory = "multiOauth2";
 
   /// This is the flutter app auth instance
   late final FlutterAppAuth _appAuth;
 
   /// Class constructor
   MultiOAuth2Service({required super.providers, super.currentProvider})
-    : super(logsCategory: _logsCategory);
+    : super(logsCategory: _loggerCategory);
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override

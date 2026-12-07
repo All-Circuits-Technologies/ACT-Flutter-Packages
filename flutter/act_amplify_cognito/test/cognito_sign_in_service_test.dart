@@ -23,7 +23,7 @@ void main() {
     FakeGlobalManager.install();
     logs = FakeExternalLogger();
     cloud = await FakeAuthPlugin.install();
-    service = CognitoSignInService(logsHelper: logs.buildHelper(category: "cognito"));
+    service = CognitoSignInService(parentLogsHelper: logs.buildHelper(category: "cognito"));
     await service.initLifeCycle();
   });
 
@@ -171,6 +171,11 @@ void main() {
     test("says that the sign out failed when the cloud fails with an error", () async {
       // The fake cloud throws an UnimplementedError, which is an Error and not an Exception
       expect(await service.signOut(), isFalse);
+    });
+  });
+  group("CognitoSignInService logger", () {
+    test("logs under a sub category of the logger of the Cognito service", () {
+      expect(service.logsHelper.categories, ["cognito", "signIn"]);
     });
   });
 }

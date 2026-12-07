@@ -25,7 +25,7 @@ abstract class AbsFirebaseBuilder<T extends AbsFirebaseManager, C extends Abstra
 /// This is the abstract firebase manager
 abstract class AbsFirebaseManager extends AbsWithLifeCycle {
   /// This is the category for the firebase logs helper
-  static const _firebaseLogsCategory = "firebase";
+  static const _loggerCategory = "firebase";
 
   /// The manager for logs helper
   late final LogsHelper _logsHelper;
@@ -39,7 +39,7 @@ abstract class AbsFirebaseManager extends AbsWithLifeCycle {
     await super.initLifeCycle();
     final config = await getFirebaseConfig();
     _logsHelper = LogsHelper(
-      category: _firebaseLogsCategory,
+      category: _loggerCategory,
       minLevel: config.loggerEnabled ? null : LogsLevel.off,
     );
 

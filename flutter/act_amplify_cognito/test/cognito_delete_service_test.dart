@@ -22,7 +22,7 @@ void main() {
     FakeGlobalManager.install();
     logs = FakeExternalLogger();
     cloud = await FakeAuthPlugin.install();
-    service = CognitoDeleteService(logsHelper: logs.buildHelper(category: "cognito"));
+    service = CognitoDeleteService(parentLogsHelper: logs.buildHelper(category: "cognito"));
     await service.initLifeCycle();
   });
 
@@ -62,6 +62,11 @@ void main() {
       final result = await service.deleteAccount();
 
       expect(result.status, AuthDeleteStatus.genericError);
+    });
+  });
+  group("CognitoDeleteService logger", () {
+    test("logs under a sub category of the logger of the Cognito service", () {
+      expect(service.logsHelper.categories, ["cognito", "delete"]);
     });
   });
 }
