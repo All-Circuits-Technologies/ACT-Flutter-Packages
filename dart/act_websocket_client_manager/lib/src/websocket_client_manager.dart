@@ -362,6 +362,10 @@ class WebsocketClientManager extends AbsWithLifeCycle {
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
+    // The connection, the reconnection timer and the subscription are released before the
+    // controllers they feed
+    await close();
+
     await Future.wait(_managerConfig.msgParsers.map((parser) => parser.disposeLifeCycle()));
     await _receivedMsgCtrl.close();
     await _connectionStatusCtrl.close();

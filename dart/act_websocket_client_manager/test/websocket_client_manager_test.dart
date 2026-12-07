@@ -282,6 +282,27 @@ void main() {
       await statusDone;
     });
 
+    test("closes the connection to the server", () async {
+      final manager = await aConnectedManager();
+      expect(server.sockets, hasLength(1));
+
+      await manager.disposeLifeCycle();
+
+      // The server forgets a socket once the client closed it
+      while (server.sockets.isNotEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+
+    test("stops connecting again", () async {
+      final manager = await aConnectedManager(autoReconnectEnabled: true);
+
+      await manager.disposeLifeCycle();
+      await Future<void>.delayed(_reconnectDelay * 5);
+
+      expect(server.connectionCount, 1);
+    });
+
     test("disposes every parser of the application", () async {
       final parser = FakeWsParser();
       final manager = await aManager(startWsAtManagerInit: false, msgParsers: [parser]);
