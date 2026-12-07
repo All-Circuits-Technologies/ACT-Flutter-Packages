@@ -82,6 +82,11 @@ class AwsIotMqttService<
   /// depending on the validity of the observer utility.
   final List<StreamObserver> _observerUtilities;
 
+  /// The observers of [_observerUtilities] that the service creates itself, and so disposes
+  ///
+  /// The observers given by the caller (see `extraStreamObservers`) are owned by the caller.
+  final List<StreamObserver> _ownedObservers;
+
   /// Subscriptions associated with the [_observerUtilities]
   final List<StreamSubscription> _observerSubscriptions;
 
@@ -136,17 +141,18 @@ class AwsIotMqttService<
     List<StreamObserver> extraStreamObservers = const [],
     this._autoReconnect = true,
   }) : _observerSubscriptions = <StreamSubscription>[],
-       _observerUtilities = [
-         InternetStreamObserver(),
-         AuthStreamObserver<AuthManager>(),
-         ...extraStreamObservers,
-       ],
+       _ownedObservers = [InternetStreamObserver(), AuthStreamObserver<AuthManager>()],
+       _observerUtilities = [],
        _connectionStatusController = StreamController.broadcast(),
        _onSubEventController = StreamController.broadcast(),
        _onMessageReceivedController = StreamController.broadcast(),
        _mqttClientMutex = Mutex(),
        _isDisconnectingFlag = false,
        super(logsCategory: _loggerCategory, iotManagerLogsHelper: iotManagerLogsHelper) {
+    _observerUtilities
+      ..addAll(_ownedObservers)
+      ..addAll(extraStreamObservers);
+
     // Create the reconnect timer. We can't create it before because it needs to call the _connect
     // method which is not available before the object is fully created.
     _reconnectTimer = ProgressingRestartableTimer.expFactor(
@@ -539,6 +545,9 @@ class AwsIotMqttService<
     for (final sub in _observerSubscriptions) {
       await sub.cancel();
     }
+
+    // Dispose the observers created by the service
+    await Future.wait(_ownedObservers.map((observer) => observer.dispose()));
 
     // Cancel the reconnect timer
     _reconnectTimer.cancel();

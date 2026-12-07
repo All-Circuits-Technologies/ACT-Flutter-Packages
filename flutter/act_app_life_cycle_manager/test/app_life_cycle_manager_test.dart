@@ -153,6 +153,16 @@ void main() {
       expect(manager.lifeCycleState, isNull);
     });
 
+    test("stops following the application before it closes the stream", () async {
+      final disposing = manager.disposeLifeCycle();
+
+      // The observer must already be removed while the stream is closing
+      _goThrough(const [AppLifecycleState.inactive]);
+      await disposing;
+
+      expect(manager.lifeCycleState, isNull);
+    });
+
     test("can be called twice", () async {
       await manager.disposeLifeCycle();
 

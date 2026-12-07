@@ -199,5 +199,17 @@ void main() {
 
       await done;
     });
+
+    test("stops listening to the connectivity changes", () async {
+      final platform = _FakeConnectivityPlatform();
+      addTearDown(platform.changes.close);
+      ConnectivityPlatform.instance = platform;
+      final manager = await aManager();
+      expect(platform.changes.hasListener, isTrue);
+
+      await manager.disposeLifeCycle();
+
+      expect(platform.changes.hasListener, isFalse);
+    });
   });
 }

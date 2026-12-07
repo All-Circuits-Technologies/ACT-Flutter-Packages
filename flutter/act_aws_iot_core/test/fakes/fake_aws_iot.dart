@@ -74,6 +74,9 @@ class FakeInternetManager extends InternetConnectivityManager {
   @override
   Stream<bool> get hasInternetStream => _ctrl.stream;
 
+  /// Whether something still listens to the changes of the internet connection.
+  bool get hasListener => _ctrl.hasListener;
+
   /// Class constructor
   FakeInternetManager({this.connected = false})
     : _ctrl = StreamController<bool>.broadcast(),

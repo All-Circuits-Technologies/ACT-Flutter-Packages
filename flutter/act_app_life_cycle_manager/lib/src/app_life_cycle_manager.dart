@@ -74,9 +74,11 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
-    await _widgetsObserver.dispose();
-
+    // The observer is removed before its stream is closed, so that no event reaches a closed
+    // stream
     WidgetsBinding.instance.removeObserver(_widgetsObserver);
+
+    await _widgetsObserver.dispose();
 
     await super.disposeLifeCycle();
   }

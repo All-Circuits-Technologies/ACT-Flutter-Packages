@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_aws_iot_core/src/aws_iot_named_shadow.dart';
 import 'package:act_aws_iot_core/src/mixins/mixin_aws_iot_shadow_enum.dart';
 import 'package:act_aws_iot_core/src/models/aws_iot_shadows_config_model.dart';
@@ -72,6 +74,22 @@ class AwsIotShadowsService extends AbsAwsIotService {
       return;
     }
 
-    _shadowsMap.remove(deviceName);
+    final removedShadows = _shadowsMap.remove(deviceName)!;
+    // The method is synchronous: the shadows are released in the background
+    unawaited(_disposeShadows(removedShadows.values));
+  }
+
+  /// Dispose all the given [shadows]
+  Future<void> _disposeShadows(Iterable<AwsIotNamedShadow> shadows) =>
+      Future.wait(shadows.map((shadow) => shadow.dispose()));
+
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  @override
+  Future<void> disposeLifeCycle() async {
+    final shadows = _shadowsMap.values.expand((shadowsOfDevice) => shadowsOfDevice.values).toList();
+    _shadowsMap.clear();
+    await _disposeShadows(shadows);
+
+    await super.disposeLifeCycle();
   }
 }

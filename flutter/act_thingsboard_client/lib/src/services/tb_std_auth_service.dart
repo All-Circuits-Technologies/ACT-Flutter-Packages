@@ -365,6 +365,14 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
 
     return result;
   }
+
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  @override
+  Future<void> disposeLifeCycle() async {
+    await _authStatusCtrl.close();
+
+    await super.disposeLifeCycle();
+  }
 }
 
 /// This is the outcome of an attempt to log the user in

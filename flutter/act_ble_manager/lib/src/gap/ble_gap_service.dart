@@ -37,8 +37,7 @@ class BleGapService extends AbsWithLifeCycle {
 
   /// The logs helper of the service, a sub logger of the one of the BLE manager
   ///
-  /// It is created by the constructor, because the service listens to the BLE manager as soon as
-  /// it is built.
+  /// It is created by the constructor, because the service may log before it is initialized.
   final LogsHelper _logsHelper;
 
   /// Mutex used to manage concurrency inside BLE
@@ -54,13 +53,13 @@ class BleGapService extends AbsWithLifeCycle {
   final Map<String, BleScannedDevice> _deviceMap;
 
   /// Stream subscription of the enabled ble state
-  late final StreamSubscription<bool> _enabledSub;
+  StreamSubscription<bool>? _enabledSub;
 
   /// Stream subscription of the permissions ble state
-  late final StreamSubscription<bool> _permissionsSub;
+  StreamSubscription<bool>? _permissionsSub;
 
   /// Stream subscription of the lib re init
-  late final StreamSubscription<void> _libReInitSub;
+  StreamSubscription<void>? _libReInitSub;
 
   /// Controller of scanned device stream
   final StreamController<BleScanUpdateStatus> _scannedDevices;
@@ -108,7 +107,13 @@ class BleGapService extends AbsWithLifeCycle {
       _scannedDevices = StreamController<BleScanUpdateStatus>.broadcast(),
       displayScannedDeviceInLogs = false,
       _deviceAdvServiceUuidToSearch = {},
-      super() {
+      super();
+
+  /// Listen to the BLE manager
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+
     _enabledSub = _bleManager.enabledStream.listen(_onBleServiceAndPermissionsEnabled);
     _permissionsSub = _bleManager.permissionsStream.listen(_onBleServiceAndPermissionsEnabled);
     _libReInitSub = _bleManager.libReInitStream.listen(_onLibReInit);
@@ -477,10 +482,10 @@ class BleGapService extends AbsWithLifeCycle {
   Future<void> disposeLifeCycle() async {
     final futuresList = <Future>[
       _scannedDevices.close(),
-      _enabledSub.cancel(),
-      _permissionsSub.cancel(),
+      ?_enabledSub?.cancel(),
+      ?_permissionsSub?.cancel(),
       _endScan(),
-      _libReInitSub.cancel(),
+      ?_libReInitSub?.cancel(),
     ];
 
     if (_scanTimer?.isActive ?? false) {
