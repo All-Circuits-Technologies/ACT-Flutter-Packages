@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:act_aws_iot_core/act_aws_iot_core.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -382,6 +383,44 @@ void main() {
     return shadow;
   }
 
+  group("AwsIotNamedShadow.requestUpdate level (RFL27)", () {
+    test("logs at debug level that the update asks for nothing new", () async {
+      final logs = FakeExternalLogger();
+      final shadow = await aSyncedShadowLoggingTo(logs, desired: {"led": true});
+
+      await shadow.requestUpdate({"led": true});
+
+      final noChange = logs
+          .recordsAtLevel(LogsLevel.debug)
+          .where((record) => record.message.toString().contains("no change"));
+
+      expect(noChange, hasLength(1));
+      expect(logs.recordsAtLevel(LogsLevel.error), isEmpty);
+    });
+  });
+
+  group("AwsIotNamedShadow request messages (copy-paste fix)", () {
+    test("names the topic of the update which cannot be published", () async {
+      final logs = FakeExternalLogger();
+      final shadow = await aSyncedShadowLoggingTo(logs);
+      mqtt.canPublish = false;
+
+      await shadow.requestUpdate({"led": true});
+
+      expect(logs.recordsAtLevel(LogsLevel.error).single.message, contains("update"));
+    });
+
+    test("names the topic of the get which cannot be published", () async {
+      final logs = FakeExternalLogger();
+      final shadow = await aSyncedShadowLoggingTo(logs);
+      mqtt.canPublish = false;
+
+      await shadow.requestGet();
+
+      expect(logs.recordsAtLevel(LogsLevel.error).single.message, contains("get"));
+    });
+  });
+
   group("AwsIotShadowAttribute logger", () {
     test("logs under a sub category of the logger of its parent", () async {
       final logs = FakeExternalLogger();
@@ -400,4 +439,21 @@ void main() {
     });
   });
 
+  group("AwsIotShadowAttribute.setDesired level (RFL27)", () {
+    test("logs at error level that the attribute is not writable", () async {
+      final logs = FakeExternalLogger();
+      final shadow = await aSyncedShadowLoggingTo(logs);
+      final attribute = AwsIotShadowAttribute<bool>(
+        attributeName: "led",
+        shadow: shadow,
+        writable: false,
+        parentLogger: logs.buildHelper(category: "parent"),
+      );
+      addTearDown(attribute.dispose);
+
+      await attribute.setDesired(true);
+
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+  });
 }

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:act_thingsboard_client/act_thingsboard_client.dart';
 import 'package:act_thingsboard_client/src/services/devices/values/tb_device_attributes.dart';
@@ -310,4 +311,14 @@ void main() {
     });
   });
 
+  group("ATbTelemetry.subscribeElements update error level (RFL27)", () {
+    test("logs at warning level an update which carries an error", () async {
+      final timeSeries = aTimeSeries();
+      await timeSeries.subscribeElements(keys: ["temp"]);
+
+      await push(anUpdate({"temp": (42, "20.5")}, errorCode: 1));
+
+      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
+    });
+  });
 }

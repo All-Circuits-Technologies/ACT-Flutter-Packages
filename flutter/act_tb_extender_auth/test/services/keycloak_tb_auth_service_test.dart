@@ -658,4 +658,14 @@ void main() {
     });
   });
 
+  group("KeycloakTbAuthService.redirectToExternalUserSignIn level (RFL27)", () {
+    test("logs at error level a sign in which answered no valid access token", () async {
+      final logs = FakeExternalLogger();
+      final service = aService(parentLogsHelper: logs.buildHelper(category: "parent"));
+
+      await service.redirectToExternalUserSignIn();
+
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+  });
 }

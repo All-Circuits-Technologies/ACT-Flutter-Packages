@@ -58,14 +58,14 @@ class AwsIotMqttConfigModel extends Equatable {
 
     final region = configManager.awsIotRegion.load();
     if (region == null) {
-      _resolveLogger(logger).f('AwsIotMqttConfigModel: The region is not set in the configuration');
+      _resolveLogger(logger).e('AwsIotMqttConfigModel: The region is not set in the configuration');
       return null;
     }
 
     final endpoint = configManager.awsIotEndpoint.load();
     if (endpoint == null) {
       _resolveLogger(logger)
-          .f('AwsIotMqttConfigModel: The endpoint is not set in the configuration');
+          .e('AwsIotMqttConfigModel: The endpoint is not set in the configuration');
       return null;
     }
 

@@ -11,6 +11,7 @@ import 'package:act_test_utility/act_test_utility.dart';
 import 'package:act_thingsboard_client/act_thingsboard_client.dart';
 import 'package:act_thingsboard_client_ui/act_thingsboard_client_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:thingsboard_client/thingsboard_client.dart';
 
 import '../../fakes/fake_tb_telemetries_ui.dart';
@@ -24,6 +25,9 @@ Future<List<String>> _consoleLinesOf(Future<void> Function() body) async {
   );
   return lines;
 }
+
+/// A device the server answered without any identifier
+class _DeviceWithoutId extends Mock implements DeviceInfo;
 
 void main() {
   late FakeGlobalManager globalManager;
@@ -234,4 +238,20 @@ void main() {
     });
   });
 
+  group("TbTelemetriesUiBloc device without id level (RFL27)", () {
+    test("logs at error level the device which has no id", () async {
+      final device = _DeviceWithoutId();
+      when(() => device.id).thenReturn(null);
+      final lines = await _consoleLinesOf(() async {
+        final bloc = TbTelemetriesUiBloc<FakeTbReqManager>(
+          getDeviceInfo: () async =>
+              ResultWithBoolStatus(status: BoolResultStatus.success, value: device),
+        );
+        addTearDown(bloc.close);
+        await pumpEventQueue();
+      });
+
+      expect(lines.where((line) => line.contains("[error]")), hasLength(1));
+    });
+  });
 }

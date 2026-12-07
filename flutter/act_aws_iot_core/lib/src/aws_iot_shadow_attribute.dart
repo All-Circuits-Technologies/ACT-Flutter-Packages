@@ -107,7 +107,7 @@ class AwsIotShadowAttribute<T> {
   /// Change the desired value of the attribute
   Future<bool> setDesired(T newValue) async {
     if (!_writable) {
-      _logger.w('Attribute $_attributeName is not writable');
+      _logger.e('Attribute $_attributeName is not writable');
       return false;
     }
 

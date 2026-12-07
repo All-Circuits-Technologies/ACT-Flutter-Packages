@@ -514,7 +514,7 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
     final kcTokenResult = await _validKeycloakAccessToken();
     final kcAccessToken = kcTokenResult.value;
     if (kcAccessToken == null) {
-      _logsHelper.w("The Keycloak sign in succeeded but answered no valid access token");
+      _logsHelper.e("The Keycloak sign in succeeded but answered no valid access token");
       return const AuthSignInResult(status: AuthSignInStatus.genericError);
     }
 

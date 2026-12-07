@@ -4,6 +4,7 @@
 
 import 'package:act_amplify_cognito/act_amplify_cognito.dart';
 import 'package:act_aws_iot_core/act_aws_iot_core.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -116,4 +117,23 @@ void main() {
     });
   });
 
+  group("AwsIotMqttConfigModel.get missing value level (RFL27)", () {
+    test("logs at error level the region the application does not name", () async {
+      await anApplicationConfiguredWith("aws:\n  iot:\n    endpoint: an-endpoint.example.com");
+      final logger = FakeLogger();
+
+      AwsIotMqttConfigModel.get<FakeAwsIotConfigManager>(cognitoService: cognito, logger: logger);
+
+      expect(logger.records.single.level, LogsLevel.error);
+    });
+
+    test("logs at error level the address the application does not name", () async {
+      await anApplicationConfiguredWith("aws:\n  iot:\n    region: eu-west-1");
+      final logger = FakeLogger();
+
+      AwsIotMqttConfigModel.get<FakeAwsIotConfigManager>(cognitoService: cognito, logger: logger);
+
+      expect(logger.records.single.level, LogsLevel.error);
+    });
+  });
 }
