@@ -12,6 +12,7 @@ import 'package:act_config_manager/act_config_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_ble_layer/act_halo_ble_layer.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
@@ -63,23 +64,26 @@ enum FakeHaloRequestId with MixinHaloType, MixinHaloRequestId {
 }
 
 /// The configuration of the HALO characteristics of a device under test.
-HaloBleConfig aHaloConfig({int maxCharacteristicByteSize = aMaxCharacteristicByteSize}) =>
-    HaloBleConfig(
-      charAAttrNotifyUuid: UuidValue.fromString(haloCharUuids[0]),
-      charBAttrCmdUuid: UuidValue.fromString(haloCharUuids[1]),
-      charCAttrTmpUuid: UuidValue.fromString(haloCharUuids[2]),
-      charDInstNotifyUuid: UuidValue.fromString(haloCharUuids[3]),
-      charEInstCmdUuid: UuidValue.fromString(haloCharUuids[4]),
-      charFInstTmpUuid: UuidValue.fromString(haloCharUuids[5]),
-      charGRecordNotifyUuid: UuidValue.fromString(haloCharUuids[6]),
-      charHRecordCmdUuid: UuidValue.fromString(haloCharUuids[7]),
-      charIRecordTmpUuid: UuidValue.fromString(haloCharUuids[8]),
-      charJRequestToDeviceCmdUuid: UuidValue.fromString(haloCharUuids[9]),
-      charKRequestToDeviceTmpUuid: UuidValue.fromString(haloCharUuids[10]),
-      charLRequestToClientCmdUuid: UuidValue.fromString(haloCharUuids[11]),
-      charMRequestToClientTmpUuid: UuidValue.fromString(haloCharUuids[12]),
-      maxCharacteristicByteSize: maxCharacteristicByteSize,
-    );
+HaloBleConfig aHaloConfig({
+  int maxCharacteristicByteSize = aMaxCharacteristicByteSize,
+  LogsHelper? parentLogsHelper,
+}) => HaloBleConfig(
+  charAAttrNotifyUuid: UuidValue.fromString(haloCharUuids[0]),
+  charBAttrCmdUuid: UuidValue.fromString(haloCharUuids[1]),
+  charCAttrTmpUuid: UuidValue.fromString(haloCharUuids[2]),
+  charDInstNotifyUuid: UuidValue.fromString(haloCharUuids[3]),
+  charEInstCmdUuid: UuidValue.fromString(haloCharUuids[4]),
+  charFInstTmpUuid: UuidValue.fromString(haloCharUuids[5]),
+  charGRecordNotifyUuid: UuidValue.fromString(haloCharUuids[6]),
+  charHRecordCmdUuid: UuidValue.fromString(haloCharUuids[7]),
+  charIRecordTmpUuid: UuidValue.fromString(haloCharUuids[8]),
+  charJRequestToDeviceCmdUuid: UuidValue.fromString(haloCharUuids[9]),
+  charKRequestToDeviceTmpUuid: UuidValue.fromString(haloCharUuids[10]),
+  charLRequestToClientCmdUuid: UuidValue.fromString(haloCharUuids[11]),
+  charMRequestToClientTmpUuid: UuidValue.fromString(haloCharUuids[12]),
+  maxCharacteristicByteSize: maxCharacteristicByteSize,
+  parentLogsHelper: parentLogsHelper,
+);
 
 /// The configuration which says what the Bluetooth of an application under test logs.
 class FakeBleConfigManager extends AbstractConfigManager with MixinBleConf {
@@ -462,6 +466,7 @@ class FakeHaloCompanion extends HaloBleCompanion {
   FakeHaloCompanion({
     required super.haloBleConfig,
     required super.bleManager,
+    super.parentLogsHelper,
     this.ackFor = FakeHaloRequestId.aFunction,
     this.writeAnswer = HaloErrorType.noError,
   }) : writes = [],

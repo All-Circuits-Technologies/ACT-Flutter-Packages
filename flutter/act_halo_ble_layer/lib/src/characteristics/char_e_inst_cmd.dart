@@ -14,7 +14,7 @@ class CharEInstCmd extends AbstractHaloCharacteristic with MixCharNotification {
   static const characteristicName = "instant_data_command_and_result";
 
   /// Class constructor
-  CharEInstCmd({required super.uuid})
+  CharEInstCmd({required super.uuid, super.parentLogsHelper})
     : super(
         name: characteristicName,
         scope: CharacteristicScope.readWrite,

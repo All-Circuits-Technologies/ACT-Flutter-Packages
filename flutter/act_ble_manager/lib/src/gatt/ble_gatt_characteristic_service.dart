@@ -12,17 +12,26 @@ import 'package:act_ble_manager/src/types/characteristics_error.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:mutex/mutex.dart';
 
 /// Manages all the features linked to characteristics in the BLE GATT part
 class BleGattCharacteristicService extends AbsWithLifeCycle {
+  /// The logger category linked to the service, a sub category of the BLE manager one
+  static const _loggerCategory = "gattCharacteristic";
+
   /// The flutter BLE lib instance
   final FlutterReactiveBle _flutterBle;
 
   /// The BLE manager
   final BleManager _bleManager;
+
+  /// The logs helper of the service, a sub logger of the one of the BLE manager
+  ///
+  /// It is created by `initLifeCycle`: the service logs only once it is used, after its init.
+  late final LogsHelper _logsHelper;
 
   /// Mutex used to manage concurrency inside BLE manager
   final Mutex _bleMutex;
@@ -33,6 +42,13 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
     required this._bleManager,
     required this._bleMutex,
   }) : _flutterBle = flutterReactiveBle;
+
+  /// Called at the service initialization
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    _logsHelper = _bleManager.logsHelper.createSubLogger(subCategory: _loggerCategory);
+  }
 
   /// {@template act_ble_manager.BleGattCharacteristicService.writeBleCharacteristic}
   /// Write [values] to characteristic from [uuid]
@@ -51,7 +67,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
     }
 
     var success = CharacteristicsError.genericError;
-    _bleManager.logsHelper.d(
+    _logsHelper.d(
       'Try to write characteristic: '
       '${characteristic.characteristicId}, with value: $values in device: '
       '${device.id}',
@@ -116,7 +132,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
       );
     }
 
-    _bleManager.logsHelper.d(
+    _logsHelper.d(
       'Characteristic read: '
       '${characteristic.characteristicId}, with value: $values in device: '
       '${device.id}',
@@ -164,7 +180,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
   Future<ResultWithStatus<CharacteristicsError, QualifiedCharacteristic>>
   _verifyDeviceAndGetWantedChar({required BleDevice device, required String uuid}) async {
     if (device.connectionState != DeviceConnectionState.connected) {
-      _bleManager.logsHelper.w(
+      _logsHelper.e(
         "The device you want to interact with, isn't connected: "
         "${device.id}",
       );
@@ -174,7 +190,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
     if (!(await _bleManager.checkAndAskForPermissionsAndServices())) {
       // This test manage the case where the user haven't accepted the BLE permissions or started
       // BLE
-      _bleManager.logsHelper.w(
+      _logsHelper.w(
         "The user don't have accepted the BLE permission or started the BLE "
         "service; therefore we can't write characteristic",
       );
@@ -184,7 +200,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
     final characteristic = device.findCharacteristic(uuid);
 
     if (characteristic == null) {
-      _bleManager.logsHelper.w(
+      _logsHelper.e(
         "The characteristic: $uuid, hasn't been found in the "
         "device: ${device.id}, can't manage writing",
       );
@@ -202,14 +218,14 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
   }) async {
     var charError = CharacteristicsError.genericError;
 
-    _bleManager.logsHelper.w(
+    _logsHelper.e(
       'The interaction with ble characteristic: '
       '${characteristic.characteristicId}, on device: ${device.id}, failed: $error',
     );
 
     // Check if iOS bonding error
     if (_isIosBondingError(error)) {
-      _bleManager.logsHelper.i("Device bonded not done");
+      _logsHelper.w("Device bonded not done");
       device.bondState = BondState.bondingFailed;
     } else if (_isMissingAuthorization(error)) {
       charError = CharacteristicsError.missAuthorization;
@@ -235,7 +251,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
 
   /// Called when an error occurred in a characteristic subscription
   Future<void> _onSubscribeErrors(Object error) async {
-    _bleManager.logsHelper.e("A non managed error occurred in the subscribe channel $error");
+    _logsHelper.e("A non managed error occurred in the subscribe channel $error");
 
     final lastConnectedDevice = _bleManager.bleGattService.lastConnectedDevice;
 
@@ -247,7 +263,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
     final errString = error.toString();
 
     if (errString.contains(error_messages.gattSuccessDisconnectedError)) {
-      _bleManager.logsHelper.e(
+      _logsHelper.w(
         "A disconnection has been detected, we disconnect the last "
         "connected ble device",
       );

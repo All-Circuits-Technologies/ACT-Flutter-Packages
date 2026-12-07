@@ -14,7 +14,7 @@ class CharJRequestToDeviceCmd extends AbstractHaloCharacteristic with MixCharNot
   static const characteristicName = "request_to_device_command_and_result";
 
   /// Class constructor
-  CharJRequestToDeviceCmd({required super.uuid})
+  CharJRequestToDeviceCmd({required super.uuid, super.parentLogsHelper})
     : super(
         name: characteristicName,
         scope: CharacteristicScope.readWrite,

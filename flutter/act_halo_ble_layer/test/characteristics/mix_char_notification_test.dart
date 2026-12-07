@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_ble_manager/act_ble_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_halo_ble_layer/act_halo_ble_layer.dart';
 import 'package:act_permissions_manager/act_permissions_manager.dart';
@@ -16,6 +17,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reactive_ble_platform_interface/reactive_ble_platform_interface.dart';
 
 import '../fakes/fake_halo_ble.dart';
+
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -42,7 +51,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager());
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
 
     config = await FakeBleConfigManager.withContent(aBleConf);
     manager = BleManager(confGetter: () => config);
@@ -232,6 +241,34 @@ void main() {
       await characteristic.onStreamUpdate(result.value!, device.connectionStateStream);
 
       expect(await answer, isNull);
+    });
+  });
+
+  group("MixCharNotification.logsHelper", () {
+    test("logs the notifications under the sub category of the characteristic", () async {
+      final external = FakeExternalLogger();
+      halo = aHaloConfig(parentLogsHelper: external.buildHelper(category: "halo"));
+      await aCharacteristic();
+
+      await theDeviceNotifies(const [1, 2, 3]);
+
+      expect(external.records, isNotEmpty);
+      expect(
+        external.records.map((record) => record.categories),
+        everyElement(["halo", "haloCharacteristic"]),
+      );
+    });
+  });
+
+  group("MixCharNotification.prepareWaitResponse errors", () {
+    test("logs an error when the characteristic is not listened to", () async {
+      final external = FakeExternalLogger();
+      halo = aHaloConfig(parentLogsHelper: external.buildHelper(category: "halo"));
+      final characteristic = await aCharacteristic(subscribed: false);
+
+      await characteristic.prepareWaitResponse();
+
+      expect(external.records.single.level, LogsLevel.error);
     });
   });
 }

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_result/act_dart_result.dart';
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_ble_layer/src/characteristics/abstract_halo_characteristic.dart';
 import 'package:act_halo_ble_layer/src/characteristics/mix_char_notification.dart';
@@ -19,7 +18,9 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
   final HaloBleCompanion _bleCompanion;
 
   /// Class constructor
-  HaloBleRequestToDeviceHardware({required this._bleCompanion});
+  HaloBleRequestToDeviceHardware({required HaloBleCompanion bleCompanion})
+    : _bleCompanion = bleCompanion,
+      super(parentLogger: bleCompanion.logsHelper);
 
   /// This is the method to override in order to define the implementation of the calling function
   /// feature.
@@ -78,7 +79,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     );
 
     if (result.isError) {
-      appLogger().w(
+      logger.e(
         "A problem occurred when trying to reset the request channel to device, before "
         "executing the request: $requestId in the device",
       );
@@ -106,7 +107,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     );
 
     if (result.isError) {
-      appLogger().w("A problem occurred when calling the request: $requestId in the device");
+      logger.e("A problem occurred when calling the request: $requestId in the device");
       return result;
     }
 
@@ -132,7 +133,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
       );
 
       if (result.isError) {
-        appLogger().w(
+        logger.e(
           "A problem occurred when sending the parameters to the request: "
           "$requestId in the device",
         );
@@ -202,7 +203,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     );
 
     if (result.isError) {
-      appLogger().w(
+      logger.e(
         "A problem occurred when tried to write a command without response, for "
         "the request: $requestId to the device",
       );
@@ -237,7 +238,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     );
 
     if (result.isError) {
-      appLogger().w(
+      logger.e(
         "A problem occurred when tried to write a command, for the request: $requestId "
         "to the device",
       );
@@ -247,10 +248,11 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     final requestResult = HaloBleRequestResult.parseResultFromDevice(
       requestId: requestId,
       deviceResult: result.value!,
+      logger: logger,
     );
 
     if (requestResult == null) {
-      appLogger().w(
+      logger.e(
         "A problem occurred when tried to parse the result of the request: "
         "$requestId, received from the device",
       );
@@ -258,7 +260,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
     }
 
     if (requestResult.isError) {
-      appLogger().w(
+      logger.e(
         "An error occurred on the device, when waiting for the result of the request: "
         "$requestId",
       );
@@ -299,7 +301,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
       );
 
       if (result.isError) {
-        appLogger().w(
+        logger.e(
           "A problem occurred when tried to read a result from the exchange zone "
           "from the device",
         );
@@ -307,16 +309,16 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
       }
 
       final data = result.value!;
-      allHasBeenReceived = HaloPayloadPacket.isLastElementPacket(data);
+      allHasBeenReceived = HaloPayloadPacket.isLastElementPacket(data, logger: logger);
 
       var cleanedData = data;
       if (allHasBeenReceived == null) {
-        appLogger().w("A problem occurred in the packet received");
+        logger.w("A problem occurred in the packet received");
 
-        final tmpData = HaloPayloadPacket.tryToCleanLastElementPacket(cleanedData);
+        final tmpData = HaloPayloadPacket.tryToCleanLastElementPacket(cleanedData, logger: logger);
 
         if (tmpData == null) {
-          appLogger().w(
+          logger.e(
             "We tried to cleaned the last element packet to solve the problem, but it "
             "failed",
           );
@@ -329,10 +331,10 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
       allPackets.add(cleanedData);
     }
 
-    final packet = HaloPayloadPacket.fromDevice(allPackets);
+    final packet = HaloPayloadPacket.fromDevice(allPackets, logger: logger);
 
     if (packet == null) {
-      appLogger().w("A problem occurred in the packet received, we can't parse it");
+      logger.e("A problem occurred in the packet received, we can't parse it");
       return const ResultWithRequiredValue(status: HaloErrorType.formatError);
     }
 

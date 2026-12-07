@@ -101,6 +101,14 @@ void main() {
       expect(logs.recordsAtLevel(LogsLevel.error), isNotEmpty);
     });
 
+    test("logs under a sub category of the logger of the manager", () async {
+      final builder = await aBuilder();
+
+      await builder.display<void>(context: _aContext);
+
+      expect(logs.records.single.categories, ["contextView", "viewBuilder"]);
+    });
+
     test("gives back what the view answered, of the type the caller asked for", () async {
       final builder = await aBuilder(
         (builder) => builder.registerAbsViewDisplay(

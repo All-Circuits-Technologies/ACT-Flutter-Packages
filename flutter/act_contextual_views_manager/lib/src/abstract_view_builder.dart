@@ -32,13 +32,18 @@ typedef DisplayDialog<T extends AbstractViewContext> = Future<void> Function(
 /// This is the abstract view builder which is used to manage the building of contextual views in
 /// your app
 abstract class AbstractViewBuilder {
+  /// The logger category linked to the view builder
+  static const _loggerCategory = "viewBuilder";
+
   /// The registered builders
   final Map<String, ViewDisplayCallback> _registeredBuilders;
 
   /// This is the router manager used in the application
   late final AbstractRouterManager _routerManager;
 
-  /// The logs helper linked to the contextual manager
+  /// The logs helper of the view builder
+  ///
+  /// It is a sub logger of the logger of the contextual views manager, created in [initBuilder].
   late final LogsHelper _logsHelper;
 
   /// Getter of the router manager used in the application
@@ -55,13 +60,15 @@ abstract class AbstractViewBuilder {
   /// {@template act_contextual_views_manager.AbstractViewBuilder.initBuilder}
   /// Init the process of the builder, this method is called when the initManager method of the
   /// [ContextualViewsManager] class is called
+  ///
+  /// The builder logs with a sub logger of [logsHelper], the logger of the manager.
   /// {@endtemplate}
   Future<void> initBuilder({
     required AbstractRouterManager routerManager,
     required LogsHelper logsHelper,
   }) async {
     _routerManager = routerManager;
-    _logsHelper = logsHelper;
+    _logsHelper = logsHelper.createSubLogger(subCategory: _loggerCategory);
 
     return initProcess();
   }

@@ -22,10 +22,19 @@ import '../../fakes/fake_mobile_scanner.dart';
 import '../../fakes/fake_permissions_platform.dart';
 import '../../fakes/fake_platform_manager.dart';
 
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
+
 void main() {
   late FakeGlobalManager globalManager;
   late FakePermissionsPlatform permissions;
   late FakeAppLifeCycleManager lifeCycle;
+  late PermissionsManager permissionsManager;
   late MobileScannerController controller;
   late FakeMobileScannerPlatform scanner;
 
@@ -34,7 +43,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(platform)
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager());
+      ..registerSingleton<PermissionsManager>(permissionsManager);
   }
 
   /// Create a bloc which doesn't display any page of the application, and which is closed after
@@ -63,10 +72,11 @@ void main() {
   /// Wait for a refused permission to be answered: the manager reads it again for a while.
   Future<void> waitForRefusal() => Future<void>.delayed(const Duration(seconds: 1));
 
-  setUp(() {
+  setUp(() async {
     globalManager = FakeGlobalManager.install();
     permissions = FakePermissionsPlatform.install();
     lifeCycle = FakeAppLifeCycleManager();
+    permissionsManager = await _anInitializedPermissionsManager();
     controller = MobileScannerController(autoStart: false);
     scanner = FakeMobileScannerPlatform.install();
     MobileScannerController.resetPlatformSessionOwner();

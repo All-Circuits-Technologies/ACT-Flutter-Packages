@@ -12,6 +12,7 @@ import 'package:act_ble_manager/src/models/ble_device.dart';
 import 'package:act_ble_manager/src/types/bond_state.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
@@ -20,11 +21,19 @@ import 'package:mutex/mutex.dart';
 
 /// Manages the connection to BLE device in the GATT part
 class BleGattConnectService extends AbsWithLifeCycle {
+  /// The logger category linked to the service, a sub category of the BLE manager one
+  static const _loggerCategory = "gattConnect";
+
   /// The flutter BLE lib instance
   final FlutterReactiveBle _flutterBle;
 
   /// The BLE manager
   final BleManager _bleManager;
+
+  /// The logs helper of the service, a sub logger of the one of the BLE manager
+  ///
+  /// It is created by `initLifeCycle`: the service logs only once it is used, after its init.
+  late final LogsHelper _logsHelper;
 
   /// Mutex used to manage concurrency inside BLE manager
   final Mutex _bleMutex;
@@ -54,6 +63,13 @@ class BleGattConnectService extends AbsWithLifeCycle {
   }) : _flutterBle = flutterReactiveBle,
        _lastConnectedStreamCtrl = StreamController.broadcast();
 
+  /// Called at the service initialization
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    _logsHelper = _bleManager.logsHelper.createSubLogger(subCategory: _loggerCategory);
+  }
+
   /// {@template act_ble_manager.BleGattConnectService.connect}
   /// Connect to [device] and discovers its services and characteristics.
   ///
@@ -67,7 +83,7 @@ class BleGattConnectService extends AbsWithLifeCycle {
         if (!(await _bleManager.checkAndAskForPermissionsAndServices())) {
           // This test manage the case where the user haven't accepted the BLE permissions or BLE is
           // not activated on phone
-          _bleManager.logsHelper.w(
+          _logsHelper.w(
             "The user don't have accepted the BLE permission or Ble isn't "
             "activated on the phone; therefore we can't connect",
           );
@@ -106,7 +122,7 @@ class BleGattConnectService extends AbsWithLifeCycle {
           } catch (error) {
             var bondedState = BondState.bonded;
 
-            _bleManager.logsHelper.w(
+            _logsHelper.w(
               'An error occurred when tried to discover the services of '
               'device: ${device.id}, error: $error',
             );
@@ -115,7 +131,7 @@ class BleGattConnectService extends AbsWithLifeCycle {
             // Verify if error comes from bonding
             if (error is PlatformException && error.message != null) {
               if (error.message!.contains(error_messages.bondingErrorMessage)) {
-                _bleManager.logsHelper.i("Device bonding is in progress");
+                _logsHelper.i("Device bonding is in progress");
                 bondedState = BondState.bonding;
               }
             }
@@ -161,7 +177,7 @@ class BleGattConnectService extends AbsWithLifeCycle {
 
     while (device.connectionState != DeviceConnectionState.connected && !leftDuration.isNegative) {
       if (!_bleManager.hasPermissions || !_bleManager.isEnabled) {
-        _bleManager.logsHelper.w("Can't proceed, we haven't the right to connect with BLE");
+        _logsHelper.w("Can't proceed, we haven't the right to connect with BLE");
         return false;
       }
 
@@ -177,18 +193,18 @@ class BleGattConnectService extends AbsWithLifeCycle {
       );
 
       Stream<ConnectionStateUpdate>? connectionStream;
-      _bleManager.logsHelper.d('Try to connect to device: ${device.id}');
+      _logsHelper.d('Try to connect to device: ${device.id}');
       try {
         connectionStream = _flutterBle.connectToDevice(
           id: device.id,
           connectionTimeout: ble_constants.lowLevelConnectTimeout,
         );
       } catch (e) {
-        _bleManager.logsHelper.w('The connection of the device: ${device.id}, failed: $e');
+        _logsHelper.w('The connection of the device: ${device.id}, failed: $e');
       }
 
       if (connectionStream == null) {
-        _bleManager.logsHelper.d('The connection fails but we will retry');
+        _logsHelper.d('The connection fails but we will retry');
         // The connection fails but we will retry, after a pause and with the time which is left
         await connSub.cancel();
         await Future.delayed(ble_constants.lowLevelConnectRetryDelay);
@@ -199,7 +215,7 @@ class BleGattConnectService extends AbsWithLifeCycle {
       await device.setConnectionStream(connectionStream);
 
       if (device.connectionState == DeviceConnectionState.connected) {
-        _bleManager.logsHelper.d('Device is connected, leave the loop');
+        _logsHelper.d('Device is connected, leave the loop');
         // Device is connected, leave the loop
         await connSub.cancel();
         continue;
@@ -212,7 +228,7 @@ class BleGattConnectService extends AbsWithLifeCycle {
       await completer.future.timeout(
         ble_constants.lowLevelConnectTimeout,
         onTimeout: () {
-          _bleManager.logsHelper.w(
+          _logsHelper.w(
             "The device ${device.id} isn't connected: "
             "${device.connectionState}, and the timeout raised",
           );
@@ -221,7 +237,7 @@ class BleGattConnectService extends AbsWithLifeCycle {
 
       if (device.connectionState != DeviceConnectionState.connected) {
         // If the device isn't connected, we force the disconnection
-        _bleManager.logsHelper.d("If the device isn't connected, we force the disconnection");
+        _logsHelper.d("If the device isn't connected, we force the disconnection");
         await device.disconnect();
 
         //We wait some times before retrying
@@ -255,7 +271,7 @@ class BleGattConnectService extends AbsWithLifeCycle {
         // This case is normal, because most of the time the device isn't connected here. What we
         // want to manage is case where the element is still connected and that causes problems
       } else {
-        _bleManager.logsHelper.e(
+        _logsHelper.e(
           "A problem occurred when tried to clear the gatt cache linked to "
           "the device id: ${device.id}, error: $error",
         );
@@ -273,11 +289,11 @@ class BleGattConnectService extends AbsWithLifeCycle {
     Completer<dynamic> completer,
   ) {
     if (connState == DeviceConnectionState.connecting) {
-      _bleManager.logsHelper.d('At least one connected');
+      _logsHelper.d('At least one connected');
       attempt.atLeastOneConnecting = true;
     } else if (connState == DeviceConnectionState.connected ||
         (connState == DeviceConnectionState.disconnected && attempt.atLeastOneConnecting)) {
-      _bleManager.logsHelper.d(
+      _logsHelper.d(
         'Can complete: $connState, at least one connecting: '
         '${attempt.atLeastOneConnecting}',
       );

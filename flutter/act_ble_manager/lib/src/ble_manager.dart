@@ -33,7 +33,7 @@ class BleManager extends AbstractPeriphManager {
   static const _enableTimeout = Duration(seconds: 10);
 
   /// This is the logs category to use for the BLE manager and its dependencies
-  static const _bleLogCategory = "ble";
+  static const _loggerCategory = "ble";
 
   /// This is the service which manages everything linked to the GATT service
   late final BleGattService bleGattService;
@@ -42,7 +42,11 @@ class BleManager extends AbstractPeriphManager {
   late final BleGapService bleGapService;
 
   /// The logs helper linked to the BLE manager
-  late final LogsHelper logsHelper;
+  ///
+  /// It is created by the constructor, because the manager may log before it is initialized (the
+  /// BLE lib status is listened as soon as the manager is built). The services of the manager and
+  /// the devices log with sub loggers of this logger.
+  final LogsHelper logsHelper;
 
   /// This is the flutter ble instance
   final FlutterReactiveBle _flutterBle;
@@ -61,7 +65,8 @@ class BleManager extends AbstractPeriphManager {
 
   /// [BleManager] constructor
   BleManager({required this._confGetter})
-    : _flutterBle = FlutterReactiveBle(),
+    : logsHelper = LogsHelper(category: _loggerCategory),
+      _flutterBle = FlutterReactiveBle(),
       _bleReInitCtrl = StreamController<void>.broadcast() {
     bleGapService = BleGapService(bleManager: this, flutterReactiveBle: _flutterBle);
     bleGattService = BleGattService(bleManager: this, flutterReactiveBle: _flutterBle);
@@ -76,8 +81,6 @@ class BleManager extends AbstractPeriphManager {
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
-
-    logsHelper = LogsHelper(category: _bleLogCategory);
 
     await bleGapService.initLifeCycle();
 
@@ -261,7 +264,7 @@ class BleManager extends AbstractPeriphManager {
         "The view used to request the user hasn't returned the service status as "
         "expected, it's a problem of development",
       );
-      appLogger().w("The view used to request the user hasn't returned the permission status");
+      logsHelper.w("The view used to request the user hasn't returned the permission status");
       return _flutterBle.status;
     }
 
@@ -293,6 +296,7 @@ class BleManager extends AbstractPeriphManager {
     statusEmitter: _flutterBle.statusStream,
     valueGetter: () => _flutterBle.status,
     timeout: _enableTimeout,
+    logger: logsHelper,
   );
 
   /// Called when the BLE status is updated
@@ -301,10 +305,8 @@ class BleManager extends AbstractPeriphManager {
   }
 
   /// Called when an error occurred in the stream of the BLE lib status
-  ///
-  /// The application logger is used, because this may be called before the logs helper is set
   void _onBleStatusError(Object error) {
-    appLogger().e('An error occurred in the BLE status stream: $error');
+    logsHelper.e('An error occurred in the BLE status stream: $error');
   }
 
   /// Called when the BLE is reinitialized to listen the status stream

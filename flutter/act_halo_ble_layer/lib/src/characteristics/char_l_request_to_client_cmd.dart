@@ -14,7 +14,7 @@ class CharLRequestToClientCmd extends AbstractHaloCharacteristic with MixCharNot
   static const characteristicName = "request_to_client_command_and_result";
 
   /// Class constructor
-  CharLRequestToClientCmd({required super.uuid})
+  CharLRequestToClientCmd({required super.uuid, super.parentLogsHelper})
     : super(
         name: characteristicName,
         scope: CharacteristicScope.readWrite,

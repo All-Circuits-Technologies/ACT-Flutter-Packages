@@ -6,7 +6,9 @@ import 'dart:async';
 
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_ble_manager/act_ble_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_permissions_manager/act_permissions_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -15,6 +17,21 @@ import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_ble.dart';
+
+/// A characteristic of an application under test which is notified.
+class _FakeNotifiedCharacteristic extends AbstractCharacteristicInfo with MixCharInfoNotification {
+  /// {@macro act_ble_manager.MixCharInfoNotification.logsHelper}
+  @override
+  final LogsHelper logsHelper;
+
+  /// Class constructor
+  _FakeNotifiedCharacteristic({required this.logsHelper})
+    : super(
+        name: "a notified one",
+        uuid: aCharacteristicUuid.toString(),
+        scope: CharacteristicScope.readOnly,
+      );
+}
 
 /// A characteristic of an application under test.
 class _FakeCharacteristicInfo extends AbstractCharacteristicInfo {
@@ -26,6 +43,14 @@ class _FakeCharacteristicInfo extends AbstractCharacteristicInfo {
     super.receiveType,
     super.sendType,
   });
+}
+
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
 }
 
 void main() {
@@ -49,7 +74,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager());
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
 
     config = await FakeBleConfigManager.withContent(aBleConf);
     manager = BleManager(confGetter: () => config);
@@ -90,6 +115,18 @@ void main() {
 
       expect(updated, isTrue);
       expect(device.name, "another name");
+    });
+
+    test("logs the refusal with the logger it is given", () {
+      final logger = FakeLogger();
+      final device = BleScannedDevice(aDiscoveredDevice(name: "a named device"));
+
+      device.updateFromDiscoveredDevice(
+        aDiscoveredDevice(id: "another-device", name: "another name"),
+        logger: logger,
+      );
+
+      expect(logger.records, hasLength(1));
     });
 
     test("refuses to take the name of another device", () {
@@ -400,6 +437,44 @@ void main() {
       expect(CharacteristicsError.ok.canBeRetried, isTrue);
       expect(CharacteristicsError.genericError.canBeRetried, isTrue);
       expect(CharacteristicsError.missAuthorization.canBeRetried, isFalse);
+    });
+  });
+
+  group("BleDevice.parentLogger", () {
+    test("logs under a sub category of the logger it is given", () async {
+      final logger = FakeLogger(category: "ble");
+      final device = BleDevice(BleScannedDevice(aDiscoveredDevice()), parentLogger: logger);
+      addTearDown(device.dispose);
+
+      await device.setConnectionStream(Stream.error(Exception("the connection is lost")));
+      await pumpEventQueue();
+
+      expect(logger.records.single.categories, ["ble", "bleDevice"]);
+    });
+  });
+
+  group("MixCharInfoNotification.logsHelper", () {
+    test("logs with the logger of the characteristic", () async {
+      final external = FakeExternalLogger();
+      final characteristic = _FakeNotifiedCharacteristic(
+        logsHelper: external.buildHelper(category: "a characteristic"),
+      );
+
+      final waiter = await characteristic.prepareWaitResponse();
+
+      expect(waiter, isNull);
+      expect(external.records.single.categories, ["a characteristic"]);
+    });
+  });
+
+  group("MixCharInfoNotification.prepareWaitResponse", () {
+    test("logs an error when the characteristic hasn't subscribed the device", () async {
+      final external = FakeExternalLogger();
+      final characteristic = _FakeNotifiedCharacteristic(logsHelper: external.buildHelper());
+
+      await characteristic.prepareWaitResponse();
+
+      expect(external.records.single.level, LogsLevel.error);
     });
   });
 }

@@ -13,12 +13,21 @@ import 'package:act_ble_manager/src/models/ble_scanned_device.dart';
 import 'package:act_ble_manager/src/types/ble_scan_update_type.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 
 /// Manages the finding of device
 class BleGattFindDeviceService extends AbsWithLifeCycle {
+  /// The logger category linked to the service, a sub category of the BLE manager one
+  static const _loggerCategory = "gattFindDevice";
+
   /// The BLE manager
   final BleManager _bleManager;
+
+  /// The logs helper of the service, a sub logger of the one of the BLE manager
+  ///
+  /// It is created by `initLifeCycle`: the service logs only once it is used, after its init.
+  late final LogsHelper _logsHelper;
 
   /// This is the scan handler linked to the device finding
   late final BleScanHandler _scanHandler;
@@ -30,6 +39,7 @@ class BleGattFindDeviceService extends AbsWithLifeCycle {
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    _logsHelper = _bleManager.logsHelper.createSubLogger(subCategory: _loggerCategory);
     _scanHandler = _bleManager.bleGapService.toGenerateScanHandler();
   }
 
@@ -45,7 +55,7 @@ class BleGattFindDeviceService extends AbsWithLifeCycle {
   /// {@endtemplate}
   BleDevice? getBleDevice(String? id) {
     if (id == null) {
-      _bleManager.logsHelper.w("The Ble device id given is null, can't get device");
+      _logsHelper.w("The Ble device id given is null, can't get device");
       return null;
     }
 
@@ -61,7 +71,7 @@ class BleGattFindDeviceService extends AbsWithLifeCycle {
     }
 
     // The null case is managed by the test done upper
-    return BleDevice(_scanHandler.getDetectedDevice(id)!);
+    return BleDevice(_scanHandler.getDetectedDevice(id)!, parentLogger: _bleManager.logsHelper);
   }
 
   /// {@template act_ble_manager.BleGattFindDeviceService.findDeviceByMac}
@@ -85,7 +95,7 @@ class BleGattFindDeviceService extends AbsWithLifeCycle {
       return null;
     }
 
-    return BleDevice(scannedDevice);
+    return BleDevice(scannedDevice, parentLogger: _bleManager.logsHelper);
   }
 
   /// Try to get device by mac
@@ -107,7 +117,7 @@ class BleGattFindDeviceService extends AbsWithLifeCycle {
     await _scanHandler.stopScan();
 
     if (updateStatus == null) {
-      _bleManager.logsHelper.w("The device: $id hasn't been found in the expected time");
+      _logsHelper.w("The device: $id hasn't been found in the expected time");
     }
 
     return updateStatus?.device;

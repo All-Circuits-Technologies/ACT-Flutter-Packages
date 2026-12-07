@@ -27,7 +27,7 @@ void main() {
   late FakeAppLifeCycleManager lifeCycle;
   late PermissionsManager manager;
 
-  setUp(() {
+  setUp(() async {
     globalManager = FakeGlobalManager.install();
     permissions = FakePermissionsPlatform.install();
     lifeCycle = FakeAppLifeCycleManager();
@@ -36,6 +36,7 @@ void main() {
       ..registerSingleton<AppLifeCycleManager>(lifeCycle);
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     manager = PermissionsManager();
+    await manager.initLifeCycle();
   });
 
   tearDown(() async {

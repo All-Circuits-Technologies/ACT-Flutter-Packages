@@ -24,10 +24,19 @@ import '../../fakes/fake_platform_manager.dart';
 /// Give the text the tests use for each message of the widget.
 String _text(BuildContext context, BarcodeScannerText text) => text.name;
 
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
+
 void main() {
   late FakeGlobalManager globalManager;
   late FakePermissionsPlatform permissions;
   late FakeAppLifeCycleManager lifeCycle;
+  late PermissionsManager permissionsManager;
   late FakeMobileScannerPlatform scanner;
 
   /// Register the platform the application runs on, in the global manager.
@@ -35,7 +44,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(platform)
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager());
+      ..registerSingleton<PermissionsManager>(permissionsManager);
   }
 
   /// Display a scanner in a space which is at most 400 by 300, without any page to explain.
@@ -89,10 +98,11 @@ void main() {
     }
   }
 
-  setUp(() {
+  setUp(() async {
     globalManager = FakeGlobalManager.install();
     permissions = FakePermissionsPlatform.install();
     lifeCycle = FakeAppLifeCycleManager();
+    permissionsManager = await _anInitializedPermissionsManager();
     scanner = FakeMobileScannerPlatform.install();
     MobileScannerController.resetPlatformSessionOwner();
     registerPlatform(FakePlatformManager.android(version: 34));

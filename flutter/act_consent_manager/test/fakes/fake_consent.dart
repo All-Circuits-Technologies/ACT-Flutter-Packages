@@ -86,7 +86,7 @@ class FakeConsentService extends AbstractConsentService<FakeOptions> {
 
   /// Class constructor
   FakeConsentService({
-    required super.logsHelper,
+    super.parentLogsHelper,
     super.optionsList = FakeOptions.values,
     super.observers = const [],
     ConsentLoadStatus versionStatus = ConsentLoadStatus.success,

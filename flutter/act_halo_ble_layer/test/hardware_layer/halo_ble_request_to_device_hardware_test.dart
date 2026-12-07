@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_ble_layer/act_halo_ble_layer.dart';
@@ -25,6 +26,7 @@ void main() {
   const aShortTimeout = Duration(milliseconds: 20);
 
   late FakeGlobalManager globalManager;
+  late FakeExternalLogger external;
   late FakeBlePlatform ble;
   late BleManager manager;
   late FakeBleConfigManager config;
@@ -37,13 +39,18 @@ void main() {
   setUp(() async {
     ble.reset();
     globalManager = FakeGlobalManager.install();
+    external = FakeExternalLogger();
 
     config = await FakeBleConfigManager.withContent(aBleConf);
     manager = BleManager(confGetter: () => config);
     globalGetIt().registerSingleton<BleManager>(manager);
 
     halo = aHaloConfig();
-    companion = FakeHaloCompanion(haloBleConfig: halo, bleManager: manager);
+    companion = FakeHaloCompanion(
+      haloBleConfig: halo,
+      bleManager: manager,
+      parentLogsHelper: external.buildHelper(category: "halo"),
+    );
     hardware = HaloBleRequestToDeviceHardware(bleCompanion: companion);
   });
 
@@ -365,6 +372,29 @@ void main() {
       );
 
       expect(result.status, HaloErrorType.noError);
+    });
+  });
+
+  group("HaloBleRequestToDeviceHardware logger", () {
+    test("logs under a sub category of the logger of the companion", () async {
+      companion.answers.add(const ResultWithRequiredValue(status: HaloErrorType.commError));
+
+      await hardware.callOrder(request: aRequest(requestId: FakeHaloRequestId.anOrder));
+
+      expect(
+        external.records.map((record) => record.categories),
+        everyElement(["halo", "haloBleCompanion", "haloRequestToDevice"]),
+      );
+    });
+  });
+
+  group("HaloBleRequestToDeviceHardware errors", () {
+    test("logs an error when the exchange could not be started over", () async {
+      companion.answers.add(const ResultWithRequiredValue(status: HaloErrorType.commError));
+
+      await hardware.callOrder(request: aRequest(requestId: FakeHaloRequestId.anOrder));
+
+      expect(external.records.map((record) => record.level), contains(LogsLevel.error));
     });
   });
 

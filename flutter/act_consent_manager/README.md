@@ -204,7 +204,7 @@ enum TermsOptions with MixinConsentOptions {
 
 ```dart
 class TermsConsentService extends AbstractConsentService<TermsOptions> {
-  TermsConsentService({required super.logsHelper, required super.observers})
+  TermsConsentService({super.parentLogsHelper, required super.observers})
       : super(optionsList: TermsOptions.values);
 
   @override
@@ -225,6 +225,9 @@ class TermsConsentService extends AbstractConsentService<TermsOptions> {
 }
 ```
 
+The service logs under a `service` sub category of `parentLogsHelper` once its life cycle is
+initialized, or under a category of its own when it is given none.
+
 ### Write the manager
 
 ```dart
@@ -238,7 +241,7 @@ class AppConsentManager extends AbstractConsentManager<AppConsentType> {
 
     return {
       AppConsentType.terms: TermsConsentService(
-        logsHelper: logsHelper.createSubLogger(subCategory: "terms"),
+        parentLogsHelper: logsHelper,
         observers: [signedIn],
       ),
     };

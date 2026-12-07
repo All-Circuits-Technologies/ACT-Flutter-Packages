@@ -14,6 +14,6 @@ class CharDInstNotify extends AbstractHaloCharacteristic with MixCharNotificatio
   static const characteristicName = "instant_data_notification";
 
   /// Class constructor
-  CharDInstNotify({required super.uuid})
+  CharDInstNotify({required super.uuid, super.parentLogsHelper})
     : super(name: characteristicName, scope: CharacteristicScope.readOnly, receiveType: Uint8List);
 }

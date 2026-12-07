@@ -9,6 +9,7 @@ import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_ble_manager/src/data/error_messages.dart' as error_messages;
 import 'package:act_ble_manager/src/data/scan_constants.dart' as ble_scan_constants;
 import 'package:act_life_cycle/act_life_cycle.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:mutex/mutex.dart';
@@ -22,6 +23,9 @@ class BleGapService extends AbsWithLifeCycle {
   /// information
   static const Duration scanTimeoutWithoutEvent = Duration(seconds: 30);
 
+  /// The logger category linked to the service, a sub category of the BLE manager one
+  static const _loggerCategory = "gap";
+
   /// True when we want to display in logs the BLE scanned devices
   bool displayScannedDeviceInLogs;
 
@@ -30,6 +34,12 @@ class BleGapService extends AbsWithLifeCycle {
 
   /// The BLE manager
   final BleManager _bleManager;
+
+  /// The logs helper of the service, a sub logger of the one of the BLE manager
+  ///
+  /// It is created by the constructor, because the service listens to the BLE manager as soon as
+  /// it is built.
+  final LogsHelper _logsHelper;
 
   /// Mutex used to manage concurrency inside BLE
   final Mutex _bleAccessMutex;
@@ -86,8 +96,10 @@ class BleGapService extends AbsWithLifeCycle {
   bool get _isScanPaused => _scanPauses > 0;
 
   /// Ble manager constructor
-  BleGapService({required FlutterReactiveBle flutterReactiveBle, required this._bleManager})
+  BleGapService({required FlutterReactiveBle flutterReactiveBle, required BleManager bleManager})
     : _flutterBle = flutterReactiveBle,
+      _bleManager = bleManager,
+      _logsHelper = bleManager.logsHelper.createSubLogger(subCategory: _loggerCategory),
       _handlers = <ScanMode, int>{},
       _deviceMap = <String, BleScannedDevice>{},
       _scanPauses = 0,
@@ -235,7 +247,7 @@ class BleGapService extends AbsWithLifeCycle {
   /// This method calls [_launchScan]
   Future<bool> _startScan() async {
     if (!_isScanHasBeenAsked) {
-      _bleManager.logsHelper.w("We try to start the scan, but it's not wanted");
+      _logsHelper.w("We try to start the scan, but it's not wanted");
       return false;
     }
 
@@ -247,7 +259,7 @@ class BleGapService extends AbsWithLifeCycle {
     if (!await _bleManager.checkAndAskForPermissionsAndServices()) {
       // This test manage the case where the user haven't accepted the BLE
       // permissions or if the BLE service isn't enabled
-      _bleManager.logsHelper.w(
+      _logsHelper.w(
         "The user don't have accepted the BLE permission or the BLE "
         "service isn't enabled; therefore we can't start the scan",
       );
@@ -322,7 +334,7 @@ class BleGapService extends AbsWithLifeCycle {
           .listen(_onDeviceScanned, onError: _onScanError);
     } catch (error) {
       result = false;
-      _bleManager.logsHelper.w('An exception occurred when scanning devices: $error');
+      _logsHelper.e('An exception occurred when scanning devices: $error');
     }
 
     return result;
@@ -349,7 +361,7 @@ class BleGapService extends AbsWithLifeCycle {
         }
 
         if (displayScannedDeviceInLogs && discoveredDevice.name.isNotEmpty) {
-          _bleManager.logsHelper.d(
+          _logsHelper.d(
             'Device discovered, id: ${discoveredDevice.id}, '
             'name: ${discoveredDevice.name}',
           );
@@ -359,7 +371,7 @@ class BleGapService extends AbsWithLifeCycle {
           // If device is already in list, update it and send an update event
           final scannedDevice = _deviceMap[keyFound]!;
 
-          scannedDevice.updateFromDiscoveredDevice(discoveredDevice);
+          scannedDevice.updateFromDiscoveredDevice(discoveredDevice, logger: _logsHelper);
           _scannedDevices.add(BleScanUpdateStatus(BleScanUpdateType.updateDevice, scannedDevice));
         } else if (discoveredDevice.id.isNotEmpty) {
           // If device is new, add it to the list and send an add event
@@ -397,7 +409,7 @@ class BleGapService extends AbsWithLifeCycle {
 
   /// Called when an error occurred while scanning
   Future<void> _onScanError(Object error) async {
-    _bleManager.logsHelper.e("An error occurred in the BLE scan process: $error");
+    _logsHelper.e("An error occurred in the BLE scan process: $error");
 
     if (error is! Exception) {
       return;
@@ -411,7 +423,7 @@ class BleGapService extends AbsWithLifeCycle {
     final stringError = error.toString();
 
     if (stringError.contains(error_messages.scanThrottle)) {
-      _bleManager.logsHelper.e(
+      _logsHelper.w(
         "The scan fails with an unknown error, we try to relaunch it with "
         "the scan timeout",
       );
@@ -424,7 +436,7 @@ class BleGapService extends AbsWithLifeCycle {
   /// keep receiving information
   Future<void> _onScanTimeout(EventSink _) async {
     if (_scanSub != null) {
-      _bleManager.logsHelper.i("The scan has been ended but we don't want it, we restart the scan");
+      _logsHelper.i("The scan has been ended but we don't want it, we restart the scan");
       await _restartScan();
     }
   }
@@ -435,7 +447,7 @@ class BleGapService extends AbsWithLifeCycle {
 
     if (enabled && _currentScanMode != null && _scanSub == null) {
       // In that case, we restore the BLE status, we relaunch the scan
-      _bleManager.logsHelper.i("The ble is enabled and permissions are ok, we restart scanning");
+      _logsHelper.i("The ble is enabled and permissions are ok, we restart scanning");
 
       // We wait some times before restarting the connection after the ble is re-detected, this is
       // necessary or the lib crash silently
@@ -443,7 +455,7 @@ class BleGapService extends AbsWithLifeCycle {
 
       await _restartScan();
     } else if (!enabled && _currentScanMode != null && _scanSub != null) {
-      _bleManager.logsHelper.w(
+      _logsHelper.w(
         "The ble has been disabled or the permissions are no more okay, we "
         "stop scanning",
       );
@@ -455,7 +467,7 @@ class BleGapService extends AbsWithLifeCycle {
   Future<void> _onLibReInit(void _) async {
     if (_currentScanMode != null) {
       // If a scan was processing, we restart the scan
-      _bleManager.logsHelper.d('Restart the scan after reinitialization');
+      _logsHelper.d('Restart the scan after reinitialization');
       await _restartScan();
     }
   }

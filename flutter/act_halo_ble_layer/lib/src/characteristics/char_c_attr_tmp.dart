@@ -13,7 +13,7 @@ class CharCAttrTmp extends AbstractHaloCharacteristic {
   static const characteristicName = "attribute_exchange_zone";
 
   /// Class constructor
-  CharCAttrTmp({required super.uuid})
+  CharCAttrTmp({required super.uuid, super.parentLogsHelper})
     : super(
         name: characteristicName,
         scope: CharacteristicScope.readWrite,

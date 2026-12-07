@@ -28,9 +28,11 @@ abstract class AbstractConsentBuilder<T extends AbstractConsentManager>
 /// Abstract class to store consent services and manage them in an application.
 abstract class AbstractConsentManager<E extends Enum> extends AbsWithLifeCycleAndUi {
   /// Class logger category
-  static const String _consentManagerLogCategory = 'consent';
+  static const _loggerCategory = 'consent';
 
   /// Logs helper
+  ///
+  /// It is created in [initLifeCycle].
   late final LogsHelper _logsHelper;
 
   /// List of subscriptions to cancel on dispose
@@ -49,7 +51,7 @@ abstract class AbstractConsentManager<E extends Enum> extends AbsWithLifeCycleAn
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
-    _logsHelper = LogsHelper(category: _consentManagerLogCategory);
+    _logsHelper = LogsHelper(category: _loggerCategory);
     final services = await getConsentServices(_logsHelper);
     _services.addAll(services);
 
@@ -77,6 +79,8 @@ abstract class AbstractConsentManager<E extends Enum> extends AbsWithLifeCycleAn
   /// {@template act_consent_manager.AbstractConsentManager.getConsentServices}
   /// Provide the [_services] map with the consent type as key and
   /// the service as value
+  ///
+  /// [logsHelper] is the logger of the manager: give it to each service, as its parent logger.
   /// {@endtemplate}
   @protected
   Future<Map<E, AbstractConsentService>> getConsentServices(LogsHelper logsHelper);

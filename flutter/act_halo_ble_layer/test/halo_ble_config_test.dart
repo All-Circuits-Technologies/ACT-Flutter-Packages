@@ -5,11 +5,18 @@
 import 'dart:typed_data';
 
 import 'package:act_ble_manager/act_ble_manager.dart';
+import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes/fake_halo_ble.dart';
 
 void main() {
+  late FakeGlobalManager globalManager;
+
+  setUp(() => globalManager = FakeGlobalManager.install());
+
+  tearDown(() => globalManager.reset());
+
   group("HaloBleConfig", () {
     test("knows the thirteen characteristics of the protocol", () {
       final config = aHaloConfig();
@@ -86,6 +93,25 @@ void main() {
       // The characteristics of a configuration are told apart by instance rather than by the
       // identifier they carry, so two configurations are never the same one
       expect(aHaloConfig(), isNot(aHaloConfig()));
+    });
+  });
+
+  group("HaloBleConfig.parentLogsHelper", () {
+    test("gives each characteristic a sub logger of the one it is given", () {
+      final external = FakeExternalLogger();
+      final config = aHaloConfig(parentLogsHelper: external.buildHelper(category: "halo"));
+
+      for (final characteristic in config.allHaloCharacteristics) {
+        expect(characteristic.logsHelper.categories, ["halo", "haloCharacteristic"]);
+      }
+    });
+
+    test("gives each characteristic its own logger when it is given none", () {
+      final config = aHaloConfig();
+
+      for (final characteristic in config.allHaloCharacteristics) {
+        expect(characteristic.logsHelper.categories, ["haloCharacteristic"]);
+      }
     });
   });
 }

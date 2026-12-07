@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
@@ -15,8 +17,28 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_ble.dart';
 
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLines(Future<void> Function() body) async {
+  final lines = <String>[];
+
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return lines;
+}
+
 /// The identifier of a characteristic the device of the tests does not carry.
 const _anUnknownCharacteristic = "00002a2a-0000-1000-8000-00805f9b34fb";
+
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +62,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager())
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager())
       ..registerSingleton<FakeBleRouterManager>(FakeBleRouterManager());
 
     final contextualViews = ContextualViewsBuilder<FakeBleRouterManager>(
@@ -317,6 +339,64 @@ void main() {
   group("BleGattService.lastConnectedDevice", () {
     test("knows no device before anything was connected", () {
       expect(manager.bleGattService.lastConnectedDevice, isNull);
+    });
+  });
+
+  group("BleGattService loggers", () {
+    test("logs the missing identifier under a sub category of the manager", () async {
+      final lines = await _consoleLines(() async => manager.bleGattService.getBleDevice(null));
+
+      expect(lines.single, contains("[ble/gattFindDevice]"));
+    });
+
+    test("logs the refusal of a device under a sub category of the manager", () async {
+      final device = await aDevice(connected: false);
+
+      final lines = await _consoleLines(
+        () => manager.bleGattService.readBleCharacteristic(device, aCharacteristicUuid.toString()),
+      );
+
+      expect(lines.single, contains("[ble/gattCharacteristic]"));
+    });
+  });
+
+  group("BleGattCharacteristicService errors", () {
+    test("logs an error when the device which is interacted with is not connected", () async {
+      final device = await aDevice(connected: false);
+
+      final lines = await _consoleLines(
+        () => manager.bleGattService.readBleCharacteristic(device, aCharacteristicUuid.toString()),
+      );
+
+      expect(lines.single, contains("[error]"));
+    });
+
+    test("logs an error when the device does not carry the characteristic", () async {
+      final device = await aDevice();
+
+      final lines = await _consoleLines(
+        () => manager.bleGattService.readBleCharacteristic(device, _anUnknownCharacteristic),
+      );
+
+      expect(lines.single, contains("[error]"));
+    });
+
+    test("logs an error when the interaction with the characteristic fails", () async {
+      final device = await aDevice();
+      ble.error = Exception("the device is confused");
+
+      final lines = await _consoleLines(
+        () => manager.bleGattService.writeBleCharacteristic(
+          device,
+          aCharacteristicUuid.toString(),
+          const [1, 2, 3],
+        ),
+      );
+
+      expect(
+        lines.where((line) => line.contains("[error]") && line.contains("failed")),
+        hasLength(1),
+      );
     });
   });
 }

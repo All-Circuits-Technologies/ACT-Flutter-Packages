@@ -14,6 +14,6 @@ class CharGRecordNotify extends AbstractHaloCharacteristic with MixCharNotificat
   static const characteristicName = "record_data_notification";
 
   /// Class constructor
-  CharGRecordNotify({required super.uuid})
+  CharGRecordNotify({required super.uuid, super.parentLogsHelper})
     : super(name: characteristicName, scope: CharacteristicScope.readOnly, receiveType: Uint8List);
 }

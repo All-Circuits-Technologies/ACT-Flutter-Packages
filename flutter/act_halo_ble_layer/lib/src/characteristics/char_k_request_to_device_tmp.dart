@@ -14,7 +14,7 @@ class CharKRequestToDeviceTmp extends AbstractHaloCharacteristic with MixCharNot
   static const characteristicName = "request_to_device_exchange_zone";
 
   /// Class constructor
-  CharKRequestToDeviceTmp({required super.uuid})
+  CharKRequestToDeviceTmp({required super.uuid, super.parentLogsHelper})
     : super(
         name: characteristicName,
         scope: CharacteristicScope.readWrite,
