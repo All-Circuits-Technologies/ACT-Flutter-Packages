@@ -9,6 +9,7 @@ import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_thingsboard_client/src/managers/abs_tb_server_req_manager.dart';
 import 'package:act_thingsboard_client/src/services/devices/values/tb_device_values.dart';
 import 'package:act_thingsboard_client/src/services/devices/values/tb_telemetry_handler.dart';
+import 'package:flutter/foundation.dart';
 import 'package:thingsboard_client/thingsboard_client.dart';
 
 /// This service manages the Thingsboard devices
@@ -238,6 +239,7 @@ class TbDevicesService extends AbsWithLifeCycle {
   /// Forget the values of every device watched so far: their subscriptions are given up, and the
   /// next handler asked for a device starts from nothing. The request manager calls it when the
   /// user leaves, so that nothing of an account reaches the next one.
+  @mustCallSuper
   Future<void> clear() async {
     for (final watcher in _deviceValues.values) {
       await watcher.dispose();

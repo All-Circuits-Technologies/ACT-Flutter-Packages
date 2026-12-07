@@ -118,6 +118,7 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
   /// Update the token info from the server
   /// {@endtemplate}
   @protected
+  @mustCallSuper
   Future<void> updateTokenInfo(AuthTokens authTokens) async {
     if (authTokens == _tokensInfo) {
       // Nothing to do
