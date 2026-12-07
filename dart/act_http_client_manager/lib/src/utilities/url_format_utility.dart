@@ -4,7 +4,6 @@
 
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_http_client_manager/act_http_client_manager.dart';
-import 'package:act_http_client_manager/src/models/server_urls.dart';
 
 /// Contains useful methods to format and cast the [Uri] from server urls
 sealed class UrlFormatUtility {

@@ -14,4 +14,6 @@ export 'src/models/route_page_details.dart';
 export 'src/services/mixin_redirect_service.dart';
 export 'src/transitions/route_transition.dart';
 export 'src/types/mixin_route.dart';
+export 'src/types/pop_until_predicate.dart';
+export 'src/types/push_and_remove_until_predicate.dart';
 export 'src/types/screen_orientation_option.dart';

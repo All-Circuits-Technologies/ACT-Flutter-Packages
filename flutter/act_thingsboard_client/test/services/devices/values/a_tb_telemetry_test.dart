@@ -5,8 +5,6 @@
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:act_thingsboard_client/act_thingsboard_client.dart';
-import 'package:act_thingsboard_client/src/services/devices/values/tb_device_attributes.dart';
-import 'package:act_thingsboard_client/src/services/devices/values/tb_device_time_series.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thingsboard_client/thingsboard_client.dart';
 
