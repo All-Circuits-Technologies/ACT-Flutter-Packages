@@ -37,6 +37,9 @@ dependencies:
   act_dart_utility:
     path: ../../dart/act_dart_utility
 
+  act_dart_value_keeper:
+    path: ../../dart/act_dart_value_keeper
+
   act_foundation:
     path: ../../dart/act_foundation
 

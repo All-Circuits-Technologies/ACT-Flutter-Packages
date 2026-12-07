@@ -9,13 +9,13 @@ import 'dart:ui';
 
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_permissions_manager/src/element/permission_element.dart';
 import 'package:act_permissions_manager/src/handlers/permission_handler.dart';
 import 'package:act_permissions_manager/src/permissions_manager.dart';
 import 'package:mutex/mutex.dart';
 import 'package:permission_handler/permission_handler.dart' as permission_handler;
-import 'package:rxdart/rxdart.dart';
 
 /// This class allows to watch the modifications done on a specific permission
 ///
@@ -28,8 +28,8 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
   /// This is the [PermissionElement] watched by the class
   final PermissionElement element;
 
-  /// This is the controller used to stream the current status
-  final StreamController<permission_handler.PermissionStatus> _currentStatusCtrl;
+  /// This is the current permission status, null until it is known, and the stream of its changes
+  final ValueKeeperWithStreamAndNullInit<permission_handler.PermissionStatus> _currentStatusKeeper;
 
   /// This is the permission manager
   final PermissionsManager _permissionsManager;
@@ -37,58 +37,51 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
   /// This is the permission mutex
   final ReadWriteMutex _permissionMutex;
 
-  /// [BehaviorSubject] of is lifecycle currently inside the application
-  final StreamController<bool> _isInsideAppCtrl;
-
-  /// True if we are currently inside the application
-  bool _isInsideApp;
-
-  /// Permission current status
-  permission_handler.PermissionStatus? _currentStatus;
+  /// True if we are currently inside the application, and the stream of its changes
+  final ValueKeeperWithStream<bool> _isInsideAppKeeper;
 
   /// This is the stream subscription of the life cycle
   StreamSubscription<AppLifecycleState?>? _lifeCycleSub;
 
   /// This is the stream linked to the [isInsideApp] property
-  Stream<bool> get isInsideAppStream => _isInsideAppCtrl.stream;
+  Stream<bool> get isInsideAppStream => _isInsideAppKeeper.valueStream;
 
   /// Returns true if we are currently inside the app
-  bool get isInsideApp => _isInsideApp;
+  bool get isInsideApp => _isInsideAppKeeper.value;
 
-  /// Return the current [permission_handler.PermissionStatus] status
-  StreamController<permission_handler.PermissionStatus> get currentStatusCtrl => _currentStatusCtrl;
+  /// This is the stream which emits the current [permission_handler.PermissionStatus] when it
+  /// changes
+  Stream<permission_handler.PermissionStatus> get currentStatusStream =>
+      _currentStatusKeeper.valueStream;
 
   /// Get the current [permission_handler.PermissionStatus]
   Future<permission_handler.PermissionStatus> get status => _permissionMutex.protectRead(() async {
-    if (_currentStatus == null) {
+    if (_currentStatusKeeper.value == null) {
       await _checkPermissionAndSetStatus();
     }
 
     // Check permission set the current status to a value (it can't be null);
-    // therefore at this step _currentStatus can't be null
-    return _currentStatus!;
+    // therefore at this step the current status can't be null
+    return _currentStatusKeeper.value!;
   });
 
   /// Class constructor
   PermissionWatcher(PermissionsManager permissionsManager, this.element)
-    : _currentStatusCtrl = StreamController.broadcast(),
+    : _currentStatusKeeper = ValueKeeperWithStreamAndNullInit<permission_handler.PermissionStatus>(
+        value: null,
+      ),
       _permissionsManager = permissionsManager,
       _permissionMutex = ReadWriteMutex(),
-      _isInsideApp = true,
-      _isInsideAppCtrl = StreamController<bool>.broadcast(),
+      _isInsideAppKeeper = ValueKeeperWithStream(value: true),
       super();
 
   /// Set the current known status
   /// If the value has changed, this will emit the new status via
-  /// [_currentStatusCtrl]
-  void setCurrentStatus(permission_handler.PermissionStatus tmpStatus) {
-    if (tmpStatus != _currentStatus) {
-      _currentStatus = tmpStatus;
-      if (!_currentStatusCtrl.isClosed) {
-        _currentStatusCtrl.add(tmpStatus);
-      }
-    }
-  }
+  /// [currentStatusStream]
+  // Public method of the watcher, kept as a method
+  // ignore: use_setters_to_change_properties
+  void setCurrentStatus(permission_handler.PermissionStatus tmpStatus) =>
+      _currentStatusKeeper.value = tmpStatus;
 
   /// Generate a handler to manage the permission watching
   @override
@@ -130,14 +123,6 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
             _permissionsManager.requestPermission(element, checkRationale: checkRationale),
       );
 
-  /// Set to [newValue] whether the user is inside the app, and emit it when it changed.
-  void _setInsideApp(bool newValue) {
-    if (_isInsideApp != newValue) {
-      _isInsideApp = newValue;
-      _isInsideAppCtrl.add(newValue);
-    }
-  }
-
   /// Get the current permission status and set the current status
   Future<void> _checkPermissionAndSetStatus({bool hasLeavedTheApp = false}) async {
     var perm = await _permissionsManager.getPermission(element);
@@ -161,8 +146,8 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
   Future<void> _onLifeCycleStateUpdate(AppLifecycleState? state) async {
     final tmpIsInsideApp = _guessNewInsideAppStatus(state);
     // Check permission is we were outside of app (does not count pop-up)
-    if (tmpIsInsideApp != _isInsideApp) {
-      _setInsideApp(tmpIsInsideApp);
+    if (tmpIsInsideApp != isInsideApp) {
+      _isInsideAppKeeper.value = tmpIsInsideApp;
 
       if (tmpIsInsideApp) {
         await _checkPermissionAndSetStatus(hasLeavedTheApp: true);
@@ -177,17 +162,17 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
   /// If we were inside the app, the only status which tells us that we are out, it's:
   /// [AppLifecycleState.paused]
   bool _guessNewInsideAppStatus(AppLifecycleState? state) {
-    if (_isInsideApp && (state == AppLifecycleState.paused)) {
+    if (isInsideApp && (state == AppLifecycleState.paused)) {
       // That means, we have leaved the app
       return false;
     }
 
-    if (!_isInsideApp && (state == AppLifecycleState.resumed)) {
+    if (!isInsideApp && (state == AppLifecycleState.resumed)) {
       // That means we went back to the app
       return true;
     }
 
-    return _isInsideApp;
+    return isInsideApp;
   }
 
   /// Call this method to close the listening of the Permission watcher
@@ -199,11 +184,11 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
       futures.add(_lifeCycleSub!.cancel());
     }
 
-    futures.add(_currentStatusCtrl.close());
+    futures.add(_currentStatusKeeper.disposeLifeCycle());
 
     await Future.wait(futures);
 
-    await _isInsideAppCtrl.close();
+    await _isInsideAppKeeper.disposeLifeCycle();
 
     await super.disposeLifeCycle();
   }

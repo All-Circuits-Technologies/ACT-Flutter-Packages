@@ -3,9 +3,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'dart:async';
-
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:flutter/widgets.dart';
@@ -59,7 +58,7 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
     // First we wait the app leaving detection
     await WaitUtility.waitForStatus(
       isExpectedStatus: (status) => (status == AppLifecycleState.paused),
-      valueGetter: () => _widgetsObserver._lifeCycleState,
+      valueGetter: () => _widgetsObserver.lifeCycleState,
       statusEmitter: lifeCycleStream,
       doAction: leaveTheApp,
     );
@@ -67,7 +66,7 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
     // Second we wait the return to the app
     await WaitUtility.waitForStatus(
       isExpectedStatus: (status) => (status == AppLifecycleState.resumed),
-      valueGetter: () => _widgetsObserver._lifeCycleState,
+      valueGetter: () => _widgetsObserver.lifeCycleState,
       statusEmitter: lifeCycleStream,
     );
   }
@@ -87,36 +86,28 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
 
 /// Useful class to observe the application life cycle
 class _WidgetsObserver extends WidgetsBindingObserver with MixinWithLifeCycleDispose {
-  /// The last life cycle state the application went into, null until the first change.
-  AppLifecycleState? _lifeCycleState;
-
-  /// The controller which emits each new life cycle state.
-  final StreamController<AppLifecycleState?> _lifeCycleStreamCtrl;
+  /// The last life cycle state the application went into, null until the first change, and the
+  /// stream which emits each new life cycle state.
+  final ValueKeeperWithStreamAndNullInit<AppLifecycleState> _lifeCycleKeeper;
 
   /// Application life cycle state
-  AppLifecycleState? get lifeCycleState => _lifeCycleState;
+  AppLifecycleState? get lifeCycleState => _lifeCycleKeeper.value;
 
   /// Application life cycle stream
-  Stream<AppLifecycleState?> get lifeCycleStream => _lifeCycleStreamCtrl.stream;
+  Stream<AppLifecycleState?> get lifeCycleStream => _lifeCycleKeeper.valueStream;
 
   /// Class constructor
-  _WidgetsObserver() : _lifeCycleStreamCtrl = StreamController<AppLifecycleState>.broadcast();
+  _WidgetsObserver()
+    : _lifeCycleKeeper = ValueKeeperWithStreamAndNullInit<AppLifecycleState>(value: null);
 
   /// Keep the new life cycle [state] of the application and emit it, when it has changed.
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != _lifeCycleState) {
-      _lifeCycleState = state;
-      if (!_lifeCycleStreamCtrl.isClosed) {
-        _lifeCycleStreamCtrl.add(state);
-      }
-    }
-  }
+  void didChangeAppLifecycleState(AppLifecycleState state) => _lifeCycleKeeper.value = state;
 
   /// Close the stream of the life cycle states.
   @override
   Future<void> disposeLifeCycle() async {
-    await _lifeCycleStreamCtrl.close();
+    await _lifeCycleKeeper.disposeLifeCycle();
 
     await super.disposeLifeCycle();
   }

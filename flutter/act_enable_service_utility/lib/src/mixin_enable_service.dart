@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_enable_service_utility/src/enable_service_element.dart';
 import 'package:act_enable_service_utility/src/enable_service_view_context.dart';
 import 'package:act_foundation/act_foundation.dart';
@@ -25,17 +26,14 @@ mixin MEnableService on AbsWithLifeCycle {
   /// The logger category linked to the static methods, used when the caller gives no logger
   static const _loggerCategory = "enableService";
 
-  /// The controller for the activation controller
-  final _enabledCtrl = StreamController<bool>.broadcast();
-
-  /// Activation enable status
-  bool _isEnabled = false;
+  /// The activation status, and the stream of its changes
+  final _enabledKeeper = ValueKeeperWithStream<bool>(value: false);
 
   /// Say if the service is enabled or not
-  bool get isEnabled => _isEnabled;
+  bool get isEnabled => _enabledKeeper.value;
 
-  /// The stream controller for the service state
-  Stream<bool> get enabledStream => _enabledCtrl.stream;
+  /// The stream of the service state
+  Stream<bool> get enabledStream => _enabledKeeper.valueStream;
 
   /// Check and ask for service activation, if [askToUser] is equals to true, the method calls
   /// [askForEnabling] method otherwise it tests the current service status.
@@ -52,7 +50,7 @@ mixin MEnableService on AbsWithLifeCycle {
     bool isAcceptanceCompulsory = false,
   }) async {
     if (!askToUser) {
-      return _isEnabled;
+      return isEnabled;
     }
 
     return askForEnabling(
@@ -64,13 +62,11 @@ mixin MEnableService on AbsWithLifeCycle {
   /// To call in order to update the service state
   /// We use a method instead of a setter because we may want to override the method.
   @protected
-  // The method is used like a setter; therefore the parameter can be positional
-  // ignore: avoid_positional_boolean_parameters
+  // The method is used like a setter (which we do not want, see above); therefore the parameter
+  // can be positional
+  // ignore: avoid_positional_boolean_parameters, use_setters_to_change_properties
   void setEnabled(bool isEnabled) {
-    if (_isEnabled != isEnabled) {
-      _isEnabled = isEnabled;
-      _enabledCtrl.add(isEnabled);
-    }
+    _enabledKeeper.value = isEnabled;
   }
 
   /// {@template act_enable_service_utility.MEnableService.askForEnabling}
@@ -195,7 +191,7 @@ mixin MEnableService on AbsWithLifeCycle {
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
-    await _enabledCtrl.close();
+    await _enabledKeeper.disposeLifeCycle();
     await super.disposeLifeCycle();
   }
 }

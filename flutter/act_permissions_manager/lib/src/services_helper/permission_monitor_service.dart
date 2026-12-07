@@ -9,6 +9,7 @@ import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -43,17 +44,14 @@ class PermissionMonitorService with MixinWithLifeCycleDispose {
   /// The lock utility linked to the process of this monitor
   final Mutex _verifyMutex;
 
-  /// Keep in memory the state of the permission
-  bool _isGranted;
-
-  /// The permission controller
-  final StreamController<bool> _permissionCtrl;
+  /// Keep in memory whether the permission is granted, and the stream of its changes
+  final ValueKeeperWithStream<bool> _isGrantedKeeper;
 
   /// Subscription of the permission status
   late final StreamSubscription<PermissionStatus> _hasPermissionSub;
 
   /// Inform if we have the permission (or not)
-  Stream<bool> get hasPermissionStream => _permissionCtrl.stream;
+  Stream<bool> get hasPermissionStream => _isGrantedKeeper.valueStream;
 
   /// Class constructor
   PermissionMonitorService._({
@@ -61,10 +59,9 @@ class PermissionMonitorService with MixinWithLifeCycleDispose {
     required PermissionElement permissionElement,
   }) : _permissionElement = permissionElement,
        _permissionHandler = permissionsManager.getAHandler(permissionElement),
-       _isGranted = false,
        _logsHelper = permissionsManager.logsHelper.createSubLogger(subCategory: _loggerCategory),
        _verifyMutex = Mutex(),
-       _permissionCtrl = StreamController<bool>.broadcast() {
+       _isGrantedKeeper = ValueKeeperWithStream(value: false) {
     _hasPermissionSub = _permissionHandler.statusStream.listen(_onPermission);
   }
 
@@ -96,22 +93,12 @@ class PermissionMonitorService with MixinWithLifeCycleDispose {
       )) ==
       PermissionStatus.granted);
 
-  /// Setter for the current permission, if the value has been modified the
-  /// new state is sent
-  void _setPermission(PermissionStatus permission) {
-    final granted = (permission == PermissionStatus.granted);
-
-    if (granted != _isGranted) {
-      // We don't emit event if we pass from Denied to Permanently denied
-      // (when the granted info hasn't changed)
-      _isGranted = granted;
-      _permissionCtrl.add(granted);
-    }
-  }
-
   /// Called when the permission status is updated
+  ///
+  /// We don't emit event if we pass from Denied to Permanently denied (when the granted info hasn't
+  /// changed)
   Future<void> _onPermission(PermissionStatus permissionStatus) async {
-    _setPermission(permissionStatus);
+    _isGrantedKeeper.value = (permissionStatus == PermissionStatus.granted);
   }
 
   /// Verify the permission and request if needed
@@ -324,7 +311,7 @@ class PermissionMonitorService with MixinWithLifeCycleDispose {
   /// Called to close the permission monitor service
   @override
   Future<void> disposeLifeCycle() async {
-    final futures = <Future>[_permissionCtrl.close(), _hasPermissionSub.cancel()];
+    final futures = <Future>[_isGrantedKeeper.disposeLifeCycle(), _hasPermissionSub.cancel()];
 
     if (_verifyMutex.isLocked) {
       await _verifyMutex.acquire();
