@@ -189,4 +189,14 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
       token,
     );
   }
+
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Closes the [newTokensStream].
+  @override
+  Future<void> disposeLifeCycle() async {
+    await _newTokensCtrl.close();
+
+    await super.disposeLifeCycle();
+  }
 }

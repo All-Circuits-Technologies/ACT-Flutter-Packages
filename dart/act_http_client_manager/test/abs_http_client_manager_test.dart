@@ -422,5 +422,19 @@ void main() {
 
       expect((await ask(manager)).status, RequestStatus.ok);
     });
+
+    test("disposes the login of the manager", () async {
+      final manager = await aManager();
+
+      await manager.disposeLifeCycle();
+
+      expect(manager.builtLogin!.disposeCount, 1);
+    });
+
+    test("disposes a manager which has no login", () async {
+      final manager = await aManager(withLogin: false);
+
+      await expectLater(manager.disposeLifeCycle(), completes);
+    });
   });
 }
