@@ -5,11 +5,15 @@
 import 'dart:convert';
 import 'dart:ffi';
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:ffi/ffi.dart';
 
 /// Utility class for runtime string operations.
 sealed class RuntimeStringUtility {
+  /// The logger category linked to this utility, used when the caller gives no logger
+  static const _loggerCategory = "runtimeString";
+
   /// Convert a fixed-size null-terminated `Array<Char>` to a Dart [String].
   ///
   /// [maxLength] is the maximum number of elements in the array (i.e. the
@@ -37,7 +41,10 @@ sealed class RuntimeStringUtility {
   /// [nullptr].
   ///
   /// This cast to `Utf8` String.
-  static String? charPointerToUtf8String({required Pointer<Char> buffer}) {
+  ///
+  /// If the conversion fails, null is returned and the failure is logged with [logger] (or with a
+  /// logger of the utility, when it's null).
+  static String? charPointerToUtf8String({required Pointer<Char> buffer, MixinActLogger? logger}) {
     if (buffer == nullptr) {
       return null;
     }
@@ -46,9 +53,14 @@ sealed class RuntimeStringUtility {
     try {
       value = buffer.cast<Utf8>().toDartString();
     } catch (error) {
-      appLogger().w("Failed to convert Pointer<Char> to Utf8 String: $error. Returning null.");
+      _resolveLogger(logger)
+          .w("Failed to convert Pointer<Char> to Utf8 String: $error. Returning null.");
     }
 
     return value;
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the utility
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 }

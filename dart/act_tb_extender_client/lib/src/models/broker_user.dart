@@ -2,15 +2,19 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_jwt_utilities/act_jwt_utilities.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:equatable/equatable.dart';
 
 /// The user information the tb-extender auth broker answers beside the ThingsBoard tokens.
 ///
 /// This mirrors the `user` object of the success payload of `POST /api/v1/auth/login`.
 class BrokerUser extends Equatable {
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "brokerUser";
+
   /// This is the key used to parse the ThingsBoard user id from a JSON object
   static const _tbUserIdKey = "tbUserId";
 
@@ -61,40 +65,41 @@ class BrokerUser extends Equatable {
 
   /// Try to parse the [BrokerUser] from a [json] object.
   ///
-  /// Return null when a mandatory field is missing or malformed.
-  static BrokerUser? fromJson(Map<String, dynamic> json) {
-    final logger = appLogger();
+  /// Return null when a mandatory field is missing or malformed. The parsing problems are logged
+  /// with [logger], or with a logger of the class when it's null.
+  static BrokerUser? fromJson(Map<String, dynamic> json, {MixinActLogger? logger}) {
+    final parsingLogger = _resolveLogger(logger);
 
     final tbUserId = JsonUtility.getNotNullOnePrimaryElement<String>(
       json: json,
       key: _tbUserIdKey,
-      logger: logger,
+      logger: parsingLogger,
     );
 
     final customerId = JsonUtility.getNotNullOnePrimaryElement<String>(
       json: json,
       key: _customerIdKey,
-      logger: logger,
+      logger: parsingLogger,
     );
 
     final email = JsonUtility.getNotNullOnePrimaryElement<String>(
       json: json,
       key: _emailKey,
-      logger: logger,
+      logger: parsingLogger,
     );
 
     final firstNameResult = JsonUtility.getOnePrimaryElement<String>(
       json: json,
       key: _firstNameKey,
       canBeUndefined: true,
-      logger: logger,
+      logger: parsingLogger,
     );
 
     final lastNameResult = JsonUtility.getOnePrimaryElement<String>(
       json: json,
       key: _lastNameKey,
       canBeUndefined: true,
-      logger: logger,
+      logger: parsingLogger,
     );
 
     if (tbUserId == null ||
@@ -102,7 +107,9 @@ class BrokerUser extends Equatable {
         email == null ||
         firstNameResult.isError ||
         lastNameResult.isError) {
-      logger.w("Can't parse the broker user, a mandatory field is missing in the given JSON");
+      parsingLogger.w(
+        "Can't parse the broker user, a mandatory field is missing in the given JSON",
+      );
       return null;
     }
 
@@ -144,6 +151,10 @@ class BrokerUser extends Equatable {
       lastName: (lastName is String) ? lastName : null,
     );
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the model
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Class properties
   @override

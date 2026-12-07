@@ -13,7 +13,10 @@ class ElementLoader<T> extends AbsElementLoader<T> {
   final ElementLoaderCallback<T> _callback;
 
   /// Class constructor
-  ElementLoader({required this._callback}) : elementsSizeReallyUsed = 0;
+  ///
+  /// `parentLogger` is the logger the loader creates its own logger from, see
+  /// [AbsElementLoader.new].
+  ElementLoader({required this._callback, super.parentLogger}) : elementsSizeReallyUsed = 0;
 
   /// Load the elements from provider
   ///

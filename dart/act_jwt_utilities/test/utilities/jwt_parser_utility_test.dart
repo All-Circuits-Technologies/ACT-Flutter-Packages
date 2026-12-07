@@ -23,7 +23,7 @@ void main() {
 
   setUp(() {
     logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
   });
 
   group("JwtParserUtility.tryToParseToken", () {
@@ -45,7 +45,7 @@ void main() {
     });
 
     test("warns about the string it cannot decode", () {
-      JwtParserUtility.tryToParseToken("not a token");
+      JwtParserUtility.tryToParseToken("not a token", logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
@@ -108,7 +108,7 @@ void main() {
     test("warns about the token it refuses", () {
       final jwt = JWT.decode(_sign({"exp": "tomorrow"}));
 
-      JwtParserUtility.getExpiration(jwt: jwt);
+      JwtParserUtility.getExpiration(jwt: jwt, logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
@@ -133,6 +133,14 @@ void main() {
       final jwt = JWT.decode(_sign({"sub": "a user"}));
 
       expect(JwtParserUtility.isTokenValid(jwt), isTrue);
+    });
+
+    test("warns with the given logger when the expiration cannot be read", () {
+      final jwt = JWT.decode(_sign({"exp": "tomorrow"}));
+
+      JwtParserUtility.isTokenValid(jwt, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 2);
     });
 
     test("returns false when the expiration cannot be read", () {
@@ -176,8 +184,14 @@ void main() {
       expect(JwtParserUtility.isTokenFromStringValid("not a token"), isFalse);
     });
 
+    test("warns with the given logger about a string which is not a token", () {
+      JwtParserUtility.isTokenFromStringValid("not a token", logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 2);
+    });
+
     test("warns about nothing when there is no token to read", () {
-      JwtParserUtility.isTokenFromStringValid(null);
+      JwtParserUtility.isTokenFromStringValid(null, logger: logger);
 
       expect(logger.records, isEmpty);
     });
@@ -191,6 +205,12 @@ void main() {
 
       expect(result.isSuccess, isTrue);
       expect(result.value, expiration);
+    });
+
+    test("warns with the given logger about a string which is not a token", () {
+      JwtParserUtility.getExpirationFromString("not a token", logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 2);
     });
 
     test("refuses a string which is not a token", () {

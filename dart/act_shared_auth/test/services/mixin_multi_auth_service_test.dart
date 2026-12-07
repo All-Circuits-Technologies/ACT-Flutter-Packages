@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:test/test.dart';
 
@@ -11,8 +12,10 @@ import '../fakes/fake_auth.dart';
 void main() {
   late FakeAuthService native;
   late FakeAuthService external;
+  late FakeExternalLogger logs;
 
   setUp(() {
+    logs = FakeExternalLogger();
     FakeGlobalManager.install();
     native = FakeAuthService();
     external = FakeAuthService();
@@ -31,6 +34,7 @@ void main() {
     final service = FakeMultiAuthService(
       providers: {FakeProviders.native: native, FakeProviders.external: external},
       currentProvider: currentProvider,
+      parentLogsHelper: logs.buildHelper(category: "anAuthManager"),
     );
     await service.initLifeCycle();
     addTearDown(service.disposeLifeCycle);
@@ -394,6 +398,14 @@ void main() {
       await pumpEventQueue();
 
       expect(statuses, isEmpty);
+    });
+
+    test("logs an error when a call is made before the user chose a provider", () async {
+      final service = await aService();
+
+      await service.signUp(accountId: "a user", password: "a password");
+
+      expect(logs.recordsAtLevel(LogsLevel.error).length, 1);
     });
   });
 }

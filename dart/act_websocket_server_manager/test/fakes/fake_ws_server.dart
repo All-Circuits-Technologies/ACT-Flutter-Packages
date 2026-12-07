@@ -106,6 +106,7 @@ class FakeEventChannelService extends AbsWsEventChannelService<FakeEvents> {
     required super.webSocket,
     required super.httpLoggingManager,
     required super.onClose,
+    super.parentLogger,
   }) : received = {},
        _receivedCtrl = StreamController<FakeEvents>.broadcast(),
        super(eventsList: FakeEvents.values) {

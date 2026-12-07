@@ -168,7 +168,7 @@ sealed class BodyFormatUtility {
     var finalResult = RequestStatus.ok;
 
     if (result.isError) {
-      logsHelper.w(
+      logsHelper.e(
         "An error occurred when trying to parse body from response of request: "
         "$urlToRequest",
       );
@@ -183,7 +183,7 @@ sealed class BodyFormatUtility {
       } else if (resultBody is ParsedBody) {
         parsedBody = resultBody as ParsedBody;
       } else {
-        logsHelper.w(
+        logsHelper.e(
           "The received body type: $RespBody, hasn't the same type as the parsed body: "
           "$ParsedBody, but you haven't set a parse method (and the body isn't null)",
         );
@@ -229,7 +229,7 @@ sealed class BodyFormatUtility {
     if (requestMimeType == null) {
       final bodyType = tryToGuessBodyType(requestBody);
       if (bodyType == null) {
-        logsHelper.w(
+        logsHelper.e(
           "We can't guess the body type for the given body, the type is: "
           "${requestBody.runtimeType} and it's unknown",
         );
@@ -277,7 +277,7 @@ sealed class BodyFormatUtility {
           break;
         }
 
-        logsHelper.w(
+        logsHelper.e(
           "We expect to have a MultipartFile or List<MultipartFile> body for the "
           "request $requestMimeType MIME type",
         );
@@ -287,7 +287,7 @@ sealed class BodyFormatUtility {
       case HttpMimeTypes.zip:
       case HttpMimeTypes.csvText:
         if (requestBody is! Uint8List && requestBody is! List<int>) {
-          logsHelper.w(
+          logsHelper.e(
             "We expect to have an Uint8List or List<int> body for the request "
             "$requestMimeType MIME type",
           );
@@ -301,7 +301,7 @@ sealed class BodyFormatUtility {
 
       case HttpMimeTypes.formUrlEncoded:
         if (requestBody is! Map<String, String>) {
-          logsHelper.w(
+          logsHelper.e(
             "We expect to have a Map<String, String> body for the request $requestMimeType MIME "
             "type",
           );
@@ -311,7 +311,7 @@ sealed class BodyFormatUtility {
 
       case HttpMimeTypes.plainText:
         if (requestBody is! String) {
-          logsHelper.w(
+          logsHelper.e(
             "We expect to have a String body for the request $requestMimeType MIME type",
           );
           return null;
@@ -322,7 +322,7 @@ sealed class BodyFormatUtility {
         if (requestBody is! Map<String, dynamic> &&
             requestBody is! List<dynamic> &&
             requestBody is! String) {
-          logsHelper.w(
+          logsHelper.e(
             "We expect to have a String, Map<String, dynamic> or List<dynamic> body for the "
             "request $requestMimeType MIME type",
           );
@@ -335,7 +335,7 @@ sealed class BodyFormatUtility {
           try {
             jsonDecode(requestBody);
           } catch (error) {
-            logsHelper.w(
+            logsHelper.e(
               "We expect to have a valid JSON String body for the request $requestMimeType MIME "
               "type, error when decoding: $error",
             );
@@ -345,7 +345,7 @@ sealed class BodyFormatUtility {
           try {
             requestBody = jsonEncode(requestBody);
           } catch (error) {
-            logsHelper.w(
+            logsHelper.e(
               "We expect to have a valid JSON body for the request $requestMimeType MIME "
               "type, error when encoding: $error",
             );
@@ -478,7 +478,7 @@ sealed class BodyFormatUtility {
         }
         request = tmpRequest;
       } catch (error) {
-        logsHelper.w(
+        logsHelper.e(
           "We can't write the body in the request with the encoding ${encoding?.name}, "
           "error: $error",
         );

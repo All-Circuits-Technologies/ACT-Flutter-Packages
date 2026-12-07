@@ -37,6 +37,12 @@ class WebsocketClientDerivedBuilder<C extends MixinWebsocketClientConfig>
   /// Class constructor
   WebsocketClientDerivedBuilder()
     : super(factory: () => WebsocketClientManager(configGetter: globalGetIt().get<C>));
+
+  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
+  ///
+  /// The manager reads the config manager [C] when it's initialized.
+  @override
+  Iterable<Type> dependsOn() => [...super.dependsOn(), C];
 }
 
 /// This is the WebSocket manager
@@ -44,12 +50,15 @@ class WebsocketClientDerivedBuilder<C extends MixinWebsocketClientConfig>
 /// If you want to create multiple managers, use [AbstractWebsocketClientDerivedBuilder].
 class WebsocketClientManager extends AbsWithLifeCycle {
   /// This is the default logger category
-  static const defaultLoggerCategory = "ws";
+  static const _loggerCategory = "ws";
 
   /// This is the default value of the start WebSocket at manager init
   static const _startWsAtManagerInitDefaultValue = true;
 
   /// This is the manager logger category
+  ///
+  /// It allows to have several WebSocket managers which log under their own category. It's `"ws"`
+  /// by default.
   final String loggerCategory;
 
   /// This is the logs helper of the manager
@@ -92,7 +101,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
   Stream<WsConnectionStatus> get connectionStatusStream => _connectionStatusCtrl.stream;
 
   /// Class constructor
-  WebsocketClientManager({required this._configGetter, this.loggerCategory = defaultLoggerCategory})
+  WebsocketClientManager({required this._configGetter, this.loggerCategory = _loggerCategory})
     : _connectionStatus = WsConnectionStatus.disconnected,
       _connectionMutex = Mutex(),
       _connectionStatusCtrl = StreamController.broadcast(),

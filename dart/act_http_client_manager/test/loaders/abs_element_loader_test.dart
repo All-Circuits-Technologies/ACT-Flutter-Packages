@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_client_manager/act_http_client_manager.dart';
 import 'package:test/test.dart';
 
@@ -14,7 +15,7 @@ class _Loader extends AbsElementLoader<int> {
   final FakeProvider provider;
 
   /// Class constructor
-  _Loader(this.provider, {super.preventLoadingFewElements});
+  _Loader(this.provider, {super.preventLoadingFewElements, super.parentLogger});
 
   /// Reads from the provider the elements which are at [offset], [limit] of them at most.
   @override
@@ -24,9 +25,11 @@ class _Loader extends AbsElementLoader<int> {
 
 void main() {
   late FakeProvider provider;
+  late FakeLogger logger;
 
   setUp(() {
     FakeGlobalManager.install();
+    logger = FakeLogger();
     provider = FakeProvider(List.generate(10, (index) => index));
   });
 
@@ -95,11 +98,21 @@ void main() {
     });
 
     test("gives back nothing when the provider failed", () async {
-      final loader = _Loader(provider);
+      final loader = _Loader(provider, parentLogger: logger);
       provider.fails = true;
 
       expect(await loader.load(offset: 0, limit: 3), isNull);
       expect(loader.loadedElements, isEmpty);
+    });
+
+    test("warns with a sub logger of the given logger when the provider failed", () async {
+      final loader = _Loader(provider, parentLogger: logger);
+      provider.fails = true;
+
+      await loader.load(offset: 0, limit: 3);
+
+      final warning = logger.recordsAtLevel(LogsLevel.warn).single;
+      expect(warning.categories, ["elementLoader"]);
     });
   });
 

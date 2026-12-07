@@ -103,6 +103,9 @@ registered in `registerManagers` of the [global manager of the application](../.
 registerManagerAsync(WebsocketClientDerivedBuilder<AppConfigManager>());
 ```
 
+The builder depends on the logger manager and on the configuration manager it is given (here
+`AppConfigManager`), which the manager reads when it is initialized.
+
 An application which wants its own parsers or its own protocols overrides the configuration of the
 manager:
 

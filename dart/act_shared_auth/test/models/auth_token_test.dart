@@ -25,7 +25,7 @@ void main() {
 
   setUp(() {
     logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
   });
 
   group("AuthToken.isValid", () {
@@ -110,7 +110,7 @@ void main() {
     });
 
     test("warns about the json it could not read", () {
-      AuthToken.fromJson(const {});
+      AuthToken.fromJson(const {}, logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn), isNotEmpty);
     });

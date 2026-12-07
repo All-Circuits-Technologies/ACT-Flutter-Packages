@@ -16,6 +16,9 @@ class _SourcedLoggingBuilder extends AbsHttpLoggingBuilder<_SourcedLoggingManage
 
 /// The logging manager of an application which names the source of its logs.
 class _SourcedLoggingManager extends HttpLoggingManager {
+  /// Class constructor
+  _SourcedLoggingManager({super.parentLogger});
+
   /// {@macro act_http_logging_manager.HttpLoggingManager.getSourceInfo}
   @override
   Future<String?> getSourceInfo() async => "server";
@@ -36,7 +39,7 @@ void main() {
 
   setUp(() {
     logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
   });
 
   group("HttpLoggingBuilder", () {
@@ -82,7 +85,7 @@ void main() {
     });
 
     test("writes the log where the application writes its own", () async {
-      final manager = HttpLoggingManager();
+      final manager = HttpLoggingManager(parentLogger: logger);
       await manager.initLifeCycle();
       addTearDown(manager.disposeLifeCycle);
 
@@ -91,8 +94,18 @@ void main() {
       expect(logger.records.single.message, "[req-1] - /devices - GET - the request went well");
     });
 
+    test("writes the log under a sub category of the logger it is given", () async {
+      final manager = HttpLoggingManager(parentLogger: logger);
+      await manager.initLifeCycle();
+      addTearDown(manager.disposeLifeCycle);
+
+      manager.addLog(aLog());
+
+      expect(logger.records.single.categories, ["httpLogging"]);
+    });
+
     test("writes the log at the level it carries", () async {
-      final manager = HttpLoggingManager();
+      final manager = HttpLoggingManager(parentLogger: logger);
       await manager.initLifeCycle();
       addTearDown(manager.disposeLifeCycle);
 
@@ -116,7 +129,7 @@ void main() {
     });
 
     test("writes the source in the message it logs", () async {
-      final manager = _SourcedLoggingManager();
+      final manager = _SourcedLoggingManager(parentLogger: logger);
       await manager.initLifeCycle();
       addTearDown(manager.disposeLifeCycle);
 

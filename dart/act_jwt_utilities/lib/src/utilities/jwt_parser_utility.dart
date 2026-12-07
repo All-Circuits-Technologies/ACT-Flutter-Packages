@@ -2,26 +2,33 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_jwt_utilities/src/constants/jwt_keys_constant.dart' as jwt_keys_constant;
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 
 /// Contains useful methods to manage JWT tokens
+///
+/// The methods which log take an optional [MixinActLogger]: when it's null, the utility logs with a
+/// logger of its own.
 sealed class JwtParserUtility {
   /// This is the separator between the bearer key and the token value
   static const jwtBearerValueSeparator = " ";
 
+  /// The logger category linked to this utility, used when the caller gives no logger
+  static const _loggerCategory = "jwtParser";
+
   /// Try to parse a JWT token from the given [token] string
   ///
-  /// Returns null if a problem occurred in the process
-  static JWT? tryToParseToken(String token) {
+  /// Returns null if a problem occurred in the process (it's logged with [logger])
+  static JWT? tryToParseToken(String token, {MixinActLogger? logger}) {
     JWT? jwt;
     try {
       jwt = JWT.decode(token);
     } catch (error) {
-      appLogger().w("An error occurred when tried to decode the given token: $error");
+      _resolveLogger(logger).w("An error occurred when tried to decode the given token: $error");
     }
 
     return jwt;
@@ -35,10 +42,12 @@ sealed class JwtParserUtility {
   ///
   /// If [isTsInSeconds] is equals to true, it means that all the timestamps are in seconds.
   /// If [isTsInSeconds] is equals to false, it means that all the timestamps are in milliseconds.
-  static bool isTokenValid(JWT jwt, {bool isTsInSeconds = true}) {
-    final expResult = getExpiration(jwt: jwt, isTsInSeconds: isTsInSeconds);
+  ///
+  /// The problems are logged with [logger].
+  static bool isTokenValid(JWT jwt, {bool isTsInSeconds = true, MixinActLogger? logger}) {
+    final expResult = getExpiration(jwt: jwt, isTsInSeconds: isTsInSeconds, logger: logger);
     if (expResult.isError) {
-      appLogger().w(
+      _resolveLogger(logger).w(
         "A problem occurred when tried to get the expiration date time from the token, we can't "
         "know if it's valid or not",
       );
@@ -65,13 +74,16 @@ sealed class JwtParserUtility {
   ///
   /// If [isTsInSeconds] is equals to true, it means that all the timestamps are in seconds.
   /// If [isTsInSeconds] is equals to false, it means that all the timestamps are in milliseconds.
+  ///
+  /// The problems are logged with [logger].
   static ResultWithBoolStatus<DateTime> getExpiration({
     required JWT jwt,
     bool isTsInSeconds = true,
+    MixinActLogger? logger,
   }) {
     final payload = jwt.payload;
     if (payload is! Map<String, dynamic>) {
-      appLogger().w("The JWT payload isn't a map, we can't get the expiration dateTime");
+      _resolveLogger(logger).w("The JWT payload isn't a map, we can't get the expiration dateTime");
       return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
@@ -82,7 +94,8 @@ sealed class JwtParserUtility {
     }
 
     if (expirationTs is! int) {
-      appLogger().w("The token expiration is not an integer, we can't get the expiration dateTime");
+      _resolveLogger(logger)
+          .w("The token expiration is not an integer, we can't get the expiration dateTime");
       return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
@@ -90,7 +103,8 @@ sealed class JwtParserUtility {
         ? DateTimeUtility.fromSecondsSinceEpochUtc(expirationTs)
         : DateTimeUtility.fromMillisecondsSinceEpochUtc(expirationTs);
     if (expiration == null) {
-      appLogger().w("The token expiration is out of range, we can't get the expiration dateTime");
+      _resolveLogger(logger)
+          .w("The token expiration is out of range, we can't get the expiration dateTime");
       return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
@@ -105,20 +119,22 @@ sealed class JwtParserUtility {
   /// If the [token] isn't a valid token or if it's expired, it will return false.
   ///
   /// A JWT may not a have an expiration date, in that case, we consider the JWT as valid.
-  static bool isTokenFromStringValid(String? token) {
+  ///
+  /// The problems are logged with [logger].
+  static bool isTokenFromStringValid(String? token, {MixinActLogger? logger}) {
     if (token == null) {
       // The token is null, nothing more to do
       return false;
     }
 
-    final jwt = tryToParseToken(token);
+    final jwt = tryToParseToken(token, logger: logger);
     if (jwt == null) {
       // The token parsing has failed
-      appLogger().w("The token given isn't a JWT, we can't test if it's valid or not");
+      _resolveLogger(logger).w("The token given isn't a JWT, we can't test if it's valid or not");
       return false;
     }
 
-    return isTokenValid(jwt);
+    return isTokenValid(jwt, logger: logger);
   }
 
   /// Get the expiration date from the given JWT [token].
@@ -134,18 +150,21 @@ sealed class JwtParserUtility {
   ///
   /// If [isTsInSeconds] is equals to true, it means that all the timestamps are in seconds.
   /// If [isTsInSeconds] is equals to false, it means that all the timestamps are in milliseconds.
+  ///
+  /// The problems are logged with [logger].
   static ResultWithBoolStatus<DateTime> getExpirationFromString(
     String token, {
     bool isTsInSeconds = true,
+    MixinActLogger? logger,
   }) {
-    final jwt = tryToParseToken(token);
+    final jwt = tryToParseToken(token, logger: logger);
     if (jwt == null) {
       // The token parsing has failed
-      appLogger().w("The token given isn't a JWT, we can't get the expiration dateTime");
+      _resolveLogger(logger).w("The token given isn't a JWT, we can't get the expiration dateTime");
       return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
-    return getExpiration(jwt: jwt, isTsInSeconds: isTsInSeconds);
+    return getExpiration(jwt: jwt, isTsInSeconds: isTsInSeconds, logger: logger);
   }
 
   /// Extract the JWT token from the given [headerValue].
@@ -170,4 +189,8 @@ sealed class JwtParserUtility {
 
     return tmpValues[1];
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the utility
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 }

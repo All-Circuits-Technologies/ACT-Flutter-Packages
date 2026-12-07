@@ -33,8 +33,8 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
   /// failure
   static const defaultRequestTimeout = Duration(seconds: 15);
 
-  /// This is the logs category linked to the broker client
-  static const _logsCategory = "tbExtenderBroker";
+  /// This is the logger category linked to the broker client
+  static const _loggerCategory = "tbExtenderBroker";
 
   /// This is the relative path of the login endpoint
   static const _loginPath = "/api/v1/auth/login";
@@ -69,8 +69,8 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
   /// The getter of the base URL of the broker
   final String? Function() _baseUrlGetter;
 
-  /// The logs helper linked to the client
-  final LogsHelper _logsHelper;
+  /// The logger the logger of the client is created from, if there is one
+  final LogsHelper? _parentLogsHelper;
 
   /// The time the broker is given to answer each call
   final Duration _requestTimeout;
@@ -80,10 +80,15 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
   /// [_baseUrlGetter] answers the base URL of the broker, and is called when the client is
   /// initialized so that the configuration of an application can be loaded after the client is
   /// built. [_requestTimeout] is the time the broker is given to answer each call.
+  ///
+  /// [_parentLogsHelper] is the logger the client creates its own logger from, usually the one of
+  /// the auth service which owns it. When it's null, the client logs with a logger which hasn't any
+  /// parent.
   TbExtenderBrokerClient({
     required this._baseUrlGetter,
     this._requestTimeout = defaultRequestTimeout,
-  }) : _logsHelper = LogsHelper(category: _logsCategory);
+    this._parentLogsHelper,
+  });
 
   /// Exchange the given [idpAccessToken] for a pair of ThingsBoard tokens.
   ///
@@ -98,7 +103,7 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
   ) async {
     final answer = await executeRequestWithJsonObjRespBody<BrokerLoginResponse>(
       requestParam: _requestParam(_loginPath, idpAccessToken),
-      parseRespBody: BrokerLoginResponse.fromJson,
+      parseRespBody: (json) => BrokerLoginResponse.fromJson(json, logger: logsHelper),
     );
 
     final parsed = answer.value;
@@ -202,13 +207,18 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
     final uri = (baseUrl == null) ? null : Uri.tryParse(baseUrl);
     if (uri == null || uri.host.isEmpty) {
       const configName = "tb-extender broker base URL";
-      _logsHelper.e("The configuration value: $configName, is missing or isn't a valid URL");
+      // The logger of the client is created from this configuration: it doesn't exist yet
+      final configLogger =
+          _parentLogsHelper?.createSubLogger(subCategory: _loggerCategory) ??
+          LogsHelper(category: _loggerCategory);
+      configLogger.e("The configuration value: $configName, is missing or isn't a valid URL");
       throw ActMissingConfigException(configName);
     }
 
     return RequesterConfig(
       loggerEnabled: true,
-      loggerCategory: _logsCategory,
+      loggerCategory: _loggerCategory,
+      parentLogsHelper: _parentLogsHelper,
       defaultTimeout: _requestTimeout,
       defaultServerInfo: RequesterServerUrlConfig(
         isUsingSsl: uri.isScheme("https"),
@@ -269,14 +279,14 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
   ) {
     final response = answer.response;
     if (response == null) {
-      _logsHelper.w("The $callName got no answer from the broker (${answer.status})");
+      logsHelper.w("The $callName got no answer from the broker (${answer.status})");
       return const StatusWithExtraInfo(status: BrokerAuthError.network);
     }
 
     final json = _tryDecodeBody(response);
     final code = _readString(json, _errorKey);
     final error = BrokerAuthError.fromCode(code);
-    _logsHelper.w(
+    logsHelper.w(
       "The $callName failed with the status ${response.statusCode} (code: $code, "
       "error: $error)",
     );
@@ -302,7 +312,7 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
       final decoded = jsonDecode(response.body);
       body = (decoded is Map<String, dynamic>) ? decoded : null;
     } catch (error) {
-      _logsHelper.d("The body of the broker isn't a valid JSON: $error");
+      logsHelper.d("The body of the broker isn't a valid JSON: $error");
       body = null;
     }
 

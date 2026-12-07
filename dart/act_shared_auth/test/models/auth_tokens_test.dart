@@ -18,7 +18,7 @@ void main() {
 
   setUp(() {
     logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
   });
 
   group("AuthTokens.copyWith", () {
@@ -97,7 +97,7 @@ void main() {
     });
 
     test("warns about the json it could not read", () {
-      AuthTokens.fromJson(const {"idToken": 42});
+      AuthTokens.fromJson(const {"idToken": 42}, logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn), isNotEmpty);
     });

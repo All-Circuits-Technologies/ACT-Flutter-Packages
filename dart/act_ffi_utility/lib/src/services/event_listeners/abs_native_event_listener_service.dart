@@ -31,7 +31,9 @@ abstract class AbsNativeEventListenerService<
     extends ValueKeeperWithStreamAndNullInit<ParsedObject>
     with MixinWithLifeCycle {
   /// Logs helper for this service.
-  final LogsHelper logsHelper;
+  ///
+  /// It is created in [initLifeCycle].
+  late final LogsHelper logsHelper;
 
   /// The callback used to register the native callback in the C library.
   ///
@@ -42,21 +44,27 @@ abstract class AbsNativeEventListenerService<
   /// The native callable registered with the C library.
   ffi.NativeCallable<Callback>? _nativeCallable;
 
+  /// The category of the logger of the service
+  final String _logsCategory;
+
+  /// The logger the service creates its own logger from, null when it has no parent
+  final LogsHelper? _parentLogsHelper;
+
   /// Class constructor
   AbsNativeEventListenerService({
-    required String logsCategory,
+    required this._logsCategory,
     required this._registerNativeCallback,
-    LogsHelper? parentLogsHelper,
+    this._parentLogsHelper,
     super.emitUnchangedValue = false,
-  }) : logsHelper =
-           parentLogsHelper?.createSubLogger(subCategory: logsCategory) ??
-           LogsHelper(category: logsCategory),
-       super(value: null);
+  }) : super(value: null);
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    logsHelper =
+        _parentLogsHelper?.createSubLogger(subCategory: _logsCategory) ??
+        LogsHelper(category: _logsCategory);
 
     _registerNativeCallbackProtectCmd();
 
