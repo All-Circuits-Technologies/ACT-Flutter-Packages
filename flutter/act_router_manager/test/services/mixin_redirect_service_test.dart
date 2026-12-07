@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_router_manager/act_router_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter/widgets.dart';
@@ -36,7 +37,7 @@ void main() {
     });
   });
 
-  group("MixinRedirectService.closeRedirectService", () {
+  group("MixinRedirectService.disposeLifeCycle", () {
     test("unregisters its redirection from the router manager", () async {
       final service = _RedirectService(manager);
       await service.start();
@@ -73,7 +74,7 @@ void main() {
 }
 
 /// A service of an application which watches where the router goes.
-class _RedirectService with MixinRedirectService<FakeRoute> {
+class _RedirectService with MixinWithLifeCycleDispose, MixinRedirectService<FakeRoute> {
   /// The manager the service registers its redirection on.
   final FakeRouterManager manager;
 
@@ -90,8 +91,8 @@ class _RedirectService with MixinRedirectService<FakeRoute> {
   /// {@macro act_router_manager.MixinRedirectService.initRedirectService}
   Future<bool> start() => initRedirectService();
 
-  /// {@macro act_router_manager.MixinRedirectService.closeRedirectService}
-  Future<void> stop() => closeRedirectService();
+  /// {@macro act_router_manager.MixinRedirectService.disposeLifeCycle}
+  Future<void> stop() => disposeLifeCycle();
 
   /// {@macro act_router_manager.MixinRedirectService.onRedirect}
   Future<FakeRoute?> redirect(FakeRoute route) => onRedirect(_FakeContext(), route, _aState(route));

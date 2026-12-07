@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_consent_manager/act_consent_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_router_manager/act_router_manager.dart';
 import 'package:flutter/widgets.dart';
@@ -84,7 +85,10 @@ class FakeTermsRouterManager extends AbstractRouterManager<FakeTermsRoute> {
 
 /// The redirection of an application which imposes its terms page, fed by its terms service.
 class FakeTermsRedirectService
-    with MixinRedirectService<FakeTermsRoute>, MixinTermsRedirectService<FakeTermsRoute> {
+    with
+        MixinWithLifeCycleDispose,
+        MixinRedirectService<FakeTermsRoute>,
+        MixinTermsRedirectService<FakeTermsRoute> {
   /// The router of the application.
   final FakeTermsRouterManager router;
 
@@ -110,7 +114,7 @@ class FakeTermsRedirectService
   Future<bool> init() => initRedirectService();
 
   /// Closes the redirection the way the application does.
-  Future<void> close() => closeRedirectService();
+  Future<void> close() => disposeLifeCycle();
 
   /// Asks the redirection where to go for [route], the way the router asks it.
   ///

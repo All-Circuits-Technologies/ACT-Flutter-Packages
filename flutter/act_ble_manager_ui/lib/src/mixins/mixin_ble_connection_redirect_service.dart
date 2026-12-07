@@ -24,7 +24,7 @@ mixin MixinBleConnectionRedirectService<T extends MixinBleConnectionRoute<T>>
   StreamSubscription<BleDevice?>? _onConnectedDevice;
 
   /// This method has to be called to initialize the redirect service.
-  /// When the class is no more used don't forget to call [closeRedirectService] method.
+  /// When the class is no more used don't forget to call [disposeLifeCycle] method.
   @override
   Future<bool> initRedirectService() async {
     // First call super method, if not null, we don't go further
@@ -68,16 +68,6 @@ mixin MixinBleConnectionRedirectService<T extends MixinBleConnectionRoute<T>>
     }
 
     return redirectTo;
-  }
-
-  /// This method has to be called to close the redirect service. It will unregister the router
-  /// redirection.
-  @override
-  Future<void> closeRedirectService() async {
-    await super.closeRedirectService();
-
-    await _onConnectedDevice?.cancel();
-    _onConnectedDevice = null;
   }
 
   /// Called when we are connected to a new BLE device or null if we are disconnected from a BLE
@@ -145,5 +135,14 @@ mixin MixinBleConnectionRedirectService<T extends MixinBleConnectionRoute<T>>
 
     // If there is no other view, we replace the current one
     await routerManager.replace(redirectTo);
+  }
+
+  /// {@macro act_router_manager.MixinRedirectService.disposeLifeCycle}
+  @override
+  Future<void> disposeLifeCycle() async {
+    await _onConnectedDevice?.cancel();
+    _onConnectedDevice = null;
+
+    await super.disposeLifeCycle();
   }
 }

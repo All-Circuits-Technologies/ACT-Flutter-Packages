@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_router_manager/act_router_manager.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
@@ -179,6 +180,7 @@ mixin FakeOwnRedirect on MixinRedirectService<FakeAuthRoute> {
 /// The redirection of an application which sends its users to the sign in page.
 class FakeAuthRedirectService
     with
+        MixinWithLifeCycleDispose,
         MixinRedirectService<FakeAuthRoute>,
         FakeOwnRedirect,
         MixinAuthRedirectService<FakeAuthRoute> {
@@ -210,7 +212,7 @@ class FakeAuthRedirectService
   Future<bool> init() => initRedirectService();
 
   /// Closes the redirection the way the application does.
-  Future<void> close() => closeRedirectService();
+  Future<void> close() => disposeLifeCycle();
 
   /// Asks the redirection where to go for [route], the way the router asks it.
   ///

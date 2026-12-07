@@ -141,8 +141,11 @@ enum AppRoutes with MixinRoute, MixinBleConnectionRoute<AppRoutes> {
   const AppRoutes({required this.redirectToIfBleDeviceDisconnected});
 }
 
-class AppRedirectService extends MixinRedirectService<AppRoutes>
-    with MixinBleConnectionRedirectService<AppRoutes> {
+class AppRedirectService
+    with
+        MixinWithLifeCycleDispose,
+        MixinRedirectService<AppRoutes>,
+        MixinBleConnectionRedirectService<AppRoutes> {
   ...
 }
 ```

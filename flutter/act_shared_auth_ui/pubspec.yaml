@@ -39,6 +39,10 @@ dev_dependencies:
 
   flutter_lints: ^6.0.0
 
+  # The life cycle mixin the redirection services of the tests use
+  act_foundation:
+    path: ../../dart/act_foundation
+
   # The logger a router of a test is asked for its routes with
   act_logger_manager:
     path: ../../dart/act_logger_manager
