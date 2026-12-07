@@ -109,5 +109,5 @@ class RemoteLocalDirOptions extends Equatable {
 
   /// Contains the class properties
   @override
-  List<Object?> get props => [locales, cacheVersion, cacheFile];
+  List<Object?> get props => [locales, versionToFileName, cacheVersion, cacheFile];
 }

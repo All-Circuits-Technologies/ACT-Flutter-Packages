@@ -4,11 +4,13 @@
 
 import 'dart:ffi' show NativeType, Pointer;
 
-import 'package:equatable/equatable.dart';
 import 'package:ffi/ffi.dart' show calloc;
 
 /// A register to keep track of allocated memory using calloc.
-class RuntimeCallocRegister extends Equatable {
+///
+/// A register is a mutable object with its own identity: two registers are never equal, even when
+/// they hold the same pointers.
+class RuntimeCallocRegister {
   /// The list of pointers used for calloc allocations.
   final List<Pointer<NativeType>> _pointers;
 
@@ -37,8 +39,4 @@ class RuntimeCallocRegister extends Equatable {
     }
     _pointers.clear();
   }
-
-  /// Class properties
-  @override
-  List<Object?> get props => [_pointers];
 }

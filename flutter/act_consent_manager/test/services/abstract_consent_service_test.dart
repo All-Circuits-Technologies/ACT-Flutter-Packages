@@ -441,8 +441,8 @@ void main() {
       await service.loadAllConsentInfo();
 
       await service.consent(
-        const ConsentOptionsModel<FakeOptions>(
-          options: {FakeOptions.mandatory: ConsentStateEnum.accepted},
+        ConsentOptionsModel<FakeOptions>(
+          options: const {FakeOptions.mandatory: ConsentStateEnum.accepted},
         ),
       );
 

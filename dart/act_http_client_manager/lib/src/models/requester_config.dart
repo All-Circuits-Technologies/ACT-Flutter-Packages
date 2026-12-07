@@ -53,6 +53,7 @@ class RequesterConfig extends Equatable {
     parentLogsHelper,
     defaultServerInfo,
     serverInfoByUrl,
+    defaultTimeout,
     maxParallelRequestsNb,
   ];
 }

@@ -44,10 +44,10 @@ void main() {
       final data = _data(optional: ConsentStateEnum.notAccepted);
 
       final merged = data.merge(
-        other: const ConsentDataModel<FakeOptions>(
+        other: ConsentDataModel<FakeOptions>(
           version: "v3",
           options: ConsentOptionsModel<FakeOptions>(
-            options: {FakeOptions.mandatory: ConsentStateEnum.accepted},
+            options: const {FakeOptions.mandatory: ConsentStateEnum.accepted},
           ),
         ),
       );
