@@ -102,7 +102,7 @@ class FakeOcsigenDevice extends AbstractHaloRequestToDeviceHardware {
     return error;
   }
 
-  /// {@macro act_halo_abstract.AbstractHaloRequestToDeviceHardware.close}
+  /// {@macro act_halo_abstract.AbstractHaloComponentHardware.close}
   @override
   Future<void> close() async {}
 }

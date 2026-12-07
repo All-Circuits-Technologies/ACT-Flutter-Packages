@@ -35,7 +35,9 @@ class BleManager extends AbstractPeriphManager {
   /// This is the logs category to use for the BLE manager and its dependencies
   static const _loggerCategory = "ble";
 
+  /// {@template act_ble_manager.BleManager.bleGattService}
   /// This is the service which manages everything linked to the GATT service
+  /// {@endtemplate}
   late final BleGattService bleGattService;
 
   /// This is the service which manages everything linked to the GAP service

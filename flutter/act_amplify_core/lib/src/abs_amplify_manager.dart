@@ -79,8 +79,10 @@ abstract class AbsAmplifyManager extends AbsWithLifeCycle {
     }
   }
 
+  /// {@template act_amplify_core.AbsAmplifyManager.getAmplifyConfig}
   /// Get the configuration linked to Amplify
   /// This has to be overridden by the derived class
+  /// {@endtemplate}
   @protected
   Future<AmplifyManagerConfig> getAmplifyConfig();
 

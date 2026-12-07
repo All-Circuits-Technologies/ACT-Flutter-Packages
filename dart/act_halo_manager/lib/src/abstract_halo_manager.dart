@@ -73,8 +73,10 @@ abstract class AbstractHaloManager<HardwareType> extends AbsWithLifeCycle {
     requestToDeviceFeature = await createRequestToDeviceFeature(haloManagerConfig: config);
   }
 
+  /// {@template act_halo_manager.AbstractHaloManager.initHaloManagerConfig}
   /// This method is helpful to define the Halo Manager config, if a problem occurred, the method
   /// has to return null
+  /// {@endtemplate}
   @protected
   Future<HaloManagerConfig<HardwareType>?> initHaloManagerConfig();
 

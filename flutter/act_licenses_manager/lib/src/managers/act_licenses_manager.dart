@@ -46,7 +46,7 @@ class ActLicensesManager extends AbsWithLifeCycle {
     : _loadLicensesLock = LockUtility(),
       _loadedLicensesPackages = [];
 
-  /// {@macro act_life_cycle.AbsWithLifeCycle.initLifeCycle}
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();

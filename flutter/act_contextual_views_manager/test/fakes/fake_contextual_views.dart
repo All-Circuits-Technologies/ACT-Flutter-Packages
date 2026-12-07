@@ -37,7 +37,7 @@ class FakeViewContext extends AbstractViewContext {
 
 /// A reason a view is displayed for, which the user has to answer.
 class FakeCompulsoryContext extends AbstractViewContext with MixinCompulsoryAcceptViewContext {
-  /// {@macro act_contextual_views_manager.MixinCompulsoryAcceptViewContext.isAcceptanceCompulsory}
+  /// {@macro act_contextual_views_manager.CompulsoryAcceptViewContext.isAcceptanceCompulsory}
   @override
   final bool isAcceptanceCompulsory;
 

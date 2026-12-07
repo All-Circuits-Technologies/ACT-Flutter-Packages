@@ -73,6 +73,7 @@ mixin MEnableService on AbsWithLifeCycle {
     }
   }
 
+  /// {@template act_enable_service_utility.MEnableService.askForEnabling}
   /// This is called when we want to activate the service linked to the manager
   /// The manager has to override this method in order to do particular things linked to its process
   /// The method has to return true if the service is enabled at the process end
@@ -83,6 +84,7 @@ mixin MEnableService on AbsWithLifeCycle {
   ///
   /// If [isAcceptanceCompulsory] and if [displayContextualIfNeeded] are both equals to true, the
   /// displayed HMI will stay up as long as the service is disabled
+  /// {@endtemplate}
   @protected
   Future<bool> askForEnabling({
     bool isAcceptanceCompulsory = false,
@@ -136,7 +138,9 @@ mixin MEnableService on AbsWithLifeCycle {
     );
   }
 
+  /// {@template act_enable_service_utility.MEnableService.getElement}
   /// Get the element linked to this service
+  /// {@endtemplate}
   @protected
   EnableServiceElement getElement();
 

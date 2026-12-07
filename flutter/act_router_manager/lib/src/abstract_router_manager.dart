@@ -236,6 +236,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     );
   }
 
+  /// {@template act_router_manager.AbstractRouterManager.pushAndRemoveUntilFirstRoute}
   /// Pop all the pages until we reach the first one. If the wanted [route] is the first one, we do
   /// nothing. If it's not, we replace the first [route]
   ///
@@ -243,6 +244,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
   /// is done). This can be useful to return a value to the pop pages if needed.
   ///
   /// This uses [pushAndRemoveUntil] method
+  /// {@endtemplate}
   Future<Y?> pushAndRemoveUntilFirstRoute<Y extends Object?, P extends Object?>(
     T route, {
     Map<String, String> pathParameters = const {},
@@ -306,7 +308,9 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     );
   }
 
+  /// {@template act_router_manager.AbstractRouterManager.push}
   /// Push new name thanks to its route.
+  /// {@endtemplate}
   Future<Y?> push<Y extends Object?>(
     T route, {
     Map<String, String> pathParameters = const <String, String>{},
@@ -319,7 +323,9 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     extra: extra,
   );
 
+  /// {@template act_router_manager.AbstractRouterManager.pop}
   /// Pop the top page
+  /// {@endtemplate}
   void pop<Y extends Object?>([Y? result]) => _router.pop<Y>(result);
 
   /// Test if the current view can be popped
@@ -461,10 +467,12 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     popArgument: popArgument,
   );
 
+  /// {@template act_router_manager.AbstractRouterManager.replace}
   /// Replace the top page with the given route
   ///
   /// The GoRouter `replace` method doesn't work with observers, that's why we override the method
   /// here with pushReplacementNamed method
+  /// {@endtemplate}
   Future<Y?> replace<Y extends Object?>(
     T route, {
     Map<String, String> pathParameters = const {},
@@ -477,7 +485,9 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     extra: extra,
   );
 
+  /// {@template act_router_manager.AbstractRouterManager.getCurrentTopView}
   /// Get the current top view
+  /// {@endtemplate}
   T? getCurrentTopView() => _helperCompanion.helper.getRouteFromPath(_getCurrentLocation());
 
   /// Tells if [route] is currently in the navigation stack.
@@ -564,10 +574,12 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     return currentRoute;
   }
 
+  /// {@template act_router_manager.AbstractRouterManager.registerRedirect}
   /// Register a router redirect callback to be called when a new page is asked.
   ///
   /// Only one callback can be set at the same; therefore, if a callback has already been set, this
   /// returns false
+  /// {@endtemplate}
   bool registerRedirect(RouterRedirect<T> routerRedirect) {
     if (routerRedirect == _routerRedirect) {
       // Already set

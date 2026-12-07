@@ -12,7 +12,7 @@ import 'package:act_local_storage_manager/src/models/shared_preferences_item.dar
 ///
 /// This is is used to support more types than the ones already supported by the system, see:
 ///
-/// {@macro act_local_storage_manager.SecretsSingleton.supportedTypes}
+/// {@macro act_local_storage_manager.PropertiesSingleton.supportedTypes}
 ///
 /// If you want to parse one of the supported types, please use `SecretItem` instead.
 class SharedPrefsItemWithParser<ParsedType, StoredType> extends SharedPreferencesItem<ParsedType>

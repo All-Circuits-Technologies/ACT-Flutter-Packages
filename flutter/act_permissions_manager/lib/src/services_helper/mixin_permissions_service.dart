@@ -182,7 +182,9 @@ mixin MPermissionsService on AbsWithLifeCycle {
     return (previousGranted != newGranted);
   }
 
+  /// {@template act_permissions_manager.MPermissionsService.getPermissionsConfig}
   /// Get the permissions configuration linked to this mixin permissions service
+  /// {@endtemplate}
   @protected
   List<PermissionConfig> getPermissionsConfig();
 
