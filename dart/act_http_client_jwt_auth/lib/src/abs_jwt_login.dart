@@ -2,8 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'dart:async';
-
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_http_client_manager/act_http_client_manager.dart';
 import 'package:act_http_core/act_http_core.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
@@ -25,19 +24,18 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
   /// server. If false, the expiration date isn't verified and the token may fails at any time.
   final bool verifyTokenExpirationDate;
 
-  /// This is the controller used to emit a new [AuthTokens] got from server and valid.
+  /// The tokens to use in order to request the server, and the stream of their changes.
   ///
   /// Emits null, if no more valid tokens are available
-  final StreamController<AuthTokens?> _newTokensCtrl;
-
-  /// The tokens to use in order to request the server
-  AuthTokens? _tokensInfo;
+  final ValueKeeperWithStream<AuthTokens?> _tokensKeeper;
 
   /// Get the access token
-  AuthTokens? get tokensInfo => _tokensInfo;
+  AuthTokens? get tokensInfo => _tokensKeeper.value;
 
-  /// This is the stream of the [_newTokensCtrl]
-  Stream<AuthTokens?> get newTokensStream => _newTokensCtrl.stream;
+  /// This is the stream of the new [AuthTokens] got from server and valid
+  ///
+  /// Emits null, if no more valid tokens are available
+  Stream<AuthTokens?> get newTokensStream => _tokensKeeper.valueStream;
 
   /// Class constructor
   AbsJwtLogin({
@@ -47,13 +45,12 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
     this.headerAuthKey = HeaderConstants.authorizationHeaderKey,
     this.headerAuthValueFormatted = HeaderConstants.authBearer,
     this.verifyTokenExpirationDate = true,
-  }) : _tokensInfo = null,
-       _newTokensCtrl = StreamController.broadcast();
+  }) : _tokensKeeper = ValueKeeperWithStream<AuthTokens?>(value: null);
 
   /// {@macro act_http_client_manager.AbsServerLogin.manageLogInWithRequest}
   @override
   Future<RequestStatus> manageLogInWithRequest(RequestParam requestParam) async {
-    var accessToken = _tokensInfo?.accessToken;
+    var accessToken = tokensInfo?.accessToken;
     if (verifyTokenInfo(accessToken)) {
       // Token is valid
     } else if (await managedIntermediateProcess()) {
@@ -68,7 +65,7 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
       }
     }
 
-    accessToken = _tokensInfo?.accessToken;
+    accessToken = tokensInfo?.accessToken;
     // Even if the verifyTokenInfo method test if the _tokenInfo is undefined
     // I redo the test to avoid to have a warning with the next lines (and because the content
     // of the method may change in future and we may forget to apply the modifications here)
@@ -89,10 +86,9 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
   /// {@endtemplate}
   @override
   Future<void> clearLogins() async {
-    if (_tokensInfo != null) {
+    if (tokensInfo != null) {
       logsHelper.d("A problem occurred, we clear the token");
-      _tokensInfo = null;
-      _newTokensCtrl.add(null);
+      _tokensKeeper.value = null;
     }
   }
 
@@ -122,13 +118,12 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
   @protected
   @mustCallSuper
   Future<void> updateTokenInfo(AuthTokens authTokens) async {
-    if (authTokens == _tokensInfo) {
+    if (authTokens == tokensInfo) {
       // Nothing to do
       return;
     }
 
-    _tokensInfo = authTokens;
-    _newTokensCtrl.add(_tokensInfo);
+    _tokensKeeper.value = authTokens;
   }
 
   /// {@template act_http_client_jwt_auth.AbsJwtLogin.verifyTokenInfo}
@@ -195,7 +190,7 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
   /// Closes the [newTokensStream].
   @override
   Future<void> disposeLifeCycle() async {
-    await _newTokensCtrl.close();
+    await _tokensKeeper.disposeLifeCycle();
 
     await super.disposeLifeCycle();
   }

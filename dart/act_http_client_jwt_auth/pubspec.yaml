@@ -14,6 +14,9 @@ dependencies:
 
   meta: ^1.17.0
 
+  act_dart_value_keeper:
+    path: ../act_dart_value_keeper
+
   act_http_client_manager:
     path: ../act_http_client_manager
 
