@@ -99,7 +99,7 @@ abstract class AbstractConsentManager<E extends Enum> extends AbsWithLifeCycleAn
   @override
   Future<void> disposeLifeCycle() async {
     await Future.wait(_services.values.map((service) => service.disposeLifeCycle()));
-    await Future.wait(_observers.map((observer) => observer.dispose()));
+    await Future.wait(_observers.map((observer) => observer.disposeLifeCycle()));
     await Future.wait(_subscriptions.map((sub) => sub.cancel()));
     await super.disposeLifeCycle();
   }

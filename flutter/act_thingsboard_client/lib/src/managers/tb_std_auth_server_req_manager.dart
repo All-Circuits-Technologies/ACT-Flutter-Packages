@@ -120,7 +120,7 @@ class TbStdAuthServerReqManager extends AbsTbServerReqManager {
   @override
   Future<void> disposeLifeCycle() async {
     await _signedInSub.cancel();
-    await _signedIn.dispose();
+    await _signedIn.disposeLifeCycle();
 
     await super.disposeLifeCycle();
   }

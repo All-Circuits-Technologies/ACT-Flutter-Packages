@@ -83,7 +83,7 @@ void main() {
       final watcher = _RecordingWatcher();
       final handler = watcher.generateHandler();
 
-      await handler.close();
+      await handler.disposeLifeCycle();
 
       expect(watcher.steps, ["awake", "asleep"]);
     });
@@ -94,7 +94,7 @@ void main() {
       watcher.generateHandler();
       await pumpEventQueue();
 
-      await handler.close();
+      await handler.disposeLifeCycle();
 
       expect(watcher.steps, ["awake"]);
     });
@@ -102,7 +102,7 @@ void main() {
     test("wakes up again when a handler is created after the last one was closed", () async {
       final watcher = _RecordingWatcher();
       final handler = watcher.generateHandler();
-      await handler.close();
+      await handler.disposeLifeCycle();
 
       watcher.generateHandler();
       await pumpEventQueue();
@@ -116,8 +116,8 @@ void main() {
       watcher.generateHandler();
       await pumpEventQueue();
 
-      await handler.close();
-      await handler.close();
+      await handler.disposeLifeCycle();
+      await handler.disposeLifeCycle();
 
       expect(watcher.steps, ["awake"]);
     });
@@ -126,8 +126,8 @@ void main() {
       final watcher = _RecordingWatcher();
       final handler = watcher.generateHandler();
 
-      await handler.close();
-      await handler.close();
+      await handler.disposeLifeCycle();
+      await handler.disposeLifeCycle();
 
       expect(watcher.steps, ["awake", "asleep"]);
     });
@@ -138,7 +138,7 @@ void main() {
       _EqualHandler(watcher);
       await pumpEventQueue();
 
-      await first.close();
+      await first.disposeLifeCycle();
 
       expect(watcher.steps, ["awake"]);
     });
@@ -149,7 +149,7 @@ void main() {
       await pumpEventQueue();
 
       await watcher.attach(handler);
-      await handler.close();
+      await handler.disposeLifeCycle();
 
       expect(watcher.steps, ["awake", "asleep"]);
     });
@@ -163,7 +163,7 @@ void main() {
       await watcher.detach(other.generateHandler());
 
       expect(watcher.steps, ["awake"]);
-      await handler.close();
+      await handler.disposeLifeCycle();
     });
 
     test("does nothing when it has never had any handler", () async {
@@ -174,10 +174,27 @@ void main() {
       expect(watcher.steps, isEmpty);
     });
 
-    test("completes its close even when it has nothing to stop", () async {
+    test("completes its disposal even when it has nothing to stop", () async {
       final watcher = _RecordingWatcher();
 
-      await expectLater(watcher.close(), completes);
+      await expectLater(watcher.disposeLifeCycle(), completes);
+    });
+  });
+
+  group("SharedWatcher.disposeLifeCycle", () {
+    test("cancels the pending threshold timer", () {
+      fakeAsync((async) {
+        final watcher = _RecordingWatcher(thresholdDuration: const Duration(seconds: 10));
+        final handler = watcher.generateHandler();
+        async.flushMicrotasks();
+        unawaited(handler.disposeLifeCycle());
+        async.flushMicrotasks();
+
+        unawaited(watcher.disposeLifeCycle());
+        async.elapse(const Duration(seconds: 10));
+
+        expect(watcher.steps, ["awake"]);
+      });
     });
   });
 
@@ -188,7 +205,7 @@ void main() {
         final handler = watcher.generateHandler();
         async.flushMicrotasks();
 
-        unawaited(handler.close());
+        unawaited(handler.disposeLifeCycle());
         async.flushMicrotasks();
 
         expect(watcher.steps, ["awake"]);
@@ -204,7 +221,7 @@ void main() {
         final watcher = _RecordingWatcher(thresholdDuration: const Duration(seconds: 10));
         final handler = watcher.generateHandler();
         async.flushMicrotasks();
-        unawaited(handler.close());
+        unawaited(handler.disposeLifeCycle());
 
         async.elapse(const Duration(seconds: 5));
         watcher.generateHandler();
