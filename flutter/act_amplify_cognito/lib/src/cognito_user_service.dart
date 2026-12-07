@@ -12,14 +12,31 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 
 /// This service manages the interaction with the user currently log in
 class CognitoUserService extends AbsWithLifeCycle {
+  /// The logger category of the service, a sub category of the Cognito service one
+  static const _loggerCategory = "user";
+
   /// This is the separator in the identity id between the region and the user uuid
   static const _identityIdRegionSeparator = ":";
 
   /// This is the Cognito service logs helper
-  final LogsHelper logsHelper;
+  ///
+  /// It is a sub logger of the logger given to the constructor, created in [initLifeCycle].
+  late final LogsHelper logsHelper;
+
+  /// The logger the service creates its own logger from, the one of the Cognito service
+  final LogsHelper _parentLogsHelper;
 
   /// Class constructor
-  CognitoUserService({required this.logsHelper}) : super();
+  ///
+  /// `parentLogsHelper` is the logger of the Cognito service which owns this service.
+  CognitoUserService({required this._parentLogsHelper}) : super();
+
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    logsHelper = _parentLogsHelper.createSubLogger(subCategory: _loggerCategory);
+  }
 
   /// Test if an user is signed to the app (or not)
   Future<bool> isUserSigned() async {
@@ -27,7 +44,7 @@ class CognitoUserService extends AbsWithLifeCycle {
     try {
       amplifyResult = await Amplify.Auth.fetchAuthSession();
     } on AuthException catch (e) {
-      logsHelper.d("Error retrieving auth session: ${e.message}");
+      logsHelper.e("Error retrieving auth session: ${e.message}");
       amplifyResult = null;
     }
 
@@ -53,7 +70,7 @@ class CognitoUserService extends AbsWithLifeCycle {
         userId = amplifyResult.userPoolTokensResult.value.userId;
       }
     } on AuthException catch (e) {
-      logsHelper.d("Error retrieving auth session: ${e.message}");
+      logsHelper.e("Error retrieving auth session: ${e.message}");
       hasFailed = true;
     }
 
@@ -88,7 +105,7 @@ class CognitoUserService extends AbsWithLifeCycle {
         );
       }
     } on AuthException catch (e) {
-      logsHelper.d("Error retrieving auth session: ${e.message}");
+      logsHelper.e("Error retrieving auth session: ${e.message}");
       hasFailed = true;
     }
 
@@ -112,7 +129,7 @@ class CognitoUserService extends AbsWithLifeCycle {
           .firstWhereOrNull((attribute) => attribute.userAttributeKey == AuthUserAttributeKey.email)
           ?.value;
     } on AuthException catch (e) {
-      logsHelper.d("Error retrieving user email address: ${e.message}");
+      logsHelper.e("Error retrieving user email address: ${e.message}");
       emailAddress = null;
     }
 
@@ -151,7 +168,7 @@ class CognitoUserService extends AbsWithLifeCycle {
           ? const AuthPropertyResult(status: AuthPropertyStatus.done)
           : AuthPropertyResult(status: AuthPropertyStatus.confirmWithCode, extra: amplifyResult);
     } on AuthException catch (e) {
-      logsHelper.d("Error modifying user email address: ${e.message}");
+      logsHelper.e("Error modifying user email address: ${e.message}");
       result = AuthPropertyResult(status: _parsePropertyException(e), extra: e);
     }
 
@@ -171,7 +188,7 @@ class CognitoUserService extends AbsWithLifeCycle {
       );
       result = const AuthPropertyResult(status: AuthPropertyStatus.done);
     } on AuthException catch (e) {
-      logsHelper.d("Error modifying user email address: ${e.message}");
+      logsHelper.e("Error modifying user email address: ${e.message}");
       result = AuthPropertyResult(status: _parsePropertyException(e), extra: e);
     }
 

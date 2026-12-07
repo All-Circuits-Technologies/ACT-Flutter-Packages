@@ -20,7 +20,7 @@ import 'package:path_provider/path_provider.dart';
 /// an optional cache system.
 class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService {
   /// Logs category for the amplify storage s3 service
-  static const _logsCategory = "storages3";
+  static const _loggerCategory = "storages3";
 
   /// The service logs helper
   late final LogsHelper _logsHelper;
@@ -33,7 +33,7 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
   Future<void> initLifeCycle({LogsHelper? parentLogsHelper}) async {
     await super.initLifeCycle();
     _logsHelper = AbsAmplifyService.createLogsHelper(
-      logCategory: _logsCategory,
+      logCategory: _loggerCategory,
       parentLogsHelper: parentLogsHelper,
     );
   }

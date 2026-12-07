@@ -22,7 +22,7 @@ void main() {
     FakeGlobalManager.install();
     logs = FakeExternalLogger();
     cloud = await FakeAuthPlugin.install();
-    service = CognitoSignUpService(logsHelper: logs.buildHelper(category: "cognito"));
+    service = CognitoSignUpService(parentLogsHelper: logs.buildHelper(category: "cognito"));
     await service.initLifeCycle();
   });
 
@@ -169,6 +169,11 @@ void main() {
       final result = await service.resendSignUpCode(accountId: "a user");
 
       expect(result.status, AuthSignUpStatus.networkError);
+    });
+  });
+  group("CognitoSignUpService logger", () {
+    test("logs under a sub category of the logger of the Cognito service", () {
+      expect(service.logsHelper.categories, ["cognito", "signUp"]);
     });
   });
 }

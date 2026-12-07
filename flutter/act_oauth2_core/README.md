@@ -270,6 +270,9 @@ The configurations are covered on every way of naming a provider, on the default
 package which knows its own, and on the values which are missing or of the wrong type. The
 plain-http decision is covered on each URL it reads, and the wrapper on each request it delegates.
 
+The logs are covered on the logger the parsers of the configuration log the refused provider with,
+and on the logger and the level of the token response the service refuses.
+
 ```console
 > flutter test
 ```

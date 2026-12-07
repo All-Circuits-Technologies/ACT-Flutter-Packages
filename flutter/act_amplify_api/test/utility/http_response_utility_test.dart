@@ -36,13 +36,23 @@ void main() {
 
       expect(HttpResponseUtility.tryDecodeBody(response), isNull);
     });
+  });
 
-    test("warns when the body cannot be read", () {
+  group("HttpResponseUtility.tryDecodeBody logger", () {
+    test("warns, with the logger the caller gives, when the body cannot be read", () {
       final response = AWSHttpResponse(statusCode: 200, body: const [0xC3]);
 
-      HttpResponseUtility.tryDecodeBody(response);
+      HttpResponseUtility.tryDecodeBody(response, logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
+    });
+
+    test("logs nothing when the body can be read", () {
+      final response = AWSHttpResponse(statusCode: 200, body: utf8.encode("a body"));
+
+      HttpResponseUtility.tryDecodeBody(response, logger: logger);
+
+      expect(logger.records, isEmpty);
     });
   });
 

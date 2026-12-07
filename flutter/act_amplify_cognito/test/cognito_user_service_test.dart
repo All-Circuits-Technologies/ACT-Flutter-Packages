@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_amplify_cognito/src/cognito_user_service.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
@@ -22,7 +23,7 @@ void main() {
     FakeGlobalManager.install();
     logs = FakeExternalLogger();
     cloud = await FakeAuthPlugin.install();
-    service = CognitoUserService(logsHelper: logs.buildHelper(category: "cognito"));
+    service = CognitoUserService(parentLogsHelper: logs.buildHelper(category: "cognito"));
     await service.initLifeCycle();
   });
 
@@ -200,6 +201,53 @@ void main() {
       cloud.exception = const NetworkException("no network");
 
       expect((await service.getCurrentUserId()).isError, isTrue);
+    });
+  });
+  group("CognitoUserService logger", () {
+    test("logs under a sub category of the logger of the Cognito service", () {
+      expect(service.logsHelper.categories, ["cognito", "user"]);
+    });
+  });
+  group("CognitoUserService session and attributes failure level (RFL27)", () {
+    setUp(() => cloud.exception = const SignedOutException("no session"));
+
+    test(
+      "logs at error level that the session cannot be read to know if the user is signed",
+      () async {
+        await service.isUserSigned();
+
+        expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+      },
+    );
+
+    test("logs at error level that the session cannot be read to get the user id", () async {
+      await service.getCurrentUserId();
+
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs at error level that the session cannot be read to get the tokens", () async {
+      await service.getTokens();
+
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs at error level that the address of the user cannot be read", () async {
+      await service.getEmailAddress();
+
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs at error level that the address of the user cannot be changed", () async {
+      await service.setEmailAddress("a.user@example.com");
+
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs at error level that the change of address cannot be confirmed", () async {
+      await service.confirmEmailAddressUpdate(code: "123456");
+
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });
 }

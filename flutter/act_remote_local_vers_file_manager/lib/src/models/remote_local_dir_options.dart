@@ -5,13 +5,17 @@
 import 'dart:ui';
 
 import 'package:act_dart_utility/act_dart_utility.dart';
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_intl/act_intl.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_remote_local_vers_file_manager/src/constants/remote_local_vers_file_constants.dart';
 import 'package:equatable/equatable.dart';
 
 /// This class is used to store the options for a server local directory.
 class RemoteLocalDirOptions extends Equatable {
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "remoteLocalDirOptions";
+
   /// The key used to store the locales in the JSON.
   static const _localesKey = "locales";
 
@@ -61,8 +65,10 @@ class RemoteLocalDirOptions extends Equatable {
 
   /// Parses a [RemoteLocalDirOptions] from a JSON map.
   /// Returns `null` if the parsing fails.
-  static RemoteLocalDirOptions? parseFromJson(Map<String, dynamic> json) {
-    final loggerManager = appLogger();
+  ///
+  /// The problems are logged with [logger], or with a logger of the class when it's null.
+  static RemoteLocalDirOptions? parseFromJson(Map<String, dynamic> json, {MixinActLogger? logger}) {
+    final loggerManager = _resolveLogger(logger);
     final localsResult = JsonUtility.getElementsList<Locale, String>(
       json: json,
       key: _localesKey,
@@ -86,7 +92,7 @@ class RemoteLocalDirOptions extends Equatable {
     );
 
     if (localsResult.isError || cacheVersionResult.isError || cacheFileResult.isError) {
-      appLogger().w("We failed to parse the ServerLocalDirOptions model from JSON");
+      loggerManager.w("We failed to parse the RemoteLocalDirOptions model from JSON");
       return null;
     }
 
@@ -96,6 +102,10 @@ class RemoteLocalDirOptions extends Equatable {
       cacheVersion: cacheVersionResult.value,
     );
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the class
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Contains the class properties
   @override

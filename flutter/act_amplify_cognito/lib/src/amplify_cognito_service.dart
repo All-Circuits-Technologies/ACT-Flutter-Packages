@@ -22,7 +22,7 @@ import 'package:aws_signature_v4/aws_signature_v4.dart';
 /// This Cognito service regroups multiple services linked.
 class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
   /// Logs category for cognito service
-  static const _logsCategory = "cognito";
+  static const _loggerCategory = "cognito";
 
   /// The service logs helper
   late final LogsHelper _logsHelper;
@@ -72,7 +72,7 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
   Future<void> initLifeCycle({LogsHelper? parentLogsHelper}) async {
     await super.initLifeCycle();
     _logsHelper = AbsAmplifyService.createLogsHelper(
-      logCategory: _logsCategory,
+      logCategory: _loggerCategory,
       parentLogsHelper: parentLogsHelper,
     );
 
@@ -81,11 +81,11 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
       Amplify.Hub.listen<AuthUser, AuthHubEvent>(HubChannel.Auth, _onAuthEvent),
     );
 
-    _signUpService = CognitoSignUpService(logsHelper: _logsHelper);
-    _signInService = CognitoSignInService(logsHelper: _logsHelper);
-    _pwdService = CognitoPasswordService(logsHelper: _logsHelper);
-    _userService = CognitoUserService(logsHelper: _logsHelper);
-    _deleteService = CognitoDeleteService(logsHelper: _logsHelper);
+    _signUpService = CognitoSignUpService(parentLogsHelper: _logsHelper);
+    _signInService = CognitoSignInService(parentLogsHelper: _logsHelper);
+    _pwdService = CognitoPasswordService(parentLogsHelper: _logsHelper);
+    _userService = CognitoUserService(parentLogsHelper: _logsHelper);
+    _deleteService = CognitoDeleteService(parentLogsHelper: _logsHelper);
 
     // Because the services are independents between each others, we init them in parallel
     await Future.wait([

@@ -10,10 +10,10 @@ import 'package:act_oauth2_google/src/mixins/mixin_google_oauth2_conf.dart';
 /// This is the OAuth2 class to communicate to Google provider
 class GoogleOAuth2Provider<C extends MixinGoogleOAuth2Conf> extends AbsOAuth2ProviderService {
   /// This is the logs category for Google OAuth2 provider
-  static const _logsCategory = "google";
+  static const _loggerCategory = "google";
 
   /// Class constructor
-  GoogleOAuth2Provider() : super(logsCategory: _logsCategory);
+  GoogleOAuth2Provider() : super(logsCategory: _loggerCategory);
 
   /// {@macro act_oauth2_google.AbsOAuth2ProviderService.getDefaultOAuth2Conf}
   @override

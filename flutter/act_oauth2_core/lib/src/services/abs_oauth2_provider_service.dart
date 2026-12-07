@@ -5,7 +5,6 @@
 import 'dart:async';
 
 import 'package:act_dart_result/act_dart_result.dart';
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_oauth2_core/act_oauth2_core.dart';
@@ -29,7 +28,12 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   late final DefaultOAuth2Conf _conf;
 
   /// This is the logs helper linked to the provider
+  ///
+  /// It is a sub logger of [_parentLogsHelper], created in [initLifeCycle].
   late final LogsHelper _logsHelper;
+
+  /// The logger the provider creates its own logger from, given to [initProvider]
+  late final LogsHelper _parentLogsHelper;
 
   /// This is the logs category to use with the provider
   final String _logsCategory;
@@ -103,7 +107,7 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
     required LogsHelper parentLogsHelper,
     required FlutterAppAuth appAuth,
   }) async {
-    _logsHelper = parentLogsHelper.createSubLogger(subCategory: _logsCategory);
+    _parentLogsHelper = parentLogsHelper;
     _appAuth = appAuth;
 
     return initLifeCycle();
@@ -115,6 +119,7 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    _logsHelper = _parentLogsHelper.createSubLogger(subCategory: _logsCategory);
 
     _conf = await getDefaultOAuth2Conf();
 
@@ -393,7 +398,7 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   Future<bool> _parseTokenResponseAndRefreshTokenIfNeeded(TokenResponse response) async {
     TokenResponse? tmpResponse = response;
     if (response.accessToken == null && response.refreshToken != null) {
-      appLogger().d(
+      logsHelper.d(
         "We receive a refresh token and no access token. We use the refresh token to "
         "get the access",
       );
@@ -412,7 +417,7 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   /// Return true if no problem occurred.
   Future<bool> _parseTokenResponse(TokenResponse response) async {
     if (response.accessToken == null) {
-      appLogger().w("The access token is null, we can't parse the token response");
+      logsHelper.e("The access token is null, we can't parse the token response");
       return false;
     }
 

@@ -58,6 +58,37 @@ void main() {
     });
   });
 
+  group("RemoteLocalDirConfig.parseFromJson logger", () {
+    test("logs the folder the application does not know with the logger the caller gives", () {
+      final logger = FakeLogger();
+
+      RemoteLocalDirConfig.parseFromJson<FakeDirType>(
+        const {
+          "aFolderWhichDoesNotExist": {"cacheFile": true},
+        },
+        dirTypes: FakeDirType.values,
+        logger: logger,
+      );
+
+      expect(logger.records, hasLength(1));
+    });
+
+    test("gives its logger to the options it reads", () {
+      final logger = FakeLogger();
+
+      RemoteLocalDirConfig.parseFromJson<FakeDirType>(
+        const {
+          "terms": {"cacheFile": "yes"},
+        },
+        dirTypes: FakeDirType.values,
+        logger: logger,
+      );
+
+      // The options say why they refuse the folder, then the configuration says it drops it
+      expect(logger.records.length, greaterThan(1));
+    });
+  });
+
   group("RemoteLocalDirConfig.copyWith", () {
     test("keeps the options it is not given new ones for", () {
       final config = _parse(const {

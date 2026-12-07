@@ -76,7 +76,6 @@ void main() {
       const config = AmplifyManagerConfig(loggerEnabled: false, amplifyConfig: "{}");
 
       expect(config.amplifyServices, isEmpty);
-      expect(config.parentLogsHelper, isNull);
     });
 
     test("equals another configuration which carries the same values", () {

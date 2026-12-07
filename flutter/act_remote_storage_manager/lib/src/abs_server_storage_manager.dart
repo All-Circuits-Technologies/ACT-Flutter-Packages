@@ -19,7 +19,12 @@ import 'package:flutter/foundation.dart';
 
 /// Abstract class for a storage manager builder. It specifies the other managers that the storage
 /// manager depends on.
-abstract class AbsRemoteStorageBuilder<T extends AbsRemoteStorageManager>
+///
+/// [C] is the configuration manager the storage manager reads when it is initialized.
+abstract class AbsRemoteStorageBuilder<
+  T extends AbsRemoteStorageManager<C>,
+  C extends MixinStorageConfig
+>
     extends AbsLifeCycleFactory<T> {
   /// Class constructor
   AbsRemoteStorageBuilder(super.factory);
@@ -29,14 +34,14 @@ abstract class AbsRemoteStorageBuilder<T extends AbsRemoteStorageManager>
   /// storage manager.
   @override
   @mustCallSuper
-  Iterable<Type> dependsOn() => [LoggerManager];
+  Iterable<Type> dependsOn() => [LoggerManager, C];
 }
 
 /// Abstract class for a storage manager. It provides a set of methods to interact with a storage
 /// service and a cache service.
 abstract class AbsRemoteStorageManager<C extends MixinStorageConfig> extends AbsWithLifeCycle {
-  /// logs helper category
-  static const String _storageManagerLogCategory = 'storage';
+  /// The logger category of the storage manager
+  static const _loggerCategory = 'storage';
 
   /// Instance of the [MixinStorageService] to use to operate on the storage.
   /// We are not in charge of this service therefore we don t call the init/dispose methods, we just
@@ -47,6 +52,8 @@ abstract class AbsRemoteStorageManager<C extends MixinStorageConfig> extends Abs
   late final CacheService? _cacheService;
 
   /// Manager logs helper
+  ///
+  /// It is created in [initLifeCycle].
   late final LogsHelper _logsHelper;
 
   /// This is an access to [_storageService] for the derived classes
@@ -70,7 +77,7 @@ abstract class AbsRemoteStorageManager<C extends MixinStorageConfig> extends Abs
   @mustCallSuper
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
-    _logsHelper = LogsHelper(category: _storageManagerLogCategory);
+    _logsHelper = LogsHelper(category: _loggerCategory);
 
     // Get the storage service from the derived class.
     _storageService = await getStorageService();

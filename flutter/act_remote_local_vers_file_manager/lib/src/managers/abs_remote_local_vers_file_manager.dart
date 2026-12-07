@@ -43,7 +43,7 @@ abstract class AbsRemoteLocalVersFileBuilder<
 abstract class AbsRemoteLocalVersFileManager<D extends MixinRemoteLocalVersFileType>
     extends AbsWithLifeCycle {
   /// Logs helper category
-  static const String _fileManagerLogCategory = 'serverMultiDir';
+  static const _loggerCategory = 'serverMultiDir';
 
   /// Getter for the configuration manager
   final MixinRemoteLocalVersFileConfig<D> Function() _configManagerGetter;
@@ -66,7 +66,7 @@ abstract class AbsRemoteLocalVersFileManager<D extends MixinRemoteLocalVersFileT
   @mustCallSuper
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
-    _logsHelper = LogsHelper(category: _fileManagerLogCategory);
+    _logsHelper = LogsHelper(category: _loggerCategory);
 
     _localDirConfig = await _parseServerConfig(configManager: _configManagerGetter());
   }

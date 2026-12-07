@@ -12,16 +12,33 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 
 /// This service manages the Cognito Sign in methods
 class CognitoSignInService extends AbsWithLifeCycle {
+  /// The logger category of the service, a sub category of the Cognito service one
+  static const _loggerCategory = "signIn";
+
   /// This message is displayed in the exception message received when a sign in session is expired.
   /// This may happen, if you take too much time to update your password for confirmation after
   /// sign in
   static const _sessionExpiredMessage = "session is expired";
 
   /// This is the Cognito service logs helper
-  final LogsHelper logsHelper;
+  ///
+  /// It is a sub logger of the logger given to the constructor, created in [initLifeCycle].
+  late final LogsHelper logsHelper;
+
+  /// The logger the service creates its own logger from, the one of the Cognito service
+  final LogsHelper _parentLogsHelper;
 
   /// Class constructor
-  CognitoSignInService({required this.logsHelper}) : super();
+  ///
+  /// `parentLogsHelper` is the logger of the Cognito service which owns this service.
+  CognitoSignInService({required this._parentLogsHelper}) : super();
+
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    logsHelper = _parentLogsHelper.createSubLogger(subCategory: _loggerCategory);
+  }
 
   /// Sign the user in the application
   ///
@@ -104,7 +121,7 @@ class CognitoSignInService extends AbsWithLifeCycle {
         actResult = const AuthSignInResult(status: AuthSignInStatus.notSupportedYet);
         break;
       case AuthSignInStep.continueSignInWithEmailMfaSetup:
-        logsHelper.d("Continue sign in with MFA setup selection");
+        logsHelper.d("Continue sign in with email MFA setup");
         actResult = const AuthSignInResult(status: AuthSignInStatus.notSupportedYet);
         break;
       case AuthSignInStep.confirmSignInWithOtpCode:

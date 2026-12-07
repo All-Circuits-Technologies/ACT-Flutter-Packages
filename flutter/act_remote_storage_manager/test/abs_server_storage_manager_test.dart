@@ -43,8 +43,11 @@ void main() {
   }
 
   group("AbsRemoteStorageBuilder", () {
-    test("depends on the logger manager", () {
-      expect(FakeStorageBuilder(() => FakeStorageManager(service)).dependsOn(), [LoggerManager]);
+    test("depends on the logger manager and on the configuration the manager reads at init", () {
+      expect(FakeStorageBuilder(() => FakeStorageManager(service)).dependsOn(), [
+        LoggerManager,
+        FakeStorageConfig,
+      ]);
     });
   });
 
