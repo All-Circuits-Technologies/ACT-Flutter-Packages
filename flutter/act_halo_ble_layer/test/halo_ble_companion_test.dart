@@ -74,7 +74,7 @@ void main() {
 
   tearDown(() async {
     debugDefaultTargetPlatformOverride = null;
-    await companion.onDisconnection();
+    await companion.disposeLifeCycle();
     FakeAssets.stop();
     await manager.disposeLifeCycle();
     await config.disposeLifeCycle();
@@ -109,6 +109,34 @@ void main() {
       final alone = HaloBleCompanion(haloBleConfig: halo, bleManager: manager);
 
       expect(alone.logsHelper.categories, ["haloBleCompanion"]);
+    });
+  });
+
+  group("HaloBleCompanion.disposeLifeCycle", () {
+    test("stops listening to the device the companion follows", () async {
+      await aDeviceOfTheCompanion();
+
+      await companion.disposeLifeCycle();
+
+      expect(ble.unsubscribed.length, halo.notifiableHaloCharacteristics.length);
+    });
+
+    test("forgets the device so that nothing is written to it", () async {
+      await aDeviceOfTheCompanion();
+
+      await companion.disposeLifeCycle();
+
+      expect(
+        await companion.onlyWrite(
+          toWriteInto: halo.charJRequestToDeviceCmd,
+          dataToWrite: someData(),
+        ),
+        HaloErrorType.commError,
+      );
+    });
+
+    test("does nothing when the companion follows no device", () async {
+      await expectLater(companion.disposeLifeCycle(), completes);
     });
   });
 

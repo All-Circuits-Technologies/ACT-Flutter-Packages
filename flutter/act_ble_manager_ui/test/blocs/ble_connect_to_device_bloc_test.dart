@@ -132,6 +132,30 @@ void main() {
       expect(manager.gatt.connected.length, 1);
     });
 
+    test("disposes the device it replaces once the new one is connected", () async {
+      final bloc = await aBloc();
+      await chooseDevice(bloc, aScannedDevice());
+      final first = bloc.state.device!;
+      final closed = expectLater(first.connectionStateStream, emitsDone);
+
+      await chooseDevice(bloc, aScannedDevice(id: "another-device"));
+
+      await closed;
+      expect(bloc.state.device?.id, "another-device");
+    });
+
+    test("disposes the device it created when it is closed", () async {
+      final bloc = await aBloc();
+      await chooseDevice(bloc, aScannedDevice());
+      final closed = expectLater(bloc.state.device!.connectionStateStream, emitsDone);
+      // The connection of the BLE manager keeps the device it is connected to
+      manager.gatt.lastDevice = null;
+
+      await bloc.close();
+
+      await closed;
+    });
+
     test("tells the page when the device connects", () async {
       final bloc = await aBloc();
       await chooseDevice(bloc, aScannedDevice());

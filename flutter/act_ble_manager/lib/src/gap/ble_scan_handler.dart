@@ -5,10 +5,13 @@
 
 import 'package:act_ble_manager/src/models/ble_scan_update_status.dart';
 import 'package:act_ble_manager/src/models/ble_scanned_device.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 
 /// BLE scan handler
-abstract interface class BleScanHandler {
+///
+/// Call [disposeLifeCycle] when you do no more need the handler, to stop the scan it asked.
+abstract interface class BleScanHandler implements MixinWithLifeCycleDispose {
   /// {@template act_ble_manager.BleScanHandler.active}
   /// Say if we are scanning for devices
   /// {@endtemplate}
@@ -40,9 +43,4 @@ abstract interface class BleScanHandler {
   /// Returns null if the device isn't known
   /// {@endtemplate}
   BleScannedDevice? getDetectedDevice(String id);
-
-  /// {@template act_ble_manager.BleScanHandler.dispose}
-  /// Dispose method of the Handler class
-  /// {@endtemplate}
-  Future<void> dispose();
 }

@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:act_ble_manager/act_ble_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_router_manager/act_router_manager.dart';
 import 'package:flutter/foundation.dart';
@@ -13,8 +14,11 @@ import 'package:flutter/foundation.dart';
 ///
 /// This may be useful if you are in pages which needs to be connected to a BLE device.
 ///
-/// When using this mixin, don't forget to call the [initObserver] and [closeObserver] methods
-mixin MixinBleDeviceConnectionObserver<R extends MixinRoute, M extends AbstractRouterManager<R>> {
+/// When using this mixin, don't forget to call the [initObserver] and [disposeLifeCycle] methods
+///
+/// The mixin only watches the device: the code which received the device disposes it.
+mixin MixinBleDeviceConnectionObserver<R extends MixinRoute, M extends AbstractRouterManager<R>>
+    on MixinWithLifeCycleDispose {
   /// The listened device
   late final BleDevice listenedDevice;
 
@@ -54,13 +58,6 @@ mixin MixinBleDeviceConnectionObserver<R extends MixinRoute, M extends AbstractR
     _connectionStateSub = tmpDevice.connectionStateStream.listen(_onStatusChanged);
   }
 
-  /// Close the observer
-  @mustCallSuper
-  Future<void> closeObserver() async {
-    /// Cancel of the stream device connection
-    await _connectionStateSub?.cancel();
-  }
-
   /// Called on connection status changed and redirect to the device disconnected page
   Future<void> _onStatusChanged(DeviceConnectionState status) async {
     if (status != DeviceConnectionState.disconnected) {
@@ -74,5 +71,14 @@ mixin MixinBleDeviceConnectionObserver<R extends MixinRoute, M extends AbstractR
   /// Called to redirect to the wanted page
   Future<void> _redirectPage() async {
     await _routerManager.replace(_disconnectedPage, extra: _extraDisconnectedPage);
+  }
+
+  /// Close the observer
+  @override
+  Future<void> disposeLifeCycle() async {
+    /// Cancel of the stream device connection
+    await _connectionStateSub?.cancel();
+
+    await super.disposeLifeCycle();
   }
 }
