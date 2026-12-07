@@ -9,6 +9,7 @@ import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_permissions_manager/src/element/permission_element.dart';
@@ -20,7 +21,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 /// This class is used to keep the track of a particular permission
 /// The class may also ask for permission and display contextual views to user if needed
-class PermissionMonitorService {
+class PermissionMonitorService with MixinWithLifeCycleDispose {
   /// Timeout used to wait for the permission update after having asked the user to update the
   /// permission status by himself
   static const openAppSettingGetStatusTimeout = Duration(seconds: 4);
@@ -321,7 +322,8 @@ class PermissionMonitorService {
   );
 
   /// Called to close the permission monitor service
-  Future<void> close() async {
+  @override
+  Future<void> disposeLifeCycle() async {
     final futures = <Future>[_permissionCtrl.close(), _hasPermissionSub.cancel()];
 
     if (_verifyMutex.isLocked) {
@@ -332,5 +334,7 @@ class PermissionMonitorService {
     await _permissionHandler.disposeLifeCycle();
 
     await Future.wait(futures);
+
+    await super.disposeLifeCycle();
   }
 }

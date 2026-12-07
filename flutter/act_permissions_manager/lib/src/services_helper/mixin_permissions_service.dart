@@ -5,6 +5,7 @@
 
 import 'dart:async';
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_permissions_manager/src/element/permission_element.dart';
@@ -194,7 +195,7 @@ mixin MPermissionsService on AbsWithLifeCycle {
     final futures = <Future>[_permissionsCtrl.close()];
 
     for (final container in _permissionContainer.values) {
-      futures.add(container.close());
+      futures.add(container.disposeLifeCycle());
     }
 
     await Future.wait(futures);
@@ -203,7 +204,7 @@ mixin MPermissionsService on AbsWithLifeCycle {
 }
 
 /// Represents a permission element to test in the permissions service
-class _PermissionContainer {
+class _PermissionContainer with MixinWithLifeCycleDispose {
   /// The permission element linked to this container
   final PermissionElement element;
 
@@ -295,11 +296,14 @@ class _PermissionContainer {
   }
 
   /// Stop watching the permission: cancel the subscription and close the monitor and the handler.
-  Future<void> close() async {
-    await Future.wait([_permissionSub.cancel(), _permissionMonitorService.close()]);
+  @override
+  Future<void> disposeLifeCycle() async {
+    await Future.wait([_permissionSub.cancel(), _permissionMonitorService.disposeLifeCycle()]);
 
     // The handler has to be closed too, otherwise the permission keeps being watched for a service
     // which no longer needs it
     await _permissionHandler.disposeLifeCycle();
+
+    await super.disposeLifeCycle();
   }
 }
