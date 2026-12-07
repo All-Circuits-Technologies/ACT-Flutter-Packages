@@ -253,7 +253,7 @@ mixin MixinTbTelemetriesUiBloc<
       if (_timeSeriesSub != null) _timeSeriesSub!.cancel(),
       if (_attributesSub != null) _attributesSub!.cancel(),
       if (_internetSub != null) _internetSub!.cancel(),
-      if (_tbTelemetryHandler != null) _tbTelemetryHandler!.close(),
+      if (_tbTelemetryHandler != null) _tbTelemetryHandler!.disposeLifeCycle(),
     ];
 
     await Future.wait(futures);

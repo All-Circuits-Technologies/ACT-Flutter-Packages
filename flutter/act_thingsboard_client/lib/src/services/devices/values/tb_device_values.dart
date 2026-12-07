@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_thingsboard_client/src/managers/abs_tb_server_req_manager.dart';
 import 'package:act_thingsboard_client/src/services/devices/values/tb_device_attributes.dart';
@@ -13,7 +14,7 @@ import 'package:thingsboard_client/thingsboard_client.dart';
 
 /// Contains the memory cache of the subscribed telemetry (attributes and time series) linked to a
 /// particular device
-class TbDeviceValues {
+class TbDeviceValues with MixinWithLifeCycleDispose {
   /// The logs helper linked to the device values
   final LogsHelper logsHelper;
 
@@ -82,12 +83,15 @@ class TbDeviceValues {
   TbTelemetryHandler createTelemetryHandler() => TbTelemetryHandler(deviceValues: this);
 
   /// Class dispose method
-  Future<void> dispose() async {
+  @override
+  Future<void> disposeLifeCycle() async {
     await Future.wait([
-      _clientAttributes.dispose(),
-      _sharedAttributes.dispose(),
-      _serverAttributes.dispose(),
-      _timeSeries.dispose(),
+      _clientAttributes.disposeLifeCycle(),
+      _sharedAttributes.disposeLifeCycle(),
+      _serverAttributes.disposeLifeCycle(),
+      _timeSeries.disposeLifeCycle(),
     ]);
+
+    await super.disposeLifeCycle();
   }
 }

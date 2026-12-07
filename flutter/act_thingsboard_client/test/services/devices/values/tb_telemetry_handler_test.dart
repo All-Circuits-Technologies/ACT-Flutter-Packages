@@ -23,7 +23,7 @@ void main() {
     );
   });
 
-  tearDown(() => deviceValues.dispose());
+  tearDown(() => deviceValues.disposeLifeCycle());
 
   /// The websocket the device pushes its telemetry over.
   FakeTelemetryService websocket() => requestManager.client.telemetryService;
@@ -279,12 +279,12 @@ void main() {
     });
   });
 
-  group("TbTelemetryHandler.close", () {
+  group("TbTelemetryHandler.disposeLifeCycle", () {
     test("forgets every key it listens to", () async {
       final handler = deviceValues.createTelemetryHandler();
       await handler.add(tsKeys: ["temp"]);
 
-      await handler.close();
+      await handler.disposeLifeCycle();
 
       expect(handler.areWeListeningTelemetries, isFalse);
     });
@@ -295,7 +295,7 @@ void main() {
       var closed = false;
       handler.timeSeriesStream.listen(null, onDone: () => closed = true);
 
-      await handler.close();
+      await handler.disposeLifeCycle();
       await pumpEventQueue();
 
       expect(closed, isTrue);
@@ -307,7 +307,7 @@ void main() {
       await handler.add(tsKeys: ["temp"]);
       await other.add(tsKeys: ["hum"]);
 
-      await handler.close();
+      await handler.disposeLifeCycle();
 
       expect(other.timeSeriesKeys, ["hum"]);
       expect(websocket().keysOf(websocket().timeSeries), contains("hum"));
@@ -322,6 +322,21 @@ void main() {
       await handler.add(tsKeys: ["temp"]);
 
       expect(logs.records.where((record) => record.categories.last == "handler"), isNotEmpty);
+    });
+  });
+
+  group("TbDeviceValues.disposeLifeCycle", () {
+    test("disposes the attributes and the time series of the device", () async {
+      final closed = <Future<void>>[
+        expectLater(deviceValues.clientAttributes.telemetryStream, emitsDone),
+        expectLater(deviceValues.sharedAttributes.telemetryStream, emitsDone),
+        expectLater(deviceValues.serverAttributes.telemetryStream, emitsDone),
+        expectLater(deviceValues.timeSeries.telemetryStream, emitsDone),
+      ];
+
+      await deviceValues.disposeLifeCycle();
+
+      await Future.wait(closed);
     });
   });
 }
