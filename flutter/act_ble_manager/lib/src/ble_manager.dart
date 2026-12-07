@@ -45,9 +45,8 @@ class BleManager extends AbstractPeriphManager {
 
   /// The logs helper linked to the BLE manager
   ///
-  /// It is created by the constructor, because the manager may log before it is initialized (the
-  /// BLE lib status is listened as soon as the manager is built). The services of the manager and
-  /// the devices log with sub loggers of this logger.
+  /// It is created by the constructor, because the manager may log before it is initialized. The
+  /// services of the manager and the devices log with sub loggers of this logger.
   final LogsHelper logsHelper;
 
   /// This is the flutter ble instance
@@ -72,17 +71,18 @@ class BleManager extends AbstractPeriphManager {
       _bleReInitCtrl = StreamController<void>.broadcast() {
     bleGapService = BleGapService(bleManager: this, flutterReactiveBle: _flutterBle);
     bleGattService = BleGattService(bleManager: this, flutterReactiveBle: _flutterBle);
-    _bleStatusSub = _flutterBle.statusStream.listen(
-      _onBleStatusUpdated,
-      onError: _onBleStatusError,
-    );
-    _onBleStatusUpdated(_flutterBle.status);
   }
 
   /// Init manager
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+
+    _bleStatusSub = _flutterBle.statusStream.listen(
+      _onBleStatusUpdated,
+      onError: _onBleStatusError,
+    );
+    _onBleStatusUpdated(_flutterBle.status);
 
     await bleGapService.initLifeCycle();
 
