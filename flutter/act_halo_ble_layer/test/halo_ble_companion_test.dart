@@ -164,6 +164,31 @@ void main() {
       expect(ble.unsubscribed.length, halo.notifiableHaloCharacteristics.length);
     });
 
+    test("stops following the previous device when another one replaces it", () async {
+      final previous = await aDeviceOfTheCompanion();
+      await aDeviceOfTheCompanion();
+
+      await previous.setConnectionStream(
+        Stream.value(
+          const ConnectionStateUpdate(
+            deviceId: aDeviceId,
+            connectionState: DeviceConnectionState.disconnected,
+            failure: null,
+          ),
+        ),
+      );
+      await pumpHalo();
+
+      // The disconnection of the previous device must not give up the new one
+      expect(
+        await companion.onlyWrite(
+          toWriteInto: halo.charKRequestToDeviceTmp,
+          dataToWrite: someData(),
+        ),
+        HaloErrorType.noError,
+      );
+    });
+
     test("stops listening to a device which disconnects by itself", () async {
       final device = await aDeviceOfTheCompanion();
 
