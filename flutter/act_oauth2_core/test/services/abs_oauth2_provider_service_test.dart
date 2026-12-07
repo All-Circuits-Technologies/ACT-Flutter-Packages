@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_oauth2_core/act_oauth2_core.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -514,6 +515,17 @@ void main() {
       await service.redirectToExternalUserSignIn();
 
       expect(logs.records.map((record) => record.categories.join("/")), contains("auth/aProvider"));
+    });
+  });
+
+  group("AbsOAuth2ProviderService token response level (RFL27)", () {
+    test("logs at error level that the provider answered without access token", () async {
+      final service = await aService();
+      appAuth.authorizationAnswer = _authorized(accessToken: null, refreshToken: null);
+
+      await service.redirectToExternalUserSignIn();
+
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });
 

@@ -92,7 +92,7 @@ class RemoteLocalDirOptions extends Equatable {
     );
 
     if (localsResult.isError || cacheVersionResult.isError || cacheFileResult.isError) {
-      loggerManager.w("We failed to parse the ServerLocalDirOptions model from JSON");
+      loggerManager.w("We failed to parse the RemoteLocalDirOptions model from JSON");
       return null;
     }
 

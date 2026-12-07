@@ -417,7 +417,7 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   /// Return true if no problem occurred.
   Future<bool> _parseTokenResponse(TokenResponse response) async {
     if (response.accessToken == null) {
-      logsHelper.w("The access token is null, we can't parse the token response");
+      logsHelper.e("The access token is null, we can't parse the token response");
       return false;
     }
 

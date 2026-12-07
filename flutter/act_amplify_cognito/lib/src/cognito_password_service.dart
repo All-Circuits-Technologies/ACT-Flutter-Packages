@@ -41,7 +41,7 @@ class CognitoPasswordService extends AbsWithLifeCycle {
     try {
       final amplifyResult = await Amplify.Auth.resetPassword(username: username);
       if (amplifyResult.isPasswordReset) {
-        logsHelper.w(
+        logsHelper.e(
           "We ask for password reset but we aren't in the right step (it said that "
           "everything is done)",
         );
@@ -73,7 +73,7 @@ class CognitoPasswordService extends AbsWithLifeCycle {
         confirmationCode: confirmationCode,
       );
       if (!amplifyResult.isPasswordReset) {
-        logsHelper.w(
+        logsHelper.e(
           "We try to confirm the password resetting but it hasn't been acknowledged: "
           "$amplifyResult",
         );

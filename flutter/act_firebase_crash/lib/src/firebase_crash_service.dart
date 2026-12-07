@@ -251,7 +251,7 @@ class FirebaseCrashService extends AbsFirebaseService {
     final crashDebugConfig = _crashDebugConfig;
     if (crashDebugConfig == null) {
       // There is no crash debug config set; therefore nothing has to be sent
-      _logsHelper.w(
+      _logsHelper.e(
         "We can't send a crash debug report, if you haven't set the crash debug "
         "config",
       );

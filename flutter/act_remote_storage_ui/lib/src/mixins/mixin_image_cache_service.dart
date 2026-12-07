@@ -122,7 +122,7 @@ mixin MixinImageCacheService<C extends MixinStorageConfig> on AbsRemoteStorageMa
     }
 
     if (maxWidth != null || maxHeight != null) {
-      logsHelper.i(
+      logsHelper.w(
         "You try to get the image file: $fileId, from the storage service and not the "
         "cache service. The maxWidth and maxHeight parameters won't be used to get the image "
         "file",
