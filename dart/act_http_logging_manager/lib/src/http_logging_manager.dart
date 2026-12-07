@@ -67,6 +67,7 @@ class HttpLoggingManager extends AbsWithLifeCycle {
   }
 
   /// Add a new log to the stream
+  @mustCallSuper
   void addLog(HttpLog log) {
     HttpLog tmpLog;
     if (sourceInfo != null) {

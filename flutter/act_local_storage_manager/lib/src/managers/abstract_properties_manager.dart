@@ -10,6 +10,7 @@ import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_local_storage_manager/src/models/shared_preferences_item.dart';
 import 'package:act_local_storage_manager/src/services/properties_singleton.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
+import 'package:flutter/foundation.dart';
 
 /// Builder for creating the PropertiesManager
 abstract class AbstractPropertiesBuilder<T extends AbstractPropertiesManager>
@@ -81,5 +82,6 @@ abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
   /// {@template act_local_storage_manager.AbstractPropertiesManager.deleteAll}
   /// Delete all stored properties.
   /// {@endtemplate}
+  @mustCallSuper
   Future<void> deleteAll() async => PropertiesSingleton.instance.deleteAll();
 }
