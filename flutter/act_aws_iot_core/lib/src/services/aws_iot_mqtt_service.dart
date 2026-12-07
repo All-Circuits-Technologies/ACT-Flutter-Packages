@@ -515,7 +515,6 @@ class AwsIotMqttService<
     client.onSubscribed = _onSubscribed;
     client.onSubscribeFail = _onSubscribeFailed;
     client.onUnsubscribed = _onUnsubscribed;
-    // client.onConnected = X; // Not used, we do it ourselves in the _unsafeConnect method
 
     // Return the mqtt client
     return client;

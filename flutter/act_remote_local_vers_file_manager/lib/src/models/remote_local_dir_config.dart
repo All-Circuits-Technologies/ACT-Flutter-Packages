@@ -21,9 +21,8 @@ class RemoteLocalDirConfig<T extends MixinRemoteLocalVersFileType> extends Equat
   const RemoteLocalDirConfig({required this.options});
 
   /// Returns a copy of this [RemoteLocalDirConfig] with the given options.
-  RemoteLocalDirConfig copyWith({
-    Map<MixinRemoteLocalVersFileType, RemoteLocalDirOptions>? options,
-  }) => RemoteLocalDirConfig(options: options ?? this.options);
+  RemoteLocalDirConfig<T> copyWith({Map<T, RemoteLocalDirOptions>? options}) =>
+      RemoteLocalDirConfig<T>(options: options ?? this.options);
 
   /// Parses a [RemoteLocalDirConfig] from a JSON map.
   ///

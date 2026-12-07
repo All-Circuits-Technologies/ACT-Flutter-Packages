@@ -205,7 +205,7 @@ void main() {
       final manager = FakeGlobalManager();
       await manager.initLifeCycle();
 
-      expect(manager.advanceTo(GlobalManagerState.notCreated), isFalse);
+      expect(manager.advanceTo(GlobalManagerState.created), isFalse);
     });
 
     test("refuses a state which is not one of the application", () async {

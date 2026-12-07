@@ -10,7 +10,6 @@ void main() {
   group("GlobalManagerUiState.getAllColumns", () {
     test("adds the state of the first widget after the states of an application", () {
       expect(GlobalManagerUiState.getAllColumns(), [
-        GlobalManagerState.notCreated,
         GlobalManagerState.created,
         GlobalManagerState.startInit,
         GlobalManagerState.allReady,
@@ -21,7 +20,7 @@ void main() {
     test("keeps the states of an application untouched", () {
       GlobalManagerUiState.getAllColumns();
 
-      expect(GlobalManagerState.values.length, 4);
+      expect(GlobalManagerState.values.length, 3);
     });
   });
 

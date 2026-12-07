@@ -9,7 +9,7 @@ import 'package:act_dart_utility/act_dart_utility.dart';
 enum GlobalManagerUiState with MixinExtendsEnum {
   /// The first widget has been built and the managers have called the
   /// AbsWithLifeCycleAndUi.initAfterView method
-  initForWidget(idxToInsertInSharedEnum: 4);
+  initForWidget(idxToInsertInSharedEnum: 3);
 
   /// {@macro act_dart_utility.MixinExtendsEnum.idxToInsertInSharedEnum}
   @override
