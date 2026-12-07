@@ -117,5 +117,24 @@ void main() {
 
       await expectation;
     });
+
+    test("tells that the keeper is closed", () async {
+      final keeper = ValueKeeperWithStream<int>(value: 0);
+
+      expect(keeper.isClosed, isFalse);
+
+      await keeper.disposeLifeCycle();
+
+      expect(keeper.isClosed, isTrue);
+    });
+
+    test("ignores a write after the dispose", () async {
+      final keeper = ValueKeeperWithStream<int>(value: 0);
+
+      await keeper.disposeLifeCycle();
+      keeper.value = 1;
+
+      expect(keeper.value, 0);
+    });
   });
 }

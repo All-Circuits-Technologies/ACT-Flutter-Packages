@@ -29,9 +29,20 @@ mixin MixinValueKeeperWithStream<S extends T, T>
   /// This stream is used to notify the listeners when the value changes
   Stream<S> get valueStream => _valueStreamController.stream;
 
+  /// Tells whether the keeper has been disposed, that is whether its stream controller is closed
+  bool get isClosed => _valueStreamController.isClosed;
+
   /// {@macro act_dart_value_keeper.ValueKeeper.value.setter}
+  ///
+  /// When the keeper is closed (see [isClosed]), the value is not changed and nothing is emitted:
+  /// the call returns without any error
   @override
   set value(S newValue) {
+    if (isClosed) {
+      // The keeper has been disposed, nothing can be emitted anymore
+      return;
+    }
+
     if (!emitUnchangedValue && newValue == value) {
       // Nothing to do
       return;
