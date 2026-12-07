@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_life_cycle/act_dart_life_cycle.dart';
 import 'package:act_dart_timer/act_dart_timer.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_websocket_client_manager/src/mixins/mixin_websocket_client_config.dart';
 import 'package:act_websocket_client_manager/src/models/ws_client_manager_config.dart';
@@ -73,8 +74,8 @@ class WebsocketClientManager extends AbsWithLifeCycle {
   /// This is the received message stream controller
   final StreamController<dynamic> _receivedMsgCtrl;
 
-  /// This is the connection status stream controller
-  final StreamController<WsConnectionStatus> _connectionStatusCtrl;
+  /// This is the connection status, and the stream of its changes
+  final ValueKeeperWithStream<WsConnectionStatus> _connectionStatusKeeper;
 
   /// This is the config of the manager
   late final WsClientManagerConfig _managerConfig;
@@ -85,26 +86,22 @@ class WebsocketClientManager extends AbsWithLifeCycle {
   /// This is the subscription to the channel stream
   StreamSubscription? _webSocketSubscription;
 
-  /// This is the connection status
-  WsConnectionStatus _connectionStatus;
-
   /// This is the WebSocket channel
   WebSocketChannel? _channel;
 
   /// Getter of the connection status
-  WsConnectionStatus get connectionStatus => _connectionStatus;
+  WsConnectionStatus get connectionStatus => _connectionStatusKeeper.value;
 
   /// This is the stream of received messages
   Stream<dynamic> get receivedMsgsStream => _receivedMsgCtrl.stream;
 
   /// This is the stream of the connection status
-  Stream<WsConnectionStatus> get connectionStatusStream => _connectionStatusCtrl.stream;
+  Stream<WsConnectionStatus> get connectionStatusStream => _connectionStatusKeeper.valueStream;
 
   /// Class constructor
   WebsocketClientManager({required this._configGetter, this.loggerCategory = _loggerCategory})
-    : _connectionStatus = WsConnectionStatus.disconnected,
+    : _connectionStatusKeeper = ValueKeeperWithStream(value: WsConnectionStatus.disconnected),
       _connectionMutex = Mutex(),
-      _connectionStatusCtrl = StreamController.broadcast(),
       _receivedMsgCtrl = StreamController.broadcast();
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
@@ -141,7 +138,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
     // ignore: avoid_annotating_with_dynamic
     dynamic message,
   ) => _connectionMutex.protect(() async {
-    if (_connectionStatus != WsConnectionStatus.connected || _channel == null) {
+    if (connectionStatus != WsConnectionStatus.connected || _channel == null) {
       logsHelper.w("The WebSocket isn't connected, we can't send the message");
       return false;
     }
@@ -207,7 +204,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
   /// If we are already connected, the method does nothing
   /// {@endtemplate}
   Future<bool> _tryToConnectProcess() async {
-    if (_connectionStatus != WsConnectionStatus.disconnected) {
+    if (connectionStatus != WsConnectionStatus.disconnected) {
       // Nothing more to do
       // We shouldn't be in the connecting state here because we wait the success, or not, of the
       // connection in this method. Therefore, the mutex will block the call until we reach the
@@ -215,7 +212,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
       return true;
     }
 
-    _setConnectionStatus(WsConnectionStatus.connecting);
+    _connectionStatusKeeper.value = WsConnectionStatus.connecting;
 
     final attempt = _ConnectionAttempt();
 
@@ -242,7 +239,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
       return false;
     }
 
-    _setConnectionStatus(WsConnectionStatus.connected);
+    _connectionStatusKeeper.value = WsConnectionStatus.connected;
 
     return true;
   }
@@ -269,7 +266,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
     StackTrace stackTrace,
     _ConnectionAttempt attempt,
   ) async {
-    if (_connectionStatus == WsConnectionStatus.connecting) {
+    if (connectionStatus == WsConnectionStatus.connecting) {
       attempt.anErrorOccurred = true;
     }
 
@@ -278,7 +275,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
 
   /// Called when an error is received from the WebSocket
   Future<void> _onWsError(Object error, StackTrace stackTrace) async {
-    if (_connectionStatus == WsConnectionStatus.disconnected) {
+    if (connectionStatus == WsConnectionStatus.disconnected) {
       // Nothing to do
       return;
     }
@@ -287,7 +284,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
       "An error occurred in the WebSocket stream message: $error, stack trace: $stackTrace",
     );
 
-    if (_connectionStatus == WsConnectionStatus.connecting) {
+    if (connectionStatus == WsConnectionStatus.connecting) {
       // We are connecting to the WebSocket, this is directly managed by the [tryToConnect] method
       return;
     }
@@ -297,21 +294,13 @@ class WebsocketClientManager extends AbsWithLifeCycle {
 
   /// Called when the WebSocket is closed
   Future<void> _onWsDone() async {
-    if (_connectionStatus == WsConnectionStatus.disconnected ||
-        _connectionStatus == WsConnectionStatus.connecting) {
+    if (connectionStatus == WsConnectionStatus.disconnected ||
+        connectionStatus == WsConnectionStatus.connecting) {
       // Nothing to do, something else has managed or is managing the case
       return;
     }
 
     await _manageWebSocketDisconnect();
-  }
-
-  /// Set the connection status and emit an event if it has been updated
-  void _setConnectionStatus(WsConnectionStatus status) {
-    if (status != _connectionStatus) {
-      _connectionStatus = status;
-      _connectionStatusCtrl.add(status);
-    }
   }
 
   /// Manage the WebSocket disconnection
@@ -321,7 +310,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
     await _webSocketSubscription?.cancel();
     _webSocketSubscription = null;
     _channel = null;
-    _setConnectionStatus(WsConnectionStatus.disconnected);
+    _connectionStatusKeeper.value = WsConnectionStatus.disconnected;
 
     // If the auto reconnection is enabled, we restart the process
     _autoRecoTimer?.restart();
@@ -368,7 +357,7 @@ class WebsocketClientManager extends AbsWithLifeCycle {
 
     await Future.wait(_managerConfig.msgParsers.map((parser) => parser.disposeLifeCycle()));
     await _receivedMsgCtrl.close();
-    await _connectionStatusCtrl.close();
+    await _connectionStatusKeeper.disposeLifeCycle();
 
     await super.disposeLifeCycle();
   }

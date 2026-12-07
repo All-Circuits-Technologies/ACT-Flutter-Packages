@@ -33,6 +33,9 @@ dependencies:
   act_dart_utility:
     path: ../act_dart_utility
 
+  act_dart_value_keeper:
+    path: ../act_dart_value_keeper
+
   act_logger_manager:
     path: ../act_logger_manager
 
