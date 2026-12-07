@@ -252,6 +252,9 @@ storage to watch it hand five collaborators over. The two mixins it reads are co
 configuration through a real configuration manager over the file it serves, and the secret item on
 the key which keeps the Keycloak tokens apart from the ThingsBoard ones.
 
+The logs are covered on the category the service logs under, whether it is initialized or not, and on
+the level of the sign in which answers no valid token.
+
 ```console
 > flutter test
 ```

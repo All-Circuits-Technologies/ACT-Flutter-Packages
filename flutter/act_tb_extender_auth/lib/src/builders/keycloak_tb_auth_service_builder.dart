@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_oauth2_keycloak/act_oauth2_keycloak.dart';
 import 'package:act_shared_auth_local_storage/act_shared_auth_local_storage.dart';
 import 'package:act_tb_extender_auth/src/mixins/mixin_keycloak_auth_secrets.dart';
@@ -35,11 +36,15 @@ class KeycloakTbAuthServiceBuilder<
   /// [onSignOut] is how the application is told that a session ended, so that it forgets whatever
   /// belonged to the account which is leaving.
   ///
+  /// [parentLogsHelper] is the logger the service creates its own logger from, usually the one of
+  /// the authentication manager of the application.
+  ///
   /// The service is returned before its life cycle is initialized, which the caller does.
   KeycloakTbAuthService build({
     required String redirectUrl,
     String? postLogoutRedirectUrl,
     OnSignOut? onSignOut,
+    LogsHelper? parentLogsHelper,
   }) => KeycloakTbAuthService(
     keycloakProvider: KeycloakOAuth2Provider<C>(
       redirectUrl: redirectUrl,
@@ -55,5 +60,6 @@ class KeycloakTbAuthServiceBuilder<
         globalGetIt().get<TbNoAuthServerReqManager>().refreshTokens(tbRefreshToken),
     keycloakConfLoader: () => globalGetIt().get<C>().keycloakOAuth2Conf.load(),
     onSignOut: onSignOut,
+    parentLogsHelper: parentLogsHelper,
   );
 }

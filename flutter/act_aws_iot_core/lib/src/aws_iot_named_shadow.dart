@@ -146,7 +146,11 @@ class AwsIotNamedShadow {
 
     final clientToken = _generateClientToken();
 
-    final jsonResult = _state.getJsonForUpdateRequest(desiredState, clientToken);
+    final jsonResult = _state.getJsonForUpdateRequest(
+      desiredState,
+      clientToken,
+      logger: _logsHelper,
+    );
     if (jsonResult.isError) {
       _logsHelper.e('The requested new desired state can not be encoded to json');
       return false;
@@ -164,7 +168,11 @@ class AwsIotNamedShadow {
       rejectedTopic: ShadowTopicsEnum.updateRejected,
       stringJsonPayload: jsonPayload,
       onAccepted: (message) {
-        final isClientTokenValid = AwsIotShadowStateModel.isClientTokenValid(message, clientToken);
+        final isClientTokenValid = AwsIotShadowStateModel.isClientTokenValid(
+          message,
+          clientToken,
+          logger: _logsHelper,
+        );
 
         if (!isClientTokenValid) {
           _logsHelper.w('Update answer was ignored since the client token doesnt match');
@@ -250,7 +258,7 @@ class AwsIotNamedShadow {
   /// This method handles the "update/accepted" and "get/accepted" topic messages and updates the
   /// shadow state accordingly.
   Future<void> _onGetUpdateAccepted(String message) async {
-    final newState = _state.copyAfterAcceptedGetUpdate(message);
+    final newState = _state.copyAfterAcceptedGetUpdate(message, logger: _logsHelper);
 
     if (newState == null) {
       _logsHelper.e('Received an invalid shadow state');

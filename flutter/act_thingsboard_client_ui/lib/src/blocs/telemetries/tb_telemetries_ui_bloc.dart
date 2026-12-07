@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_flutter_utility/act_flutter_utility.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_thingsboard_client/act_thingsboard_client.dart';
 import 'package:act_thingsboard_client_ui/act_thingsboard_client_ui.dart';
 
@@ -15,6 +16,9 @@ class TbTelemetriesUiBloc<Tb extends AbsTbServerReqManager>
     with
         MixinAsyncInitBloc<TbTelemetriesUiState>,
         MixinTbTelemetriesUiBloc<Tb, TbTelemetriesUiState> {
+  /// The logger category linked to the BLoC
+  static const _loggerCategory = "tbTelemetriesUiBloc";
+
   /// {@macro act_thingsboard_client_ui.MixinTbTelemetriesUiBloc.clientAttributesKeys}
   @override
   final List<MixinTelemetriesKeys> clientAttributesKeys;
@@ -35,6 +39,10 @@ class TbTelemetriesUiBloc<Tb extends AbsTbServerReqManager>
   @override
   final GetDeviceInfo getDeviceInfo;
 
+  /// {@macro act_thingsboard_client_ui.MixinTbTelemetriesUiBloc.logsHelper}
+  @override
+  final LogsHelper logsHelper;
+
   /// Class constructor
   TbTelemetriesUiBloc({
     required this.getDeviceInfo,
@@ -42,5 +50,6 @@ class TbTelemetriesUiBloc<Tb extends AbsTbServerReqManager>
     this.sharedAttributesKeys = const [],
     this.serverAttributesKeys = const [],
     this.timeSeriesKeys = const [],
-  }) : super(TbTelemetriesUiState.init());
+  }) : logsHelper = LogsHelper(category: _loggerCategory),
+       super(TbTelemetriesUiState.init());
 }

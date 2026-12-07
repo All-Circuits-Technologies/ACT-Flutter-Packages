@@ -404,4 +404,19 @@ void main() {
       expect(service.storageService, isNull);
     });
   });
+
+  group("TbStdAuthService logger", () {
+    test("logs under a sub category of the logger of its parent", () async {
+      final logs = FakeExternalLogger();
+      final service = TbStdAuthService(parentLogsHelper: logs.buildHelper(category: "parent"));
+      storage.storedTokens = AuthTokens(accessToken: AuthToken(raw: aJwtToken()));
+      clientHolds();
+      await service.setStorageService(storage);
+
+      // The client holds no token whereas the user signed in: the service logs the problem
+      await service.initLifeCycle();
+
+      expect(logs.records.map((record) => record.categories.join("/")), contains("parent/tbAuth"));
+    });
+  });
 }

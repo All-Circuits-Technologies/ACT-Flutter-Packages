@@ -11,6 +11,10 @@ abstract class AbsAwsIotService extends AbsWithLifeCycle {
   final LogsHelper logsHelper;
 
   /// Class constructor.
+  ///
+  /// The logger is created here, and not in `initLifeCycle`: the subscription service listens to
+  /// the streams of the mqtt service from its construction, and the mqtt service logs for the
+  /// observers added before it is initialized, so a service may log before it is initialized.
   AbsAwsIotService({required LogsHelper iotManagerLogsHelper, required String logsCategory})
     : logsHelper = iotManagerLogsHelper.createSubLogger(subCategory: logsCategory);
 }

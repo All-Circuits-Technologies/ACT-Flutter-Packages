@@ -4,13 +4,17 @@
 
 import 'package:act_aws_iot_core/src/mixins/mixin_aws_iot_shadow_doc.dart';
 import 'package:act_dart_result/act_dart_result.dart';
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:equatable/equatable.dart';
 
 /// This models is based on the AWS IoT Device Shadow service and represents the data that is stored
 /// in the shadow. It is used by the AwsIotNamedShadow class to store the state of the shadow.
 /// Some fields are ignored (like the delta field) since we have no use of them.
 class AwsIotShadowStateModel extends Equatable with MixinAwsIotShadowDoc {
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "awsIotShadowStateModel";
+
   /// This is the latest known version of the shadow
   final int version;
 
@@ -47,36 +51,39 @@ class AwsIotShadowStateModel extends Equatable with MixinAwsIotShadowDoc {
   /// [jsonStr] is the json string received from the AWS IoT Device Shadow service
   /// Null will be returned if the json string is invalid
   /// The current state is returned if the version is not above the current one.
-  AwsIotShadowStateModel? copyAfterAcceptedGetUpdate(String jsonStr) {
-    final json = MixinAwsIotShadowDoc.getJsonFromString(jsonStr);
+  ///
+  /// The problems are logged with [logger], or with a logger of the class when it's null.
+  AwsIotShadowStateModel? copyAfterAcceptedGetUpdate(String jsonStr, {MixinActLogger? logger}) {
+    final resolvedLogger = _resolveLogger(logger);
+    final json = MixinAwsIotShadowDoc.getJsonFromString(jsonStr, logger: resolvedLogger);
 
     if (json == null) {
       return null;
     }
 
     // Get the state and the version which are mandatory for an accepted response
-    final state = MixinAwsIotShadowDoc.getState(json);
+    final state = MixinAwsIotShadowDoc.getState(json, logger: resolvedLogger);
     if (state == null) {
-      appLogger().w('The state or the version is missing in the accepted response');
+      resolvedLogger.w('The state or the version is missing in the accepted response');
       return null;
     }
-    final version = MixinAwsIotShadowDoc.getVersion(json);
+    final version = MixinAwsIotShadowDoc.getVersion(json, logger: resolvedLogger);
     if (version == null) {
-      appLogger().w('The version is missing in the accepted response');
+      resolvedLogger.w('The version is missing in the accepted response');
       return null;
     }
 
     // Check if the version is above the current one
     if (version < this.version) {
-      appLogger().d(
+      resolvedLogger.d(
         'Received version ($version) of shadow document is '
         'not above the current one (${this.version}), we do nothing.',
       );
       return this;
     }
 
-    final desired = MixinAwsIotShadowDoc.getDesiredState(state);
-    final reported = MixinAwsIotShadowDoc.getReportedState(state);
+    final desired = MixinAwsIotShadowDoc.getDesiredState(state, logger: resolvedLogger);
+    final reported = MixinAwsIotShadowDoc.getReportedState(state, logger: resolvedLogger);
 
     if (version == this.version) {
       desired?.addAll(desiredState);
@@ -93,10 +100,13 @@ class AwsIotShadowStateModel extends Equatable with MixinAwsIotShadowDoc {
   /// On success, the value is the json string, or `null` if there is no change between the current
   /// desired state and the new one. The status is an error when the json can't be encoded, which
   /// happens when [newDesiredState] contains an object which has no json representation.
+  ///
+  /// The problems are logged with [logger], or with a logger of the class when it's null.
   ResultWithBoolStatus<String> getJsonForUpdateRequest(
     Map<String, dynamic> newDesiredState,
-    String clientToken,
-  ) {
+    String clientToken, {
+    MixinActLogger? logger,
+  }) {
     // Merge the desired state with the current one and check if there is at least one change
     var hasChange = false;
     final mergedDesiredState = Map<String, dynamic>.from(desiredState);
@@ -118,23 +128,35 @@ class AwsIotShadowStateModel extends Equatable with MixinAwsIotShadowDoc {
       clientToken,
     );
 
-    return MixinAwsIotShadowDoc.getJsonAsString(json);
+    return MixinAwsIotShadowDoc.getJsonAsString(json, logger: _resolveLogger(logger));
   }
 
   /// This method checks if the provided accepted response [jsonString] contains the client token
   /// specified in the [expectedClientToken] parameter
-  static bool isClientTokenValid(String jsonString, String expectedClientToken) {
+  ///
+  /// The problems are logged with [logger], or with a logger of the class when it's null.
+  static bool isClientTokenValid(
+    String jsonString,
+    String expectedClientToken, {
+    MixinActLogger? logger,
+  }) {
+    final resolvedLogger = _resolveLogger(logger);
+
     // Get the json object from the string
-    final json = MixinAwsIotShadowDoc.getJsonFromString(jsonString);
+    final json = MixinAwsIotShadowDoc.getJsonFromString(jsonString, logger: resolvedLogger);
     if (json == null) {
       return false;
     }
 
     // Get the client token from the json object
-    final responseToken = MixinAwsIotShadowDoc.getClientToken(json);
+    final responseToken = MixinAwsIotShadowDoc.getClientToken(json, logger: resolvedLogger);
 
     return responseToken == expectedClientToken;
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the class
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Class properties
   @override

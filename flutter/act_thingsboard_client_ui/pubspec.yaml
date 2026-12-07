@@ -56,6 +56,10 @@ dependencies:
   act_internet_connectivity_manager:
     path: ../act_internet_connectivity_manager
 
+  # The logger of the BLoC
+  act_logger_manager:
+    path: ../../dart/act_logger_manager
+
   act_thingsboard_client:
     path: ../act_thingsboard_client
 

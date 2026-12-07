@@ -276,6 +276,10 @@ the delay which grows between two attempts, the connection which is taken again 
 was lost, and the conditions an application adds for the connection, which are only ever read on
 that way.
 
+The logs are covered on the logger the configuration and the state of a shadow log the values they
+refuse with, on the category and the level of the attributes of a shadow, and on the messages of the
+requests which fail.
+
 ```console
 > flutter test
 ```
