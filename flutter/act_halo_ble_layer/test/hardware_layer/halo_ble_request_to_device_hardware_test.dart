@@ -398,9 +398,9 @@ void main() {
     });
   });
 
-  group("HaloBleRequestToDeviceHardware.close", () {
+  group("HaloBleRequestToDeviceHardware.disposeLifeCycle", () {
     test("holds nothing which has to be given up", () async {
-      await hardware.close();
+      await hardware.disposeLifeCycle();
 
       expect(companion.writes, isEmpty);
     });

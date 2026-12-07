@@ -101,10 +101,6 @@ class FakeOcsigenDevice extends AbstractHaloRequestToDeviceHardware {
 
     return error;
   }
-
-  /// {@macro act_halo_abstract.AbstractHaloComponentHardware.close}
-  @override
-  Future<void> close() async {}
 }
 
 /// The attributes of a device an application under test does not read.

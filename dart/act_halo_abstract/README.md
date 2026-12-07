@@ -243,7 +243,7 @@ class BleAttributeHardware extends AbstractHaloAttributeHardware {
 The owner of a layer closes it once it is done with the device, which closes every stream:
 
 ```dart
-await hardware.close();
+await hardware.disposeLifeCycle();
 ```
 
 ## Testing

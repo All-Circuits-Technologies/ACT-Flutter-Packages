@@ -40,7 +40,7 @@ void main() {
     });
   });
 
-  group("AbstractHaloHwTypeHelper.close", () {
+  group("AbstractHaloHwTypeHelper.disposeLifeCycle", () {
     test("closes the layer of every transport", () async {
       final ble = FakeHaloHardware();
       final serial = FakeHaloHardware();
@@ -49,14 +49,14 @@ void main() {
         _Transport.serial: HaloHardwareType(type: _Transport.serial, haloHardware: serial),
       });
 
-      await helper.close();
+      await helper.disposeLifeCycle();
 
       expect(ble.fakeAttributes.isClosed, isTrue);
       expect(serial.fakeAttributes.isClosed, isTrue);
     });
 
     test("accepts to close a helper which knows no transport", () async {
-      await expectLater(_HwTypeHelper(const {}).close(), completes);
+      await expectLater(_HwTypeHelper(const {}).disposeLifeCycle(), completes);
     });
   });
 }
