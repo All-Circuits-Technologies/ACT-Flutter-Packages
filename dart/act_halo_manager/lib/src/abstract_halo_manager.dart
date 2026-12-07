@@ -98,7 +98,7 @@ abstract class AbstractHaloManager<HardwareType> extends AbsWithLifeCycle {
     final futures = <Future>[];
 
     if (_isConfigAssigned) {
-      futures.add(haloManagerConfig.hardwareLayer.close());
+      futures.add(haloManagerConfig.hardwareLayer.disposeLifeCycle());
     }
 
     await Future.wait(futures);

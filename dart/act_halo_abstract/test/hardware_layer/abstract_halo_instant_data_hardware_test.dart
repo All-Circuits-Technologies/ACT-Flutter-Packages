@@ -32,11 +32,11 @@ void main() {
     });
   });
 
-  group("AbstractHaloInstantDataHardware.close", () {
+  group("AbstractHaloInstantDataHardware.disposeLifeCycle", () {
     test("closes the stream of the values of the device", () async {
       final done = expectLater(hardware.instDataNewValueStream, emitsDone);
 
-      await hardware.close();
+      await hardware.disposeLifeCycle();
 
       await done;
     });

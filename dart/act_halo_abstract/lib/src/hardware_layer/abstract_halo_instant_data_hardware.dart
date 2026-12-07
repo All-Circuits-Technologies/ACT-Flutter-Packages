@@ -51,9 +51,11 @@ abstract class AbstractHaloInstantDataHardware extends AbstractHaloComponentHard
   /// Manage the close of all the resources at the end of the class
   /// Need to be called by the owner of the class
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     final futures = <Future>[_instantDataNewValueCtrl.close()];
 
     await Future.wait(futures);
+
+    await super.disposeLifeCycle();
   }
 }
