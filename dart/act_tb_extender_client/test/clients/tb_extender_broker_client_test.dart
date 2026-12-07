@@ -144,6 +144,7 @@ void main() {
       expect(captured.method, "POST");
       expect(captured.url.toString(), _loginUri);
       expect(captured.headers["Authorization"], "Bearer kc-access-token");
+      expect(captured.headers["Accept"], "application/json");
       expect(captured.body, isEmpty);
     });
 
