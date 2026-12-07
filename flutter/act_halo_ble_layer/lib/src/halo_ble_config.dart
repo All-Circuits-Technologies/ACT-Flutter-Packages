@@ -163,6 +163,7 @@ class HaloBleConfig extends Equatable {
   /// Class properties
   @override
   List<Object?> get props => [
+    maxCharacteristicByteSize,
     charAAttrNotify,
     charBAttrCmd,
     charCAttrTmp,

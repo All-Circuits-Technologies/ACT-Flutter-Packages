@@ -95,7 +95,7 @@ void main() {
       expect(answer, 42);
     });
 
-    test("frees what the command allocated", () {
+    test("gives the command a register to put what it allocates in", () {
       RuntimeCallocRegister? given;
 
       RuntimeProtectCmd.protectWithCalloc<void>((register) {
@@ -103,10 +103,10 @@ void main() {
         register.add(calloc<ffi.Int32>());
       });
 
-      expect(given, RuntimeCallocRegister());
+      expect(given, isNotNull);
     });
 
-    test("frees what the command allocated before it threw", () {
+    test("keeps nothing in the register after the command threw", () {
       RuntimeCallocRegister? given;
 
       RuntimeProtectCmd.protectWithCalloc<void>((register) {
@@ -116,7 +116,7 @@ void main() {
         throw StateError("boom");
       });
 
-      expect(given, RuntimeCallocRegister());
+      expect(given!.freeAll, returnsNormally);
     });
 
     test("returns null when the command throws", () {

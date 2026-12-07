@@ -96,6 +96,21 @@ void main() {
     });
   });
 
+  group("HaloBleConfig.props", () {
+    test("holds the max characteristic byte size", () {
+      final config = aHaloConfig(maxCharacteristicByteSize: 42);
+
+      expect(config.props, contains(42));
+    });
+
+    test("is only equal to itself since the characteristics are stateful", () {
+      final config = aHaloConfig();
+
+      expect(config, equals(config));
+      expect(config, isNot(aHaloConfig()));
+    });
+  });
+
   group("HaloBleConfig.parentLogsHelper", () {
     test("gives each characteristic a sub logger of the one it is given", () {
       final external = FakeExternalLogger();

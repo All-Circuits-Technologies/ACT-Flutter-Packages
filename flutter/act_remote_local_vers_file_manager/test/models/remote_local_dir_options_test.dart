@@ -139,5 +139,20 @@ void main() {
         isNot(const RemoteLocalDirOptions(cacheFile: false)),
       );
     });
+
+    test("is another options when only the function naming the files differs", () {
+      final withParser = RemoteLocalDirOptions(versionToFileName: (version) => "$version.md");
+
+      expect(withParser, isNot(RemoteLocalDirOptions(versionToFileName: (version) => version)));
+    });
+
+    test("is the same options as another one which holds the same function naming the files", () {
+      String parser(String version) => "$version.md";
+
+      expect(
+        RemoteLocalDirOptions(versionToFileName: parser),
+        RemoteLocalDirOptions(versionToFileName: parser),
+      );
+    });
   });
 }
