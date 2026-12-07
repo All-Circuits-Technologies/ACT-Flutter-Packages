@@ -27,8 +27,7 @@ class PermissionHandler extends SharedHandler {
 
   /// Stream which emits elements when the status of the permission has been
   /// detected has changed
-  Stream<permission_handler.PermissionStatus> get statusStream =>
-      _castWatcher.currentStatusCtrl.stream;
+  Stream<permission_handler.PermissionStatus> get statusStream => _castWatcher.currentStatusStream;
 
   /// This getter is used to cast the inner watcher to the one given
   PermissionWatcher get _castWatcher => watcher as PermissionWatcher;

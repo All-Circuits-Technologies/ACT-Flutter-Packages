@@ -91,6 +91,28 @@ void main() {
       expect(statuses, [PermissionStatus.granted]);
     });
 
+    test("tells each status once, and the current status follows", () async {
+      permissions.statuses[_aPermission] = PermissionStatus.granted;
+      final handler = aHandler();
+      await handler.currentStatus;
+      final statuses = <PermissionStatus>[];
+      handler.statusStream.listen(statuses.add);
+
+      for (final status in [
+        PermissionStatus.restricted,
+        PermissionStatus.restricted,
+        PermissionStatus.permanentlyDenied,
+      ]) {
+        permissions.statuses[_aPermission] = status;
+        await lifeCycle.goTo(AppLifecycleState.paused);
+        await lifeCycle.goTo(AppLifecycleState.resumed);
+        await pumpEventQueue();
+      }
+
+      expect(statuses, [PermissionStatus.restricted, PermissionStatus.permanentlyDenied]);
+      expect(await handler.currentStatus, PermissionStatus.permanentlyDenied);
+    });
+
     test("says nothing when the status of the permission did not change", () async {
       permissions.statuses[_aPermission] = PermissionStatus.granted;
       final handler = aHandler();
@@ -162,6 +184,19 @@ void main() {
       await pumpEventQueue();
 
       expect(inside, isEmpty);
+    });
+  });
+
+  group("PermissionWatcher.disposeLifeCycle", () {
+    test("ends the streams of the handlers when the manager is disposed", () async {
+      final handler = manager.getAHandler(_anElement);
+      final statusDone = expectLater(handler.statusStream, emitsDone);
+      final insideDone = expectLater(handler.isInsideAppStream, emitsDone);
+
+      await manager.disposeLifeCycle();
+
+      await statusDone;
+      await insideDone;
     });
   });
 

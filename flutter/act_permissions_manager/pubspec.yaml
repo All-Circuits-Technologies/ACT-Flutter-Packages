@@ -37,9 +37,6 @@ dependencies:
   # TODO(brolandeau): when updating the lib, verify if we still need to override `permission_handler_android`
   permission_handler: ^12.0.0+1
 
-  # Extend the capabilities of Dart Streams and StreamControllers
-  rxdart: ^0.28.0
-
   # Life cycle manager
   act_app_life_cycle_manager:
     path: ../act_app_life_cycle_manager
@@ -54,6 +51,10 @@ dependencies:
   # Extend Dart functionalities
   act_dart_utility:
     path: ../../dart/act_dart_utility
+
+  # Keeps the permission status and emits its changes
+  act_dart_value_keeper:
+    path: ../../dart/act_dart_value_keeper
 
   # The base of the life cycle of the classes
   act_foundation:
