@@ -20,7 +20,7 @@ void main() {
     ),
   );
 
-  tearDown(() => ConfigStore.instanceOrNull?.dispose());
+  tearDown(() => ConfigStore.instanceOrNull?.disposeLifeCycle());
 
   group("ConfigVarList.load", () {
     test("returns the list stored at its key", () {

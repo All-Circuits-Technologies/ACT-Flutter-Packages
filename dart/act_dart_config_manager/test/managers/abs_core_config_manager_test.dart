@@ -48,8 +48,8 @@ class _FakeConfigManager extends AbsCoreConfigManager {
 }
 
 void main() {
-  tearDown(() {
-    ConfigStore.instanceOrNull?.dispose();
+  tearDown(() async {
+    await ConfigStore.instanceOrNull?.disposeLifeCycle();
   });
 
   group("AbsCoreConfigManager", () {

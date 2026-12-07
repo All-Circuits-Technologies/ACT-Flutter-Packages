@@ -14,7 +14,7 @@ ConfigStore _createStore(
 }) => ConfigStore.create(logger: logger, configs: configs);
 
 void main() {
-  tearDown(() => ConfigStore.instanceOrNull?.dispose());
+  tearDown(() => ConfigStore.instanceOrNull?.disposeLifeCycle());
 
   group("ConfigStore.instance", () {
     test("throws when the store hasn't been created yet", () {
@@ -47,9 +47,9 @@ void main() {
       expect(() => _createStore({}), throwsA(isA<ActSingletonAlreadyCreatedError>()));
     });
 
-    test("accepts to create the store again once it has been disposed", () {
+    test("accepts to create the store again once it has been disposed", () async {
       final first = _createStore({"a": 1});
-      first.dispose();
+      await first.disposeLifeCycle();
 
       final second = _createStore({"a": 2});
 
@@ -58,21 +58,21 @@ void main() {
     });
   });
 
-  group("ConfigStore.dispose", () {
-    test("releases the store", () {
+  group("ConfigStore.disposeLifeCycle", () {
+    test("releases the store", () async {
       final store = _createStore({});
 
-      store.dispose();
+      await store.disposeLifeCycle();
 
       expect(ConfigStore.instanceOrNull, isNull);
     });
 
-    test("leaves the current store in place when an older one is disposed", () {
+    test("leaves the current store in place when an older one is disposed", () async {
       final first = _createStore({"a": 1});
-      first.dispose();
+      await first.disposeLifeCycle();
       final second = _createStore({"a": 2});
 
-      first.dispose();
+      await first.disposeLifeCycle();
 
       expect(ConfigStore.instanceOrNull, same(second));
     });

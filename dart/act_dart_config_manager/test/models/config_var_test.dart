@@ -16,7 +16,7 @@ void main() {
     ),
   );
 
-  tearDown(() => ConfigStore.instanceOrNull?.dispose());
+  tearDown(() => ConfigStore.instanceOrNull?.disposeLifeCycle());
 
   group("ConfigVar.load", () {
     test("returns the value stored at its key", () {
