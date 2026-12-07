@@ -25,7 +25,7 @@ void main() {
 
   setUp(() {
     logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
   });
 
   group("HaloPayloadPacket", () {
@@ -73,7 +73,7 @@ void main() {
     test("warns about the packet it refuses", () {
       HaloPayloadPacket.fromDevice([
         Uint8List.fromList([0x01]),
-      ]);
+      ], logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 2);
     });
@@ -156,7 +156,7 @@ void main() {
     });
 
     test("warns about the index which overflows", () {
-      HaloPayloadPacket().getString(0);
+      HaloPayloadPacket().getString(0, logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
@@ -172,7 +172,7 @@ void main() {
     test("returns the number of values asked for", () {
       final packet = HaloPayloadPacket()..addStringList(["a", "b", "c"]);
 
-      expect(packet.getListString(0, 2).data, ["a", "b"]);
+      expect(packet.getListString(0, length: 2).data, ["a", "b"]);
     });
 
     test("returns the timestamp of the first value it reads", () {
@@ -197,7 +197,13 @@ void main() {
     test("returns an error when the number of values asked for overflows the packet", () {
       final packet = HaloPayloadPacket()..addStringList(["a", "b"]);
 
-      expect(packet.getListString(1, 2).isError, isTrue);
+      expect(packet.getListString(1, length: 2).isError, isTrue);
+    });
+
+    test("warns with the given logger about the index which overflows", () {
+      HaloPayloadPacket().getListString(1, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
   });
 
@@ -238,6 +244,12 @@ void main() {
     test("returns an error when the index overflows the elements of the packet", () {
       expect(HaloPayloadPacket().getBoolean(0).isError, isTrue);
     });
+
+    test("warns with the given logger about the index which overflows", () {
+      HaloPayloadPacket().getBoolean(0, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+    });
   });
 
   group("HaloPayloadPacket.addUInt8", () {
@@ -258,6 +270,12 @@ void main() {
       final packet = HaloPayloadPacket()..addUInt8(0x100);
 
       expect(packet.elementsNb, 0);
+    });
+
+    test("warns with the given logger about the number it refuses", () {
+      HaloPayloadPacket().addUInt8(0x100, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
   });
 
@@ -337,6 +355,12 @@ void main() {
     test("refuses a number which overflows a signed byte once multiplied", () {
       expect(HaloPayloadPacket().addDoubleViaInt8(2.5, 3), isFalse);
     });
+
+    test("warns with the given logger about the number it refuses", () {
+      HaloPayloadPacket().addDoubleViaInt8(2.5, 3, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn), isNotEmpty);
+    });
   });
 
   group("HaloPayloadPacket.addDoubleViaInt16", () {
@@ -393,6 +417,12 @@ void main() {
       expect(HaloPayloadPacket().getNumber(0, isSigned: false).isError, isTrue);
     });
 
+    test("warns with the given logger about the index which overflows", () {
+      HaloPayloadPacket().getUInt(0, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+    });
+
     test("reads a negative number as a large unsigned one when asked to", () {
       final packet = HaloPayloadPacket()..addInt8(-1);
 
@@ -407,6 +437,12 @@ void main() {
 
     test("returns false for a part which does not carry the end byte", () {
       expect(HaloPayloadPacket.isLastElementPacket(Uint8List.fromList([0x01])), isFalse);
+    });
+
+    test("warns with the given logger about a part whose end byte is in its middle", () {
+      HaloPayloadPacket.isLastElementPacket(Uint8List.fromList([_endByte, 0x01]), logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
   });
 

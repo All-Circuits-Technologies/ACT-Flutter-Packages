@@ -41,7 +41,7 @@ void main() {
 
   setUp(() {
     logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
   });
 
   group("HaloPacketUtility.formatPackets", () {
@@ -157,7 +157,7 @@ void main() {
     });
 
     test("warns about the packet it refuses", () {
-      HaloPacketUtility.extractFromPayloadPacket(Uint8List(0));
+      HaloPacketUtility.extractFromPayloadPacket(Uint8List(0), logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
@@ -215,6 +215,12 @@ void main() {
         isTrue,
       );
     });
+
+    test("warns with the given logger about the element it refuses", () {
+      HaloPacketUtility.getString(Uint8List.fromList([0x41, _escapeElement]), logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn), isNotEmpty);
+    });
   });
 
   group("HaloPacketUtility.formatBoolean", () {
@@ -254,7 +260,7 @@ void main() {
     });
 
     test("warns about the element it refuses", () {
-      HaloPacketUtility.getBoolean(Uint8List(0));
+      HaloPacketUtility.getBoolean(Uint8List(0), logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
@@ -274,7 +280,7 @@ void main() {
     });
 
     test("warns about the number it refuses", () {
-      HaloPacketUtility.formatUInt8(-1);
+      HaloPacketUtility.formatUInt8(-1, logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
@@ -400,6 +406,14 @@ void main() {
       );
     });
 
+    test("warns with the given logger about the timestamp which is out of range", () {
+      final element = Uint8List.fromList([0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, _tsSeparator, 0x05]);
+
+      HaloPacketUtility.getNumber(element, isSigned: false, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, greaterThanOrEqualTo(2));
+    });
+
     test("returns an error for an element which carries more bytes than a number holds", () {
       expect(
         HaloPacketUtility.getNumber(
@@ -429,7 +443,7 @@ void main() {
     });
 
     test("warns about the packet whose end byte is in its middle", () {
-      HaloPacketUtility.isLastElementPacket(Uint8List.fromList([_endByte, 0x01]));
+      HaloPacketUtility.isLastElementPacket(Uint8List.fromList([_endByte, 0x01]), logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });
@@ -465,7 +479,10 @@ void main() {
     });
 
     test("warns about the padding it removes", () {
-      HaloPacketUtility.tryToCleanLastElementPacket(Uint8List.fromList([0x01, _endByte, 0x00]));
+      HaloPacketUtility.tryToCleanLastElementPacket(
+        Uint8List.fromList([0x01, _endByte, 0x00]),
+        logger: logger,
+      );
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
     });

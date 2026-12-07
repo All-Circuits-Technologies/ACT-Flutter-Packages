@@ -15,10 +15,6 @@ dependencies:
 
   meta: ^1.17.0
 
-  # Default global manager
-  act_dart_global_manager:
-    path: ../act_dart_global_manager
-
   # Contains dart result class to return status and value of a request
   act_dart_result:
     path: ../act_dart_result
@@ -26,6 +22,14 @@ dependencies:
   # Extend Dart functionalities
   act_dart_utility:
     path: ../act_dart_utility
+
+  # Logger interface
+  act_foundation:
+    path: ../act_foundation
+
+  # Loggers the classes log with
+  act_logger_manager:
+    path: ../act_logger_manager
 
 dev_dependencies:
   # flutter_lints rather than lints: the root analysis_options.yaml includes
@@ -38,7 +42,3 @@ dev_dependencies:
   # Fakes shared by the tests of the ACT packages
   act_dart_test_utility:
     path: ../act_dart_test_utility
-
-  # Log levels the tests assert on
-  act_foundation:
-    path: ../act_foundation

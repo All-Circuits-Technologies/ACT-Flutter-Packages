@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_ocsigen_halo_manager/act_ocsigen_halo_manager.dart';
 import 'package:test/test.dart';
@@ -77,6 +78,15 @@ void main() {
         OcsigenWiFiCompleteScanResult.parseFromDevice(packet),
         OcsigenWiFiCompleteScanResult.parseFromDevice(other),
       );
+    });
+
+    test("warns with the given logger about the answer it refuses", () {
+      final logger = FakeLogger();
+      final packet = HaloPayloadPacket()..addString("a network");
+
+      OcsigenWiFiCompleteScanResult.parseFromDevice(packet, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
     });
   });
 }

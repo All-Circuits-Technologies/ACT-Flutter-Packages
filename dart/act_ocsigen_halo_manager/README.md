@@ -62,7 +62,13 @@ is what an application calls.
 
 `OcsigenRequestIdHelper` is the other half: it is the list of requests the manager reads an answer
 against. An application which adds requests of its own passes them to it, and a request which
-carries the value of an OCSIGEN one replaces it.
+carries the value of an OCSIGEN one replaces it. The helper takes an optional `logger` to tell
+which request it replaced.
+
+The feature logs with a sub logger of the logger of the manager, and gives it to the parsers of the
+answers (`parseFromDevice` of the scan, connect and status results, which take an optional
+`logger` too). The failures the feature detects (no payload, an answer which isn't well formatted, a
+value which can't be sent) are logged at error level.
 
 ### The requests of an OCSIGEN device
 
@@ -195,7 +201,8 @@ final isConnected = status.isSuccess && status.value!.first.urc == OcsigenWiFiUr
 
 The tests drive the feature over a device which answers what each test lined up, and which records
 the packet it was sent: what a test asserts is what travels on the wire, and the protocol below is
-the real one.
+the real one. The level and the category of the messages are checked with a fake logger given to
+the feature and to the parsers.
 
 Every request is covered on the packet it builds, on the answer it reads back, and on the device
 which could not be reached. The requests which refuse to send something are covered too: a way of

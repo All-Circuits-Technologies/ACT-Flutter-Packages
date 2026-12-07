@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_ocsigen_halo_manager/src/types/ocsigen_wifi_urc.dart';
 import 'package:equatable/equatable.dart';
 
@@ -26,6 +27,9 @@ class OcsigenWiFiStatusResult extends Equatable {
 
   /// The index of the urc in the result received from device
   static const urcIdx = 4;
+
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "ocsigenWiFiStatusResult";
 
   /// The ssid contained in the WiFi status
   final String ssid;
@@ -54,11 +58,17 @@ class OcsigenWiFiStatusResult extends Equatable {
   /// Parse the packet received from Device to the [OcsigenWiFiStatusResult]
   ///
   /// If an error occurred in the parsing, the method returns null
-  static List<OcsigenWiFiStatusResult>? parseFromDevice(HaloPayloadPacket packet) {
+  ///
+  /// The parsing problems are logged with [logger], or with a logger of the class when it's null.
+  static List<OcsigenWiFiStatusResult>? parseFromDevice(
+    HaloPayloadPacket packet, {
+    MixinActLogger? logger,
+  }) {
+    final parsingLogger = _resolveLogger(logger);
     final length = packet.elementsNb;
 
     if ((length % elementsNb) != 0) {
-      appLogger().w(
+      parsingLogger.w(
         "The list of WiFi status isn't well formatted, the number of elements "
         "is not a modulo of $elementsNb",
       );
@@ -67,51 +77,51 @@ class OcsigenWiFiStatusResult extends Equatable {
 
     final elements = <OcsigenWiFiStatusResult>[];
     for (var idx = 0; idx < length; idx = idx + elementsNb) {
-      final ssid = packet.getString(idx + ssidIdx).data;
+      final ssid = packet.getString(idx + ssidIdx, logger: parsingLogger).data;
 
       if (ssid == null) {
-        appLogger().w(
+        parsingLogger.w(
           "The element at the idx: ${idx + ssidIdx} isn't a string ssid, we can't "
           "parse the Ocsigen WiFi status result",
         );
         return null;
       }
 
-      final ip = packet.getString(idx + ipIdx).data;
+      final ip = packet.getString(idx + ipIdx, logger: parsingLogger).data;
 
       if (ip == null) {
-        appLogger().w(
+        parsingLogger.w(
           "The element at the idx: ${idx + ipIdx} isn't a string ip, we can't "
           "parse the Ocsigen WiFi status result",
         );
         return null;
       }
 
-      final netmask = packet.getString(idx + netmaskIdx).data;
+      final netmask = packet.getString(idx + netmaskIdx, logger: parsingLogger).data;
 
       if (netmask == null) {
-        appLogger().w(
+        parsingLogger.w(
           "The element at the idx: ${idx + netmaskIdx} isn't a string netmask, we "
           "can't parse the Ocsigen WiFi status result",
         );
         return null;
       }
 
-      final gateway = packet.getString(idx + gatewayIdx).data;
+      final gateway = packet.getString(idx + gatewayIdx, logger: parsingLogger).data;
 
       if (gateway == null) {
-        appLogger().w(
+        parsingLogger.w(
           "The element at the idx: ${idx + gatewayIdx} isn't a string gateway, we "
           "can't parse the Ocsigen WiFi status result",
         );
         return null;
       }
 
-      final urcValue = packet.getUInt(idx + urcIdx).data;
+      final urcValue = packet.getUInt(idx + urcIdx, logger: parsingLogger).data;
 
       if (urcValue == null) {
-        appLogger().w(
-          "The element at the idx: ${idx + gatewayIdx} isn't a uint8 urc, we "
+        parsingLogger.w(
+          "The element at the idx: ${idx + urcIdx} isn't a uint8 urc, we "
           "can't parse the Ocsigen WiFi status result",
         );
         return null;
@@ -120,7 +130,7 @@ class OcsigenWiFiStatusResult extends Equatable {
       final urc = OcsigenWiFiUrc.parseValue(urcValue);
 
       if (urc == OcsigenWiFiUrc.unknown) {
-        appLogger().w("The ocsigen WiFi urc isn't known, we continue");
+        parsingLogger.w("The ocsigen WiFi urc isn't known, we continue");
       }
 
       elements.add(
@@ -130,6 +140,10 @@ class OcsigenWiFiStatusResult extends Equatable {
 
     return elements;
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the model
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Class properties
   @override

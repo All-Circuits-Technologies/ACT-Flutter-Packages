@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_ocsigen_halo_manager/act_ocsigen_halo_manager.dart';
 import 'package:test/test.dart';
@@ -71,6 +72,33 @@ void main() {
       final packet = HaloPayloadPacket()..addString("a network");
 
       expect(OcsigenWiFiStatusResult.parseFromDevice(packet), isNull);
+    });
+
+    test("warns with a sub logger of the given one about the answer it refuses", () {
+      final logger = FakeLogger();
+      final packet = HaloPayloadPacket()..addString("a network");
+
+      OcsigenWiFiStatusResult.parseFromDevice(packet, logger: logger);
+
+      expect(logger.recordsAtLevel(LogsLevel.warn), isNotEmpty);
+    });
+
+    test("tells the index of the urc it cannot read", () {
+      final logger = FakeLogger();
+      // The element of the urc carries more bytes than a number holds
+      final packet = HaloPayloadPacket()
+        ..addString("a network")
+        ..addString("192.168.1.20")
+        ..addString("255.255.255.0")
+        ..addString("192.168.1.1")
+        ..addString("far too long for a number");
+
+      OcsigenWiFiStatusResult.parseFromDevice(packet, logger: logger);
+
+      expect(
+        logger.recordsAtLevel(LogsLevel.warn).map((record) => record.message).join(),
+        contains("idx: ${OcsigenWiFiStatusResult.urcIdx} isn't a uint8 urc"),
+      );
     });
   });
 }
