@@ -10,12 +10,13 @@ import 'package:act_aws_iot_core/src/models/aws_iot_shadow_state_model.dart';
 import 'package:act_aws_iot_core/src/services/aws_iot_mqtt_service.dart';
 import 'package:act_aws_iot_core/src/types/aws_iot_mqtt_sub_event.dart';
 import 'package:act_aws_iot_core/src/types/shadow_topics_enum.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 /// This class is used to interact with a named shadow on the aws iot core service.
-class AwsIotNamedShadow {
+class AwsIotNamedShadow with MixinWithLifeCycleDispose {
   /// This is duration to wait for the shadow to respond to a request
   static const _shadowRequestTimeout = Duration(seconds: 10);
 
@@ -332,12 +333,18 @@ class AwsIotNamedShadow {
   }
 
   /// This method disposes the shadow by unsubscribing from the shadow topics
-  Future<void> dispose() async {
+  ///
+  /// The `AwsIotShadowAttribute` created from the shadow belong to the code which created them: it
+  /// disposes them.
+  @override
+  Future<void> disposeLifeCycle() async {
     await Future.wait([
       _updateAcceptedHandler.disposeLifeCycle(),
       _getAcceptedHandler.disposeLifeCycle(),
       _reportedStateStreamController.close(),
       _desiredStateStreamController.close(),
     ]);
+
+    await super.disposeLifeCycle();
   }
 }

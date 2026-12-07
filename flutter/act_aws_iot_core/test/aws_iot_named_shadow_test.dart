@@ -55,7 +55,7 @@ void main() {
       thingName: aThingName,
       shadowName: FakeShadow.main.shadowName,
     );
-    addTearDown(shadow.dispose);
+    addTearDown(shadow.disposeLifeCycle);
     await shadow.init();
     await pumpAwsIot();
 
@@ -338,14 +338,14 @@ void main() {
     });
   });
 
-  group("AwsIotNamedShadow.dispose", () {
+  group("AwsIotNamedShadow.disposeLifeCycle", () {
     test("stops telling the application about the shadow", () async {
       final shadow = await aSyncedShadow();
       var closed = 0;
       shadow.reportedStateStream.listen(null, onDone: () => closed++);
       shadow.desiredStateStream.listen(null, onDone: () => closed++);
 
-      await shadow.dispose();
+      await shadow.disposeLifeCycle();
       await pumpAwsIot();
 
       expect(closed, 2);
@@ -354,7 +354,7 @@ void main() {
     test("gives the topics of the shadow up", () async {
       final shadow = await aSyncedShadow();
 
-      await shadow.dispose();
+      await shadow.disposeLifeCycle();
       await pumpAwsIot();
 
       expect(mqtt.unsubscribed, contains(aTopicName(ShadowTopicsEnum.updateAccepted)));
@@ -373,7 +373,7 @@ void main() {
       thingName: aThingName,
       shadowName: FakeShadow.main.shadowName,
     );
-    addTearDown(shadow.dispose);
+    addTearDown(shadow.disposeLifeCycle);
     await shadow.init();
     await pumpAwsIot();
     await theServerAnswers(ShadowTopicsEnum.getAccepted, aShadowDoc(desired: desired));
@@ -431,7 +431,7 @@ void main() {
         writable: false,
         parentLogger: logs.buildHelper(category: "parent"),
       );
-      addTearDown(attribute.dispose);
+      addTearDown(attribute.disposeLifeCycle);
 
       await attribute.setDesired(true);
 
@@ -449,11 +449,26 @@ void main() {
         writable: false,
         parentLogger: logs.buildHelper(category: "parent"),
       );
-      addTearDown(attribute.dispose);
+      addTearDown(attribute.disposeLifeCycle);
 
       await attribute.setDesired(true);
 
       expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+  });
+
+  group("AwsIotShadowAttribute.disposeLifeCycle", () {
+    test("closes the streams of the attribute", () async {
+      final shadow = await aSyncedShadow();
+      final attribute = AwsIotShadowAttribute<bool>(attributeName: "led", shadow: shadow);
+      var closed = 0;
+      attribute.desiredStream.listen(null, onDone: () => closed++);
+      attribute.reportedStream.listen(null, onDone: () => closed++);
+
+      await attribute.disposeLifeCycle();
+      await pumpAwsIot();
+
+      expect(closed, 2);
     });
   });
 }
