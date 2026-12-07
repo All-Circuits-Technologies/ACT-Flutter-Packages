@@ -241,4 +241,33 @@ void main() {
       expect(state.copyWith(), state);
     });
   });
+
+  group("AwsIotShadowStateModel logger", () {
+    test("logs the answer it cannot read with the logger the caller gives", () {
+      final logger = FakeLogger();
+
+      AwsIotShadowStateModel.empty().copyAfterAcceptedGetUpdate("not a document", logger: logger);
+
+      expect(logger.records, isNotEmpty);
+    });
+
+    test("logs the client token it cannot read with the logger the caller gives", () {
+      final logger = FakeLogger();
+
+      AwsIotShadowStateModel.isClientTokenValid("not a document", "a-token", logger: logger);
+
+      expect(logger.records, isNotEmpty);
+    });
+
+    test("logs nothing when the answer is right", () {
+      final logger = FakeLogger();
+
+      AwsIotShadowStateModel.empty().copyAfterAcceptedGetUpdate(
+        aShadowDoc(version: 3),
+        logger: logger,
+      );
+
+      expect(logger.records, isEmpty);
+    });
+  });
 }

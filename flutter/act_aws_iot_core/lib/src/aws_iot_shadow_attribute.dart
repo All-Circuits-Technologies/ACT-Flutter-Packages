@@ -5,11 +5,15 @@
 import 'dart:async';
 
 import 'package:act_aws_iot_core/src/aws_iot_named_shadow.dart';
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:mutex/mutex.dart';
 
 /// This class is used to track an attribute of a shadow
 class AwsIotShadowAttribute<T> {
+  /// The logger category linked to the attribute, a sub category of the one of its parent logger
+  static const _loggerCategory = "attribute";
+
   /// This is the named of the attribute
   final String _attributeName;
 
@@ -21,6 +25,12 @@ class AwsIotShadowAttribute<T> {
 
   /// This is the shadow used by the attribute
   final AwsIotNamedShadow _shadow;
+
+  /// This is the logger of the attribute
+  ///
+  /// It is a sub logger of the parent logger given to the constructor, or a logger on its own when
+  /// there is no parent logger.
+  final MixinActLogger _logger;
 
   /// This is the mutex that protects the [_desiredValue]
   final Mutex _desiredValueMutex;
@@ -61,6 +71,9 @@ class AwsIotShadowAttribute<T> {
   /// Class constructor.
   /// [castValue] can be set to specify how to cast the value from the json value to the attribute
   /// type. If not set, the default cast function will be used (which can handle primitive types).
+  ///
+  /// [parentLogger] is the logger the attribute creates its own logger from. When it's null, the
+  /// attribute logs with a logger which hasn't any parent.
   AwsIotShadowAttribute({
     required this._attributeName,
     required AwsIotNamedShadow shadow,
@@ -69,7 +82,11 @@ class AwsIotShadowAttribute<T> {
     // ignore: avoid_annotating_with_dynamic
     T? Function(dynamic jsonValue)? castValue,
     this._writable = true,
+    MixinActLogger? parentLogger,
   }) : _shadow = shadow,
+       _logger =
+           parentLogger?.createAbsSubLogger(subCategory: _loggerCategory) ??
+           LogsHelper(category: _loggerCategory),
        _castValue = castValue ?? _castPrimitiveType<T>,
        _desiredStreamController = StreamController<T>.broadcast(),
        _reportedStreamController = StreamController<T>.broadcast(),
@@ -90,7 +107,7 @@ class AwsIotShadowAttribute<T> {
   /// Change the desired value of the attribute
   Future<bool> setDesired(T newValue) async {
     if (!_writable) {
-      appLogger().w('Attribute $_attributeName is not writable');
+      _logger.e('Attribute $_attributeName is not writable');
       return false;
     }
 

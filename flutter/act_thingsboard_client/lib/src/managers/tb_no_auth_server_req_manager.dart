@@ -69,8 +69,8 @@ class TbNoAuthServerReqInMemoryBuilder<C extends MixinThingsboardConf>
 ///
 /// It's helpful to call Thingsboard requests which doesn't depend on authentication.
 class TbNoAuthServerReqManager extends AbsWithLifeCycle {
-  /// This is the log category used with the manager
-  static final _noAuthTbLogsCategory = tb_constants.getTbLogCategory(subCategory: "noAuth");
+  /// This is the log category used with the manager, a sub category of the Thingsboard one
+  static const _loggerCategory = "noAuth";
 
   /// The [ThingsboardClient] used to request Thingsboard
   late final ThingsboardClient _tbClient;
@@ -97,7 +97,7 @@ class TbNoAuthServerReqManager extends AbsWithLifeCycle {
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
-    _logsHelper = LogsHelper(category: _noAuthTbLogsCategory);
+    _logsHelper = LogsHelper(category: tb_constants.getTbLogCategory(subCategory: _loggerCategory));
 
     final confManager = _confGetter();
     final hostname = confManager.tbHostname.load();
@@ -140,10 +140,15 @@ class TbNoAuthServerReqManager extends AbsWithLifeCycle {
         status = RequestStatus.forbiddenError;
       }
 
-      _logsHelper.w(
-        "Thingsboard answered an error (code: ${error.errorCode}, status: $status) when tried "
-        "to request it: $error",
-      );
+      final message =
+          "Thingsboard answered an error (code: ${error.errorCode}, status: $status) when tried "
+          "to request it: $error";
+      if (status == RequestStatus.loginError) {
+        // The tokens are expired or refused: the callers log in again
+        _logsHelper.w(message);
+      } else {
+        _logsHelper.e(message);
+      }
       if (error.errorCode == ThingsBoardErrorCode.general) {
         _logsHelper.w("Source of the error: ${error.error}");
       }

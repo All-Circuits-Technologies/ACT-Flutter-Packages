@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
@@ -9,9 +11,23 @@ import 'package:act_test_utility/act_test_utility.dart';
 import 'package:act_thingsboard_client/act_thingsboard_client.dart';
 import 'package:act_thingsboard_client_ui/act_thingsboard_client_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:thingsboard_client/thingsboard_client.dart';
 
 import '../../fakes/fake_tb_telemetries_ui.dart';
+
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLinesOf(Future<void> Function() body) async {
+  final lines = <String>[];
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+  return lines;
+}
+
+/// A device the server answered without any identifier
+class _DeviceWithoutId extends Mock implements DeviceInfo;
 
 void main() {
   late FakeGlobalManager globalManager;
@@ -205,6 +221,37 @@ void main() {
       requestManager.answers.add(RequestStatus.globalError);
 
       expect((await callback()).isError, isTrue);
+    });
+  });
+
+  group("TbTelemetriesUiBloc logger", () {
+    test("logs under its own category", () async {
+      final lines = await _consoleLinesOf(() async {
+        final bloc = TbTelemetriesUiBloc<FakeTbReqManager>(
+          getDeviceInfo: () async => const ResultWithBoolStatus(status: BoolResultStatus.success),
+        );
+        addTearDown(bloc.close);
+        await pumpEventQueue();
+      });
+
+      expect(lines.single, contains("[tbTelemetriesUiBloc]"));
+    });
+  });
+
+  group("TbTelemetriesUiBloc device without id level (RFL27)", () {
+    test("logs at error level the device which has no id", () async {
+      final device = _DeviceWithoutId();
+      when(() => device.id).thenReturn(null);
+      final lines = await _consoleLinesOf(() async {
+        final bloc = TbTelemetriesUiBloc<FakeTbReqManager>(
+          getDeviceInfo: () async =>
+              ResultWithBoolStatus(status: BoolResultStatus.success, value: device),
+        );
+        addTearDown(bloc.close);
+        await pumpEventQueue();
+      });
+
+      expect(lines.where((line) => line.contains("[error]")), hasLength(1));
     });
   });
 }

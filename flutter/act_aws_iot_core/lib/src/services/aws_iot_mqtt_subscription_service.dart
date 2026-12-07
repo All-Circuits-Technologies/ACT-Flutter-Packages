@@ -13,7 +13,7 @@ import 'package:act_dart_utility/act_dart_utility.dart';
 /// This class is the service that manages the MQTT subscriptions.
 class AwsIotMqttSubcriptionService extends AbsAwsIotService {
   /// This is the log category for this service.
-  static const _logsCategory = 'mqtt_sub';
+  static const _loggerCategory = 'mqtt_sub';
 
   /// This is the map of all the subscription watchers.
   final Map<String, AwsIotMqttSubWatcher> _watchers;
@@ -33,7 +33,7 @@ class AwsIotMqttSubcriptionService extends AbsAwsIotService {
   }) : _mqttService = mqttService,
        _watchers = <String, AwsIotMqttSubWatcher>{},
        _streamSubscriptions = <StreamSubscription>[],
-       super(logsCategory: _logsCategory) {
+       super(logsCategory: _loggerCategory) {
     _streamSubscriptions.add(mqttService.connectionStatusStream.listen(_onConnectionStatusChanged));
     _streamSubscriptions.add(mqttService.onSubEventStream.listen(_onSubEvent));
     _streamSubscriptions.add(mqttService.onMessageReceivedStream.listen(_onMsgReceived));

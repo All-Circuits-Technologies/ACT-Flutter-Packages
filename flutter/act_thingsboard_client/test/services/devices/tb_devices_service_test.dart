@@ -14,20 +14,23 @@ void main() {
   late FakeTbRequestManager requestManager;
   late FakeDeviceService devices;
   late TbDevicesService service;
+  late FakeExternalLogger logs;
 
   setUpAll(() {
     registerFallbackValue(PageLink(1));
   });
 
-  setUp(() {
+  setUp(() async {
     requestManager = FakeTbRequestManager();
+    logs = FakeExternalLogger();
     devices = FakeDeviceService();
     when(requestManager.client.getDeviceService).thenReturn(devices);
 
     service = TbDevicesService(
       requestManager: requestManager,
-      logsHelper: FakeExternalLogger().buildHelper(category: "test"),
+      parentLogsHelper: logs.buildHelper(category: "test"),
     );
+    await service.initLifeCycle();
   });
 
   /// Has the server answer that the user who is signed in belongs to [customerId].
@@ -358,6 +361,17 @@ void main() {
       await service.disposeLifeCycle();
 
       expect(requestManager.client.telemetryService.current, isNull);
+    });
+  });
+
+  group("TbDevicesService logger", () {
+    test("logs under a sub category of the logger of its parent", () async {
+      signedOut();
+
+      await service.getCurrentCustomerId();
+
+      expect(logs.records, isNotEmpty);
+      expect(logs.records.every((record) => record.categories.join() == "testdevices"), isTrue);
     });
   });
 }
