@@ -24,7 +24,7 @@ import 'package:path_provider/path_provider.dart';
 /// Also, this service does not support HTTP custom headers nor authentication (see getFile)
 class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
   /// Logs category for the HTTP storage service
-  static const _logsCategory = "storageHttp";
+  static const _loggerCategory = "storageHttp";
 
   /// The headers the service has been built with.
   @override
@@ -37,6 +37,8 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
   final Uri _httpRoot;
 
   /// The service logs helper
+  ///
+  /// It is created in [initLifeCycle].
   late final LogsHelper _logsHelper;
 
   /// Client used to download from HTTP.
@@ -56,9 +58,9 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
   Future<void> initLifeCycle({LogsHelper? parentLogsHelper}) async {
     await super.initLifeCycle();
     if (parentLogsHelper == null) {
-      _logsHelper = LogsHelper(category: _logsCategory);
+      _logsHelper = LogsHelper(category: _loggerCategory);
     } else {
-      _logsHelper = parentLogsHelper.createSubLogger(subCategory: _logsCategory);
+      _logsHelper = parentLogsHelper.createSubLogger(subCategory: _loggerCategory);
     }
   }
 

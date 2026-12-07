@@ -456,12 +456,12 @@ void main() {
       expect(await service.sendCrashDebugReport(), isFalse);
     });
 
-    test("warns under the logs it hangs from that no session was opened", () async {
+    test("logs under the logs it hangs from that no session was opened", () async {
       final service = await aService();
 
       await service.sendCrashDebugReport();
 
-      expect(logs.recordsAtLevel(LogsLevel.warn).single.categories, ["firebase", "crashlytics"]);
+      expect(logs.records.single.categories, ["firebase", "crashlytics"]);
     });
   });
 

@@ -279,6 +279,9 @@ one which says that it went through nor the one which says that it did not has a
 can call, so the sign out which succeeds is not covered. The tokens of a session are signed by
 Cognito, so what is covered of reading them is what happens when the session carries none.
 
+The logs are covered on the category each service logs under, on the level of the failures the
+services log, and on the message of each step of the sign in.
+
 ```console
 > flutter test
 ```

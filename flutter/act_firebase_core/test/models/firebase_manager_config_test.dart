@@ -21,7 +21,6 @@ void main() {
 
       expect(config.firebaseAppName, isNull);
       expect(config.options, isNull);
-      expect(config.parentLogsHelper, isNull);
     });
 
     test("carries no service unless the application declares one", () {

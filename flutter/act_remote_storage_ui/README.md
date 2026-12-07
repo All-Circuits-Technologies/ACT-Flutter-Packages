@@ -140,6 +140,8 @@ The cache of the storage manager is left out, as it is in that package: it write
 through a database and a folder a test has no access to. The applications of the tests therefore use
 no cache, which is also the path where the manager says so in the logs.
 
+The level of the notice which says that the size of an image is ignored is covered too.
+
 ```console
 > flutter test
 ```

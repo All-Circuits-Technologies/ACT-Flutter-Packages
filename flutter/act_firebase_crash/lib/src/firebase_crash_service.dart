@@ -20,7 +20,7 @@ import 'package:flutter/foundation.dart';
 /// This is the service used to manage Firebase Crashlytics on the app
 class FirebaseCrashService extends AbsFirebaseService {
   /// Logs category for crashlytics service
-  static const _logsCategory = "crashlytics";
+  static const _loggerCategory = "crashlytics";
 
   /// The service logs helper
   late final LogsHelper _logsHelper;
@@ -56,7 +56,7 @@ class FirebaseCrashService extends AbsFirebaseService {
   Future<void> initLifeCycle({LogsHelper? parentLogsHelper}) async {
     await super.initLifeCycle();
     _logsHelper = AbsFirebaseService.createLogsHelper(
-      logCategory: _logsCategory,
+      logCategory: _loggerCategory,
       parentLogsHelper: parentLogsHelper,
     );
 

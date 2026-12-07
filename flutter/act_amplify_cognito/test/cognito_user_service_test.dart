@@ -22,7 +22,7 @@ void main() {
     FakeGlobalManager.install();
     logs = FakeExternalLogger();
     cloud = await FakeAuthPlugin.install();
-    service = CognitoUserService(logsHelper: logs.buildHelper(category: "cognito"));
+    service = CognitoUserService(parentLogsHelper: logs.buildHelper(category: "cognito"));
     await service.initLifeCycle();
   });
 
@@ -200,6 +200,11 @@ void main() {
       cloud.exception = const NetworkException("no network");
 
       expect((await service.getCurrentUserId()).isError, isTrue);
+    });
+  });
+  group("CognitoUserService logger", () {
+    test("logs under a sub category of the logger of the Cognito service", () {
+      expect(service.logsHelper.categories, ["cognito", "user"]);
     });
   });
 }

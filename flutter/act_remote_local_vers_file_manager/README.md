@@ -273,6 +273,9 @@ named, what the application overrode, what the configuration says, and the defau
 configuration itself is covered on the folders it names, on the ones the application does not know,
 and on the values which cannot be read.
 
+The parsers of the directory configuration are covered on the logger they log the refused values
+with, and on the message which names the options.
+
 ```console
 > flutter test
 ```

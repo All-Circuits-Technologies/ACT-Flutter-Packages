@@ -28,7 +28,7 @@ abstract class AbsAmplifyBuilder<T extends AbsAmplifyManager, C extends Abstract
 /// This is the abstract manager for Amplify features
 abstract class AbsAmplifyManager extends AbsWithLifeCycle {
   /// This is the category for the amplify logs helper
-  static const _amplifyLogsCategory = "amplify";
+  static const _loggerCategory = "amplify";
 
   /// The manager for logs helper
   late final LogsHelper _logsHelper;
@@ -45,7 +45,7 @@ abstract class AbsAmplifyManager extends AbsWithLifeCycle {
     await super.initLifeCycle();
     final config = await getAmplifyConfig();
     _logsHelper = LogsHelper(
-      category: _amplifyLogsCategory,
+      category: _loggerCategory,
       minLevel: config.loggerEnabled ? null : LogsLevel.off,
     );
     _services = config.amplifyServices;

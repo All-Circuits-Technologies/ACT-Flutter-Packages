@@ -22,7 +22,7 @@ void main() {
     FakeGlobalManager.install();
     logs = FakeExternalLogger();
     cloud = await FakeAuthPlugin.install();
-    service = CognitoPasswordService(logsHelper: logs.buildHelper(category: "cognito"));
+    service = CognitoPasswordService(parentLogsHelper: logs.buildHelper(category: "cognito"));
     await service.initLifeCycle();
   });
 
@@ -129,6 +129,11 @@ void main() {
       final result = await service.updatePassword(oldPassword: "a password", newPassword: "short");
 
       expect(result.status, AuthResetPwdStatus.newPasswordNotConform);
+    });
+  });
+  group("CognitoPasswordService logger", () {
+    test("logs under a sub category of the logger of the Cognito service", () {
+      expect(service.logsHelper.categories, ["cognito", "password"]);
     });
   });
 }

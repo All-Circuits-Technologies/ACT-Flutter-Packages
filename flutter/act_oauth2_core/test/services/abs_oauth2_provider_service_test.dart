@@ -496,6 +496,27 @@ void main() {
     );
   });
 
+  group("AbsOAuth2ProviderService token response logger", () {
+    test("logs the token response it cannot read under the category of the provider", () async {
+      final service = await aService();
+      appAuth.authorizationAnswer = _authorized(accessToken: null, refreshToken: null);
+
+      await service.redirectToExternalUserSignIn();
+
+      expect(logs.records.map((record) => record.categories.join("/")), contains("auth/aProvider"));
+    });
+
+    test("logs the refresh it starts under the category of the provider", () async {
+      final service = await aService();
+      appAuth.authorizationAnswer = _authorized(accessToken: null);
+      appAuth.tokenAnswer = _tokens();
+
+      await service.redirectToExternalUserSignIn();
+
+      expect(logs.records.map((record) => record.categories.join("/")), contains("auth/aProvider"));
+    });
+  });
+
   group("AbsOAuth2ProviderService.signInUser", () {
     test("refuses to sign a user in with a password, which a provider owns", () async {
       final service = await aService();

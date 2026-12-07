@@ -3,12 +3,16 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_utility/act_dart_utility.dart';
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_appauth/flutter_appauth.dart' show AuthorizationServiceConfiguration;
 
 /// Contains the list of needed URL to interact with an OAuth provider
 class ProviderUrlConf extends Equatable {
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "providerUrlConf";
+
   /// This is the authorization endpoint key used to parse information from a JSON conf object
   static const _authorizationEndpointKey = "authorizationEndpoint";
 
@@ -45,8 +49,10 @@ class ProviderUrlConf extends Equatable {
   /// Try to parse the [ProviderUrlConf] from a [json] object
   ///
   /// Returns null if the parsing failed
-  static ProviderUrlConf? tryToParseFromJson(Map<String, dynamic> json) {
-    final loggerManager = appLogger();
+  ///
+  /// The problems are logged with [logger], or with a logger of the class when it's null.
+  static ProviderUrlConf? tryToParseFromJson(Map<String, dynamic> json, {MixinActLogger? logger}) {
+    final loggerManager = _resolveLogger(logger);
 
     final authorizationEndpoint = JsonUtility.getNotNullOnePrimaryElement<String>(
       json: json,
@@ -80,6 +86,10 @@ class ProviderUrlConf extends Equatable {
       endSessionEndpoint: endSessionEndpointResult.value,
     );
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the class
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Class properties
   @override

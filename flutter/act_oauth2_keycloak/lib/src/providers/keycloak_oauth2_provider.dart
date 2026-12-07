@@ -14,7 +14,7 @@ import 'package:act_oauth2_keycloak/src/mixins/mixin_keycloak_oauth2_conf.dart';
 /// belongs to the application and not to this package.
 class KeycloakOAuth2Provider<C extends MixinKeycloakOAuth2Conf> extends AbsOAuth2ProviderService {
   /// This is the logs category for Keycloak OAuth2 provider
-  static const _logsCategory = "keycloak";
+  static const _loggerCategory = "keycloak";
 
   /// Class constructor
   ///
@@ -23,7 +23,7 @@ class KeycloakOAuth2Provider<C extends MixinKeycloakOAuth2Conf> extends AbsOAuth
   /// [postLogoutRedirectUrl] is checked the same way, and is [redirectUrl] unless the application
   /// registered another one for the sign out.
   KeycloakOAuth2Provider({required String redirectUrl, super.postLogoutRedirectUrl})
-    : super(logsCategory: _logsCategory, redirectUrl: redirectUrl);
+    : super(logsCategory: _loggerCategory, redirectUrl: redirectUrl);
 
   /// {@macro act_oauth2_google.AbsOAuth2ProviderService.getDefaultOAuth2Conf}
   @override

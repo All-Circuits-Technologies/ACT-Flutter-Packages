@@ -12,14 +12,31 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 
 /// This service manages the interaction with the user currently log in
 class CognitoUserService extends AbsWithLifeCycle {
+  /// The logger category of the service, a sub category of the Cognito service one
+  static const _loggerCategory = "user";
+
   /// This is the separator in the identity id between the region and the user uuid
   static const _identityIdRegionSeparator = ":";
 
   /// This is the Cognito service logs helper
-  final LogsHelper logsHelper;
+  ///
+  /// It is a sub logger of the logger given to the constructor, created in [initLifeCycle].
+  late final LogsHelper logsHelper;
+
+  /// The logger the service creates its own logger from, the one of the Cognito service
+  final LogsHelper _parentLogsHelper;
 
   /// Class constructor
-  CognitoUserService({required this.logsHelper}) : super();
+  ///
+  /// `parentLogsHelper` is the logger of the Cognito service which owns this service.
+  CognitoUserService({required this._parentLogsHelper}) : super();
+
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    logsHelper = _parentLogsHelper.createSubLogger(subCategory: _loggerCategory);
+  }
 
   /// Test if an user is signed to the app (or not)
   Future<bool> isUserSigned() async {
