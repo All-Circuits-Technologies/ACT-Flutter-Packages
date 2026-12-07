@@ -204,8 +204,7 @@ class HaloBleCompanion {
   }
 
   /// Unsubscribe to the HALO [_bleDevice] characteristics notifications
-  /// Returns false if a problem occurred in the process
-  Future<bool> _unsubscribeToNotifs() async {
+  Future<void> _unsubscribeToNotifs() async {
     final futures = <Future>[];
 
     for (final charToSub in haloBleConfig.notifiableHaloCharacteristics) {
@@ -213,8 +212,6 @@ class HaloBleCompanion {
     }
 
     await Future.wait(futures);
-
-    return true;
   }
 
   /// This method is called when the device connection state of the current [_bleDevice] is updated

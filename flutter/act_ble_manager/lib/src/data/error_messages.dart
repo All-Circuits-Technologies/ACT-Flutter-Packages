@@ -18,9 +18,6 @@ const String iosFirstBondingError = "Encryption is insufficient";
 /// This can be displayed the second time
 const String iosSecondBondingError = "Authentication is insufficient";
 
-/// This error is raised when the bluetooth is disabled
-const String bluetoothDisabled = "Bluetooth disabled";
-
 /// This error is raised when a problem occurred while scanning
 const String scanThrottle = "Undocumented scan throttle";
 

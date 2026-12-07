@@ -16,9 +16,6 @@ class HttpRouteListeningId extends Equatable {
   /// This is the character used to identify the end of an id key in a path segment
   static const idKeyInPathEndChar = ">";
 
-  /// Used when the method is unknown
-  static const unknownMethod = "UNKNOWN";
-
   /// This is the method
   final HttpMethods? method;
 

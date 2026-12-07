@@ -9,7 +9,6 @@ void main() {
   group("GlobalManagerState", () {
     test("lists the states in the order an application goes through them", () {
       expect(GlobalManagerState.values, [
-        GlobalManagerState.notCreated,
         GlobalManagerState.created,
         GlobalManagerState.startInit,
         GlobalManagerState.allReady,
