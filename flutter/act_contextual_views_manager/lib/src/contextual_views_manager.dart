@@ -75,7 +75,7 @@ class ContextualViewsManager extends AbsWithLifeCycle {
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
-    final futures = <Future>[_viewBuilder.dispose()];
+    final futures = <Future>[_viewBuilder.disposeLifeCycle()];
 
     await Future.wait(futures);
 
