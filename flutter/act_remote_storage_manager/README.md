@@ -154,11 +154,11 @@ class AppStorageManager extends AbsRemoteStorageManager<AppConfigManager> {
   Future<MixinStorageService> getStorageService() async => globalGetIt().get<MyStorageService>();
 }
 
-class AppStorageBuilder extends AbsRemoteStorageBuilder<AppStorageManager> {
+class AppStorageBuilder extends AbsRemoteStorageBuilder<AppStorageManager, AppConfigManager> {
   AppStorageBuilder() : super(AppStorageManager.new);
 
   @override
-  Iterable<Type> dependsOn() => [...super.dependsOn(), AppConfigManager, MyStorageService];
+  Iterable<Type> dependsOn() => [...super.dependsOn(), MyStorageService];
 }
 ```
 
