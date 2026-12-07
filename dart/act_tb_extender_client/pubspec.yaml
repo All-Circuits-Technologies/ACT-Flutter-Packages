@@ -31,6 +31,10 @@ dependencies:
   act_http_client_manager:
     path: ../act_http_client_manager
 
+  # The header names and the MIME types the requests of the broker are built with
+  act_http_core:
+    path: ../act_http_core
+
   # The claims of the tokens: the user of a ThingsBoard token, the terms accepted on the account
   act_jwt_utilities:
     path: ../act_jwt_utilities
