@@ -109,7 +109,7 @@ class FakeStorageService extends AbsWithLifeCycle with MixinStorageService {
 }
 
 /// The builder of the storage manager of the application under test.
-class FakeStorageBuilder extends AbsRemoteStorageBuilder<FakeStorageManager> {
+class FakeStorageBuilder extends AbsRemoteStorageBuilder<FakeStorageManager, FakeStorageConfig> {
   /// Class constructor
   FakeStorageBuilder(super.factory);
 }

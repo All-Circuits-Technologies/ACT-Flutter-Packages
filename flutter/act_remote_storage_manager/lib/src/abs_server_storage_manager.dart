@@ -19,7 +19,12 @@ import 'package:flutter/foundation.dart';
 
 /// Abstract class for a storage manager builder. It specifies the other managers that the storage
 /// manager depends on.
-abstract class AbsRemoteStorageBuilder<T extends AbsRemoteStorageManager>
+///
+/// [C] is the configuration manager the storage manager reads when it is initialized.
+abstract class AbsRemoteStorageBuilder<
+  T extends AbsRemoteStorageManager<C>,
+  C extends MixinStorageConfig
+>
     extends AbsLifeCycleFactory<T> {
   /// Class constructor
   AbsRemoteStorageBuilder(super.factory);
@@ -29,7 +34,7 @@ abstract class AbsRemoteStorageBuilder<T extends AbsRemoteStorageManager>
   /// storage manager.
   @override
   @mustCallSuper
-  Iterable<Type> dependsOn() => [LoggerManager];
+  Iterable<Type> dependsOn() => [LoggerManager, C];
 }
 
 /// Abstract class for a storage manager. It provides a set of methods to interact with a storage
