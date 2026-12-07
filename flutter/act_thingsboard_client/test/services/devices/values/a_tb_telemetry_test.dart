@@ -223,12 +223,12 @@ void main() {
     });
   });
 
-  group("ATbTelemetry.dispose", () {
+  group("ATbTelemetry.disposeLifeCycle", () {
     test("gives up the subscription it holds", () async {
       final timeSeries = aTimeSeries();
       await timeSeries.subscribeElements(keys: ["temp"]);
 
-      await timeSeries.dispose();
+      await timeSeries.disposeLifeCycle();
 
       expect(websocket().current, isNull);
     });
@@ -238,7 +238,7 @@ void main() {
       await timeSeries.subscribeElements(keys: ["temp"]);
       await push(anUpdate({"temp": (42, "20.5")}));
 
-      await timeSeries.dispose();
+      await timeSeries.disposeLifeCycle();
 
       expect(timeSeries.getTelemetryValue("temp"), isNull);
     });
@@ -249,7 +249,7 @@ void main() {
       var closed = false;
       timeSeries.telemetryStream.listen(null, onDone: () => closed = true);
 
-      await timeSeries.dispose();
+      await timeSeries.disposeLifeCycle();
       await pumpEventQueue();
 
       expect(closed, isTrue);

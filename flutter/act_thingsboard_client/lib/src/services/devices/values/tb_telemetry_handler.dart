@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_thingsboard_client/src/mixins/mixin_telemetries_keys.dart';
 import 'package:act_thingsboard_client/src/models/tb_ext_attribute_data.dart';
@@ -17,7 +18,7 @@ import 'package:thingsboard_client/thingsboard_client.dart';
 
 /// Useful class to use by bloc or manager, to observe particular telemetry values linked to a
 /// particular device
-class TbTelemetryHandler {
+class TbTelemetryHandler with MixinWithLifeCycleDispose {
   /// The logger category of the handler, a sub category of the one of the device values
   static const _loggerCategory = "handler";
 
@@ -473,7 +474,8 @@ class TbTelemetryHandler {
   }
 
   /// Call to close the handler and remove all the subscriptions
-  Future<void> close() async {
+  @override
+  Future<void> disposeLifeCycle() async {
     final futures = <Future>[
       removeAll(),
       _attrCtrl.close(),
@@ -485,5 +487,7 @@ class TbTelemetryHandler {
     ];
 
     await Future.wait(futures);
+
+    await super.disposeLifeCycle();
   }
 }

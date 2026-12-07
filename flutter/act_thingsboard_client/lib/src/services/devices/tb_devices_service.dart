@@ -242,7 +242,7 @@ class TbDevicesService extends AbsWithLifeCycle {
   @mustCallSuper
   Future<void> clear() async {
     for (final watcher in _deviceValues.values) {
-      await watcher.dispose();
+      await watcher.disposeLifeCycle();
     }
 
     _deviceValues.clear();
