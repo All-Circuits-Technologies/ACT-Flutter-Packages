@@ -41,10 +41,6 @@ dependencies:
   act_foundation:
     path: ../../dart/act_foundation
 
-  # Default global manager
-  act_global_manager:
-    path: ../act_global_manager
-
   # Easily create managers
   act_life_cycle:
     path: ../act_life_cycle

@@ -14,17 +14,10 @@ const _path = "assets/texts/readme.md";
 
 void main() {
   late FakeLogger logger;
-  late FakeGlobalManager globalManager;
 
-  setUp(() {
-    logger = FakeLogger();
-    globalManager = FakeGlobalManager.install(logger: logger);
-  });
+  setUp(() => logger = FakeLogger());
 
-  tearDown(() async {
-    FakeAssets.stop();
-    await globalManager.reset();
-  });
+  tearDown(FakeAssets.stop);
 
   /// Reads the text of [_path] from a page shown in [locale].
   Future<String?> aPageReading(WidgetTester tester, {required Locale locale}) async {
@@ -39,7 +32,7 @@ void main() {
         ],
         child: Builder(
           builder: (context) {
-            text = IntlFileUtility.loadTransAssetFileText(context, _path);
+            text = IntlFileUtility.loadTransAssetFileText(context, _path, logger: logger);
 
             return const SizedBox.shrink();
           },
@@ -70,7 +63,7 @@ void main() {
       expect(await aPageReading(tester, locale: const Locale("fr", "FR")), isNull);
     });
 
-    testWidgets("reads nothing and warns when the path has no extension", (tester) async {
+    testWidgets("reads nothing and logs an error when the path has no extension", (tester) async {
       FakeAssets.serve({});
       late Future<String?> text;
 
@@ -83,7 +76,11 @@ void main() {
           ],
           child: Builder(
             builder: (context) {
-              text = IntlFileUtility.loadTransAssetFileText(context, "assets/texts/readme");
+              text = IntlFileUtility.loadTransAssetFileText(
+                context,
+                "assets/texts/readme",
+                logger: logger,
+              );
 
               return const SizedBox.shrink();
             },
@@ -93,15 +90,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(await text, isNull);
-      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
 
-    testWidgets("warns for every text it could not read", (tester) async {
+    testWidgets("warns then logs an error for the texts it could not read", (tester) async {
       FakeAssets.serve({});
 
       await aPageReading(tester, locale: const Locale("fr", "FR"));
 
-      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(2));
+      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
 
     testWidgets("warns once when it falls back on the locale of the device", (tester) async {

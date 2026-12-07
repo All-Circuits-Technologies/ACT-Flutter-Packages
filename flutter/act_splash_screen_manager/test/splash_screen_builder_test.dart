@@ -8,9 +8,12 @@ import 'package:act_splash_screen_manager/act_splash_screen_manager.dart';
 import 'package:act_splash_screen_manager/src/platforms/desktop_splash_screen_manager.dart';
 import 'package:act_splash_screen_manager/src/platforms/mobile_splash_screen_manager.dart';
 import 'package:act_splash_screen_manager/src/platforms/web_splash_screen_manager.dart';
+import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  setUp(FakeGlobalManager.install);
+
   group("SplashScreenBuilder", () {
     test("depends on the logger manager", () {
       expect(const SplashScreenBuilder().dependsOn(), [LoggerManager]);

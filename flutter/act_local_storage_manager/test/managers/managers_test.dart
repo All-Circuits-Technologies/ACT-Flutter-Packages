@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_config_manager/act_config_manager.dart';
-import 'package:act_foundation/act_foundation.dart';
 import 'package:act_local_storage_manager/act_local_storage_manager.dart';
 import 'package:act_local_storage_manager/src/constants/storage_constants.dart'
     as storage_constants;
@@ -71,12 +72,22 @@ base class _FailingPrefsPlatform extends InMemorySharedPreferencesAsync {
   }
 }
 
+/// Runs [body] and returns what it returned, with the lines it wrote to the console.
+Future<(T, List<String>)> _withConsoleLines<T>(Future<T> Function() body) async {
+  final lines = <String>[];
+
+  final result = await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return (result, lines);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late _FailingPrefsPlatform platform;
-  late FakeLogger logger;
-
   setUpAll(() {
     platform = _FailingPrefsPlatform();
     SharedPreferencesAsyncPlatform.instance = platform;
@@ -84,8 +95,7 @@ void main() {
 
   setUp(() async {
     platform.isFailing = false;
-    logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
     FlutterSecureStorage.setMockInitialValues({});
     await PropertiesSingleton.createInstance().deleteAll();
     SecretsSingleton.createInstance();
@@ -145,16 +155,18 @@ void main() {
       platform.isFailing = true;
 
       final manager = _PropertiesManager();
-      await manager.initLifeCycle();
+      final (_, lines) = await _withConsoleLines(manager.initLifeCycle);
 
       expect(manager.isFirstStart, isTrue);
-      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
+      final warnings = lines.where((line) => line.contains("[warn]"));
+      expect(warnings, hasLength(1));
+      expect(warnings.single, contains("[propertiesManager]"));
     });
 
     test("does not warn when the first start is stored", () async {
-      await _PropertiesManager().initLifeCycle();
+      final (_, lines) = await _withConsoleLines(_PropertiesManager().initLifeCycle);
 
-      expect(logger.recordsAtLevel(LogsLevel.warn), isEmpty);
+      expect(lines.where((line) => line.contains("[warn]")), isEmpty);
     });
 
     test("makes the properties reachable by the items", () async {

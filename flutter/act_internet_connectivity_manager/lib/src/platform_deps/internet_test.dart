@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_foundation/act_foundation.dart';
 import "package:act_internet_connectivity_manager/src/platform_deps/internet_test_generic.dart"
     if (dart.library.io) "package:act_internet_connectivity_manager/src/platform_deps/internet_test_io.dart"
     as internet_test;
@@ -11,6 +12,10 @@ sealed class InternetTest {
   /// This method tests if the device is connected to the internet.
   ///
   /// To do so, it requests a distant server and returns true if the distant server responds
-  static Future<bool> requestUriAndTestIfConnectionOk({required Uri uri}) async =>
-      internet_test.requestUriAndTestIfConnectionOk(uri: uri);
+  ///
+  /// The failure of the request is logged with [logger].
+  static Future<bool> requestUriAndTestIfConnectionOk({
+    required Uri uri,
+    required MixinActLogger logger,
+  }) async => internet_test.requestUriAndTestIfConnectionOk(uri: uri, logger: logger);
 }

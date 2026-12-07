@@ -6,7 +6,6 @@
 
 import 'dart:async';
 
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_music_player_manager/src/abstract_music_sound_helper.dart';
@@ -37,6 +36,9 @@ class MusicPlayerBuilder<T> extends AbsLifeCycleFactory<MusicPlayerManager<T>> {
 /// The [MusicPlayerManager] can only play known sounds.
 /// It's recommended to use this class as a singleton with a global manager
 class MusicPlayerManager<T> extends AbsWithLifeCycle {
+  /// The logger category linked to the manager
+  static const _loggerCategory = "musicPlayer";
+
   /// This is the path inside the assets folder where your files lie.
   final String audioFilePrefix;
 
@@ -45,6 +47,11 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
 
   /// This is the audio players used in the manager
   final Map<String, AudioPlayerHelper> _audioPlayers;
+
+  /// The [LogsHelper] linked to the manager
+  ///
+  /// It is created in [initLifeCycle].
+  late final LogsHelper _logsHelper;
 
   /// Class constructor
   MusicPlayerManager({required this.audioFilePrefix, required this._musicSoundsHelper})
@@ -56,11 +63,12 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    _logsHelper = LogsHelper(category: _loggerCategory);
     AudioCache.instance.prefix = audioFilePrefix;
     await AudioPlayer.global.setAudioContext(AudioContextConfig(respectSilence: true).build());
 
     if (AudioCache.instance.loadedFiles.isNotEmpty) {
-      appLogger().i('The class has already be initialized');
+      _logsHelper.i('The class has already be initialized');
       return;
     }
 
@@ -87,7 +95,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
     final tmpMusicSound = _musicSoundsHelper.musicSounds[musicSound];
 
     if (tmpMusicSound == null) {
-      appLogger().w(
+      _logsHelper.e(
         "The music sound $musicSound doesn't exist in manager, "
         "can't play the wanted sound",
       );
@@ -127,7 +135,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
       }
       await helper.audioPlayer.play(helper.audioPlayer.source!, volume: volume);
     } catch (error) {
-      appLogger().e(
+      _logsHelper.e(
         "A crash occurred when calling audio player music sound: $musicSound, error: "
         "$error",
       );
@@ -144,7 +152,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
     final tmpMusicSound = _musicSoundsHelper.musicSounds[musicSound];
 
     if (tmpMusicSound == null) {
-      appLogger().w(
+      _logsHelper.e(
         "The music sound $musicSound doesn't exist in manager, "
         "can't stop the wanted sound",
       );
@@ -173,7 +181,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
     try {
       duration = await player?.getDuration();
     } catch (error) {
-      appLogger().e(
+      _logsHelper.e(
         "An error occurred when tried to get the duration of: $musicSound, "
         "error: $error",
       );
@@ -205,7 +213,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
         await audioPlayer.setPlayerMode(PlayerMode.lowLatency);
         await audioPlayer.setReleaseMode(ReleaseMode.stop);
       } catch (error) {
-        appLogger().e(
+        _logsHelper.e(
           "A crash occurred when fetching a sound from memory: $musicSound, "
           "error: $error",
         );
@@ -235,11 +243,11 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
       try {
         await help.audioPlayer.stop();
       } catch (error) {
-        appLogger().e("An error occurred when tried to stop the audio player: $filePath, $error");
+        _logsHelper.e("An error occurred when tried to stop the audio player: $filePath, $error");
       }
 
       if (help.audioPlayer.state != PlayerState.stopped) {
-        appLogger().w(
+        _logsHelper.w(
           "The sound $filePath can't be stopped, current state: "
           "${help.audioPlayer.state}",
         );
@@ -251,7 +259,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
         try {
           await help.audioPlayer.setReleaseMode(ReleaseMode.stop);
         } catch (error) {
-          appLogger().e(
+          _logsHelper.e(
             "An error occurred when tried to set the release mode of the audio player: "
             "$filePath, $error",
           );
@@ -265,7 +273,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
     final tmpMusicSound = _musicSoundsHelper.musicSounds[musicSound];
 
     if (tmpMusicSound == null) {
-      appLogger().w(
+      _logsHelper.w(
         "The music sound $musicSound doesn't exist in manager, "
         "can't get its backend player",
       );
@@ -283,7 +291,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
     try {
       await AudioCache.instance.clearAll();
     } catch (error) {
-      appLogger().e("An error occurred when tried to clear the audio cache: $error");
+      _logsHelper.e("An error occurred when tried to clear the audio cache: $error");
     }
   }
 
@@ -301,14 +309,14 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
         try {
           await help.audioPlayer.stop();
         } catch (error) {
-          appLogger().e(
+          _logsHelper.e(
             "An error occurred when tried to stop the audio player: ${player.key}, "
             "while disposing the audio manager",
           );
         }
 
         if (help.audioPlayer.state != PlayerState.stopped) {
-          appLogger().w(
+          _logsHelper.w(
             "The sound ${player.key} can't be stopped, current state: "
             "${help.audioPlayer.state}, while disposing",
           );

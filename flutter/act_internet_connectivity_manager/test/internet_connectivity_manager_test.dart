@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -30,15 +31,27 @@ class _FakeConnectivityPlatform extends ConnectivityPlatform with MockPlatformIn
   Future<List<ConnectivityResult>> checkConnectivity() async => [ConnectivityResult.wifi];
 }
 
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLines(Future<void> Function() body) async {
+  final lines = <String>[];
+
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return lines;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late FakeGlobalManager globalManager;
-  late FakeLogger logger;
 
   setUp(() {
-    logger = FakeLogger();
-    globalManager = FakeGlobalManager.install(logger: logger);
+    globalManager = FakeGlobalManager.install();
+    // The manager logs the debug messages too, which the logger of the application skips by default
+    (LoggerManager.getSafeLogger() as LogsHelper).externalLogger.minLevel = LogsLevel.all;
   });
 
   tearDown(() async {
@@ -88,26 +101,39 @@ void main() {
     });
 
     test("logs the failure of the lookup of the server and says there is no connection", () async {
-      final manager = await aManager(host: unreachableHost);
+      late InternetConnectivityManager manager;
+
+      final lines = await _consoleLines(() async {
+        manager = await aManager(host: unreachableHost);
+      });
 
       expect(manager.hasConnection, isFalse);
-      expect(
-        logger.records.where((record) => "${record.message}".contains("tried to test internet")),
-        isNotEmpty,
-      );
+      expect(lines.where((line) => line.contains("tried to test internet")), isNotEmpty);
+    });
+
+    test("logs under the category of the manager", () async {
+      final lines = await _consoleLines(() async {
+        await aManager(host: unreachableHost);
+      });
+
+      expect(lines, isNotEmpty);
+      expect(lines, everyElement(contains("[internet]")));
     });
 
     test("logs the error of the connectivity stream and goes on", () async {
       final platform = _FakeConnectivityPlatform();
       addTearDown(platform.changes.close);
       ConnectivityPlatform.instance = platform;
-      final manager = await aManager();
-      final recordsBefore = logger.records.length;
+      late InternetConnectivityManager manager;
 
-      platform.changes.addError(Exception("the plugin failed"));
-      await pumpEventQueue();
+      // The manager listens to the stream in the zone which captures the console
+      final lines = await _consoleLines(() async {
+        manager = await aManager();
+        platform.changes.addError(Exception("the plugin failed"));
+        await pumpEventQueue();
+      });
 
-      expect(logger.records.length, recordsBefore + 1);
+      expect(lines, hasLength(1));
       expect(manager.hasConnection, isTrue);
     });
 

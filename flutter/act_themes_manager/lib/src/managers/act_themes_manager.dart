@@ -43,7 +43,7 @@ class ActThemesBuilder<C extends MixinThemesConfig, P extends MixinThemesPropert
 /// The default light mode is retrieved from the system default value.
 class ActThemesManager extends AbsWithLifeCycleAndUi {
   /// The log category of the manager
-  static const String _logCategory = "themes";
+  static const String _loggerCategory = "themes";
 
   /// The themes of the application.
   final List<MixinActThemes> appThemes;
@@ -95,7 +95,7 @@ class ActThemesManager extends AbsWithLifeCycleAndUi {
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
 
-    _logsHelper = LogsHelper(category: _logCategory);
+    _logsHelper = LogsHelper(category: _loggerCategory);
 
     final defaultTheme = await _getCurrentTheme();
     _currentTheme = ValueKeeperWithStream(value: defaultTheme);

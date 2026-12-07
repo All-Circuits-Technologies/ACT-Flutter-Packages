@@ -10,8 +10,10 @@ import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_enable_service_utility/src/enable_service_element.dart';
 import 'package:act_enable_service_utility/src/enable_service_view_context.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/widgets.dart';
 
@@ -19,6 +21,9 @@ import 'package:flutter/widgets.dart';
 mixin MEnableService on AbsWithLifeCycle {
   /// This is the timeout to wait for the service status after having open the phone settings
   static const defaultWaitForStatusAfterOpenSetting = Duration(seconds: 5);
+
+  /// The logger category linked to the static methods, used when the caller gives no logger
+  static const _loggerCategory = "enableService";
 
   /// The controller for the activation controller
   final _enabledCtrl = StreamController<bool>.broadcast();
@@ -144,8 +149,8 @@ mixin MEnableService on AbsWithLifeCycle {
   /// updated.
   /// If the value hasn't been updated by the user we wait the [timeout]
   ///
-  /// If the settings can't be opened, the error is logged and the method waits for the [timeout]
-  /// all the same.
+  /// If the settings can't be opened, the error is logged with [logger] (or with a logger of the
+  /// mixin when it's null) and the method waits for the [timeout] all the same.
   ///
   /// See the method [WaitUtility.waitForStatus] for the parameters details.
   @protected
@@ -155,6 +160,7 @@ mixin MEnableService on AbsWithLifeCycle {
     required Stream<T> statusEmitter,
     required AppSettingsType settingsType,
     Duration timeout = defaultWaitForStatusAfterOpenSetting,
+    MixinActLogger? logger,
   }) async => WaitUtility.waitForStatus<T>(
     isExpectedStatus: isExpectedStatus,
     valueGetter: valueGetter,
@@ -166,7 +172,7 @@ mixin MEnableService on AbsWithLifeCycle {
           try {
             await AppSettings.openAppSettings(type: settingsType);
           } catch (error) {
-            appLogger().e("Failed to open the app settings $settingsType: $error");
+            _resolveLogger(logger).e("Failed to open the app settings $settingsType: $error");
             isOpened = false;
           }
 
@@ -177,6 +183,10 @@ mixin MEnableService on AbsWithLifeCycle {
     },
     timeout: timeout,
   );
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the mixin
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override

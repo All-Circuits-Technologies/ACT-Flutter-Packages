@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_shared_auth_local_storage/act_shared_auth_local_storage.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -47,6 +48,7 @@ void main() {
   /// application decides.
   Future<SecureLocalAuthStorage<FakeAuthConfig, FakeAuthSecrets>> aStorage({
     bool saveUserIds = true,
+    MixinActLogger? parentLogger,
   }) async {
     FakeAssets.serve({
       "${configPath}default.yaml":
@@ -67,7 +69,7 @@ void main() {
       ..registerSingleton<FakeAuthConfig>(config)
       ..registerSingleton<FakeAuthSecrets>(secrets);
 
-    return SecureLocalAuthStorage<FakeAuthConfig, FakeAuthSecrets>();
+    return SecureLocalAuthStorage<FakeAuthConfig, FakeAuthSecrets>(parentLogger: parentLogger);
   }
 
   group("SecureLocalAuthStorage.storeTokens", () {
@@ -173,6 +175,24 @@ void main() {
       expect(await storage.storeUserIds(username: "a user", password: "a password"), isFalse);
       expect((await secrets.authIds.load()).value, isNull);
     });
+
+    test("logs the refusal with a sub logger of the logger it is given", () async {
+      final logger = FakeLogger(category: "auth");
+      final storage = await aStorage(saveUserIds: false, parentLogger: logger);
+
+      await storage.storeUserIds(username: "a user", password: "a password");
+
+      expect(logger.records.single.categories, ["auth", "secureAuthStorage"]);
+    });
+
+    test("logs an error when the application does not allow keeping credentials", () async {
+      final logger = FakeLogger();
+      final storage = await aStorage(saveUserIds: false, parentLogger: logger);
+
+      await storage.storeUserIds(username: "a user", password: "a password");
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
   });
 
   group("SecureLocalAuthStorage.loadUserIds", () {
@@ -187,6 +207,24 @@ void main() {
       await secrets.authIds.store(const AuthUserIds(username: "a user", password: "a password"));
 
       expect(await storage.loadUserIds(), isNull);
+    });
+
+    test("logs the refusal with a sub logger of the logger it is given", () async {
+      final logger = FakeLogger(category: "auth");
+      final storage = await aStorage(saveUserIds: false, parentLogger: logger);
+
+      await storage.loadUserIds();
+
+      expect(logger.records.single.categories, ["auth", "secureAuthStorage"]);
+    });
+
+    test("logs an error when the application does not allow keeping credentials", () async {
+      final logger = FakeLogger();
+      final storage = await aStorage(saveUserIds: false, parentLogger: logger);
+
+      await storage.loadUserIds();
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });
 
@@ -207,6 +245,24 @@ void main() {
       await storage.clearUserIds();
 
       expect((await secrets.authIds.load()).value, isNotNull);
+    });
+
+    test("logs the refusal with a sub logger of the logger it is given", () async {
+      final logger = FakeLogger(category: "auth");
+      final storage = await aStorage(saveUserIds: false, parentLogger: logger);
+
+      await storage.clearUserIds();
+
+      expect(logger.records.single.categories, ["auth", "secureAuthStorage"]);
+    });
+
+    test("logs an error when the application does not allow keeping credentials", () async {
+      final logger = FakeLogger();
+      final storage = await aStorage(saveUserIds: false, parentLogger: logger);
+
+      await storage.clearUserIds();
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });
 }

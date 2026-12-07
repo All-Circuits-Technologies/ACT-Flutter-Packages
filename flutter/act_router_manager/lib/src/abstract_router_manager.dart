@@ -5,7 +5,6 @@
 
 import 'dart:async';
 
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_router_manager/src/abstract_routes_helper.dart';
@@ -44,7 +43,10 @@ class AbstractRouterBuilder<M extends AbstractRouterManager> extends AbsLifeCycl
 /// It's recommended to use this class as a singleton with a global manager
 abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCycleAndUi {
   /// The logs category linked to the router manager
-  static const _logsCategory = "router";
+  static const _loggerCategory = "router";
+
+  /// The logs category of the routes helper, a sub category of the router manager one
+  static const _routesHelperLoggerCategory = "routesHelper";
 
   /// The logs helper linked to the router manager
   late final LogsHelper _logsHelper;
@@ -80,7 +82,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
-    _logsHelper = LogsHelper(category: _logsCategory);
+    _logsHelper = LogsHelper(category: _loggerCategory);
   }
 
   /// {@macro act_life_cycle.MixinUiLifeCycle.initAfterManagersAndBeforeViews}
@@ -89,7 +91,9 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     await super.initAfterManagersAndBeforeViews();
 
     // RoutesHelper build
-    final helper = await createRoutesHelper(_logsHelper);
+    final helper = await createRoutesHelper(
+      _logsHelper.createSubLogger(subCategory: _routesHelperLoggerCategory),
+    );
 
     _helperCompanion = RoutesHelperCompanion<T>(helper: helper);
 
@@ -521,7 +525,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
 
       final route = _helperCompanion.helper.getRouteFromPath(match.route.path);
       if (route == null) {
-        appLogger().w(
+        _logsHelper.w(
           "The route with path: ${match.route.path} is in the navigation stack but "
           "it's not known by the app",
         );
@@ -531,7 +535,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
       stack.add(route);
     }
 
-    appLogger().d("Nav stack retrieved: $stack");
+    _logsHelper.d("Nav stack retrieved: $stack");
     return stack;
   }
 
@@ -547,7 +551,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
   T? getRouteFromContext({required BuildContext context}) {
     final settingsName = ModalRoute.of(context)?.settings.name;
     if (settingsName == null) {
-      _logsHelper.d("We can't get the current location: the current configuration is empty");
+      _logsHelper.d("We can't get the route of the context: it has no route name");
       return null;
     }
 
@@ -571,7 +575,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     }
 
     if (_routerRedirect != null) {
-      _logsHelper.w("A redirect is already set, only one is supported at the time");
+      _logsHelper.e("A redirect is already set, only one is supported at the time");
       return false;
     }
 
@@ -592,7 +596,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     }
 
     if (_routerRedirect != routerRedirect) {
-      _logsHelper.w("You try to unregister a router redirect which not the one used for now");
+      _logsHelper.e("You try to unregister a router redirect which not the one used for now");
       return false;
     }
 

@@ -51,8 +51,8 @@ flowchart LR
     file --> player["One player"]
 ```
 
-Asking for a sound the application never declared is refused with a warning rather than played as
-silence.
+Asking for a sound the application never declared is refused with an error in the logs rather than
+played as silence.
 
 ### Playing and stopping
 

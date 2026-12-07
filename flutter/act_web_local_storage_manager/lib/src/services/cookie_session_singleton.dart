@@ -4,9 +4,9 @@
 
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_local_storage_manager/act_local_storage_manager.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:web/web.dart';
 
 /// Allows to store and load session cookies.
@@ -21,6 +21,9 @@ import 'package:web/web.dart';
 /// Therefore, the method does nothing.
 class CookieSessionSingleton extends AbsWithLifeCycle
     with MixinStorageSingleton, MixinStringStorageSingleton {
+  /// The logger category linked to the singleton
+  static const _loggerCategory = "cookieSession";
+
   /// This is the separator between cookie elements
   static const _cookieElementSeparator = ";";
 
@@ -41,8 +44,17 @@ class CookieSessionSingleton extends AbsWithLifeCycle
     return _instance!;
   }
 
+  /// The [LogsHelper] linked to the singleton
+  ///
+  /// The singleton has no owner when it's created, it logs with a logger of its own.
+  final LogsHelper _logsHelper;
+
+  /// {@macro act_local_storage_manager.MixinStringStorageSingleton.logsHelper}
+  @override
+  LogsHelper get logsHelper => _logsHelper;
+
   /// Class constructor
-  CookieSessionSingleton._();
+  CookieSessionSingleton._() : _logsHelper = LogsHelper(category: _loggerCategory);
 
   /// {@macro act_local_storage_manager.MixinStringStorageSingleton.isReadValueValid}
   @override
@@ -63,7 +75,7 @@ class CookieSessionSingleton extends AbsWithLifeCycle
   Future<bool> deleteAllImpl({Object? extra}) async {
     // We don't know to update cookies we don't manage; therefore, we don't do anything in this
     // method
-    appLogger().w("The delete all for cookie session doesn't work, don't use it");
+    _logsHelper.e("The delete all for cookie session doesn't work, don't use it");
     return false;
   }
 
@@ -79,7 +91,7 @@ class CookieSessionSingleton extends AbsWithLifeCycle
       result = ResultWithBoolStatus(status: BoolResultStatus.success, value: value);
     } catch (error) {
       // The browser refuses the access to the cookies of a document in a sandbox
-      appLogger().e("An error occurred when tried to read the cookie: $key: $error");
+      _logsHelper.e("An error occurred when tried to read the cookie: $key: $error");
       result = const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
@@ -131,7 +143,7 @@ class CookieSessionSingleton extends AbsWithLifeCycle
       isSet = true;
     } catch (error) {
       // The browser refuses the access to the cookies of a document in a sandbox
-      appLogger().e("An error occurred when tried to set the cookie: $name: $error");
+      _logsHelper.e("An error occurred when tried to set the cookie: $name: $error");
     }
 
     return isSet;
