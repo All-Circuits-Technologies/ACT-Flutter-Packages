@@ -39,18 +39,17 @@
 set -e  # Die if a line ends in error
 set -u  # Accessing an unknown variable is an error
 
-# shellcheck disable=SC3040
 set -o pipefail
 
 VERSION=""  # The Flutter SDK version
 DART_VERSION=""
 DRY_RUN=false
 
-FLUTTER_VERSION_FILE="tool/.flutter_version"
-DART_VERSION_FILE="tool/.dart_version"
+readonly FLUTTER_VERSION_FILE="tool/.flutter_version"
+readonly DART_VERSION_FILE="tool/.dart_version"
 
 # The folder of the pure Dart packages, whose mono_pkg.yaml files take the Dart SDK version
-PURE_DART_DIR="dart"
+readonly PURE_DART_DIR="dart"
 
 # Small helpers --------------------------------------------------------
 
