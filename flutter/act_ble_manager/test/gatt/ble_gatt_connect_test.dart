@@ -266,7 +266,7 @@ void main() {
       await letTimePass(fake, _aMargin);
 
       expect(answers, [true]);
-      expect(ble.mtuRequests, [ble_constants.requestedMtu]);
+      expect(ble.mtuRequests, [config.requestedMtu.load()]);
       expect(device.packetSize, 244);
     });
 
