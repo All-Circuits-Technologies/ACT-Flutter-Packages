@@ -276,6 +276,12 @@ which did not, on the characteristics of the services which were discovered, on 
 is told and the one of another device which is not, on the connection which failed and is read as a
 disconnection, and on the disconnection which happens before the streams are closed.
 
+The notified characteristics are covered on the value which is notified, on the waiters which are
+all freed by it, on the value which was notified before the waiting, on the device which answers
+nothing, on the caller which waits for as long as it takes, on the device which disconnects, on the
+application which stops listening or listens again, and on the waiting which is given up while
+another one is kept. The waiters themselves are covered by the tests of `act_dart_utility`.
+
 The characteristics are covered on the value which is read, on the value which is written with and
 without waiting for the device, on the iOS device which is always waited for, on the device which is
 not connected and the characteristic which was never discovered, on the device which raises and has

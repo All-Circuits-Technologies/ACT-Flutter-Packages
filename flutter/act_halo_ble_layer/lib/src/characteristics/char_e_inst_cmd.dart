@@ -6,10 +6,9 @@ import 'dart:typed_data';
 
 import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_halo_ble_layer/src/characteristics/abstract_halo_characteristic.dart';
-import 'package:act_halo_ble_layer/src/characteristics/mix_char_notification.dart';
 
 /// The HALO characteristic E for instant data command exchange
-class CharEInstCmd extends AbstractHaloCharacteristic with MixCharNotification {
+class CharEInstCmd extends AbstractHaloCharacteristic with MixCharInfoNotification {
   /// The characteristic name
   static const characteristicName = "instant_data_command_and_result";
 

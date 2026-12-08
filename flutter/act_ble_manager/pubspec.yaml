@@ -23,8 +23,6 @@ dependencies:
   flutter:
     sdk: flutter
 
-  async: ^2.13.0
-
   # The clock the time a connection takes is read on, which a test can move
   clock: ^1.1.2
 

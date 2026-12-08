@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_ble_layer/src/characteristics/abstract_halo_characteristic.dart';
-import 'package:act_halo_ble_layer/src/characteristics/mix_char_notification.dart';
 import "package:act_halo_ble_layer/src/data/halo_ble_constants.dart" as halo_ble_constants;
 import 'package:act_halo_ble_layer/src/halo_ble_companion.dart';
 import 'package:act_halo_ble_layer/src/packets/halo_ble_request_result.dart';
@@ -287,7 +287,7 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
   Future<ResultWithRequiredValue<HaloErrorType, HaloPayloadPacket>> _readPacketFromDevice({
     required AbstractHaloCharacteristic toWriteInto,
     required MixinHaloRequestId requestId,
-    required MixCharNotification toWaitNotifyFrom,
+    required MixCharInfoNotification toWaitNotifyFrom,
   }) async {
     bool? allHasBeenReceived = false;
     final allPackets = <Uint8List>[];

@@ -10,8 +10,6 @@ import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_ble_layer/src/characteristics/abstract_halo_characteristic.dart';
-import 'package:act_halo_ble_layer/src/characteristics/mix_char_notification.dart';
-import "package:act_halo_ble_layer/src/data/halo_ble_constants.dart" as halo_ble_constants;
 import 'package:act_halo_ble_layer/src/halo_ble_config.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:mutex/mutex.dart';
@@ -114,8 +112,8 @@ class HaloBleCompanion with MixinWithLifeCycleDispose {
   Future<ResultWithRequiredValue<HaloErrorType, Uint8List>> writeAndWaitNotifResult({
     required AbstractHaloCharacteristic toWriteInto,
     required Uint8List dataToWrite,
-    required MixCharNotification toWaitNotifyFrom,
-    Duration? timeout = halo_ble_constants.maxWaitForResponseDuration,
+    required MixCharInfoNotification toWaitNotifyFrom,
+    Duration? timeout = MixCharInfoNotification.maxWaitForResponseDuration,
   }) => _bleMutex.protect(() async {
     if (_bleDevice == null) {
       logsHelper.e("The BLE device isn't connected we can't write data to it");
@@ -137,16 +135,14 @@ class HaloBleCompanion with MixinWithLifeCycleDispose {
     }
 
     final result = await waiter.waitResponse(timeout: timeout);
+    final value = result.value;
 
-    if (result == null) {
-      // The waiter has been cancelled or an error occurred
+    if (result.isError || value == null) {
+      // The waiter has timed out or has been cancelled
       return const ResultWithRequiredValue(status: HaloErrorType.genericError);
     }
 
-    return ResultWithRequiredValue(
-      status: HaloErrorType.noError,
-      value: Uint8List.fromList(result),
-    );
+    return ResultWithRequiredValue(status: HaloErrorType.noError, value: Uint8List.fromList(value));
   });
 
   /// Called when the current BLE device [_bleDevice] is disconnected from us

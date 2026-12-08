@@ -5,6 +5,8 @@
 
 library;
 
+// The types the waiters of the notified characteristics are given with
+export 'package:act_dart_utility/act_dart_utility.dart' show ResponseWaiter, ResponseWaiterStatus;
 export 'package:flutter_reactive_ble/flutter_reactive_ble.dart'
     show DeviceConnectionState, ScanMode, Uuid;
 
@@ -18,7 +20,6 @@ export 'src/models/ble_device.dart';
 export 'src/models/ble_scan_update_status.dart';
 export 'src/models/ble_scanned_device.dart';
 export 'src/models/mix_char_info_notification.dart';
-export 'src/models/response_waiter.dart';
 export 'src/types/ble_scan_update_type.dart';
 export 'src/types/bond_state.dart';
 export 'src/types/characteristic_scope.dart';
