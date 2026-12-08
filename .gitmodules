@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Benoit Rolandeau <benoit.rolandeau@allcircuits.com>
+#
+# SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
+
+[submodule "libs/ACT-Contributing"]
+	path = libs/ACT-Contributing
+	url = https://github.com/All-Circuits-Technologies/ACT-Contributing.git

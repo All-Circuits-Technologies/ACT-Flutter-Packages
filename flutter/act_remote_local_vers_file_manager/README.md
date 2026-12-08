@@ -239,9 +239,9 @@ final hasToAgree = current.value?.version != agreedVersion;
 
 ## Configuration
 
-| Key                           | What it does                                     |
-| ----------------------------- | ------------------------------------------------ |
-| `remoteLocalVersFile.config`  | The options of every folder, one entry per folder |
+| Key                          | What it does                                      |
+| ---------------------------- | ------------------------------------------------- |
+| `remoteLocalVersFile.config` | The options of every folder, one entry per folder |
 
 The value is a json object whose keys are the identifiers of the folders:
 

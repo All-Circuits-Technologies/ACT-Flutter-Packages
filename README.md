@@ -10,6 +10,7 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 - [Table of contents](#table-of-contents)
 - [Presentation](#presentation)
+- [Coding standards](#coding-standards)
 - [mono\_repo](#mono_repo)
 - [Packages](#packages)
 - [How to use the packages in your project](#how-to-use-the-packages-in-your-project)
@@ -26,6 +27,26 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 ## Presentation
 
 Shared flutter packages for all the Flutter projects.
+
+## Coding standards
+
+The code of this repository follows the coding standards of
+[ACT-Contributing](https://github.com/All-Circuits-Technologies/ACT-Contributing), at the version
+the `libs/ACT-Contributing` submodule points at. Start with
+[`coding-standards.md`](libs/ACT-Contributing/software/coding-standards.md), which explains how the
+standards combine, then read the
+[global](libs/ACT-Contributing/software/coding-standards-global.md),
+[Flutter](libs/ACT-Contributing/software/coding-standards-flutter.md) and
+[shell](libs/ACT-Contributing/software/coding-standards-shell.md) standards.
+
+A fresh clone fetches the submodule with:
+
+```console
+> git submodule update --init libs/ACT-Contributing
+```
+
+Moving to a newer version of the standards is a change of its own: it moves the submodule forward
+and brings the code in line with the rules which changed.
 
 ## mono_repo
 
@@ -129,8 +150,8 @@ A package which ships no Dart code at all has no `test` folder, and therefore no
 
 ### Test tooling
 
-- [`act_test_utility`](flutter/act_test_utility/) holds the fakes shared by several packages. It is added
-  as a `dev_dependency` by the packages which use it, including the ones it depends on: pub
+- [`act_test_utility`](flutter/act_test_utility/) holds the fakes shared by several packages. It is
+  added as a `dev_dependency` by the packages which use it, including the ones it depends on: pub
   resolves such a cycle between packages linked by a path. A package which defines a faked
   interface still keeps its own fake of it, in its `test` folder, and hides the shared name when
   it imports the shared fakes.
@@ -174,6 +195,15 @@ committed:
 
 ```console
 > tool/mono_repo_generate.sh
+```
+
+The CI also lints the Markdown files with `markdownlint-cli2` and the configuration of
+`.markdownlint.yaml`, and the shell scripts with ShellCheck and the options of `.shellcheckrc`.
+`.shellcheck/ignore.txt` lists the scripts ShellCheck skips: `tool/ci.sh`, which mono_repo
+generates. To run ShellCheck locally, from the repository root:
+
+```console
+> tool/shellcheck_all.sh
 ```
 
 ## Add a new package

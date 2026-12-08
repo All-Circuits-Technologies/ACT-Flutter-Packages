@@ -87,14 +87,14 @@ of saying that the view is over, and, when the caller gave one, the action to as
 Every view answers a `ViewDisplayResult`, which is a status and, when the application needs it, a
 value of its own:
 
-| Status   | What it says                                        |
-| -------- | --------------------------------------------------- |
-| `ok`     | The view did what it was displayed for              |
-| `yes`    | The user said yes                                   |
-| `no`     | The user said no                                    |
-| `cancel` | The user walked away, back button included         |
+| Status   | What it says                                         |
+| -------- | ---------------------------------------------------- |
+| `ok`     | The view did what it was displayed for               |
+| `yes`    | The user said yes                                    |
+| `no`     | The user said no                                     |
+| `cancel` | The user walked away, back button included           |
 | `error`  | The view could not be displayed, or something failed |
-| `custom` | Something the application reads itself              |
+| `custom` | Something the application reads itself               |
 
 `ok` and `yes` are the two which say that things went further; every other one, `custom` included,
 does not.

@@ -41,7 +41,7 @@ print_help() {
     grep "^##" "$0" | sed 's/^## \?//' | sed "s,\0,$0,"
 }
 
-flutter-pub-X-all() {
+flutter_pub_x_all() {
     for i in $(git ls-files --recurse-submodules "*/pubspec.yaml")
     do
             echo "Call ${i}"
@@ -75,7 +75,7 @@ main() {
         esac
     done
 
-    flutter-pub-X-all
+    flutter_pub_x_all
 }
 
 main "$@"

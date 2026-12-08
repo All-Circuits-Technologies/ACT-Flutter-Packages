@@ -20,6 +20,7 @@
 ##  --help      Show this help
 ##  --use-fvm   Use "fvm flutter" calls instead of "flutter".
 
+set -e  # Die if a line ends in error
 set -u  # Accessing an unknown variable is an error
 
 # shellcheck disable=SC3040
@@ -57,7 +58,7 @@ test_args_of() {
     sed -n 's/^ *- test:  *\(.*\)$/\1/p' "${mono_pkg}" | head -n 1
 }
 
-flutter-test-all() {
+flutter_test_all() {
     for i in $(git ls-files --recurse-submodules "*/pubspec.yaml")
     do
         local pkg_dir="${i%pubspec.yaml}"
@@ -121,7 +122,7 @@ main() {
         esac
     done
 
-    flutter-test-all
+    flutter_test_all
     print_report
 }
 

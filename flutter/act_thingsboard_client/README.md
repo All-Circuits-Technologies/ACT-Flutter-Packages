@@ -323,11 +323,11 @@ await handler.disposeLifeCycle();
 
 ## Configuration
 
-| Key                       | Type   | Default | What it is                                    |
-| ------------------------- | ------ | ------- | --------------------------------------------- |
-| `thingsboard.host`        | String |         | The host of the server, without a scheme      |
-| `thingsboard.port`        | int    | none    | The port of the server, the default one if it is absent |
-| `thingsboard.enableTls`   | bool   | `true`  | Whether the server is reached over TLS        |
+| Key                     | Type   | Default | What it is                                              |
+| ----------------------- | ------ | ------- | ------------------------------------------------------- |
+| `thingsboard.host`      | String |         | The host of the server, without a scheme                |
+| `thingsboard.port`      | int    | none    | The port of the server, the default one if it is absent |
+| `thingsboard.enableTls` | bool   | `true`  | Whether the server is reached over TLS                  |
 
 The host is the only one which is needed: a manager whose configuration names none gives up on
 initialization. Reaching a server without TLS is meant for a stack which runs on the machine of a
