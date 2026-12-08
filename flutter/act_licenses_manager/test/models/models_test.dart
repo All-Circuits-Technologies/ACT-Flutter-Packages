@@ -5,7 +5,6 @@
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_licenses_manager/act_licenses_manager.dart';
 import 'package:act_licenses_manager/src/models/asset_licence_packages.dart';
-import 'package:act_licenses_manager/src/models/element_licenses_model.dart';
 import 'package:act_licenses_manager/src/models/string_license_packages.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter_test/flutter_test.dart';

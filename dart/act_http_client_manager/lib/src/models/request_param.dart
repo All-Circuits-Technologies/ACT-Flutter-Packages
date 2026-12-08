@@ -103,6 +103,7 @@ class RequestParam extends Equatable {
     queryParameters,
     body,
     encoding,
+    timeout,
     requestMimeType,
     expectedMimeType,
   ];

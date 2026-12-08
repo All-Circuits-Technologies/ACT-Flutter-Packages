@@ -21,35 +21,9 @@ void main() {
 
       expect(register.add(pointer), same(pointer));
     });
-
-    test("keeps the pointer so it can be freed later", () {
-      register.add(calloc<ffi.Int32>());
-
-      expect(register, isNot(RuntimeCallocRegister()));
-    });
-
-    test("keeps every pointer it is given", () {
-      final other = RuntimeCallocRegister();
-      register
-        ..add(calloc<ffi.Int32>())
-        ..add(calloc<ffi.Int32>());
-      other.add(calloc<ffi.Int32>());
-
-      expect(register, isNot(other));
-
-      other.freeAll();
-    });
   });
 
   group("RuntimeCallocRegister.freeAll", () {
-    test("forgets the pointers it has freed", () {
-      register.add(calloc<ffi.Int32>());
-
-      register.freeAll();
-
-      expect(register, RuntimeCallocRegister());
-    });
-
     test("accepts to free a register which holds nothing", () {
       expect(register.freeAll, returnsNormally);
     });
@@ -59,6 +33,23 @@ void main() {
       register.freeAll();
 
       expect(register.freeAll, returnsNormally);
+    });
+  });
+
+  group("RuntimeCallocRegister", () {
+    test("is only equal to itself, whatever the pointers it holds", () {
+      final other = RuntimeCallocRegister();
+
+      expect(register, isNot(other));
+      expect(register, equals(register));
+    });
+
+    test("keeps its hash code when a pointer is added", () {
+      final before = register.hashCode;
+
+      register.add(calloc<ffi.Int32>());
+
+      expect(register.hashCode, before);
     });
   });
 }

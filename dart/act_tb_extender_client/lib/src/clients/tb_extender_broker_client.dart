@@ -5,8 +5,10 @@
 import 'dart:convert';
 
 import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_client_manager/act_http_client_manager.dart';
+import 'package:act_http_core/act_http_core.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_tb_extender_client/src/models/broker_login_response.dart';
 import 'package:act_tb_extender_client/src/types/broker_auth_error.dart';
@@ -221,7 +223,7 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
       parentLogsHelper: _parentLogsHelper,
       defaultTimeout: _requestTimeout,
       defaultServerInfo: RequesterServerUrlConfig(
-        isUsingSsl: uri.isScheme("https"),
+        isUsingSsl: UriUtility.isHttpsUri(uri),
         hostname: uri.host,
         port: uri.hasPort ? uri.port : null,
         baseUrl: uri.path,
@@ -248,7 +250,13 @@ class TbExtenderBrokerClient extends AbsHttpClientManager<AbsHttpClientLogin?> {
   }) => RequestParam(
     httpMethod: httpMethod,
     relativeRoute: route,
-    headers: {"Authorization": "Bearer $idpAccessToken", "Accept": "application/json"},
+    headers: {
+      HeaderConstants.authorizationHeaderKey: HeaderConstants.authBearer.replaceAll(
+        HeaderConstants.tokenBearerKey,
+        idpAccessToken,
+      ),
+      HeaderConstants.acceptHeaderKey: HttpMimeTypes.json.stringValue,
+    },
     body: body,
   );
 

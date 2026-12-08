@@ -7,10 +7,6 @@ import 'dart:convert';
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_http_client_jwt_auth/act_http_client_jwt_auth.dart';
 import 'package:act_http_client_manager/act_http_client_manager.dart';
-// The URLs a requester is built with are not part of the public interface of the package, and there
-// is no other way to build one outside of a manager which reaches a real server
-// ignore: implementation_imports
-import 'package:act_http_client_manager/src/models/server_urls.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 
 /// The route the tests sign in on.

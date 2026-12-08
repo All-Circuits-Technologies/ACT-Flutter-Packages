@@ -4,6 +4,7 @@
 
 library;
 
+export 'src/constants/remote_local_vers_file_constants.dart' show VersionToFileNameParser;
 export 'src/managers/abs_remote_local_vers_file_manager.dart';
 export 'src/models/remote_local_dir_config.dart';
 export 'src/models/remote_local_dir_options.dart';

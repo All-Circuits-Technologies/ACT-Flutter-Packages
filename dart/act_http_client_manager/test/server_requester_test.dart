@@ -5,7 +5,6 @@
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_client_manager/act_http_client_manager.dart';
-import 'package:act_http_client_manager/src/models/server_urls.dart';
 import 'package:act_http_core/act_http_core.dart';
 import 'package:test/test.dart';
 
