@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_ble_manager/act_ble_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -44,6 +45,18 @@ class _FakeCharacteristicInfo extends AbstractCharacteristicInfo {
     super.sendType,
   });
 }
+
+/// The result a waiter of a notified characteristic ends with
+typedef _Answer = ResultWithStatus<ResponseWaiterStatus, List<int>>;
+
+/// The result of a waiter whose wait was cancelled
+const _cancelled = _Answer(status: ResponseWaiterStatus.cancelled);
+
+/// The result of a waiter whose timeout raised
+const _timedOut = _Answer(status: ResponseWaiterStatus.timeout);
+
+/// The result of a waiter which got [value] from the device
+_Answer _received(List<int> value) => _Answer(status: ResponseWaiterStatus.ok, value: value);
 
 /// Builds the permissions manager of an application, as the application initializes it.
 Future<PermissionsManager> _anInitializedPermissionsManager() async {
@@ -498,16 +511,209 @@ void main() {
       expect(waiter, isNull);
       expect(external.records.single.categories, ["a characteristic"]);
     });
+
+    test("logs the notifications it receives", () async {
+      final external = FakeExternalLogger();
+      final characteristic = _FakeNotifiedCharacteristic(
+        logsHelper: external.buildHelper(category: "a characteristic"),
+      );
+      final notifications = StreamController<List<int>>.broadcast();
+      addTearDown(notifications.close);
+      await characteristic.onStreamUpdate(notifications.stream, const Stream.empty());
+      addTearDown(characteristic.cleanStream);
+
+      notifications.add(const [1, 2, 3]);
+      await pumpEventQueue();
+
+      expect(external.recordsAtLevel(LogsLevel.debug).single.message, contains("[1, 2, 3]"));
+    });
   });
 
   group("MixCharInfoNotification.prepareWaitResponse", () {
-    test("logs an error when the characteristic hasn't subscribed the device", () async {
-      final external = FakeExternalLogger();
-      final characteristic = _FakeNotifiedCharacteristic(logsHelper: external.buildHelper());
+    late StreamController<List<int>> notifications;
+    late StreamController<DeviceConnectionState> deviceStates;
+    late FakeExternalLogger external;
+    late _FakeNotifiedCharacteristic characteristic;
 
+    /// The time the tests wait for a device which answers nothing.
+    const aShortTimeout = Duration(milliseconds: 20);
+
+    setUp(() {
+      notifications = StreamController<List<int>>.broadcast();
+      deviceStates = StreamController<DeviceConnectionState>.broadcast();
+      external = FakeExternalLogger();
+      characteristic = _FakeNotifiedCharacteristic(logsHelper: external.buildHelper());
+      addTearDown(notifications.close);
+      addTearDown(deviceStates.close);
+    });
+
+    /// Subscribes the characteristic to the notifications and to the state of the device.
+    Future<void> subscribe() async {
+      await characteristic.onStreamUpdate(notifications.stream, deviceStates.stream);
+      addTearDown(characteristic.cleanStream);
+    }
+
+    test("logs an error when the characteristic hasn't subscribed the device", () async {
       await characteristic.prepareWaitResponse();
 
       expect(external.records.single.level, LogsLevel.error);
+    });
+
+    test("waits for nothing of a characteristic it no longer listens to", () async {
+      await subscribe();
+
+      await characteristic.cleanStream();
+
+      expect(await characteristic.prepareWaitResponse(), isNull);
+    });
+
+    test("answers the value the device notified", () async {
+      await subscribe();
+      final waiter = await characteristic.prepareWaitResponse();
+
+      final answer = waiter!.waitResponse();
+      notifications.add(const [1, 2, 3]);
+
+      expect(await answer, _received(const [1, 2, 3]));
+    });
+
+    test("answers every waiter of the characteristic with the same value", () async {
+      await subscribe();
+      final first = await characteristic.prepareWaitResponse();
+      final second = await characteristic.prepareWaitResponse();
+
+      final answers = Future.wait([first!.waitResponse(), second!.waitResponse()]);
+      notifications.add(const [1]);
+
+      expect(await answers, [
+        _received(const [1]),
+        _received(const [1]),
+      ]);
+    });
+
+    test("answers nothing of a value which was notified before the waiting", () async {
+      await subscribe();
+      notifications.add(const [1, 2, 3]);
+      await pumpEventQueue();
+      final waiter = await characteristic.prepareWaitResponse();
+
+      expect(await waiter!.waitResponse(timeout: aShortTimeout), _timedOut);
+    });
+
+    test("gives up on a device which answers nothing, and logs an error", () async {
+      await subscribe();
+      final waiter = await characteristic.prepareWaitResponse();
+
+      expect(await waiter!.waitResponse(timeout: aShortTimeout), _timedOut);
+      expect(external.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("waits for a device as long as it is asked to", () async {
+      await subscribe();
+      final waiter = await characteristic.prepareWaitResponse();
+      var answered = false;
+
+      final answer = waiter!.waitResponse(timeout: null);
+      unawaited(answer.then((_) => answered = true));
+      await Future.delayed(const Duration(milliseconds: 30));
+
+      expect(answered, isFalse);
+
+      notifications.add(const [1]);
+
+      expect(await answer, _received(const [1]));
+    });
+
+    test("gives up on a device which is disconnecting", () async {
+      await subscribe();
+      final waiter = await characteristic.prepareWaitResponse();
+
+      final answer = waiter!.waitResponse();
+      deviceStates.add(DeviceConnectionState.disconnecting);
+
+      expect(await answer, _cancelled);
+    });
+
+    test("gives up on a device which is disconnected", () async {
+      await subscribe();
+      final waiter = await characteristic.prepareWaitResponse();
+
+      final answer = waiter!.waitResponse();
+      deviceStates.add(DeviceConnectionState.disconnected);
+
+      expect(await answer, _cancelled);
+    });
+
+    test("keeps waiting when the device connects", () async {
+      await subscribe();
+      final waiter = await characteristic.prepareWaitResponse();
+
+      final answer = waiter!.waitResponse();
+      deviceStates.add(DeviceConnectionState.connected);
+      notifications.add(const [1]);
+
+      expect(await answer, _received(const [1]));
+    });
+
+    test("gives up when the application stops listening to the characteristic", () async {
+      await subscribe();
+      final waiter = await characteristic.prepareWaitResponse();
+
+      final answer = waiter!.waitResponse();
+      await characteristic.cleanStream();
+
+      expect(await answer, _cancelled);
+    });
+
+    test("gives up when the application listens to the characteristic again", () async {
+      await subscribe();
+      final waiter = await characteristic.prepareWaitResponse();
+
+      final answer = waiter!.waitResponse();
+      await characteristic.onStreamUpdate(notifications.stream, deviceStates.stream);
+
+      expect(await answer, _cancelled);
+    });
+
+    test("answers nothing to a waiting which was given up", () async {
+      await subscribe();
+      final waiter = await characteristic.prepareWaitResponse();
+
+      final answer = waiter!.waitResponse();
+      await waiter.cancel();
+
+      expect(await answer, _cancelled);
+    });
+
+    test("says nothing to the other waiters when one of them is given up", () async {
+      await subscribe();
+      final given = await characteristic.prepareWaitResponse();
+      final kept = await characteristic.prepareWaitResponse();
+
+      final answer = kept!.waitResponse();
+      await given!.cancel();
+      notifications.add(const [1]);
+
+      expect(await answer, _received(const [1]));
+    });
+  });
+
+  group("MixCharInfoNotification.onStreamUpdateAndWaitResponse", () {
+    test("gives a waiter which doesn't miss the first notification", () async {
+      final notifications = StreamController<List<int>>.broadcast();
+      addTearDown(notifications.close);
+      final characteristic = _FakeNotifiedCharacteristic(
+        logsHelper: FakeExternalLogger().buildHelper(),
+      );
+      addTearDown(characteristic.cleanStream);
+
+      final waiter = await characteristic.onStreamUpdateAndWaitResponse(
+        notifications.stream,
+        const Stream.empty(),
+      );
+      notifications.add(const [4, 5]);
+
+      expect(await waiter.waitResponse(), _received(const [4, 5]));
     });
   });
 }

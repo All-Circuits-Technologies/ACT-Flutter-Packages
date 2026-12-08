@@ -6,10 +6,9 @@ import 'dart:typed_data';
 
 import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_halo_ble_layer/src/characteristics/abstract_halo_characteristic.dart';
-import 'package:act_halo_ble_layer/src/characteristics/mix_char_notification.dart';
 
 /// The HALO characteristic L for request from device command exchange
-class CharLRequestToClientCmd extends AbstractHaloCharacteristic with MixCharNotification {
+class CharLRequestToClientCmd extends AbstractHaloCharacteristic with MixCharInfoNotification {
   /// The characteristic name
   static const characteristicName = "request_to_client_command_and_result";
 

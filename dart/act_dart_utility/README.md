@@ -125,6 +125,15 @@ string for the first and anything for the second, which is what an enum read fro
 protocol needs. `MixinExtendsEnum` merges an enum of shared values with an enum of specific ones,
 each specific value saying where it belongs in the merged list.
 
+`MixinResponseWaiters` manages the waiters of a source which gives values one at a time, a
+characteristic which is notified for instance: a caller asks the source for a `ResponseWaiter`
+before the action which triggers the value, so that a value which comes right after it is not
+missed, then waits for it with an optional timeout, which is 10 seconds unless the caller says
+otherwise. The source gives the value it receives to all the pending waiters, or cancels them when
+no value can come anymore. The wait returns a result whose `ResponseWaiterStatus` tells whether the
+value was received, the timeout raised or the wait was cancelled, so that a received value may be
+`null`.
+
 `MixinUniqueModel` gives a model an identifier which is not its equality,
 `MixinOtherToMergeWithModel` gives it a merge with another type, and
 `MixinComparableObjectAttribute` turns the properties of a model into the sort orders of a list of

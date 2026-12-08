@@ -6,18 +6,17 @@
 import 'dart:async';
 
 import 'package:act_ble_manager/src/models/abstract_characteristic_info.dart';
-import 'package:act_ble_manager/src/models/response_waiter.dart';
+import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
-import 'package:async/async.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 
 /// Useful mixin for managing characteristics with notifications
 mixin MixCharInfoNotification on AbstractCharacteristicInfo {
   /// When waiting for an answer from the device, we don't wait more than this value
-  static const maxWaitForResponseDuration = Duration(seconds: 10);
+  static const maxWaitForResponseDuration = ResponseWaiter.defaultTimeout;
 
-  /// Contains all the current response waiter
-  final _packetResponseWaiter = <_ResponseWaiter>[];
+  /// Contains all the current response waiters, which each wait for the next notified value
+  final _responseWaiters = MixinResponseWaiters<List<int>>();
 
   /// The stream subscription on the notify characteristic stream
   StreamSubscription? _notifyStreamSubscription;
@@ -55,13 +54,13 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
   ///
   /// The method do the same thing as [onStreamUpdate] but begin to listen for new elements when we
   /// listen the stream (to be sure to not miss events)
-  Future<ResponseWaiter> onStreamUpdateAndWaitResponse(
+  Future<ResponseWaiter<List<int>>> onStreamUpdateAndWaitResponse(
     Stream<List<int>> newStream,
     Stream<DeviceConnectionState> deviceStateStream,
   ) async {
     await cleanStream();
 
-    final waiter = _ResponseWaiter(this);
+    final waiter = _createResponseWaiter();
 
     _notifyStreamSubscription = newStream.listen(_onNotificationReceived);
     _deviceStateSub = deviceStateStream.listen(_onDeviceState);
@@ -71,7 +70,7 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
 
   /// To call in order to prepare a wait response, this will return a [ResponseWaiter] which can be
   /// used to cancel the waiting
-  Future<ResponseWaiter?> prepareWaitResponse() async {
+  Future<ResponseWaiter<List<int>>?> prepareWaitResponse() async {
     if (_notifyStreamSubscription == null) {
       logsHelper.e(
         "We can't wait for a notification of the "
@@ -81,7 +80,7 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
       return null;
     }
 
-    return _ResponseWaiter(this);
+    return _createResponseWaiter();
   }
 
   /// Clean the stream and subscriptions
@@ -92,89 +91,34 @@ mixin MixCharInfoNotification on AbstractCharacteristicInfo {
       _deviceStateSub = null;
       _notifyStreamSubscription = null;
 
-      _completeValue(null);
+      _responseWaiters.cancelResponseWaiters();
     }
   }
 
+  /// Create a waiter for the next notified value, which logs an error when it times out
+  ResponseWaiter<List<int>> _createResponseWaiter() => _responseWaiters.createResponseWaiter(
+    onTimeout: () => logsHelper.e(
+      "The timeout raised before we retrieved the "
+      "expected value from characteristic: $name (uuid: $uuid),",
+    ),
+  );
+
   /// Received when a new value is received from the notification
   /// We free all the pending [ResponseWaiter]
-  Future<void> _onNotificationReceived(List<int> value) async => _completeValue(value);
+  Future<void> _onNotificationReceived(List<int> value) async {
+    logsHelper.d(
+      'Notification received for characteristic: '
+      '$uuid, with value: $value',
+    );
+    _responseWaiters.completeResponseWaiters(value);
+  }
 
   /// Called when a device state is received, if the device is disconnected, we cancel all the
   /// pending [ResponseWaiter]
   Future<void> _onDeviceState(DeviceConnectionState deviceState) async {
     if (deviceState == DeviceConnectionState.disconnected ||
         deviceState == DeviceConnectionState.disconnecting) {
-      _completeValue(null);
+      _responseWaiters.cancelResponseWaiters();
     }
-  }
-
-  /// Complete the value and free all the pending [ResponseWaiter] with the [expectedValue] given
-  void _completeValue(List<int>? expectedValue) {
-    for (final waiter in _packetResponseWaiter) {
-      waiter._complete(expectedValue);
-    }
-    _packetResponseWaiter.clear();
-  }
-}
-
-/// The implementation of the [ResponseWaiter], created by the [MixCharInfoNotification]
-class _ResponseWaiter implements ResponseWaiter {
-  /// The parent characteristic linked to the response waiter
-  final MixCharInfoNotification _parentToRegister;
-
-  /// The cancelable completer linked to the current waiter
-  final CancelableCompleter<List<int>?> _completer;
-
-  /// The cancelable operation linked to the current waiter
-  late final CancelableOperation<List<int>?> _operation;
-
-  /// Private constructor to build the response waiter
-  _ResponseWaiter(MixCharInfoNotification parentToRegister)
-    : _parentToRegister = parentToRegister,
-      _completer = CancelableCompleter<List<int>?>() {
-    _operation = _completer.operation;
-    parentToRegister._packetResponseWaiter.add(this);
-  }
-
-  /// {@macro act_ble_manager.ResponseWaiter.cancel}
-  @override
-  Future<void> cancel() async {
-    if (_completer.isCompleted) {
-      // Nothing to do
-      return;
-    }
-
-    _parentToRegister._packetResponseWaiter.remove(this);
-    return _operation.cancel();
-  }
-
-  /// {@macro act_ble_manager.ResponseWaiter.waitResponse}
-  @override
-  Future<List<int>?> waitResponse({
-    Duration? timeout = MixCharInfoNotification.maxWaitForResponseDuration,
-  }) async {
-    if (timeout != null) {
-      Timer(timeout, () async {
-        if (_completer.isCompleted) {
-          // Nothing to do
-          return;
-        }
-
-        _parentToRegister.logsHelper.e(
-          "The timeout raised before we retrieved the "
-          "expected value from characteristic: ${_parentToRegister.name} "
-          "(uuid: ${_parentToRegister.uuid}),",
-        );
-        await cancel();
-      });
-    }
-
-    return _operation.valueOrCancellation();
-  }
-
-  /// Call to complete the waiter with the received value or null to cancel
-  void _complete(List<int>? value) {
-    _completer.complete(value);
   }
 }

@@ -6,10 +6,9 @@ import 'dart:typed_data';
 
 import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_halo_ble_layer/src/characteristics/abstract_halo_characteristic.dart';
-import 'package:act_halo_ble_layer/src/characteristics/mix_char_notification.dart';
 
 /// The HALO characteristic M for request from device temporary exchange
-class CharMRequestToClientTmp extends AbstractHaloCharacteristic with MixCharNotification {
+class CharMRequestToClientTmp extends AbstractHaloCharacteristic with MixCharInfoNotification {
   /// The characteristic name
   static const characteristicName = "request_to_client_exchange_zone";
 

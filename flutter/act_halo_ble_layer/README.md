@@ -99,14 +99,15 @@ than raised.
 
 ### Waiting for a device
 
-A characteristic which is notified over hands out waiters. A waiter is asked for before the writing
-which is expected to be answered, so that an answer which comes back at once is not missed, and it
-is freed by the first value the device notifies.
+A characteristic which is notified over carries the `MixCharInfoNotification` mixin of the
+[ACT BLE manager package](../act_ble_manager/README.md), which hands out the waiters. A waiter is
+asked for before the writing which is expected to be answered, so that an answer which comes back at
+once is not missed, and it is freed by the first value the device notifies.
 
-Three other things free a waiter, all of them with nothing: the device which disconnects, the
-application which stops listening to the characteristic, and the timeout the caller allows. Every
-waiter of a characteristic is freed by the same value, and a value which was notified before a
-waiter was asked for is not kept for it.
+Three other things free a waiter without a value, and its status tells which: the device which
+disconnects and the application which stops listening to the characteristic cancel it, and the
+timeout the caller allows ends it as timed out. Every waiter of a characteristic is freed by the same
+value, and a value which was notified before a waiter was asked for is not kept for it.
 
 ### Calling a request
 
@@ -244,10 +245,9 @@ on the device which is taken away and the one which disconnects by itself, on th
 into the characteristic it is asked, on the writing while there is no device, and on the device
 which cannot be written to.
 
-Waiting for a device is covered on the value which is notified, on the waiters which are all freed
-by it, on the value which was notified before the waiting, on the device which answers nothing, on
-the caller which waits for as long as it takes, on the device which disconnects, on the application
-which stops listening, and on the waiting which is given up while another one is kept.
+The waiting for a device is the one of the BLE manager package, which covers it. Here, the tests
+cover that the characteristics the device notifies over are the ones which carry the mixin which
+waits for it, and the writings which wait for an answer through the companion.
 
 The requests are covered on the exchange which is started over first, on the order which is answered
 by nothing, on the procedure which is acknowledged, on the function which answers a value, on the
