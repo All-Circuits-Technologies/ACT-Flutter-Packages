@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:act_config_manager/act_config_manager.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_intl/src/mixins/mixin_locale_config.dart';
 import 'package:act_intl/src/mixins/mixin_locale_properties.dart';
@@ -55,11 +56,17 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
   /// This is the list of supported locales in the app.
   late final List<Locale> supportedLocales;
 
-  /// This is how we'll allow subscribing to connection changes
-  final StreamController<Locale> _currentLocaleCtrl;
+  /// This is the current locale of the application, or null until [initAfterView] has resolved it,
+  /// and the stream which allows subscribing to its changes.
+  final ValueKeeperWithStreamAndNullInit<Locale> _currentLocaleKeeper;
 
-  /// This is the stream controller linked to the wanted locale
-  final StreamController<Locale?> _wantedLocaleCtrl;
+  /// This is the locale wanted by the user, and the stream which allows subscribing to its changes
+  ///
+  /// {@template act_intl.LocalesManager.wantedLocale.brief}
+  /// This may not match the current locale value, in case where the wanted locale is not yet
+  /// loaded of if it doesn't exist in the files.
+  /// {@endtemplate}
+  final ValueKeeperWithStream<Locale?> _wantedLocaleKeeper;
 
   /// This function is used to get the list of supported locales in the app
   final List<Locale> Function() _getSupportedLocales;
@@ -73,26 +80,15 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
   /// This is the helper used to log messages
   late final LogsHelper _logsHelper;
 
-  /// This is the current locale of the application, or null until [initAfterView] has resolved it.
-  Locale? _currentLocale;
-
-  /// This is the locale wanted by the user
-  ///
-  /// {@template act_intl.LocalesManager.wantedLocale.brief}
-  /// This may not match the [_currentLocale] value, in case where the wanted locale is not yet
-  /// loaded of if it doesn't exist in the files.
-  /// {@endtemplate}
-  Locale? _wantedLocale;
-
   /// This is the stream of the current locale.
-  Stream<Locale> get currentLocaleStream => _currentLocaleCtrl.stream;
+  Stream<Locale> get currentLocaleStream => _currentLocaleKeeper.valueStream;
 
   /// This is the current locale of the application.
   ///
   /// Before [initAfterView] has resolved it, this falls back to the wanted locale, or to the one
   /// Intl reports, so it never exposes an unresolved value. Listen to [currentLocaleStream] to
   /// follow changes, including the one emitted when [initAfterView] resolves the locale.
-  Locale get currentLocale => _currentLocale ?? _resolveCurrentLocale();
+  Locale get currentLocale => _currentLocaleKeeper.value ?? _resolveCurrentLocale();
 
   /// This is the current locale of the application, formatted for date formatting.
   ///
@@ -104,17 +100,17 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
   );
 
   /// This is the stream of the wanted locale.
-  Stream<Locale?> get wantedLocaleStream => _wantedLocaleCtrl.stream;
+  Stream<Locale?> get wantedLocaleStream => _wantedLocaleKeeper.valueStream;
 
   /// This is the wanted locale of the application.
   ///
   /// {@macro act_intl.LocalesManager.wantedLocale.brief}
-  Locale? get wantedLocale => _wantedLocale;
+  Locale? get wantedLocale => _wantedLocaleKeeper.value;
 
   /// This method is used to set the wanted locale of the application.
   set wantedLocale(Locale? newLocale) {
     final newLocaleLanguageTag = newLocale?.toLanguageTag();
-    if (newLocaleLanguageTag == _wantedLocale?.toLanguageTag()) {
+    if (newLocaleLanguageTag == wantedLocale?.toLanguageTag()) {
       // Nothing to do
       return;
     }
@@ -132,8 +128,7 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
       }
     }
 
-    _wantedLocale = newLocaleInSupported;
-    _wantedLocaleCtrl.add(newLocaleInSupported);
+    _wantedLocaleKeeper.value = newLocaleInSupported;
     // We save the wanted locale in property without waiting for an answer
     unawaited(_propertiesGetter().wantedLocale.store(newLocaleLanguageTag));
 
@@ -152,8 +147,8 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
     required this._getSupportedLocales,
     required this._propertiesGetter,
     required this._configGetter,
-  }) : _currentLocaleCtrl = StreamController<Locale>.broadcast(),
-       _wantedLocaleCtrl = StreamController<Locale?>.broadcast();
+  }) : _currentLocaleKeeper = ValueKeeperWithStreamAndNullInit<Locale>(value: null),
+       _wantedLocaleKeeper = ValueKeeperWithStream<Locale?>(value: null);
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override
@@ -192,26 +187,20 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
   ///
   /// It is used internally by the [LocalesObserverWidget] to set the current locale.
   @internal
-  void setCurrentLocale(Locale locale) {
-    if (locale == _currentLocale) {
-      // Nothing to do
-      return;
-    }
+  // Public method of the manager, kept as a method
+  // ignore: use_setters_to_change_properties
+  void setCurrentLocale(Locale locale) => _currentLocaleKeeper.value = locale;
 
-    _currentLocale = locale;
-    _currentLocaleCtrl.add(locale);
-  }
-
-  /// Resolves the locale to expose before [initAfterView] has resolved [_currentLocale]: the locale
-  /// the user asked for when there is one, otherwise the one Intl reports.
+  /// Resolves the locale to expose before [initAfterView] has resolved the current locale: the
+  /// locale the user asked for when there is one, otherwise the one Intl reports.
   ///
   /// If the locale Intl reports can't be parsed (it has three sub tags or more), a warning is
   /// logged and the method falls back on the first supported locale, or on `en_US` if the
   /// application supports none.
   Locale _resolveCurrentLocale() {
-    final wantedLocale = _wantedLocale;
-    if (wantedLocale != null) {
-      return wantedLocale;
+    final currentWantedLocale = wantedLocale;
+    if (currentWantedLocale != null) {
+      return currentWantedLocale;
     }
 
     final intlLocaleStr = Intl.getCurrentLocale();
@@ -276,13 +265,16 @@ class LocalesManager extends AbsWithLifeCycleAndUi {
       return;
     }
 
-    _wantedLocale = localeFound;
+    _wantedLocaleKeeper.value = localeFound;
   }
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
-    await Future.wait([_currentLocaleCtrl.close(), _wantedLocaleCtrl.close()]);
+    await Future.wait([
+      _currentLocaleKeeper.disposeLifeCycle(),
+      _wantedLocaleKeeper.disposeLifeCycle(),
+    ]);
     return super.disposeLifeCycle();
   }
 }

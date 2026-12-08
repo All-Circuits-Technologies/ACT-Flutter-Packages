@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
@@ -257,6 +258,24 @@ void main() {
       await pumpEventQueue();
 
       expect(granted, [true]);
+    });
+
+    test("tells each state once", () async {
+      permissions.statuses[_aPermission] = PermissionStatus.denied;
+      final monitor = aMonitor();
+      await monitor.verifyBeforeAction();
+      final granted = <bool>[];
+      monitor.hasPermissionStream.listen(granted.add);
+
+      await monitor.verifyAndAskBeforeAction();
+      for (final status in [PermissionStatus.restricted, PermissionStatus.permanentlyDenied]) {
+        permissions.statuses[_aPermission] = status;
+        await lifeCycle.goTo(AppLifecycleState.paused);
+        await lifeCycle.goTo(AppLifecycleState.resumed);
+        await pumpEventQueue();
+      }
+
+      expect(granted, [true, false]);
     });
 
     test("says nothing when a permission which was refused is refused for good", () async {

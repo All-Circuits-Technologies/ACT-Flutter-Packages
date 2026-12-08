@@ -77,6 +77,21 @@ void main() {
       expect(enabled, [true]);
     });
 
+    test("tells each state once, and the getter follows", () async {
+      final service = aService();
+      final enabled = <bool>[];
+      service.enabledStream.listen(enabled.add);
+
+      service
+        ..tellEnabled(isEnabled: true)
+        ..tellEnabled(isEnabled: true)
+        ..tellEnabled(isEnabled: false);
+      await pumpEventQueue();
+
+      expect(enabled, [true, false]);
+      expect(service.isEnabled, isFalse);
+    });
+
     test("says nothing when the state of the service did not change", () async {
       final service = aService()..tellEnabled(isEnabled: true);
       final enabled = <bool>[];

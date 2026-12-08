@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:meta/meta.dart';
 
@@ -13,23 +14,20 @@ abstract class StreamObserver<T> with MixinWithLifeCycleDispose {
   /// Subscription to the [Stream] we listen to.
   late final StreamSubscription _subscription;
 
+  /// True if the value we listen to is valid, false otherwise, and the stream of its changes.
+  final ValueKeeperWithStream<bool> _validityKeeper;
+
   /// True if the value we listen to is valid, false otherwise.
-  late bool _isValid;
+  bool get isValid => _validityKeeper.value;
 
-  /// Strem controller to publish the consent validity.
-  final StreamController<bool> _streamController;
-
-  /// Getter for the [_isValid] property.
-  bool get isValid => _isValid;
-
-  /// Getter for the [_streamController] stream property.
-  Stream<bool> get stream => _streamController.stream;
+  /// Stream which publishes the validity of the value when it changes.
+  Stream<bool> get stream => _validityKeeper.valueStream;
 
   /// Class constructor.
   StreamObserver({required Stream<T> stream, required T Function() get})
-    : _streamController = StreamController<bool>.broadcast() {
+    : _validityKeeper = ValueKeeperWithStream(value: false) {
     _subscription = stream.listen(_onData);
-    _isValid = isNewValueValid(get());
+    _validityKeeper.value = isNewValueValid(get());
   }
 
   /// {@template StreamObserver.isNewValueValid}
@@ -41,23 +39,15 @@ abstract class StreamObserver<T> with MixinWithLifeCycleDispose {
 
   /// Method called when a new value is received on the stream we listen to.
   Future<void> _onData(T value) async {
-    final previousIsValid = _isValid;
-
-    _isValid = isNewValueValid(value);
-
-    // Nothing to do if the value didn't change
-    if (_isValid == previousIsValid) {
-      return;
-    }
-
-    _streamController.add(_isValid);
+    // The keeper emits only when the validity changes
+    _validityKeeper.value = isNewValueValid(value);
   }
 
   /// Cancel the subscription to the stream and close the stream controller.
   @override
   Future<void> disposeLifeCycle() async {
     await _subscription.cancel();
-    await _streamController.close();
+    await _validityKeeper.disposeLifeCycle();
 
     await super.disposeLifeCycle();
   }

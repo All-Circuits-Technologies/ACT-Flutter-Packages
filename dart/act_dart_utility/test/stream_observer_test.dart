@@ -74,6 +74,24 @@ void main() {
       await observer.disposeLifeCycle();
     });
 
+    test("emits each validity once, and the getter follows", () async {
+      final observer = _LevelObserver(stream: controller.stream, get: () => 5);
+      final emitted = <bool>[];
+      final subscription = observer.stream.listen(emitted.add);
+
+      controller
+        ..add(0)
+        ..add(0)
+        ..add(1);
+      await pumpEventQueue();
+
+      expect(emitted, [false, true]);
+      expect(observer.isValid, isTrue);
+
+      await subscription.cancel();
+      await observer.disposeLifeCycle();
+    });
+
     test("stays quiet while the validity does not change", () async {
       final observer = _LevelObserver(stream: controller.stream, get: () => 5);
       final emitted = <bool>[];

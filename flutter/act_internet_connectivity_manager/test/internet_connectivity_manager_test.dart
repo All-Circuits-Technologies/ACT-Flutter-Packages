@@ -187,6 +187,32 @@ void main() {
     });
   });
 
+  group("InternetConnectivityManager.hasInternetStream", () {
+    test("tells each connection state once, and the getter follows", () async {
+      final platform = _FakeConnectivityPlatform();
+      addTearDown(platform.changes.close);
+      ConnectivityPlatform.instance = platform;
+      final manager = await aManager();
+      final pushed = <bool>[];
+      manager.hasInternetStream.listen(pushed.add);
+
+      platform.changes
+        ..add([ConnectivityResult.none])
+        ..add([ConnectivityResult.none]);
+      await pumpEventQueue();
+
+      expect(pushed, [false]);
+      expect(manager.hasConnection, isFalse);
+
+      final back = manager.hasInternetStream.first;
+      platform.changes.add([ConnectivityResult.wifi]);
+      await back;
+
+      expect(pushed, [false, true]);
+      expect(manager.hasConnection, isTrue);
+    });
+  });
+
   group("InternetConnectivityManager.disposeLifeCycle", () {
     test("closes the stream the application listens to", () async {
       final config = await FakeInternetConfig.build();

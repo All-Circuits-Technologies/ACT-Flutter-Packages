@@ -179,6 +179,22 @@ void main() {
       expect(answered, [tokens]);
     });
 
+    test("tells about each change once, and the getter follows", () async {
+      final first = AuthTokens(accessToken: aToken(name: "first"));
+      final second = AuthTokens(accessToken: aToken(name: "second"));
+      final login = aLogin();
+      final answered = <AuthTokens?>[];
+      login.newTokensStream.listen(answered.add);
+
+      await login.keep(first);
+      await login.keep(first);
+      await login.keep(second);
+      await pumpEventQueue();
+
+      expect(answered, [first, second]);
+      expect(login.tokensInfo, second);
+    });
+
     test("says nothing of tokens which are the ones it already holds", () async {
       final login = aLogin(
         answered: AuthTokens(accessToken: aToken(validFor: const Duration(seconds: -1))),

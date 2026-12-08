@@ -84,7 +84,9 @@ a value equal to the current one changes nothing and is not emitted; `emitUnchan
 emit it anyway, which matters when the event itself is the signal rather than the value.
 
 The mixin owns a stream controller, so a keeper which carries it has to be disposed:
-`disposeLifeCycle` closes the stream.
+`disposeLifeCycle` closes the stream. `isClosed` tells whether it has been done; once it is, a write
+to `value` is ignored: the value does not change, nothing is emitted and no error is thrown. A
+class which emits from a callback can therefore write to its keeper without checking it first.
 
 ### Following another stream
 
@@ -193,7 +195,8 @@ The tests cover what a keeper returns and accepts, the initialisation flag and t
 which set it, the values the stream emits and the ones it drops, the effect of `emitUnchangedValue`,
 the parser returning `null`, the initial listened value including an asynchronous one, the errors
 of the stream and of the initial listened value getter which keep the value and are logged, the
-move from a stream to another one, and what the dispose closes and cancels.
+move from a stream to another one, what the dispose closes and cancels, and the writes ignored after
+it.
 
 ```console
 > dart test

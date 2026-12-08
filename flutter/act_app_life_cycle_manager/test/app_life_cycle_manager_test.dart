@@ -87,6 +87,23 @@ void main() {
       await subscription.cancel();
     });
 
+    test("emits each state once, and the getter follows", () async {
+      final emitted = <AppLifecycleState?>[];
+      final subscription = manager.lifeCycleStream.listen(emitted.add);
+
+      _goThrough(const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.inactive,
+        AppLifecycleState.paused,
+      ]);
+      await pumpEventQueue();
+
+      expect(emitted, [AppLifecycleState.inactive, AppLifecycleState.paused]);
+      expect(manager.lifeCycleState, AppLifecycleState.paused);
+
+      await subscription.cancel();
+    });
+
     test("serves several listeners at once", () async {
       final emitted = <AppLifecycleState?>[];
       final otherEmitted = <AppLifecycleState?>[];
