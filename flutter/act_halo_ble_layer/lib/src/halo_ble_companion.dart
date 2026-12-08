@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_ble_layer/src/characteristics/abstract_halo_characteristic.dart';
 import 'package:act_halo_ble_layer/src/characteristics/mix_char_notification.dart';
@@ -17,7 +18,12 @@ import 'package:mutex/mutex.dart';
 
 /// Companion of the HALO BLE hardware layer,
 /// This contains useful method to write and read in BLE characteristics
-class HaloBleCompanion {
+///
+/// The application creates the companion and gives it to the `HaloBleHardware`: it owns it, and it
+/// calls [disposeLifeCycle] when the companion is no more used. The hardware and its components
+/// don't dispose the companion. The companion doesn't dispose the BLE device either: the code which
+/// received the device does.
+class HaloBleCompanion with MixinWithLifeCycleDispose {
   /// The logger category linked to the companion
   static const _loggerCategory = "haloBleCompanion";
 
@@ -225,5 +231,16 @@ class HaloBleCompanion {
         state == DeviceConnectionState.disconnecting) {
       await onDisconnection();
     }
+  }
+
+  /// Give the current BLE device up: the subscription to its connection state and the
+  /// notifications of the characteristics are released.
+  ///
+  /// The BLE device itself is not disposed, the code which received it does.
+  @override
+  Future<void> disposeLifeCycle() async {
+    await _bleMutex.protect(_onUnsafeDisconnection);
+
+    await super.disposeLifeCycle();
   }
 }

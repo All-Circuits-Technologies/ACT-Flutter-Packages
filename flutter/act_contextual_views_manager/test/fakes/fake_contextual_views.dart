@@ -123,7 +123,11 @@ class FakeViewBuilder extends AbstractViewBuilder {
   @override
   Future<void> initProcess() async => register?.call(this);
 
-  /// {@macro act_contextual_views_manager.AbstractViewBuilder.dispose}
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
-  Future<void> dispose() async => disposeCount++;
+  Future<void> disposeLifeCycle() async {
+    disposeCount++;
+
+    await super.disposeLifeCycle();
+  }
 }

@@ -296,6 +296,7 @@ enum AppRoute with MixinRoute, MixinAuthRoute, MixinTermsRoute {
 
 class AppRedirectService
     with
+        MixinWithLifeCycleDispose,
         MixinRedirectService<AppRoute>,
         MixinAuthRedirectService<AppRoute>,
         MixinTermsRedirectService<AppRoute> {

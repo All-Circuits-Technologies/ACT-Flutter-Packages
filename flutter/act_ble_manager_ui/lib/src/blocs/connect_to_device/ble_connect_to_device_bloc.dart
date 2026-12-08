@@ -61,6 +61,7 @@ class BleConnectToDeviceBloc extends BlocForMixin<BleConnectToDeviceState> {
     Emitter<BleConnectToDeviceState> emitter,
   ) => _connectionMutex.protect(() async {
     final bleManager = globalGetIt().get<BleManager>();
+    final previousDevice = state.device;
     var deviceToConnectTo = bleManager.bleGattService.lastConnectedDevice;
     final sameDevice =
         (deviceToConnectTo != null && event.deviceToConnectTo.id == deviceToConnectTo.id);
@@ -85,12 +86,33 @@ class BleConnectToDeviceBloc extends BlocForMixin<BleConnectToDeviceState> {
       onLowLevelConnect: onLowLevelConnectionCallback,
     );
 
+    await _disposeReplacedDevice(previous: previousDevice, current: deviceToConnectTo);
+
     // If the connection succeeds, there is nothing more to do: the connected state will be
     // retrieved by the device connection state listening
     emitter(
       state.copyWithConnectionResult(result: BoolResultStatus.convertBoolReturn(isConnected)),
     );
   });
+
+  /// Dispose the [previous] device, which the connection to the [current] one replaced
+  ///
+  /// The bloc is the receiver of the devices it creates: it disposes them. The device which the BLE
+  /// manager still keeps as its last connected device is not disposed.
+  Future<void> _disposeReplacedDevice({
+    required BleDevice? previous,
+    required BleDevice current,
+  }) async {
+    if (previous == null || previous == current || _isLastConnectedDevice(previous)) {
+      return;
+    }
+
+    await previous.disposeLifeCycle();
+  }
+
+  /// Returns true if the [device] is the last connected device of the BLE manager
+  bool _isLastConnectedDevice(BleDevice device) =>
+      globalGetIt().get<BleManager>().bleGattService.lastConnectedDevice == device;
 
   /// This method update the device states subscriptions with he new device
   /// If [newDevice] is null, we simply cancel the subscriptions
@@ -180,6 +202,11 @@ class BleConnectToDeviceBloc extends BlocForMixin<BleConnectToDeviceState> {
     }
 
     await Future.wait(futures);
+
+    final device = state.device;
+    if (device != null && !_isLastConnectedDevice(device)) {
+      await device.disposeLifeCycle();
+    }
 
     await super.disposeLifeCycle();
   }

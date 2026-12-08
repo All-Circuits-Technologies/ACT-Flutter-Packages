@@ -287,9 +287,13 @@ class FakePermViewBuilder extends AbstractViewBuilder {
   static PermissionViewAnswer theUserLeaves() =>
       (doAction) async => const ViewDisplayResult<PermissionStatus>(status: ViewDisplayStatus.no);
 
-  /// {@macro act_contextual_views_manager.AbstractViewBuilder.dispose}
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
-  Future<void> dispose() async => disposeCount++;
+  Future<void> disposeLifeCycle() async {
+    disposeCount++;
+
+    await super.disposeLifeCycle();
+  }
 }
 
 /// The builder of a service of an application which needs permissions.

@@ -69,14 +69,6 @@ mixin MixinAuthRedirectService<T extends MixinAuthRoute> on MixinRedirectService
     return _signInRoute;
   }
 
-  /// {@macro act_router_manager.MixinRedirectService.closeRedirectService}
-  @override
-  Future<void> closeRedirectService() async {
-    await super.closeRedirectService();
-
-    await _authSub?.cancel();
-  }
-
   /// {@template act_shared_auth.MixinAuthRedirectService.getAuthenticationManagerFromGlobal}
   /// Get the authentication manager used on the project
   /// {@endtemplate}
@@ -112,5 +104,13 @@ mixin MixinAuthRedirectService<T extends MixinAuthRoute> on MixinRedirectService
     }
 
     unawaited(routerManager.pushAndRemoveUntilFirstRoute(_signInRoute));
+  }
+
+  /// {@macro act_router_manager.MixinRedirectService.disposeLifeCycle}
+  @override
+  Future<void> disposeLifeCycle() async {
+    await _authSub?.cancel();
+
+    await super.disposeLifeCycle();
   }
 }

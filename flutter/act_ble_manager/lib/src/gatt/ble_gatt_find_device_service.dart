@@ -52,6 +52,9 @@ class BleGattFindDeviceService extends AbsWithLifeCycle {
   /// Get [BleDevice] from [id], the method will search on scanned devices
   ///
   /// Return null if device has not been scanned
+  ///
+  /// The caller receives the device and disposes it, unless it is the last connected device of the
+  /// `BleGattService`, which the service keeps.
   /// {@endtemplate}
   BleDevice? getBleDevice(String? id) {
     if (id == null) {
@@ -76,6 +79,9 @@ class BleGattFindDeviceService extends AbsWithLifeCycle {
 
   /// {@template act_ble_manager.BleGattFindDeviceService.findDeviceByMac}
   /// Find device by [id]
+  ///
+  /// The caller receives the device and disposes it, unless it is the last connected device of the
+  /// `BleGattService`, which the service keeps.
   /// {@endtemplate}
   Future<BleDevice?> findDeviceByMac(String? id) async {
     final device = getBleDevice(id);
@@ -126,7 +132,7 @@ class BleGattFindDeviceService extends AbsWithLifeCycle {
   /// Manage the disposing of the service
   @override
   Future<void> disposeLifeCycle() async {
-    await _scanHandler.dispose();
+    await _scanHandler.disposeLifeCycle();
 
     return super.disposeLifeCycle();
   }

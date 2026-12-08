@@ -694,8 +694,4 @@ class FakeBleViewBuilder extends AbstractViewBuilder {
       }
     }
   }
-
-  /// {@macro act_contextual_views_manager.AbstractViewBuilder.dispose}
-  @override
-  Future<void> dispose() async {}
 }

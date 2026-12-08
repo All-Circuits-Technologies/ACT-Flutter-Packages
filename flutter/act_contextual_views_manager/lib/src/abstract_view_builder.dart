@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_router_manager/act_router_manager.dart';
 import 'package:flutter/foundation.dart';
@@ -31,7 +32,10 @@ typedef DisplayDialog<T extends AbstractViewContext> = Future<void> Function(
 
 /// This is the abstract view builder which is used to manage the building of contextual views in
 /// your app
-abstract class AbstractViewBuilder {
+///
+/// Override [disposeLifeCycle] to release what your builder owns, and call
+/// `super.disposeLifeCycle()` last. The [ContextualViewsManager] calls it.
+abstract class AbstractViewBuilder with MixinWithLifeCycleDispose {
   /// The logger category linked to the view builder
   static const _loggerCategory = "viewBuilder";
 
@@ -255,10 +259,4 @@ abstract class AbstractViewBuilder {
 
     return ViewDisplayResult(status: result, customResult: tmpOtherValue);
   }
-
-  /// {@template act_contextual_views_manager.AbstractViewBuilder.dispose}
-  /// Call to dispose the builder
-  /// {@endtemplate}
-  @mustCallSuper
-  Future<void> dispose();
 }

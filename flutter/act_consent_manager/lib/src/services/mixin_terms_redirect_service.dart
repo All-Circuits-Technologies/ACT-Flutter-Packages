@@ -75,14 +75,6 @@ mixin MixinTermsRedirectService<T extends MixinTermsRoute> on MixinRedirectServi
     return (await _isAcceptanceNeeded()) ? _termsRoute : null;
   }
 
-  /// {@macro act_router_manager.MixinRedirectService.closeRedirectService}
-  @override
-  Future<void> closeRedirectService() async {
-    await super.closeRedirectService();
-
-    await _stateSub?.cancel();
-  }
-
   /// {@template act_consent_manager.MixinTermsRedirectService.getTermsRoute}
   /// The page the user is sent to while the terms have to be accepted.
   ///
@@ -135,5 +127,13 @@ mixin MixinTermsRedirectService<T extends MixinTermsRoute> on MixinRedirectServi
       // Not awaited: the future of a replace only completes when the page is left
       unawaited(routerManager.replace(_termsRoute));
     }
+  }
+
+  /// {@macro act_router_manager.MixinRedirectService.disposeLifeCycle}
+  @override
+  Future<void> disposeLifeCycle() async {
+    await _stateSub?.cancel();
+
+    await super.disposeLifeCycle();
   }
 }

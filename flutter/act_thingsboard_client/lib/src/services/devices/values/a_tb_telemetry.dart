@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_thingsboard_client/src/managers/abs_tb_server_req_manager.dart';
 import 'package:flutter/foundation.dart';
@@ -11,7 +12,7 @@ import 'package:mutex/mutex.dart';
 import 'package:thingsboard_client/thingsboard_client.dart';
 
 /// Abstract class to manage the subscription and getting of telemetry linked to a device
-abstract class ATbTelemetry<T> {
+abstract class ATbTelemetry<T> with MixinWithLifeCycleDispose {
   /// This is the separator of keys when asking for subscription to Thingsboard
   static const _keysSeparator = ",";
 
@@ -277,8 +278,8 @@ abstract class ATbTelemetry<T> {
   /// Every telemetry element is forgotten first, so that the subscription is unsubscribed and no
   /// more update is received: an update received after the class is disposed would be pushed on a
   /// closed stream.
-  @mustCallSuper
-  Future<void> dispose() async {
+  @override
+  Future<void> disposeLifeCycle() async {
     _testTimer?.cancel();
     _testTimer = null;
     _values.clear();
@@ -288,6 +289,8 @@ abstract class ATbTelemetry<T> {
     final futures = <Future>[_updatedTelemetry.close()];
 
     await Future.wait(futures);
+
+    await super.disposeLifeCycle();
   }
 }
 

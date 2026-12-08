@@ -81,7 +81,7 @@ void main() {
       permissionsManager: manager,
       permissionElement: _anElement,
     );
-    addTearDown(monitor.close);
+    addTearDown(monitor.disposeLifeCycle);
 
     return monitor;
   }
@@ -274,7 +274,7 @@ void main() {
     });
   });
 
-  group("PermissionMonitorService.close", () {
+  group("PermissionMonitorService.disposeLifeCycle", () {
     test("stops telling the application about the permission", () async {
       permissions.statuses[_aPermission] = PermissionStatus.granted;
       final monitor = PermissionMonitorService.monitorService(
@@ -284,7 +284,7 @@ void main() {
       var closed = false;
       monitor.hasPermissionStream.listen(null, onDone: () => closed = true);
 
-      await monitor.close();
+      await monitor.disposeLifeCycle();
       await pumpEventQueue();
 
       expect(closed, isTrue);

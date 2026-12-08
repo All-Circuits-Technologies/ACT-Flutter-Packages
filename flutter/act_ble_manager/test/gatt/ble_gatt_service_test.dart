@@ -95,7 +95,7 @@ void main() {
   /// The device is left disconnected when [connected] says so.
   Future<BleDevice> aDevice({bool connected = true}) async {
     final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-    addTearDown(device.dispose);
+    addTearDown(device.disposeLifeCycle);
 
     ble.services = [aDiscoveredService()];
     device.updateServicesAndChar(await FlutterReactiveBle().getDiscoveredServices(aDeviceId));

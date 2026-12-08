@@ -120,7 +120,11 @@ enum AppRoute with MixinRoute, MixinAuthRoute {
 ### Register the redirection
 
 ```dart
-class AppRedirectService with MixinRedirectService<AppRoute>, MixinAuthRedirectService<AppRoute> {
+class AppRedirectService
+    with
+        MixinWithLifeCycleDispose,
+        MixinRedirectService<AppRoute>,
+        MixinAuthRedirectService<AppRoute> {
   @override
   AbstractRouterManager<AppRoute> getRouterManagerFromGlobal() =>
       globalGetIt().get<AppRouterManager>();
@@ -133,14 +137,15 @@ class AppRedirectService with MixinRedirectService<AppRoute>, MixinAuthRedirectS
 }
 ```
 
-The service is initialized once the router and the authentication of the application are, and it is
-closed with them:
+The service is initialized once the router and the authentication of the application are:
 
 ```dart
 if (!await redirectService.initRedirectService()) {
   // Another redirection is already registered on the router
 }
 ```
+
+When the service is no longer used, `disposeLifeCycle` unregisters the redirection.
 
 ### Go to a page of the authentication
 

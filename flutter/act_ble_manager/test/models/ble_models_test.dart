@@ -164,7 +164,7 @@ void main() {
   group("BleDevice", () {
     test("holds the name and the identifier of the device which was scanned", () {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice(name: "a named device")));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
 
       expect(device.name, "a named device");
       expect(device.id, aDeviceId);
@@ -173,14 +173,14 @@ void main() {
 
     test("says that a device which stands for nothing is on error", () {
       final device = BleDevice.error();
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
 
       expect(device.isError(), isTrue);
     });
 
     test("starts disconnected and knowing nothing of its pairing", () {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
 
       expect(device.connectionState, DeviceConnectionState.disconnected);
       expect(device.bondState, BondState.unknown);
@@ -189,7 +189,7 @@ void main() {
 
     test("tells the application when its pairing changes", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
       final states = <BondState>[];
       device.bondStateStream.listen(states.add);
 
@@ -203,7 +203,7 @@ void main() {
 
     test("says nothing when its pairing did not change", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()))..bondState = BondState.bonded;
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
       final states = <BondState>[];
       device.bondStateStream.listen(states.add);
 
@@ -215,7 +215,7 @@ void main() {
 
     test("holds every characteristic of the services which were discovered", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
       ble.services = [aDiscoveredService()];
 
       device.updateServicesAndChar(await FlutterReactiveBle().getDiscoveredServices(aDeviceId));
@@ -226,14 +226,14 @@ void main() {
 
     test("finds no characteristic of an identifier it never discovered", () {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
 
       expect(device.findCharacteristic("another-characteristic"), isNull);
     });
 
     test("forgets the characteristics it held when the services are discovered again", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
       ble.services = [aDiscoveredService()];
       device.updateServicesAndChar(await FlutterReactiveBle().getDiscoveredServices(aDeviceId));
 
@@ -244,7 +244,7 @@ void main() {
 
     test("tells the application when the device connects", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
       final states = <DeviceConnectionState>[];
       device.connectionStateStream.listen(states.add);
 
@@ -265,7 +265,7 @@ void main() {
 
     test("says nothing of the connection of another device", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
       final states = <DeviceConnectionState>[];
       device.connectionStateStream.listen(states.add);
 
@@ -285,7 +285,7 @@ void main() {
 
     test("reads a connection which failed as a disconnection", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
       await device.setConnectionStream(
         Stream.value(
           const ConnectionStateUpdate(
@@ -316,7 +316,7 @@ void main() {
 
     test("says that it is disconnected when it is asked to disconnect", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
       await device.setConnectionStream(
         Stream.value(
           const ConnectionStateUpdate(
@@ -335,7 +335,7 @@ void main() {
 
     test("says that it is disconnected when the plugin fails to disconnect it", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
       // The plugin cancels a connection by a native call, which may fail
       final connection = StreamController<ConnectionStateUpdate>(
         onCancel: () => Future<void>.error(StateError("The native disconnection failed")),
@@ -358,7 +358,7 @@ void main() {
 
     test("considers the device as disconnected when its connection stream raises", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
       final connection = StreamController<ConnectionStateUpdate>();
       addTearDown(connection.close);
       await device.setConnectionStream(connection.stream);
@@ -379,7 +379,7 @@ void main() {
 
     test("does nothing when it is asked to disconnect twice", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
 
       await device.disconnect();
 
@@ -391,7 +391,7 @@ void main() {
       var closed = false;
       device.connectionStateStream.listen(null, onDone: () => closed = true);
 
-      await device.dispose();
+      await device.disposeLifeCycle();
       await pumpEventQueue();
 
       expect(closed, isTrue);
@@ -444,7 +444,7 @@ void main() {
     test("logs under a sub category of the logger it is given", () async {
       final logger = FakeLogger(category: "ble");
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()), parentLogger: logger);
-      addTearDown(device.dispose);
+      addTearDown(device.disposeLifeCycle);
 
       await device.setConnectionStream(Stream.error(Exception("the connection is lost")));
       await pumpEventQueue();
