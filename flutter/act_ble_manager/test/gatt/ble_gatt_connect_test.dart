@@ -267,6 +267,42 @@ void main() {
       expect(device.connectionState, DeviceConnectionState.connected);
     });
 
+    test(
+      "tells the device which got connected, then that it is gone, and the getter follows",
+      () async {
+        final fake = FakeAsync();
+        final pushed = <BleDevice?>[];
+        manager.bleGattService.lastConnectedDeviceStream.listen(pushed.add);
+        final (device, _) = await startConnecting(fake);
+
+        fake.run((_) => unawaited(ble.tellConnection(DeviceConnectionState.connected)));
+        await letTimePass(fake, _aMargin);
+
+        expect(pushed, [device]);
+        expect(manager.bleGattService.lastConnectedDevice, same(device));
+
+        fake.run((_) => unawaited(ble.tellConnection(DeviceConnectionState.disconnected)));
+        await letTimePass(fake, _aMargin);
+
+        expect(pushed, [device, null]);
+        expect(manager.bleGattService.lastConnectedDevice, isNull);
+      },
+    );
+
+    test("ends the stream of the connected device when the service is disposed", () async {
+      final service = BleGattConnectService(
+        flutterReactiveBle: FlutterReactiveBle(),
+        bleManager: manager,
+        bleMutex: Mutex(),
+      );
+      await service.initLifeCycle();
+      final isDone = expectLater(service.lastConnectedDeviceStream, emitsDone);
+
+      await service.disposeLifeCycle();
+
+      await isDone;
+    });
+
     test("waits between two attempts when the plugin refuses to start a connection", () async {
       final fake = FakeAsync();
       final plugin = FakeRefusingBle(refusals: 200);

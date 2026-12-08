@@ -54,6 +54,11 @@ dependencies:
   act_dart_utility:
     path: ../../dart/act_dart_utility
 
+  # Keeps the connection state, the bond state and the last connected device, and emits their
+  # changes
+  act_dart_value_keeper:
+    path: ../../dart/act_dart_value_keeper
+
   act_enable_service_utility:
     path: ../act_enable_service_utility
 

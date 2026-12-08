@@ -10,6 +10,7 @@ import 'package:act_ble_manager/src/data/constants.dart' as ble_constants;
 import 'package:act_ble_manager/src/data/error_messages.dart' as error_messages;
 import 'package:act_ble_manager/src/models/ble_device.dart';
 import 'package:act_ble_manager/src/types/bond_state.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -38,22 +39,20 @@ class BleGattConnectService extends AbsWithLifeCycle {
   /// Mutex used to manage concurrency inside BLE manager
   final Mutex _bleMutex;
 
-  /// This controller is used to emit a new [BleDevice] when it's connected
-  /// This emits null, when we are disconnected from the device.
-  final StreamController<BleDevice?> _lastConnectedStreamCtrl;
-
-  /// Last connected device
-  BleDevice? _lastConnectedDevice;
+  /// The last connected device, and the stream of its changes
+  ///
+  /// The value is null, and emitted, when we are disconnected from the device.
+  final ValueKeeperWithStream<BleDevice?> _lastConnectedKeeper;
 
   /// Connection state controller
   StreamSubscription<DeviceConnectionState>? _deviceConnectionSub;
 
   /// Returns the last connected device
-  BleDevice? get lastConnectedDevice => _lastConnectedDevice;
+  BleDevice? get lastConnectedDevice => _lastConnectedKeeper.value;
 
   /// This stream emits the new last connected device
   /// This emits null, when we are disconnected from the device.
-  Stream<BleDevice?> get lastConnectedDeviceStream => _lastConnectedStreamCtrl.stream;
+  Stream<BleDevice?> get lastConnectedDeviceStream => _lastConnectedKeeper.valueStream;
 
   /// Class constructor
   BleGattConnectService({
@@ -61,7 +60,7 @@ class BleGattConnectService extends AbsWithLifeCycle {
     required this._bleManager,
     required this._bleMutex,
   }) : _flutterBle = flutterReactiveBle,
-       _lastConnectedStreamCtrl = StreamController.broadcast();
+       _lastConnectedKeeper = ValueKeeperWithStream<BleDevice?>(value: null);
 
   /// Called at the service initialization
   @override
@@ -106,10 +105,8 @@ class BleGattConnectService extends AbsWithLifeCycle {
           onLowLevelConnect();
         }
 
-        _setLastConnectedDevice(device);
-        _deviceConnectionSub = _lastConnectedDevice!.connectionStateStream.listen(
-          _onDeviceConnectionChanged,
-        );
+        _lastConnectedKeeper.value = device;
+        _deviceConnectionSub = device.connectionStateStream.listen(_onDeviceConnectionChanged);
 
         // Find services and characteristics
         List<Service>? services;
@@ -309,31 +306,20 @@ class BleGattConnectService extends AbsWithLifeCycle {
     if (deviceState == DeviceConnectionState.disconnected) {
       await _deviceConnectionSub?.cancel();
       _deviceConnectionSub = null;
-      _setLastConnectedDevice(null);
+      // The previous device is gone
+      _lastConnectedKeeper.value = null;
     }
   }
 
   /// This allow to disconnect without testing the BLE mutex
   Future<void> _disconnectWithoutMutex() async {
-    if (_lastConnectedDevice != null) {
-      await _lastConnectedDevice?.disconnect();
-    }
-  }
-
-  /// Set the last connected device
-  ///
-  /// [value] is null when we are disconnected from the precedent device.
-  void _setLastConnectedDevice(BleDevice? value) {
-    if (value != _lastConnectedDevice) {
-      _lastConnectedDevice = value;
-      _lastConnectedStreamCtrl.add(value);
-    }
+    await lastConnectedDevice?.disconnect();
   }
 
   /// Manage the disposing of the service
   @override
   Future<void> disposeLifeCycle() async {
-    final futuresList = <Future>[_lastConnectedStreamCtrl.close()];
+    final futuresList = <Future>[_lastConnectedKeeper.disposeLifeCycle()];
 
     if (_deviceConnectionSub != null) {
       futuresList.add(_deviceConnectionSub!.cancel());
