@@ -8,7 +8,7 @@ import 'dart:async';
 import 'package:act_ble_manager/src/ble_manager.dart';
 import 'package:act_ble_manager/src/data/constants.dart' as ble_constants;
 import 'package:act_ble_manager/src/data/error_messages.dart' as error_messages;
-import 'package:act_ble_manager/src/gatt/ble_packet_size.dart';
+import 'package:act_ble_manager/src/gatt/ble_packet_size.dart' as ble_packet_size;
 import 'package:act_ble_manager/src/models/ble_device.dart';
 import 'package:act_ble_manager/src/types/bond_state.dart';
 import 'package:act_global_manager/act_global_manager.dart';
@@ -80,7 +80,7 @@ class BleGattConnectService extends AbsWithLifeCycle {
         await _tryToCleanGattCache(device: device);
 
         device.bondState = BondState.unknown;
-        device.packetSize = defaultPacketSize;
+        device.packetSize = ble_packet_size.defaultPacketSize;
         final isConnected = await _bleManager.bleGapService.pauseScanWhile(
           () => _manageLowLevelConnection(device),
         );
@@ -148,9 +148,9 @@ class BleGattConnectService extends AbsWithLifeCycle {
   Future<void> _negotiatePacketSize(BleDevice device) async {
     try {
       final result = await _flutterBle
-          .requestMtu(deviceId: device.id, mtu: ble_constants.requestedMtu)
+          .requestMtu(deviceId: device.id, mtu: _bleManager.requestedMtu)
           .timeout(ble_constants.simpleCommunicationDuration);
-      device.packetSize = packetSizeFromMtuResult(
+      device.packetSize = ble_packet_size.packetSizeFromMtuResult(
         result,
         isIos: globalGetIt().get<PlatformManager>().isIos,
       );
