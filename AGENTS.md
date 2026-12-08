@@ -47,6 +47,8 @@ live, how deep they go, how they are written, and which fakes are shared.
   root and commit the files it generates.
 - Change `.github/workflows/dart.yml` and `tool/ci.sh` only through `tool/mono_repo_generate.sh`:
   it generates them.
+- After a change of a shell script, run `tool/shellcheck_all.sh` from the repository root: the CI
+  runs ShellCheck with the options of [`.shellcheckrc`](.shellcheckrc).
 - The CI lints the Markdown files with `markdownlint-cli2` and the configuration of
   [`.markdownlint.yaml`](.markdownlint.yaml): lines are up to 100 characters long.
 

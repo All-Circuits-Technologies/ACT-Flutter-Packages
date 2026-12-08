@@ -197,6 +197,15 @@ committed:
 > tool/mono_repo_generate.sh
 ```
 
+The CI also lints the Markdown files with `markdownlint-cli2` and the configuration of
+`.markdownlint.yaml`, and the shell scripts with ShellCheck and the options of `.shellcheckrc`.
+`.shellcheck/ignore.txt` lists the scripts ShellCheck skips: `tool/ci.sh`, which mono_repo
+generates. To run ShellCheck locally, from the repository root:
+
+```console
+> tool/shellcheck_all.sh
+```
+
 ## Add a new package
 
 To add a new package to actlibs, create it in the `dart/` folder of `actlibs` when it does not

@@ -12,7 +12,7 @@
 ## - error if at least one issue was found in at least one shell script/
 ##
 ## It needs `shellcheck` program to be found in PATH.
-## Its first use is to be callsed from .gitlab-ci.yml (gitlab pipeline)
+## Its first use is to be called from the ShellCheck GitHub workflow
 ## but one can call it locally.
 ##
 ## Note that this script attempts to list shell scripts using git first
