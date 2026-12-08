@@ -112,9 +112,12 @@ the plugin cannot be used afterwards otherwise.
 
 ### The size of the packets
 
-Once a device is connected, the GATT service asks it for an MTU of 247 bytes, the most a BLE 4.2
-link carries, and keeps the size of the packets which can be written to it in
-`BleDevice.packetSize`. The plugin does not answer the same thing on each platform: Android answers
+Once a device is connected, the GATT service asks it for the MTU of the configuration,
+`ble.mtu.requested`, and keeps the size of the packets which can be written to it in
+`BleDevice.packetSize`. The MTU exchange is itself the negotiation: the device answers the MTU it
+can take and the smaller of the two is kept, so the MTU is asked once. The default value, 247
+bytes, is the most a BLE 4.2 link carries; on iOS, the system negotiates the MTU by itself and the
+request only reads the result. The plugin does not answer the same thing on each platform: Android answers
 the MTU negotiated, from which the 3 bytes of the ATT header are taken off, and iOS answers the size
 of a write straight away.
 
@@ -259,9 +262,10 @@ iOS12 and lower:
 
 ## Config manager usage
 
-| Key                             | Type   | Description                                                |
-| ------------------------------- | ------ | ---------------------------------------------------------- |
-| `ble.logs.displayScannedDevice` | `bool` | True to display the scanned devices by BLE in the app logs |
+| Key                             | Type   | Description                                                  |
+| ------------------------------- | ------ | ------------------------------------------------------------ |
+| `ble.logs.displayScannedDevice` | `bool` | True to display the scanned devices by BLE in the app logs   |
+| `ble.mtu.requested`             | `int`  | The ATT MTU asked to the devices once connected (247 bytes) |
 
 ## Testing
 
@@ -292,11 +296,11 @@ characteristic which is missing.
 
 The connecting is covered on the attempt which failed and is tried again a short pause later, on
 the device which answers on the second attempt, and on the whole time of a connection which is
-spent. The size of the packets is covered on the answer of Android and the one of iOS, on the size
-which never goes under the default one, on the MTU which cannot be negotiated, on the device which
-never answers the request, and on the connection opened again whose MTU fails. The time a
-connection takes is read on the clock of the package, which those tests move in place of the one of
-the device.
+spent. The size of the packets is covered on the MTU asked, which the configuration gives, on the
+answer of Android and the one of iOS, on the size which never goes under the default one, on the
+MTU which cannot be negotiated, on the device which never answers the request, and on the
+connection opened again whose MTU fails. The time a connection takes is read on the clock of the
+package, which those tests move in place of the one of the device.
 
 What is out of reach is the scanning itself: the plugin of the Bluetooth keeps one instance for the
 whole application, and the scanning is driven by the clock of the device rather than by a timer a
