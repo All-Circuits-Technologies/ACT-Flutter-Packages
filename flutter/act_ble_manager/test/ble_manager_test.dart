@@ -101,6 +101,23 @@ void main() {
     });
   });
 
+  group("BleManager.requestedMtu", () {
+    test("is 247 bytes when the configuration gives none", () async {
+      final manager = await aManager();
+
+      expect(manager.requestedMtu, 247);
+    });
+
+    test("is the MTU the configuration gives", () async {
+      await config.disposeLifeCycle();
+      config = await FakeBleConfigManager.withContent("ble:\n  mtu:\n    requested: 185");
+
+      final manager = await aManager();
+
+      expect(manager.requestedMtu, 185);
+    });
+  });
+
   group("BleManager.enabledStream", () {
     test("says that the Bluetooth is usable when the device says it is ready", () async {
       final manager = await aManager(status: BleStatus.poweredOff);
