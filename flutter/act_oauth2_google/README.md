@@ -71,14 +71,14 @@ class AppAuthManager extends AbsAuthManager {
 
 ## Configuration
 
-| Key                                                | Type   | What it is                              |
-| -------------------------------------------------- | ------ | --------------------------------------- |
-| `auth.oauth2.google.config.clientId`               | String | The client of the application at Google |
-| `auth.oauth2.google.config.appAuthRedirectScheme`  | String | The scheme the browser comes back on    |
-| `auth.oauth2.google.config.scopes`                 | list   | The scopes which are asked of the user   |
-| `auth.oauth2.google.config.issuer`                 | String | Optional, `https://accounts.google.com` |
-| `auth.oauth2.google.config.discoveryUrl`           | String | Optional, when the issuer is not enough |
-| `auth.oauth2.google.config.serviceConfiguration`   | map    | Optional, the URLs named one by one     |
+| Key                                               | Type   | What it is                              |
+| ------------------------------------------------- | ------ | --------------------------------------- |
+| `auth.oauth2.google.config.clientId`              | String | The client of the application at Google |
+| `auth.oauth2.google.config.appAuthRedirectScheme` | String | The scheme the browser comes back on    |
+| `auth.oauth2.google.config.scopes`                | list   | The scopes which are asked of the user  |
+| `auth.oauth2.google.config.issuer`                | String | Optional, `https://accounts.google.com` |
+| `auth.oauth2.google.config.discoveryUrl`          | String | Optional, when the issuer is not enough |
+| `auth.oauth2.google.config.serviceConfiguration`  | map    | Optional, the URLs named one by one     |
 
 ```yaml
 auth:

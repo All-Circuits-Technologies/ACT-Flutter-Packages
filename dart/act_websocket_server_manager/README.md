@@ -221,12 +221,12 @@ An application which reads the address of its server from its configuration mixe
 `MixinWebsocketServerConfig` into its configuration manager and `MixinFromConfigWsServerManager`
 into its server manager:
 
-| Key                        | Default            | What it does                        |
-| -------------------------- | ------------------ | ----------------------------------- |
-| `webSocket.server.name`    | `WebSocket server` | The name the logs call the server by |
-| `webSocket.server.hostname` | `0.0.0.0`         | The address the server answers on    |
-| `webSocket.server.port`    | `80`               | The port the server answers on       |
-| `webSocket.server.basePath` | none              | The path every route is under        |
+| Key                         | Default            | What it does                         |
+| --------------------------- | ------------------ | ------------------------------------ |
+| `webSocket.server.name`     | `WebSocket server` | The name the logs call the server by |
+| `webSocket.server.hostname` | `0.0.0.0`          | The address the server answers on    |
+| `webSocket.server.port`     | `80`               | The port the server answers on       |
+| `webSocket.server.basePath` | none               | The path every route is under        |
 
 The configuration of the WebSocket itself, the sub protocols and the origins, is not read from
 there: it is the answer of the service.

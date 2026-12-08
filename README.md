@@ -150,8 +150,8 @@ A package which ships no Dart code at all has no `test` folder, and therefore no
 
 ### Test tooling
 
-- [`act_test_utility`](flutter/act_test_utility/) holds the fakes shared by several packages. It is added
-  as a `dev_dependency` by the packages which use it, including the ones it depends on: pub
+- [`act_test_utility`](flutter/act_test_utility/) holds the fakes shared by several packages. It is
+  added as a `dev_dependency` by the packages which use it, including the ones it depends on: pub
   resolves such a cycle between packages linked by a path. A package which defines a faked
   interface still keeps its own fake of it, in its `test` folder, and hides the shared name when
   it imports the shared fakes.

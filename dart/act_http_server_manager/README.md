@@ -184,11 +184,11 @@ registerManagerAsync(MyServerBuilder(MyServerManager.new));
 These keys are read by `MixinFromConfigHttpServerManager`; a manager which builds its
 configuration itself reads none of them.
 
-| Key                    | Type   | Default       | What it does                          |
-| ---------------------- | ------ | ------------- | ------------------------------------- |
-| `http.server.name`     | string | `Http server` | Names the server in what it writes    |
-| `http.server.hostname` | string | `0.0.0.0`     | The address the server binds to       |
-| `http.server.port`     | int    | `80`          | The port the server binds to          |
+| Key                    | Type   | Default       | What it does                                |
+| ---------------------- | ------ | ------------- | ------------------------------------------- |
+| `http.server.name`     | string | `Http server` | Names the server in what it writes          |
+| `http.server.hostname` | string | `0.0.0.0`     | The address the server binds to             |
+| `http.server.port`     | int    | `80`          | The port the server binds to                |
 | `http.server.basePath` | string | none          | The path every route of the server is under |
 
 ## Testing
