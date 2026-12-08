@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_tic_manager/src/tic_manager.dart';
 import 'package:rxdart/streams.dart';
 import 'package:rxdart/subjects.dart';
@@ -11,7 +12,7 @@ import 'package:rxdart/subjects.dart';
 /// This class generate a periodic rx value stream at wanted rate.
 ///
 /// Value is always positive or zero and wraps at [TicManager.countersMaxValue].
-class TicGenerator {
+class TicGenerator with MixinWithLifeCycleDispose {
   /// Current value is incremented and announced each time timer fires.
   ///
   /// This value is always positive and wraps at [TicManager.countersMaxValue].
@@ -19,6 +20,9 @@ class TicGenerator {
 
   /// This stream controller contains the value stream.
   final BehaviorSubject<int> _streamController;
+
+  /// The timer which makes the generator tic, cancelled by [disposeLifeCycle].
+  late final Timer _timer;
 
   /// This is the stream you want to listen to.
   ValueStream<int> get stream => _streamController.stream;
@@ -29,10 +33,22 @@ class TicGenerator {
       assert(interval != Duration.zero, "The interval duration can't be equal to zero"),
       _counter = 0,
       _streamController = BehaviorSubject<int>.seeded(0) {
-    Timer.periodic(interval, (timer) {
-      _counter++;
-      _counter &= TicManager.countersMaxValue;
-      _streamController.add(_counter);
-    });
+    _timer = Timer.periodic(interval, _onTimer);
+  }
+
+  /// Called each time the timer fires: the counter is incremented and sent on the [stream].
+  void _onTimer(Timer timer) {
+    _counter++;
+    _counter &= TicManager.countersMaxValue;
+    _streamController.add(_counter);
+  }
+
+  /// Stop the timer and close the [stream].
+  @override
+  Future<void> disposeLifeCycle() async {
+    _timer.cancel();
+    await _streamController.close();
+
+    await super.disposeLifeCycle();
   }
 }

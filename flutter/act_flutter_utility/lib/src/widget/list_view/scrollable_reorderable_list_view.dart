@@ -85,16 +85,7 @@ class ScrollableReorderableListView extends StatelessWidget {
 }
 
 /// Add a listener to the [child], in order to move the scroll of the parent with the user dragging.
-class _ParentAutoScrollListener extends StatelessWidget {
-  /// This is the step to automatically scroll with
-  static const _scrollStep = 10.0;
-
-  /// This is the threshold to detect the need of scrolling
-  static const _scrollThreshold = 100.0;
-
-  /// This is the duration to wait between each automatic scroll
-  static const _scrollDuration = Duration(milliseconds: 20);
-
+class _ParentAutoScrollListener extends StatefulWidget {
   /// This is the scroll controller of the parent to scroll
   final ScrollController parentScrollController;
 
@@ -104,65 +95,87 @@ class _ParentAutoScrollListener extends StatelessWidget {
   /// Class constructor
   const _ParentAutoScrollListener({required this.parentScrollController, required this.child});
 
+  /// Create the state which holds the timer of the auto scroll
+  @override
+  State<_ParentAutoScrollListener> createState() => _ParentAutoScrollListenerState();
+}
+
+/// The state of [_ParentAutoScrollListener], it owns the timer which scrolls the parent
+class _ParentAutoScrollListenerState extends State<_ParentAutoScrollListener> {
+  /// This is the step to automatically scroll with
+  static const _scrollStep = 10.0;
+
+  /// This is the threshold to detect the need of scrolling
+  static const _scrollThreshold = 100.0;
+
+  /// This is the duration to wait between each automatic scroll
+  static const _scrollDuration = Duration(milliseconds: 20);
+
+  /// The timer which scrolls the parent periodically, null when there is no scroll running
+  Timer? _timer;
+
   /// Build the listener of the user dragging, which scrolls the parent when the user drags near
   /// the edges of the screen.
   @override
-  Widget build(BuildContext context) {
-    Timer? timer;
-    return Listener(
-      onPointerMove: (event) {
-        timer = _startAutoScroll(context, parentScrollController, timer, event.position.dy);
-      },
-      onPointerUp: (event) {
-        timer = _stopScrolling(timer);
-      },
-      onPointerCancel: (event) {
-        timer = _stopScrolling(timer);
-      },
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => Listener(
+    onPointerMove: _onPointerMove,
+    onPointerUp: _onPointerEnd,
+    onPointerCancel: _onPointerEnd,
+    child: widget.child,
+  );
+
+  /// Called when the pointer moves: start, keep or stop the auto scroll depending on its position
+  void _onPointerMove(PointerMoveEvent event) => _startAutoScroll(event.position.dy);
+
+  /// Called when the user stops dragging
+  void _onPointerEnd(PointerEvent event) => _stopScrolling();
 
   /// Start the auto scroll process
-  Timer? _startAutoScroll(
-    BuildContext context,
-    ScrollController scrollController,
-    Timer? timer,
-    double dy,
-  ) {
+  void _startAutoScroll(double dy) {
     final screenHeight = MediaQuery.maybeOf(context)?.size.height;
     if (screenHeight == null) {
       // We can't start auto scroll: we can't get the media query
-      return null;
+      _stopScrolling();
+      return;
     }
 
     if (dy < _scrollThreshold) {
-      return _startScrolling(scrollController, timer, -_scrollStep);
+      _startScrolling(-_scrollStep);
+    } else if (dy > screenHeight - _scrollThreshold) {
+      _startScrolling(_scrollStep);
+    } else {
+      _stopScrolling();
     }
-
-    if (dy > screenHeight - _scrollThreshold) {
-      return _startScrolling(scrollController, timer, _scrollStep);
-    }
-
-    return _stopScrolling(timer);
   }
 
   /// Start scrolling and move the scroller periodically
-  Timer? _startScrolling(ScrollController scrollController, Timer? timer, double step) {
-    _stopScrolling(timer);
+  void _startScrolling(double step) {
+    _stopScrolling();
 
-    return Timer.periodic(_scrollDuration, (timer) {
-      final newOffset = (scrollController.offset + step).clamp(
-        0.0,
-        scrollController.position.maxScrollExtent,
-      );
-      scrollController.jumpTo(newOffset);
-    });
+    _timer = Timer.periodic(_scrollDuration, (timer) => _scrollParent(step));
+  }
+
+  /// Move the scroll of the parent by [step], without going out of its extent
+  void _scrollParent(double step) {
+    final scrollController = widget.parentScrollController;
+    final newOffset = (scrollController.offset + step).clamp(
+      0.0,
+      scrollController.position.maxScrollExtent,
+    );
+    scrollController.jumpTo(newOffset);
   }
 
   /// Stop the timer which manage the auto scrolling
-  Timer? _stopScrolling(Timer? timer) {
-    timer?.cancel();
-    return null;
+  void _stopScrolling() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  /// Cancel the timer when the widget is removed from the tree
+  @override
+  void dispose() {
+    _stopScrolling();
+
+    super.dispose();
   }
 }

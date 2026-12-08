@@ -251,4 +251,14 @@ class PermissionsManager extends AbsWithLifeCycle {
   ) {
     map[element] = PermissionWatcher(manager, element);
   }
+
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Closes the watchers of the permissions.
+  @override
+  Future<void> disposeLifeCycle() async {
+    await Future.wait(_watchers.values.map((watcher) => watcher.close()));
+
+    await super.disposeLifeCycle();
+  }
 }

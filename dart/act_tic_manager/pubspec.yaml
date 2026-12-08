@@ -15,6 +15,10 @@ dependencies:
   act_dart_life_cycle:
     path: ../act_dart_life_cycle
 
+  # Provides the dispose of the generators
+  act_foundation:
+    path: ../act_foundation
+
 dev_dependencies:
   # Controls the time seen by the tests, so that they never wait on a real delay
   fake_async: ^1.3.3

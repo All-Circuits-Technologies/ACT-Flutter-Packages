@@ -475,6 +475,38 @@ void main() {
     });
   });
 
+  group("FirebaseCrashService.disposeLifeCycle", () {
+    test("stops recording the errors of the platform", () async {
+      final service = await aService(content: _collectingConf);
+
+      await service.disposeLifeCycle();
+      aPlatformError();
+      await pumpEventQueue();
+
+      expect(crashlytics.errors, isEmpty);
+    });
+
+    test("stops recording the errors of Flutter which nothing caught", () async {
+      final service = await aService(content: _collectingConf);
+
+      await service.disposeLifeCycle();
+      globalManager.reportFlutterError(FlutterErrorDetails(exception: Exception("a failure")));
+      await pumpEventQueue();
+
+      expect(crashlytics.errors, isEmpty);
+    });
+
+    test("stops writing the logs of the application to the session", () async {
+      final service = await aService(session: _aSession);
+
+      await service.disposeLifeCycle();
+      loggerManager.w("a message");
+      await pumpEventQueue();
+
+      expect(crashlytics.logs, isEmpty);
+    });
+  });
+
   group("FirebaseCrashService.setCrashDebugConfig", () {
     test("names the session the logs are gathered for", () async {
       final service = await aService();

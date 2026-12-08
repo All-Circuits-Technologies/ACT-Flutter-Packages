@@ -2,6 +2,9 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_tic_manager/src/tic_manager.dart';
 import 'package:rxdart/streams.dart';
 import 'package:rxdart/subjects.dart';
@@ -10,7 +13,7 @@ import 'package:rxdart/subjects.dart';
 ///
 /// Generated tic is synchronized with [source] so it generates an event each
 /// time [source] generates a counter factor of [modulo].
-class TicModulo {
+class TicModulo with MixinWithLifeCycleDispose {
   /// The tic stream source which si divided by [modulo].
   final Stream<int> source;
 
@@ -22,6 +25,9 @@ class TicModulo {
 
   /// Internal counter.
   int _counter;
+
+  /// The subscription to the [source], cancelled by [disposeLifeCycle].
+  late final StreamSubscription<int> _sourceSub;
 
   /// Return the stream animated by this generator.
   ///
@@ -38,7 +44,7 @@ class TicModulo {
       ),
       _streamController = BehaviorSubject<int>(),
       _counter = 0 {
-    source.listen(_onSourceTic);
+    _sourceSub = source.listen(_onSourceTic);
   }
 
   /// Called on each tic of the [source]: when the [counter] is a multiple of [modulo], the internal
@@ -49,5 +55,14 @@ class TicModulo {
       _counter &= TicManager.countersMaxValue;
       _streamController.add(_counter);
     }
+  }
+
+  /// Stop listening to the [source] and close the [stream].
+  @override
+  Future<void> disposeLifeCycle() async {
+    await _sourceSub.cancel();
+    await _streamController.close();
+
+    await super.disposeLifeCycle();
   }
 }

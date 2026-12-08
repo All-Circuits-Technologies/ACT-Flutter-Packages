@@ -400,6 +400,15 @@ void main() {
       expect(statuses, isEmpty);
     });
 
+    test("closes the status stream", () async {
+      final service = await aService(currentProvider: FakeProviders.native);
+      final isDone = expectLater(service.authStatusStream, emitsDone);
+
+      await service.disposeLifeCycle();
+
+      await isDone;
+    });
+
     test("logs an error when a call is made before the user chose a provider", () async {
       final service = await aService();
 

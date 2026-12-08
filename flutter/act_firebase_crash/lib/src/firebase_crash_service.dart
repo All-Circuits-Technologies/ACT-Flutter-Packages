@@ -425,4 +425,19 @@ class FirebaseCrashService extends AbsFirebaseService {
 
     return defaultValue;
   }
+
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Unregisters the error handlers and the external logger the service registered.
+  @override
+  Future<void> disposeLifeCycle() async {
+    final globalManager = AbsGlobalManager.instance! as MixinUiGlobalManager;
+    final loggerManager = globalGetIt().get<LoggerManager>();
+
+    globalManager.removeFlutterExceptionHandler(_recordFlutterFatalError);
+    loggerManager.removePlatformErrorCallback(_recordErrorCrash);
+    await loggerManager.removeExternalLogger(CrashlyticsLoggerType.crash);
+
+    await super.disposeLifeCycle();
+  }
 }

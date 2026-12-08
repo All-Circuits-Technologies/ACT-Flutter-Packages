@@ -66,4 +66,15 @@ void main() {
       expect(hasTriedAgain, isTrue);
     });
   });
+
+  group("AwsIotMqttService.disposeLifeCycle", () {
+    test("stops observing the internet connection", () async {
+      await mqtt.initLifeCycle();
+      expect(internet.hasListener, isTrue);
+
+      await mqtt.disposeLifeCycle();
+
+      expect(internet.hasListener, isFalse);
+    });
+  });
 }

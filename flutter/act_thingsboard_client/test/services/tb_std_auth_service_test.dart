@@ -391,6 +391,17 @@ void main() {
     });
   });
 
+  group("TbStdAuthService.disposeLifeCycle", () {
+    test("closes the stream of the authentication status", () async {
+      final service = await aService(withoutStorage: true);
+      final isDone = expectLater(service.authStatusStream, emitsDone);
+
+      await service.disposeLifeCycle();
+
+      await isDone;
+    });
+  });
+
   group("TbStdAuthService.storageService", () {
     test("hands over the storage the application gave it", () async {
       final service = await aService();

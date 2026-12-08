@@ -115,4 +115,13 @@ class UiFatalErrorManager extends AbsWithLifeCycleAndUi {
       logHandlerError(handlerError);
     }
   }
+
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  @override
+  Future<void> disposeLifeCycle() async {
+    _fatalErrorWillShowHandlers.clear();
+    _fatalErrorNotifier.dispose();
+
+    await super.disposeLifeCycle();
+  }
 }

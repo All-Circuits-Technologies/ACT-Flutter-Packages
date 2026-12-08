@@ -74,6 +74,26 @@ void main() {
       });
     });
 
+    test("stops its timer when disposed", () {
+      fakeAsync((async) {
+        final generator = TicGenerator(_interval);
+        async.elapse(_interval);
+
+        unawaited(generator.disposeLifeCycle());
+
+        expect(async.pendingTimers, isEmpty);
+      });
+    });
+
+    test("closes its stream when disposed", () async {
+      final generator = TicGenerator(_interval);
+      final isDone = expectLater(generator.stream, emitsThrough(emitsDone));
+
+      await generator.disposeLifeCycle();
+
+      await isDone;
+    });
+
     test("refuses an interval which is not a duration to wait", () {
       expect(() => TicGenerator(Duration.zero), throwsA(isA<AssertionError>()));
       expect(() => TicGenerator(-_interval), throwsA(isA<AssertionError>()));
@@ -119,6 +139,19 @@ void main() {
         unawaited(subscription.cancel());
         unawaited(source.close());
       });
+    });
+
+    test("stops listening to its source and closes its stream when disposed", () async {
+      final source = BehaviorSubject<int>.seeded(0);
+      final modulo = TicModulo(source.stream, 2);
+      final isDone = expectLater(modulo.stream, emitsThrough(emitsDone));
+      expect(source.hasListener, isTrue);
+
+      await modulo.disposeLifeCycle();
+
+      expect(source.hasListener, isFalse);
+      await isDone;
+      await source.close();
     });
 
     test("keeps the source and the modulo it is given", () {
@@ -174,6 +207,17 @@ void main() {
 
         unawaited(subscription.cancel());
       });
+    });
+
+    test("stops all its tics when disposed", () async {
+      final manager = TicManager();
+      final fastDone = expectLater(manager.tic500ms, emitsThrough(emitsDone));
+      final slowDone = expectLater(manager.tic1s, emitsThrough(emitsDone));
+
+      await manager.disposeLifeCycle();
+
+      await fastDone;
+      await slowDone;
     });
 
     test("keeps the slow tic in step with the fast one", () {

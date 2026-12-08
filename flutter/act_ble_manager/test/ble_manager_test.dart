@@ -268,7 +268,33 @@ void main() {
     });
   });
 
+  group("BleManager.initLifeCycle", () {
+    test("follows the status of the Bluetooth only once it is initialized", () async {
+      final manager = BleManager(confGetter: () => config);
+      globalGetIt().registerSingleton<BleManager>(manager);
+      addTearDown(manager.disposeLifeCycle);
+
+      await ble.tellStatus(BleStatus.ready);
+      expect(manager.isEnabled, isFalse);
+
+      await manager.initLifeCycle();
+      await ble.tellStatus(BleStatus.poweredOff);
+      await ble.tellStatus(BleStatus.ready);
+
+      expect(manager.isEnabled, isTrue);
+    });
+  });
+
   group("BleManager.disposeLifeCycle", () {
+    test("stops following the status of the Bluetooth", () async {
+      final manager = await aManager(status: BleStatus.poweredOff);
+
+      await manager.disposeLifeCycle();
+      await ble.tellStatus(BleStatus.ready);
+
+      expect(manager.isEnabled, isFalse);
+    });
+
     test("stops telling the application that the Bluetooth was taken again", () async {
       final manager = BleManager(confGetter: () => config);
       globalGetIt().registerSingleton<BleManager>(manager);

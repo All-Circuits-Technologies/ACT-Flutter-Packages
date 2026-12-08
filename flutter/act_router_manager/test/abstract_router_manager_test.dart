@@ -32,7 +32,7 @@ void main() {
     final manager = FakeRouterManager();
     await manager.initLifeCycle();
     await manager.initAfterManagersAndBeforeViews();
-    addTearDown(manager.router.dispose);
+    addTearDown(manager.disposeLifeCycle);
 
     await tester.pumpWidget(MaterialApp.router(routerConfig: manager.router));
     await tester.pumpAndSettle();
@@ -65,6 +65,26 @@ void main() {
       final manager = await pumpManager(tester);
 
       expect(manager.routesHelper.logsHelper.categories, ["router", "routesHelper"]);
+    });
+  });
+
+  group("AbstractRouterManager.disposeLifeCycle", () {
+    test("disposes the router", () async {
+      final manager = FakeRouterManager();
+      await manager.initLifeCycle();
+      await manager.initAfterManagersAndBeforeViews();
+
+      await manager.disposeLifeCycle();
+
+      // A disposed router delegate refuses new listeners
+      expect(() => manager.router.routerDelegate.addListener(() {}), throwsFlutterError);
+    });
+
+    test("completes when the router was never built", () async {
+      final manager = FakeRouterManager();
+      await manager.initLifeCycle();
+
+      await expectLater(manager.disposeLifeCycle(), completes);
     });
   });
 

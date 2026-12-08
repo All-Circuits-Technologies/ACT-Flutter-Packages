@@ -60,7 +60,8 @@ class HaloBleCompanion {
   /// Called when a new HALO BLE device is connected. This manages the subscription to all the
   /// characteristics.
   ///
-  /// If [bleDevice] is null, this calls the method [_onUnsafeDisconnection]
+  /// If [bleDevice] is null, this calls the method [_onUnsafeDisconnection]. It is also called
+  /// before a new device replaces the current one.
   ///
   /// If the subscription to the characteristics notifications fails, the device is kept and the
   /// failure is logged as an error.
@@ -68,6 +69,10 @@ class HaloBleCompanion {
     if (bleDevice == null) {
       return _onUnsafeDisconnection();
     }
+
+    // The previous device, if there is one, is given up before it is replaced: its subscriptions
+    // would otherwise stay alive and disconnect the new device when the previous one disconnects
+    await _onUnsafeDisconnection();
 
     _bleDevice = bleDevice;
     _bleDeviceState = _bleDevice!.connectionStateStream.listen(_onDeviceBleStateUpdate);

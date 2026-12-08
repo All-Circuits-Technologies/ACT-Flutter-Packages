@@ -57,6 +57,9 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
   /// The GoRouter used with manager
   late final GoRouter _router;
 
+  /// True once [_router] is created, to know whether there is one to dispose
+  bool _isRouterBuilt;
+
   /// When a new page is asked, this function is called to verify if a redirection is needed or not
   ///
   /// Use the [registerRedirect] method to register a new router redirect. If one already exist,
@@ -73,7 +76,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
   bool get hasARouterRedirection => _routerRedirect != null;
 
   /// Class constructor
-  AbstractRouterManager() : super();
+  AbstractRouterManager() : _isRouterBuilt = false, super();
 
   /// The [initLifeCycle] method has to be called to initialize the class
   ///
@@ -106,6 +109,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
       observers: helper.observers,
       redirect: _onRedirect,
     );
+    _isRouterBuilt = true;
   }
 
   /// Pop some pages and optionally push a new one.
@@ -665,5 +669,16 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
     }
 
     return route.path;
+  }
+
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  @override
+  Future<void> disposeLifeCycle() async {
+    if (_isRouterBuilt) {
+      _router.dispose();
+      _isRouterBuilt = false;
+    }
+
+    await super.disposeLifeCycle();
   }
 }

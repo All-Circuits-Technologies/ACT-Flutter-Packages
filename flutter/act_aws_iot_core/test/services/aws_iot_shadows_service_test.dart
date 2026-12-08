@@ -143,6 +143,17 @@ void main() {
       expect(service.getShadow(aThingName, FakeShadow.main), same(shadows[FakeShadow.main]));
     });
 
+    test("disposes the shadows it stops following", () async {
+      final service = await aService();
+      final shadows = await service.addAndGetShadowsForDevice<FakeShadow>(aThingName);
+      await theServerAnswersTheStates();
+      final done = expectLater(shadows[FakeShadow.main]!.reportedStateStream, emitsDone);
+
+      service.removeShadowsOfDevice(aThingName);
+
+      await done;
+    });
+
     test("says nothing of a device it does not follow", () async {
       final service = await aService();
 
@@ -170,6 +181,20 @@ void main() {
       service.removeShadowsOfDevice("another-thing");
 
       expect(service.devices, [aThingName]);
+    });
+  });
+
+  group("AwsIotShadowsService.disposeLifeCycle", () {
+    test("disposes the shadows of every device", () async {
+      final service = await aService();
+      final shadows = await service.addAndGetShadowsForDevice<FakeShadow>(aThingName);
+      await theServerAnswersTheStates();
+      final done = expectLater(shadows[FakeShadow.main]!.reportedStateStream, emitsDone);
+
+      await service.disposeLifeCycle();
+
+      await done;
+      expect(service.devices, isEmpty);
     });
   });
 }

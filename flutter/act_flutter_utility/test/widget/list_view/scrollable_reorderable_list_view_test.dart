@@ -91,6 +91,26 @@ void main() {
       expect(controller.offset, offsetAfterDrop);
     });
 
+    testWidgets("stops scrolling the page when the list leaves the screen while dragged", (
+      tester,
+    ) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      await aPage(tester, controller: controller);
+      controller.jumpTo(400);
+      final gesture = await tester.startGesture(const Offset(200, 400));
+      await gesture.moveTo(const Offset(200, 50));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // The list is removed while the timer which scrolls the page runs: the timer would otherwise
+      // stay pending, and scroll a page which is gone
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(tester.takeException(), isNull);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
     testWidgets("leaves the page alone while the user drags an item in its middle", (tester) async {
       final controller = ScrollController();
       addTearDown(controller.dispose);
