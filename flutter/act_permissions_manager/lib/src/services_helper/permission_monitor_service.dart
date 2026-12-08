@@ -329,7 +329,7 @@ class PermissionMonitorService {
       _verifyMutex.release();
     }
 
-    await _permissionHandler.close();
+    await _permissionHandler.disposeLifeCycle();
 
     await Future.wait(futures);
   }

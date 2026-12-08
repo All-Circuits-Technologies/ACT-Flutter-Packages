@@ -190,9 +190,9 @@ class AwsIotMqttSubWatcher extends SharedWatcher<AwsIotMqttSubHandler> {
   /// Call this method to close the subscription watcher.
   @override
   @mustCallSuper
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     await _onMsgController.close();
     await _onSubscriptionEventController.close();
-    await super.close();
+    await super.disposeLifeCycle();
   }
 }

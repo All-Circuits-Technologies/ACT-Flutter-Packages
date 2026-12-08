@@ -27,9 +27,9 @@ class AwsIotMqttSubHandler extends SharedHandler {
 
   /// Call this method to close the handler.
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     await _onMsgStreamSub.cancel();
     await _onEventStreamSub?.cancel();
-    await super.close();
+    await super.disposeLifeCycle();
   }
 }

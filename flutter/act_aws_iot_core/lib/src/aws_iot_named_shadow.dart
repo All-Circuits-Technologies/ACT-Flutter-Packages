@@ -250,7 +250,7 @@ class AwsIotNamedShadow {
       },
     );
 
-    await Future.wait([handlerAccepted.close(), handlerRejected.close()]);
+    await Future.wait([handlerAccepted.disposeLifeCycle(), handlerRejected.disposeLifeCycle()]);
 
     return result;
   }
@@ -334,8 +334,8 @@ class AwsIotNamedShadow {
   /// This method disposes the shadow by unsubscribing from the shadow topics
   Future<void> dispose() async {
     await Future.wait([
-      _updateAcceptedHandler.close(),
-      _getAcceptedHandler.close(),
+      _updateAcceptedHandler.disposeLifeCycle(),
+      _getAcceptedHandler.disposeLifeCycle(),
       _reportedStateStreamController.close(),
       _desiredStateStreamController.close(),
     ]);

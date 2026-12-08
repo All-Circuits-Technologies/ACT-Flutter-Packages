@@ -231,7 +231,7 @@ await mqtt.publish("another/topic", aPayload);
 A handler which is no longer needed has to be closed, otherwise the topic is followed forever:
 
 ```dart
-await handler.close();
+await handler.disposeLifeCycle();
 ```
 
 ## Config manager usage

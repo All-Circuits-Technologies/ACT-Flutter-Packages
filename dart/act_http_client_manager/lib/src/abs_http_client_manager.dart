@@ -333,6 +333,8 @@ abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWi
   /// The dispose method
   @override
   Future<void> disposeLifeCycle() async {
+    // The login is created from the requester, it's disposed first
+    await _absServerLogin?.disposeLifeCycle();
     await _serverRequester.disposeLifeCycle();
     await super.disposeLifeCycle();
   }

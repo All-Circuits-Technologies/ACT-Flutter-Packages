@@ -300,6 +300,6 @@ class _PermissionContainer {
 
     // The handler has to be closed too, otherwise the permission keeps being watched for a service
     // which no longer needs it
-    await _permissionHandler.close();
+    await _permissionHandler.disposeLifeCycle();
   }
 }

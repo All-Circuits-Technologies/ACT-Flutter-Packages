@@ -129,7 +129,7 @@ void main() {
 
     test("subscribes to nothing of a topic no reader needs any more", () async {
       final handler = await aReaderOf(aTopic);
-      await handler.close();
+      await handler.disposeLifeCycle();
       await mqtt.tellConnection(isConnected: false);
 
       await mqtt.tellConnection(isConnected: true);

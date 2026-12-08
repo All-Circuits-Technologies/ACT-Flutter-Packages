@@ -30,7 +30,7 @@ void main() {
     globalManager.managers.registerSingleton<FakeAuthManager>(manager);
 
     final observer = AuthStreamObserver<FakeAuthManager>();
-    addTearDown(observer.dispose);
+    addTearDown(observer.disposeLifeCycle);
 
     return observer;
   }
@@ -81,7 +81,7 @@ void main() {
     test("watches the service it is handed without reaching the global manager", () async {
       service = FakeAuthService(authStatus: AuthStatus.signedIn);
       final observer = AuthStreamObserver.ofService(service);
-      addTearDown(observer.dispose);
+      addTearDown(observer.disposeLifeCycle);
       final validities = <bool>[];
       final subscription = observer.stream.listen(validities.add);
       addTearDown(subscription.cancel);

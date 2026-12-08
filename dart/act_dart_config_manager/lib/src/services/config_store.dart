@@ -14,7 +14,7 @@ import 'package:act_foundation/act_foundation.dart';
 ///
 /// To use a singleton here simplifies all the process even if it doesn't match the manager design
 /// pattern.
-class ConfigStore {
+class ConfigStore with MixinWithLifeCycleDispose {
   /// The logger category linked to the store
   static const _loggerCategory = "store";
 
@@ -138,9 +138,12 @@ class ConfigStore {
   /// Release the store.
   ///
   /// The instance is released, so that [create] can be called again afterwards.
-  void dispose() {
+  @override
+  Future<void> disposeLifeCycle() async {
     if (_instance == this) {
       _instance = null;
     }
+
+    await super.disposeLifeCycle();
   }
 }

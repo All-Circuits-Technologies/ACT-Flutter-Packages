@@ -340,11 +340,4 @@ class HaloBleRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware
 
     return ResultWithRequiredValue(status: HaloErrorType.noError, value: packet);
   }
-
-  /// Manage the close of all the resources at the end of the class
-  /// Need to be called by the owner of the class
-  @override
-  Future<void> close() async {
-    // Nothing to do
-  }
 }
