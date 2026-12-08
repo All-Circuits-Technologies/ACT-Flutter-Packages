@@ -10,6 +10,7 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 - [Table of contents](#table-of-contents)
 - [Presentation](#presentation)
+- [Coding standards](#coding-standards)
 - [mono\_repo](#mono_repo)
 - [Packages](#packages)
 - [How to use the packages in your project](#how-to-use-the-packages-in-your-project)
@@ -26,6 +27,26 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 ## Presentation
 
 Shared flutter packages for all the Flutter projects.
+
+## Coding standards
+
+The code of this repository follows the coding standards of
+[ACT-Contributing](https://github.com/All-Circuits-Technologies/ACT-Contributing), at the version
+the `libs/ACT-Contributing` submodule points at. Start with
+[`coding-standards.md`](libs/ACT-Contributing/software/coding-standards.md), which explains how the
+standards combine, then read the
+[global](libs/ACT-Contributing/software/coding-standards-global.md),
+[Flutter](libs/ACT-Contributing/software/coding-standards-flutter.md) and
+[shell](libs/ACT-Contributing/software/coding-standards-shell.md) standards.
+
+A fresh clone fetches the submodule with:
+
+```console
+> git submodule update --init libs/ACT-Contributing
+```
+
+Moving to a newer version of the standards is a change of its own: it moves the submodule forward
+and brings the code in line with the rules which changed.
 
 ## mono_repo
 
