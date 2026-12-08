@@ -54,8 +54,7 @@ An application goes forward through the states of `GlobalManagerState`, and neve
 
 ```mermaid
 stateDiagram-v2
-    [*] --> notCreated
-    notCreated --> created: the global manager is built
+    [*] --> created: the global manager is built
     created --> startInit: initLifeCycle
     startInit --> allReady: every manager is initialized
     allReady --> initForWidget: initInFirstView, with a view

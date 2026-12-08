@@ -4,15 +4,13 @@
 
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_server_manager/src/models/http_request_log.dart';
+import 'package:act_http_server_manager/src/services/abs_api_service.dart';
 import 'package:act_http_server_manager/src/services/handlers/abs_server_handler.dart';
 import 'package:shelf/shelf.dart' show Request, Response;
 import 'package:uuid/uuid.dart';
 
 /// This is the server handler used to add request ID to the request on the server
 class RequestIdServerHandler extends AbsServerHandler {
-  /// This is the key used in the request context to store the request id
-  static const requestIdContext = "requestId";
-
   /// Default value for request id when not found
   static const requestIdDefaultValue = "unknown";
 
@@ -35,7 +33,7 @@ class RequestIdServerHandler extends AbsServerHandler {
     );
 
     final context = Map<String, Object>.from(request.context);
-    context[requestIdContext] = requestId;
+    context[AbsApiService.requestIdContext] = requestId;
 
     final newReq = request.change(context: context);
     return (forceResponse: null, overrideRequest: newReq);
@@ -57,11 +55,12 @@ class RequestIdServerHandler extends AbsServerHandler {
   }
 
   /// Extract the request id from the request context
-  static String extractRequestId(Request request) => request.context[requestIdContext]! as String;
+  static String extractRequestId(Request request) =>
+      request.context[AbsApiService.requestIdContext]! as String;
 
   /// Try to extract the request id from the request context
   static String? tryToExtractRequestId(Request request) {
-    final requestId = request.context[requestIdContext];
+    final requestId = request.context[AbsApiService.requestIdContext];
     if (requestId == null || requestId is! String) {
       return null;
     }

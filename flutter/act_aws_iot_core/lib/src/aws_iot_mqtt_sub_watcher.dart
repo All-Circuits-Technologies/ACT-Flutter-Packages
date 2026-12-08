@@ -74,6 +74,9 @@ class AwsIotMqttSubWatcher extends SharedWatcher<AwsIotMqttSubHandler> {
   }
 
   /// DO NOT CALL THIS METHOD DIRECTLY. Use [getHandler] instead.
+  // TODO(brolandeau): remove this method when `SharedWatcher.generateHandler` is no longer
+  // abstract: the base class requires it, but a handler of this watcher needs the callbacks of
+  // [getHandler].
   @Deprecated("Use getHandler instead, this method won't work as expected.")
   @override
   AwsIotMqttSubHandler generateHandler() =>

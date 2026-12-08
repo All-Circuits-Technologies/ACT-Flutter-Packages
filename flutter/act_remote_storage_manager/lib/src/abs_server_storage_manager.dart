@@ -104,13 +104,17 @@ abstract class AbsRemoteStorageManager<C extends MixinStorageConfig> extends Abs
     }
   }
 
+  /// {@template act_remote_storage_manager.AbsRemoteStorageManager.getPathSeparator}
   /// Get the path separator used by the storage service.
+  /// {@endtemplate}
   String getPathSeparator() => globalGetIt().get<C>().storagePathSeparator.load();
 
+  /// {@template act_remote_storage_manager.AbsRemoteStorageManager.getFile}
   /// Get a file based on a [fileId]. Set [useCache] to true to use the cache if available.
   ///
   /// If the status is [StorageRequestResult.ok], the value is the file. Otherwise, the status gives
   /// the cause of the failure and there is no value.
+  /// {@endtemplate}
   Future<ResultWithStatus<StorageRequestResult, File>> getFile(
     String fileId, {
     bool useCache = true,

@@ -220,9 +220,11 @@ class LocationManager extends AbstractPeriphManager {
     return result;
   }
 
+  /// {@template act_location_manager.LocationManager.getInitConfig}
   /// Allows to get the init config
   ///
   /// If needed to change the default config, just override this method in the derived class
+  /// {@endtemplate}
   @protected
   Future<LocationInitConfig> getInitConfig() async => const LocationInitConfig.defaultConfig();
 

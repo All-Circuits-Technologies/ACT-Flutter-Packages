@@ -87,27 +87,33 @@ abstract class AbstractHaloRequestToDeviceHardware extends AbstractHaloComponent
     return implCallOrder(request: request);
   }
 
+  /// {@template act_halo_abstract.AbstractHaloRequestToDeviceHardware.implCallFunction}
   /// This is the method to override in order to define the implementation of the calling function
   /// feature.
   /// When this method is called, we have verified if the request id given is a function
+  /// {@endtemplate}
   @protected
   Future<HaloRequestResult> implCallFunction({
     required HaloRequestParamsPacket request,
     required Duration executionTimeout,
   });
 
+  /// {@template act_halo_abstract.AbstractHaloRequestToDeviceHardware.implCallProcedure}
   /// This is the method to override in order to define the implementation of the calling procedure
   /// feature.
   /// When this method is called, we have verified if the request id given is a procedure
+  /// {@endtemplate}
   @protected
   Future<HaloErrorType> implCallProcedure({
     required HaloRequestParamsPacket request,
     required Duration executionTimeout,
   });
 
+  /// {@template act_halo_abstract.AbstractHaloRequestToDeviceHardware.implCallOrder}
   /// This is the method to override in order to define the implementation of the calling order
   /// feature.
   /// When this method is called, we have verified if the request id given is an order
+  /// {@endtemplate}
   @protected
   Future<HaloErrorType> implCallOrder({required HaloRequestParamsPacket request});
 

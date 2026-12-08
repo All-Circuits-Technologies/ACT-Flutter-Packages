@@ -5,21 +5,21 @@
 library;
 
 import 'package:act_foundation/act_foundation.dart';
-import 'package:act_internet_connectivity_manager/src/constants/internet_constants.dart'
-    as internet_constants;
 import 'package:http/http.dart' as http;
 
 /// This method tests if the device is connected to the internet.
 ///
-/// To do so, it requests a distant server and returns true if the distant server responds
+/// To do so, it requests a distant server and returns true if the distant server responds before
+/// [timeout]
 Future<bool> requestUriAndTestIfConnectionOk({
   required Uri uri,
+  required Duration timeout,
   required MixinActLogger logger,
 }) async {
   var connection = false;
 
   try {
-    await http.head(uri).timeout(internet_constants.requestTimeout);
+    await http.head(uri).timeout(timeout);
     connection = true;
   } catch (error) {
     // An error occurred

@@ -13,9 +13,11 @@ sealed class InternetTest {
   ///
   /// To do so, it requests a distant server and returns true if the distant server responds
   ///
-  /// The failure of the request is logged with [logger].
+  /// The server has [timeout] to answer. The failure of the request is logged with [logger].
   static Future<bool> requestUriAndTestIfConnectionOk({
     required Uri uri,
+    required Duration timeout,
     required MixinActLogger logger,
-  }) async => internet_test.requestUriAndTestIfConnectionOk(uri: uri, logger: logger);
+  }) async =>
+      internet_test.requestUriAndTestIfConnectionOk(uri: uri, timeout: timeout, logger: logger);
 }

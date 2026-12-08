@@ -46,8 +46,7 @@ A host goes forward through the states of `GlobalManagerState`, and never back:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> notCreated
-    notCreated --> created: the global manager is built
+    [*] --> created: the global manager is built
     created --> startInit: initLifeCycle
     startInit --> allReady: every manager is initialized
 ```

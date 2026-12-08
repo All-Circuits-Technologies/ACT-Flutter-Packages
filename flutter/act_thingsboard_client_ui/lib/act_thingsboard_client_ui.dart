@@ -14,4 +14,3 @@ export 'src/blocs/telemetries/tb_telemetries_ui_bloc.dart';
 export 'src/blocs/telemetries/tb_telemetries_ui_error.dart';
 export 'src/blocs/telemetries/tb_telemetries_ui_events.dart';
 export 'src/blocs/telemetries/tb_telemetries_ui_state.dart';
-export 'src/blocs/telemetries/types/tb_telemetry_ui_state_type.dart';

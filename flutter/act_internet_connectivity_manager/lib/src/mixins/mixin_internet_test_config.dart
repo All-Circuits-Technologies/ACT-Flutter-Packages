@@ -17,6 +17,14 @@ mixin MixinInternetTestConfig on AbstractConfigManager {
     defaultValue: internet_constants.defaultServerUriToTest,
   );
 
+  /// This is the time to wait for the answer of the server, before considering that the internet is
+  /// lost
+  final requestTimeout = const NotNullParserConfigVar<Duration, int>(
+    "internetConnectivity.requestTimeoutInS",
+    parser: DurationUtility.parseFromSeconds,
+    defaultValue: internet_constants.defaultRequestTimeout,
+  );
+
   /// This defines a period for retesting internet connection and verify if the internet connection
   /// is constant
   final testPeriod = const NotNullParserConfigVar<Duration, int>(

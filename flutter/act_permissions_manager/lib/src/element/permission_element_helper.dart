@@ -5,14 +5,12 @@
 
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_permissions_manager/src/element/permission_element.dart';
+import 'package:act_permissions_manager/src/element/permission_element_extension.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
 import 'package:permission_handler/permission_handler.dart' as permission_handler;
 
 /// Helpful class which contains useful PermissionElement static methods
 sealed class PermissionElementHelper {
-  /// Maximum version of Android where location is required for BLE scan
-  static const int androidBleWithLocationMaxVersion = 31;
-
   /// Return the library [permission_handler.Permission] attached to the
   /// [PermissionElement]
   static List<permission_handler.Permission> getPermissions(PermissionElement element) {
@@ -70,7 +68,8 @@ sealed class PermissionElementHelper {
 
     if (isAndroid) {
       // Is Android
-      if ((version ?? androidBleWithLocationMaxVersion) < androidBleWithLocationMaxVersion) {
+      const maxVersion = PermissionElementExtension.androidBleWithLocationMaxVersion;
+      if ((version ?? maxVersion) < maxVersion) {
         // Older Android SDK
         permissions.add(permission_handler.Permission.locationWhenInUse);
         permissions.add(permission_handler.Permission.bluetooth);

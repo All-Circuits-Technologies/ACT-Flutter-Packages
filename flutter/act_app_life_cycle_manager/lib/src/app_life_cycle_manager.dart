@@ -29,7 +29,9 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
   /// Get current life cycle state
   AppLifecycleState? get lifeCycleState => _widgetsObserver.lifeCycleState;
 
+  /// {@template act_app_life_cycle_manager.AppLifeCycleManager.lifeCycleStream}
   /// Get life cycle stream
+  /// {@endtemplate}
   Stream<AppLifecycleState?> get lifeCycleStream => _widgetsObserver.lifeCycleStream;
 
   /// Init manager
@@ -41,6 +43,7 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
     WidgetsBinding.instance.addObserver(_widgetsObserver);
   }
 
+  /// {@template act_app_life_cycle_manager.AppLifeCycleManager.waitForegroundApp}
   /// This method waits the returns of the app to the resumed step, that means if the app goes never
   /// to background this will never return
   ///
@@ -50,6 +53,7 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
   ///
   /// If [leaveTheApp] returns true, it means that a problem occurred and we don't need to wait
   /// forever.
+  /// {@endtemplate}
   Future<void> waitForegroundApp({required Future<bool> Function() leaveTheApp}) async {
     // First we wait the app leaving detection
     await WaitUtility.waitForStatus(

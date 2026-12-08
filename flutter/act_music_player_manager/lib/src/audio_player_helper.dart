@@ -20,7 +20,4 @@ class AudioPlayerHelper {
   /// Test if the elapsed timer value is equals or more than the duration given
   bool isElapsedEqOrAfterDuration(Duration durationToTest) =>
       elapsedTimer.elapsed.compareTo(durationToTest) >= 0;
-
-  /// Only useful in iOS to prevent fatal errors
-  static void monitorNotifications(PlayerState value) {}
 }

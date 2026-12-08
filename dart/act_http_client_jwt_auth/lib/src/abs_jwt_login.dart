@@ -84,7 +84,9 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
     return RequestStatus.ok;
   }
 
+  /// {@template act_http_client_jwt_auth.AbsJwtLogin.clearLogins}
   /// {@macro act_http_client_manager.AbsServerLogin.clearLogins}
+  /// {@endtemplate}
   @override
   Future<void> clearLogins() async {
     if (_tokensInfo != null) {
@@ -118,6 +120,7 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
   /// Update the token info from the server
   /// {@endtemplate}
   @protected
+  @mustCallSuper
   Future<void> updateTokenInfo(AuthTokens authTokens) async {
     if (authTokens == _tokensInfo) {
       // Nothing to do
@@ -176,27 +179,7 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
       return RequestStatus.globalError;
     }
 
-    final response = await serverRequester.executeRequestWithoutAuth(requestParam: loginRequest);
-
-    if (response.status != RequestStatus.ok) {
-      logsHelper.e("A problem occurred when trying to log in to the app");
-      return response.status;
-    }
-
-    final jwtResponse = await parseLoginResponse(response);
-
-    if (jwtResponse == null) {
-      logsHelper.e(
-        "A problem occurred when parsed the response received to get the JWT login "
-        "token",
-      );
-      return RequestStatus.globalError;
-    }
-
-    await updateTokenInfo(jwtResponse);
-
-    logsHelper.d("New token retrieved from server");
-    return RequestStatus.ok;
+    return manageLogInToServer(requestParam: loginRequest);
   }
 
   /// This method adds the token into the headers of the future request

@@ -4,8 +4,8 @@
 
 library;
 
-/// This is the request timeout to know if we have lost internet
-const requestTimeout = Duration(seconds: 15);
+/// This is the default request timeout to know if we have lost internet
+const defaultRequestTimeout = Duration(seconds: 15);
 
 /// This is the default server Uri to test, in order to verify if we have internet, or not
 final defaultServerUriToTest = Uri.https("www.google.com");

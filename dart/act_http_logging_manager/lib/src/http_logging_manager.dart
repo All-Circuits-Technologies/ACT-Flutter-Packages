@@ -66,7 +66,10 @@ class HttpLoggingManager extends AbsWithLifeCycle {
     sourceInfo = await getSourceInfo();
   }
 
+  /// {@template act_http_logging_manager.HttpLoggingManager.addLog}
   /// Add a new log to the stream
+  /// {@endtemplate}
+  @mustCallSuper
   void addLog(HttpLog log) {
     HttpLog tmpLog;
     if (sourceInfo != null) {

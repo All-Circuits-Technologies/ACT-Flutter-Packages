@@ -28,7 +28,7 @@ sealed class VersionedFileUtility {
   ///
   /// Name of the file to find is computed from its version using [versionToFileName].
   ///
-  /// {@template act_server_local_vers_file_manager.VersionedFileUtility.versionOverride}
+  /// {@template act_remote_local_vers_file_manager.VersionedFileUtility.versionOverride}
   /// An explicit [versionOverride] can be given to retrieve this version of the file instead of
   /// current version of it. This can also be used as an accelerator when caller already know
   /// the current version, saving one read operation.
