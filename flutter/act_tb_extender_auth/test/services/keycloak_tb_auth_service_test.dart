@@ -164,6 +164,33 @@ void main() {
     });
   });
 
+  group("KeycloakTbAuthService.authStatusStream", () {
+    test("tells each status once, and the getter follows", () async {
+      final service = aService();
+      final pushed = <AuthStatus>[];
+      service.authStatusStream.listen(pushed.add);
+      storage.stored = AuthTokens(accessToken: _validToken("cached-access"));
+
+      await service.setStorageService(storage);
+      await service.setStorageService(storage);
+      await service.signOut();
+      await pumpEventQueue();
+
+      expect(pushed, [AuthStatus.signedIn, AuthStatus.signedOut]);
+      expect(service.authStatus, AuthStatus.signedOut);
+    });
+
+    test("ends once the service is disposed", () async {
+      final service = aService();
+      await service.initLifeCycle();
+      final isDone = expectLater(service.authStatusStream, emitsDone);
+
+      await service.disposeLifeCycle();
+
+      await isDone;
+    });
+  });
+
   group("KeycloakTbAuthService.setStorageService", () {
     test("names the user of the tokens a previous run kept", () async {
       final kept = fakeJwt({

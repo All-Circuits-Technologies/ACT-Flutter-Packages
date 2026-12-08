@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:act_aws_iot_core/src/aws_iot_named_shadow.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:mutex/mutex.dart';
@@ -17,11 +18,11 @@ class AwsIotShadowAttribute<T> with MixinWithLifeCycleDispose {
   /// This is the named of the attribute
   final String _attributeName;
 
-  /// Stream controller for the desired value
-  final StreamController<T> _desiredStreamController;
+  /// The desired value of the attribute, null until it is known, and the stream of its changes
+  final ValueKeeperWithStreamAndNullInit<T> _desiredKeeper;
 
-  /// Stream controller for the reported value
-  final StreamController<T> _reportedStreamController;
+  /// The reported value of the attribute, null until it is known, and the stream of its changes
+  final ValueKeeperWithStreamAndNullInit<T> _reportedKeeper;
 
   /// This is the shadow used by the attribute
   final AwsIotNamedShadow _shadow;
@@ -32,10 +33,10 @@ class AwsIotShadowAttribute<T> with MixinWithLifeCycleDispose {
   /// there is no parent logger.
   final MixinActLogger _logger;
 
-  /// This is the mutex that protects the [_desiredValue]
+  /// This is the mutex that protects the desired value
   final Mutex _desiredValueMutex;
 
-  /// This is the mutex that protects the [_reportedValue]
+  /// This is the mutex that protects the reported value
   final Mutex _reportedValueMutex;
 
   /// Subscription to the desired state of the shadow we are tracking
@@ -50,23 +51,17 @@ class AwsIotShadowAttribute<T> with MixinWithLifeCycleDispose {
   // ignore: avoid_annotating_with_dynamic
   final T? Function(dynamic jsonValue) _castValue;
 
-  /// The desired value of the attribute
-  T? _desiredValue;
-
-  /// The reported value of the attribute
-  T? _reportedValue;
-
   /// Stream for the desired value
-  Stream<T> get desiredStream => _desiredStreamController.stream;
+  Stream<T> get desiredStream => _desiredKeeper.valueStream;
 
   /// Stream for the reported value
-  Stream<T> get reportedStream => _reportedStreamController.stream;
+  Stream<T> get reportedStream => _reportedKeeper.valueStream;
 
   /// Get the desired value of the attribute
-  T? get desiredValue => _desiredValue;
+  T? get desiredValue => _desiredKeeper.value;
 
   /// Get the reported value of the attribute
-  T? get reportedValue => _reportedValue;
+  T? get reportedValue => _reportedKeeper.value;
 
   /// Class constructor.
   /// [castValue] can be set to specify how to cast the value from the json value to the attribute
@@ -88,8 +83,8 @@ class AwsIotShadowAttribute<T> with MixinWithLifeCycleDispose {
            parentLogger?.createAbsSubLogger(subCategory: _loggerCategory) ??
            LogsHelper(category: _loggerCategory),
        _castValue = castValue ?? _castPrimitiveType<T>,
-       _desiredStreamController = StreamController<T>.broadcast(),
-       _reportedStreamController = StreamController<T>.broadcast(),
+       _desiredKeeper = ValueKeeperWithStreamAndNullInit<T>(value: null),
+       _reportedKeeper = ValueKeeperWithStreamAndNullInit<T>(value: null),
        _streamSubscriptions = [],
        _desiredValueMutex = Mutex(),
        _reportedValueMutex = Mutex() {
@@ -115,31 +110,31 @@ class AwsIotShadowAttribute<T> with MixinWithLifeCycleDispose {
   }
 
   /// This method is called when the desired state of the shadow changes. It will update the
-  /// [_desiredValue] if the desired value of the attribute has changed
+  /// desired value if the desired value of the attribute has changed
   Future<void> _onDesiredState(Map<String, dynamic> desiredState) =>
       _desiredValueMutex.protect(() async {
         final newDesiredValue = _castValue(desiredState[_attributeName]);
 
-        if (newDesiredValue == null || newDesiredValue == _desiredValue) {
+        if (newDesiredValue == null) {
+          // The shadow doesn't tell the desired value, we keep the one we know
           return;
         }
 
-        _desiredValue = newDesiredValue;
-        _desiredStreamController.add(newDesiredValue);
+        _desiredKeeper.value = newDesiredValue;
       });
 
   /// This method is called when the reported state of the shadow changes. It will update the
-  /// [_reportedValue] if the reported value of the attribute has changed
+  /// reported value if the reported value of the attribute has changed
   Future<void> _onReportedState(Map<String, dynamic> reportedState) =>
       _reportedValueMutex.protect(() async {
         final newReportedValue = _castValue(reportedState[_attributeName]);
 
-        if (newReportedValue == null || newReportedValue == _reportedValue) {
+        if (newReportedValue == null) {
+          // The shadow doesn't tell the reported value, we keep the one we know
           return;
         }
 
-        _reportedValue = newReportedValue;
-        _reportedStreamController.add(newReportedValue);
+        _reportedKeeper.value = newReportedValue;
       });
 
   /// This method can cast a dynamic value to a primitive type
@@ -159,8 +154,8 @@ class AwsIotShadowAttribute<T> with MixinWithLifeCycleDispose {
   Future<void> disposeLifeCycle() async {
     await Future.wait([
       ..._streamSubscriptions.map((sub) => sub.cancel()),
-      _desiredStreamController.close(),
-      _reportedStreamController.close(),
+      _desiredKeeper.disposeLifeCycle(),
+      _reportedKeeper.disposeLifeCycle(),
     ]);
 
     await super.disposeLifeCycle();

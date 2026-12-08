@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:act_ble_manager/src/models/ble_scanned_device.dart';
 import 'package:act_ble_manager/src/types/bond_state.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
@@ -30,11 +31,11 @@ class BleDevice with MixinWithLifeCycleDispose {
   /// Device BLE characteristics
   final List<QualifiedCharacteristic> _characteristics;
 
-  /// Keep BLE connection state
-  final StreamController<DeviceConnectionState> _connectionStateCtrl;
+  /// Keep the BLE connection state, and the stream of its changes
+  final ValueKeeperWithStream<DeviceConnectionState> _connectionStateKeeper;
 
-  /// This is the stream controller linked to the [BondState] status
-  final StreamController<BondState> _bondStateCtrl;
+  /// Keep the device bond state, and the stream of its changes
+  final ValueKeeperWithStream<BondState> _bondStateKeeper;
 
   /// The logger of the device
   ///
@@ -42,41 +43,27 @@ class BleDevice with MixinWithLifeCycleDispose {
   /// there is no parent logger.
   final MixinActLogger _logger;
 
-  /// This is the current [DeviceConnectionState]
-  DeviceConnectionState _connectionState;
-
-  /// Device bond state
-  BondState _bondState;
-
   /// This is the connection subscription linked to the listening of the [ConnectionStateUpdate]
   /// state
   StreamSubscription<ConnectionStateUpdate>? _connectionSub;
 
-  /// Getter of the [_bondState] property
-  BondState get bondState => _bondState;
+  /// Getter of the device bond state
+  BondState get bondState => _bondStateKeeper.value;
 
-  /// Setter of the [_bondState] property
-  set bondState(BondState value) {
-    if (value == _bondState) {
-      // Nothing to do
-      return;
-    }
+  /// Setter of the device bond state, which is emitted when it changes
+  set bondState(BondState value) => _bondStateKeeper.value = value;
 
-    _bondState = value;
-    _bondStateCtrl.add(value);
-  }
-
-  /// Stream getter link to the [_bondState] property update
-  Stream<BondState> get bondStateStream => _bondStateCtrl.stream;
+  /// Stream getter link to the [bondState] property update
+  Stream<BondState> get bondStateStream => _bondStateKeeper.valueStream;
 
   /// List of the characteristics linked to the BLE device
   List<QualifiedCharacteristic> get characteristics => _characteristics;
 
   /// Get the device connection state
-  DeviceConnectionState get connectionState => _connectionState;
+  DeviceConnectionState get connectionState => _connectionStateKeeper.value;
 
   /// Sent event when the device connection state changes
-  Stream<DeviceConnectionState> get connectionStateStream => _connectionStateCtrl.stream;
+  Stream<DeviceConnectionState> get connectionStateStream => _connectionStateKeeper.valueStream;
 
   /// Abstract BLE device constructor
   /// Device state defaults to disconnected
@@ -86,10 +73,8 @@ class BleDevice with MixinWithLifeCycleDispose {
   BleDevice(BleScannedDevice scannedDevice, {MixinActLogger? parentLogger})
     : name = scannedDevice.name,
       id = scannedDevice.id,
-      _bondState = BondState.unknown,
-      _connectionStateCtrl = StreamController<DeviceConnectionState>.broadcast(),
-      _bondStateCtrl = StreamController<BondState>.broadcast(),
-      _connectionState = DeviceConnectionState.disconnected,
+      _bondStateKeeper = ValueKeeperWithStream(value: BondState.unknown),
+      _connectionStateKeeper = ValueKeeperWithStream(value: DeviceConnectionState.disconnected),
       _characteristics = [],
       _logger =
           parentLogger?.createAbsSubLogger(subCategory: _loggerCategory) ??
@@ -101,10 +86,8 @@ class BleDevice with MixinWithLifeCycleDispose {
   BleDevice.error({MixinActLogger? parentLogger})
     : name = '',
       id = '',
-      _bondState = BondState.unknown,
-      _connectionStateCtrl = StreamController<DeviceConnectionState>.broadcast(),
-      _bondStateCtrl = StreamController<BondState>.broadcast(),
-      _connectionState = DeviceConnectionState.disconnected,
+      _bondStateKeeper = ValueKeeperWithStream(value: BondState.unknown),
+      _connectionStateKeeper = ValueKeeperWithStream(value: DeviceConnectionState.disconnected),
       _characteristics = [],
       _logger =
           parentLogger?.createAbsSubLogger(subCategory: _loggerCategory) ??
@@ -181,10 +164,9 @@ class BleDevice with MixinWithLifeCycleDispose {
 
   /// Setter of the connection state, to emit event when the value is updated
   void _setConnectionState(DeviceConnectionState connectionState) {
-    if (_connectionState != connectionState) {
+    if (this.connectionState != connectionState) {
       _logger.d('Connection state: $connectionState of device: $id');
-      _connectionState = connectionState;
-      _connectionStateCtrl.add(connectionState);
+      _connectionStateKeeper.value = connectionState;
     }
   }
 
@@ -224,7 +206,10 @@ class BleDevice with MixinWithLifeCycleDispose {
   Future<void> disposeLifeCycle() async {
     await disconnect();
 
-    await Future.wait([_connectionStateCtrl.close(), _bondStateCtrl.close()]);
+    await Future.wait([
+      _connectionStateKeeper.disposeLifeCycle(),
+      _bondStateKeeper.disposeLifeCycle(),
+    ]);
 
     await super.disposeLifeCycle();
   }
