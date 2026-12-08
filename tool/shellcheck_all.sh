@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 # SPDX-FileCopyrightText: 2023 Anthony Loiseau <anthony.loiseau@allcircuits.com>
 #
@@ -57,7 +57,6 @@
 
 set -e
 set -u
-# shellcheck disable=SC3040
 set -o pipefail
 
 
