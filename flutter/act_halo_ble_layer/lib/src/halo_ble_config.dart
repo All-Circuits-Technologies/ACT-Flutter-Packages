@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_halo_ble_layer/src/characteristics/abstract_halo_characteristic.dart';
 import 'package:act_halo_ble_layer/src/characteristics/char_a_attr_notify.dart';
 import 'package:act_halo_ble_layer/src/characteristics/char_b_attr_cmd.dart';
@@ -16,7 +17,6 @@ import 'package:act_halo_ble_layer/src/characteristics/char_j_request_to_device_
 import 'package:act_halo_ble_layer/src/characteristics/char_k_request_to_device_tmp.dart';
 import 'package:act_halo_ble_layer/src/characteristics/char_l_request_to_client_cmd.dart';
 import 'package:act_halo_ble_layer/src/characteristics/char_m_request_to_client_tmp.dart';
-import 'package:act_halo_ble_layer/src/characteristics/mix_char_notification.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:equatable/equatable.dart';
 import 'package:uuid/uuid.dart';
@@ -69,7 +69,7 @@ class HaloBleConfig extends Equatable {
   late final List<AbstractHaloCharacteristic> allHaloCharacteristics;
 
   /// This contains the list of all the characteristics which can raise notification
-  late final List<MixCharNotification> notifiableHaloCharacteristics;
+  late final List<MixCharInfoNotification> notifiableHaloCharacteristics;
 
   /// Class constructor
   ///
@@ -152,12 +152,10 @@ class HaloBleConfig extends Equatable {
       charMRequestToClientTmp,
     ];
 
-    notifiableHaloCharacteristics = [];
-    for (final char in allHaloCharacteristics) {
-      if (char.hasNotification && char is MixCharNotification) {
-        notifiableHaloCharacteristics.add(char);
-      }
-    }
+    notifiableHaloCharacteristics = allHaloCharacteristics
+        .whereType<MixCharInfoNotification>()
+        .where((char) => char.hasNotification)
+        .toList();
   }
 
   /// Class properties
