@@ -377,6 +377,21 @@ void main() {
       expect(statuses, isEmpty);
     });
 
+    test("tells each status once, and the getter follows", () async {
+      final service = await aService(withoutStorage: true);
+      serverAnswers();
+      final statuses = <AuthStatus>[];
+      service.authStatusStream.listen(statuses.add);
+
+      await service.signInUser(username: "a user", password: "a password");
+      await service.signInUser(username: "a user", password: "a password");
+      await service.signOut();
+      await pumpEventQueue();
+
+      expect(statuses, [AuthStatus.signedIn, AuthStatus.signedOut]);
+      expect(service.authStatus, AuthStatus.signedOut);
+    });
+
     test("tells the application when the user signs out", () async {
       final service = await aService(withoutStorage: true);
       serverAnswers();

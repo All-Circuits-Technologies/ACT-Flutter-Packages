@@ -55,6 +55,10 @@ dependencies:
   act_dart_utility:
     path: ../../dart/act_dart_utility
 
+  # Keeps the desired and reported values and emits their changes
+  act_dart_value_keeper:
+    path: ../../dart/act_dart_value_keeper
+
   # The exceptions shared by the ACT packages
   act_foundation:
     path: ../../dart/act_foundation

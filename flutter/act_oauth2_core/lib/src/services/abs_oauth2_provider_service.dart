@@ -2,9 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'dart:async';
-
 import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_oauth2_core/act_oauth2_core.dart';
@@ -38,8 +37,8 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   /// This is the logs category to use with the provider
   final String _logsCategory;
 
-  /// This stream controller sends event when the [AuthStatus] change
-  final StreamController<AuthStatus> _authStatusCtrl;
+  /// The current [AuthStatus], and the stream of its changes
+  final ValueKeeperWithStream<AuthStatus> _authStatusKeeper;
 
   /// The mutex is used to prevent multiple token getting at the same time
   final Mutex _mutex;
@@ -49,9 +48,6 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
 
   /// The URL the provider sends the user back to after a sign out, when the application names it
   final String? _postLogoutRedirectUrl;
-
-  /// The current [AuthStatus]
-  AuthStatus _authStatus;
 
   /// Contains the current auth tokens
   AuthTokens _authTokens;
@@ -65,11 +61,11 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
 
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
-  AuthStatus get authStatus => _authStatus;
+  AuthStatus get authStatus => _authStatusKeeper.value;
 
   /// {@macro act_shared_auth.MixinAuthService.authStatusStream}
   @override
-  Stream<AuthStatus> get authStatusStream => _authStatusCtrl.stream;
+  Stream<AuthStatus> get authStatusStream => _authStatusKeeper.valueStream;
 
   /// Getter of the flutter app auth service
   @protected
@@ -94,9 +90,8 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
     required this._logsCategory,
     this._redirectUrl,
     this._postLogoutRedirectUrl,
-  }) : _authStatus = AuthStatus.signedOut,
+  }) : _authStatusKeeper = ValueKeeperWithStream(value: AuthStatus.signedOut),
        _authTokens = const AuthTokens(),
-       _authStatusCtrl = StreamController.broadcast(),
        _mutex = Mutex();
 
   /// Initialize the provider.
@@ -124,7 +119,7 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
     _conf = await getDefaultOAuth2Conf();
 
     if (await isUserSigned()) {
-      _authStatus = AuthStatus.signedIn;
+      _authStatusKeeper.value = AuthStatus.signedIn;
     }
   }
 
@@ -285,14 +280,13 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   /// To call in order to the set the [AuthStatus] and send an event to the [AuthStatus] stream
   @protected
   void setAuthStatus(AuthStatus value) {
-    if (value == _authStatus) {
+    if (value == authStatus) {
       // Nothing to do
       return;
     }
 
     _logsHelper.d("New auth value: $value");
-    _authStatus = value;
-    _authStatusCtrl.add(value);
+    _authStatusKeeper.value = value;
   }
 
   /// Build the URL used by the provider to redirect to the app after a sign in
@@ -437,7 +431,7 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
-    await _authStatusCtrl.close();
+    await _authStatusKeeper.disposeLifeCycle();
     return super.disposeLifeCycle();
   }
 }

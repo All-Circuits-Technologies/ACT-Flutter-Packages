@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_http_client_manager/act_http_client_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
@@ -19,8 +20,8 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// This is the log category linked to the auth service
   static const _loggerCategory = "tbAuth";
 
-  /// This is the controller linked to the authentication status
-  final StreamController<AuthStatus> _authStatusCtrl;
+  /// The current authentication status, and the stream of its changes
+  final ValueKeeperWithStream<AuthStatus> _authStatusKeeper;
 
   /// This is the [TbNoAuthServerReqManager] used to request the server
   late final TbNoAuthServerReqManager _noAuthReqManager;
@@ -37,9 +38,6 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// there is no parent logger. It is created in [initLifeCycle].
   late final LogsHelper _logsHelper;
 
-  /// The current authentication status
-  AuthStatus _authStatus;
-
   /// The service used to store the authentication info
   MixinAuthStorageService? _storageService;
 
@@ -49,11 +47,11 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
 
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
-  AuthStatus get authStatus => _authStatus;
+  AuthStatus get authStatus => _authStatusKeeper.value;
 
   /// {@macro act_shared_auth.MixinAuthService.authStatusStream}
   @override
-  Stream<AuthStatus> get authStatusStream => _authStatusCtrl.stream;
+  Stream<AuthStatus> get authStatusStream => _authStatusKeeper.valueStream;
 
   /// Class constructor
   ///
@@ -61,8 +59,7 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// the auth manager which owns it. When it's null, the service logs with a logger which hasn't
   /// any parent.
   TbStdAuthService({this._parentLogsHelper})
-    : _authStatus = AuthStatus.signedOut,
-      _authStatusCtrl = StreamController<AuthStatus>.broadcast(),
+    : _authStatusKeeper = ValueKeeperWithStream(value: AuthStatus.signedOut),
       _mutex = Mutex();
 
   /// Init the service
@@ -119,7 +116,7 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
 
   /// {@macro act_shared_auth.MixinAuthService.isUserSigned}
   @override
-  Future<bool> isUserSigned() => _mutex.protect(() async => _authStatus == AuthStatus.signedIn);
+  Future<bool> isUserSigned() => _mutex.protect(() async => authStatus == AuthStatus.signedIn);
 
   /// {@macro act_shared_auth.MixinAuthService.getTokens}
   @override
@@ -256,14 +253,13 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
 
   /// To call in order to the set the [AuthStatus] and send an event to the [AuthStatus] stream
   void _setAuthStatus(AuthStatus value) {
-    if (value == _authStatus) {
+    if (value == authStatus) {
       // Nothing to do
       return;
     }
 
     _logsHelper.d("New auth value: $value");
-    _authStatus = value;
-    _authStatusCtrl.add(value);
+    _authStatusKeeper.value = value;
   }
 
   /// Try to sign in the user from the tokens returned by [loadTokens] method
@@ -369,7 +365,7 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
-    await _authStatusCtrl.close();
+    await _authStatusKeeper.disposeLifeCycle();
 
     await super.disposeLifeCycle();
   }

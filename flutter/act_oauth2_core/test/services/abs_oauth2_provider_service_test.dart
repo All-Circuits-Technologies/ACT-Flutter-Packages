@@ -286,6 +286,30 @@ void main() {
       await pushed;
     });
 
+    test("tells each status once, and the getter follows", () async {
+      final service = await aService();
+      appAuth.authorizationAnswer = _authorized();
+      final pushed = <AuthStatus>[];
+      service.authStatusStream.listen(pushed.add);
+
+      await service.redirectToExternalUserSignIn();
+      await service.redirectToExternalUserSignIn();
+      await service.signOut();
+      await pumpEventQueue();
+
+      expect(pushed, [AuthStatus.signedIn, AuthStatus.signedOut]);
+      expect(service.authStatus, AuthStatus.signedOut);
+    });
+
+    test("ends once the provider is disposed", () async {
+      final service = await aService();
+      final isDone = expectLater(service.authStatusStream, emitsDone);
+
+      await service.disposeLifeCycle();
+
+      await isDone;
+    });
+
     test("asks for a token when the provider only handed a refresh one over", () async {
       final service = await aService();
       appAuth.authorizationAnswer = _authorized(accessToken: null);

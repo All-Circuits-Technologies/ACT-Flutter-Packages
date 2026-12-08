@@ -457,6 +457,55 @@ void main() {
     });
   });
 
+  group("AwsIotShadowAttribute streams", () {
+    test("tells each desired value once, ignores a missing one, and the getter follows", () async {
+      final shadow = await aSyncedShadow();
+      final attribute = AwsIotShadowAttribute<bool>(attributeName: "led", shadow: shadow);
+      addTearDown(attribute.disposeLifeCycle);
+      final pushed = <bool>[];
+      attribute.desiredStream.listen(pushed.add);
+
+      // The same value twice (the shadow changes by another attribute), then a state without it
+      for (final (version, desired) in [
+        (2, {"led": true}),
+        (3, {"led": true, "other": 1}),
+        (4, <String, dynamic>{"other": 1}),
+        (5, {"led": false}),
+      ]) {
+        await theServerAnswers(
+          ShadowTopicsEnum.getAccepted,
+          aShadowDoc(version: version, desired: desired),
+        );
+      }
+
+      expect(pushed, [true, false]);
+      expect(attribute.desiredValue, isFalse);
+    });
+
+    test("tells each reported value once, ignores a missing one, and the getter follows", () async {
+      final shadow = await aSyncedShadow();
+      final attribute = AwsIotShadowAttribute<bool>(attributeName: "led", shadow: shadow);
+      addTearDown(attribute.disposeLifeCycle);
+      final pushed = <bool>[];
+      attribute.reportedStream.listen(pushed.add);
+
+      for (final (version, reported) in [
+        (2, {"led": true}),
+        (3, {"led": true, "other": 1}),
+        (4, <String, dynamic>{"other": 1}),
+        (5, {"led": false}),
+      ]) {
+        await theServerAnswers(
+          ShadowTopicsEnum.getAccepted,
+          aShadowDoc(version: version, reported: reported),
+        );
+      }
+
+      expect(pushed, [true, false]);
+      expect(attribute.reportedValue, isFalse);
+    });
+  });
+
   group("AwsIotShadowAttribute.disposeLifeCycle", () {
     test("closes the streams of the attribute", () async {
       final shadow = await aSyncedShadow();
