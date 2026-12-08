@@ -200,9 +200,9 @@ read, and releases it in its `disposeLifeCycle`. A URL which is missing or isn't
 
 ## Configuration
 
-| Key                | Type   | What it is                                               |
-| ------------------ | ------ | -------------------------------------------------------- |
-| `auth.broker.url`  | String | The base URL of the tb-extender tenant of the application |
+| Key               | Type   | What it is                                                |
+| ----------------- | ------ | --------------------------------------------------------- |
+| `auth.broker.url` | String | The base URL of the tb-extender tenant of the application |
 
 A deployment of the broker serves a list of tenants, each one on its own port, with its own realm
 and its own ThingsBoard tenant: this URL is the one of the tenant of the application, and a token

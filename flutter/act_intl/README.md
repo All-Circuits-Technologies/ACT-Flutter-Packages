@@ -155,9 +155,9 @@ the wanted locale, and `act_consent_manager`, which depends on it.
 
 ## Configuration
 
-| Key                      | Type   | Default | What it does                                    |
-| ------------------------ | ------ | ------- | ----------------------------------------------- |
-| `locale.defaultWanted`   | string | none    | The locale the application starts in, as `fr-FR` |
+| Key                      | Type   | Default | What it does                                      |
+| ------------------------ | ------ | ------- | ------------------------------------------------- |
+| `locale.defaultWanted`   | string | none    | The locale the application starts in, as `fr-FR`  |
 | `locale.dev.forceWanted` | bool   | `false` | Uses that locale over the stored one, in dev only |
 
 ## Testing

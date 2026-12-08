@@ -41,17 +41,17 @@ method channel. Between the two, this part owns the image and the window it is d
 
 The code shared with Linux lives one directory up, in `common/`; the rest is here.
 
-| File                                               | Role                                                                                          |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `../common/splash_config.{h,cc}`                   | what a splash screen is, and the parser of its configuration file; no platform                |
-| `splash_config_reader.{h,cpp}`                     | finds the asset directory and hands the configuration text to the shared parser               |
-| `splash_image_loader.{h,cpp}`                      | reads the image file into a GDI+ `Image`                                                      |
-| `splash_presenter.h`                               | the interface a splash screen is displayed and removed through                                |
-| `overlay_splash_presenter.{h,cpp}`                 | the presenter which draws in the window of the application                                    |
-| `include/.../act_splash_screen.h` + `.cpp`         | the C entry points the runner calls: `attach`, `set content` and `hide`                       |
+| File                                       | Role                                                                                          |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `../common/splash_config.{h,cc}`           | what a splash screen is, and the parser of its configuration file; no platform                |
+| `splash_config_reader.{h,cpp}`             | finds the asset directory and hands the configuration text to the shared parser               |
+| `splash_image_loader.{h,cpp}`              | reads the image file into a GDI+ `Image`                                                      |
+| `splash_presenter.h`                       | the interface a splash screen is displayed and removed through                                |
+| `overlay_splash_presenter.{h,cpp}`         | the presenter which draws in the window of the application                                    |
+| `include/.../act_splash_screen.h` + `.cpp` | the C entry points the runner calls: `attach`, `set content` and `hide`                       |
 | `act_splash_screen_manager_plugin.{h,cpp}` | the Flutter plugin, which turns the `hide` call of the application into `ActSplashScreenHide` |
-| `..._plugin_c_api.{h,cpp}`                         | the C shim the Flutter tooling registers the plugin through                                   |
-| `CMakeLists.txt`                                   | builds the plugin, and the shared unit tests when the example asks for them                   |
+| `..._plugin_c_api.{h,cpp}`                 | the C shim the Flutter tooling registers the plugin through                                   |
+| `CMakeLists.txt`                           | builds the plugin, and the shared unit tests when the example asks for them                   |
 
 `act_splash_screen.cpp` holds the one presenter of the process, and the GDI+ token, in
 function-local statics: the application has a single window and a single splash screen, created

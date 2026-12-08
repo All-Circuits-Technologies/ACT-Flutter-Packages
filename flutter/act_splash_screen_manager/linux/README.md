@@ -41,16 +41,16 @@ the widget it is drawn on.
 
 The code shared with Windows lives one directory up, in `common/`; the rest is here.
 
-| File                                          | Role                                                                                             |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `../common/splash_config.{h,cc}`              | what a splash screen is, and the parser of its configuration file; no platform                   |
-| `splash_config_reader.{h,cc}`                 | finds the asset directory and hands the configuration text to the shared parser                  |
-| `splash_image_loader.{h,cc}`                  | reads the image file into a `GdkPixbuf`                                                          |
-| `splash_presenter.h`                          | the interface a splash screen is displayed and removed through                                   |
-| `overlay_splash_presenter.{h,cc}`             | the presenter which draws in the window of the application                                       |
-| `include/.../act_splash_screen.h` + `.cc`     | the C entry points the runner calls: `attach` and `hide`                                         |
-| `act_splash_screen_manager_plugin.cc` | the Flutter plugin, which turns the `hide` call of the application into `act_splash_screen_hide` |
-| `CMakeLists.txt`                              | builds the plugin, and the shared unit tests when the example asks for them                      |
+| File                                      | Role                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `../common/splash_config.{h,cc}`          | what a splash screen is, and the parser of its configuration file; no platform                   |
+| `splash_config_reader.{h,cc}`             | finds the asset directory and hands the configuration text to the shared parser                  |
+| `splash_image_loader.{h,cc}`              | reads the image file into a `GdkPixbuf`                                                          |
+| `splash_presenter.h`                      | the interface a splash screen is displayed and removed through                                   |
+| `overlay_splash_presenter.{h,cc}`         | the presenter which draws in the window of the application                                       |
+| `include/.../act_splash_screen.h` + `.cc` | the C entry points the runner calls: `attach` and `hide`                                         |
+| `act_splash_screen_manager_plugin.cc`     | the Flutter plugin, which turns the `hide` call of the application into `act_splash_screen_hide` |
+| `CMakeLists.txt`                          | builds the plugin, and the shared unit tests when the example asks for them                      |
 
 `act_splash_screen.cc` holds the one presenter of the process in a function-local static: the
 application has a single window and a single splash screen, created before anything else exists, so
