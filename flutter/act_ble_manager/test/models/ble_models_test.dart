@@ -171,6 +171,39 @@ void main() {
       expect(device.isError(), isFalse);
     });
 
+    test("tells each connection state once, and the getter follows", () async {
+      final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
+      addTearDown(device.disposeLifeCycle);
+      final states = <DeviceConnectionState>[];
+      device.connectionStateStream.listen(states.add);
+      final connection = StreamController<ConnectionStateUpdate>();
+      addTearDown(connection.close);
+      await device.setConnectionStream(connection.stream);
+
+      for (final state in [
+        DeviceConnectionState.connected,
+        DeviceConnectionState.connected,
+        DeviceConnectionState.disconnected,
+      ]) {
+        connection.add(
+          ConnectionStateUpdate(deviceId: aDeviceId, connectionState: state, failure: null),
+        );
+      }
+      await pumpEventQueue();
+
+      expect(states, [DeviceConnectionState.connected, DeviceConnectionState.disconnected]);
+      expect(device.connectionState, DeviceConnectionState.disconnected);
+    });
+
+    test("ends the stream of its pairing once it is disposed", () async {
+      final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
+      final isDone = expectLater(device.bondStateStream, emitsDone);
+
+      await device.disposeLifeCycle();
+
+      await isDone;
+    });
+
     test("says that a device which stands for nothing is on error", () {
       final device = BleDevice.error();
       addTearDown(device.disposeLifeCycle);
