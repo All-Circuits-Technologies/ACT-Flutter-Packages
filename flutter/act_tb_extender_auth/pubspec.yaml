@@ -34,6 +34,10 @@ dependencies:
   act_dart_result:
     path: ../../dart/act_dart_result
 
+  # Keeps the authentication status and emits its changes
+  act_dart_value_keeper:
+    path: ../../dart/act_dart_value_keeper
+
   # Default global manager, only reached by the builder
   act_global_manager:
     path: ../act_global_manager

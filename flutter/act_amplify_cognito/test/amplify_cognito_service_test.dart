@@ -126,6 +126,19 @@ void main() {
       expect(pushed, isEmpty);
     });
 
+    test("tells each status once, and the getter follows", () async {
+      final service = await aService();
+      final pushed = <AuthStatus>[];
+      service.authStatusStream.listen(pushed.add);
+
+      await theCloudSays(AuthHubEvent.signedOut());
+      await theCloudSays(AuthHubEvent.signedOut());
+      await theCloudSays(AuthHubEvent.sessionExpired());
+
+      expect(pushed, [AuthStatus.signedOut, AuthStatus.sessionExpired]);
+      expect(service.authStatus, AuthStatus.sessionExpired);
+    });
+
     test("names the exceptions which mean that a user has to sign in again", () async {
       final service = await aService();
 
