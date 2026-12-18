@@ -9,9 +9,12 @@ import 'package:test/test.dart';
 
 /// A source which holds a status and emits the changes.
 class _StatusSource {
-  final StreamController<String> controller = StreamController<String>.broadcast();
+  final StreamController<String> controller;
 
-  String status = "idle";
+  String status;
+
+  /// Class constructor
+  _StatusSource() : controller = StreamController<String>.broadcast(), status = "idle";
 
   void emit(String newStatus) {
     status = newStatus;

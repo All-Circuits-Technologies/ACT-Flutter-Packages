@@ -13,7 +13,10 @@ class _PlainManager extends AbsWithLifeCycle {
 
 /// A manager which records the steps it runs.
 class _RecordingManager extends AbsWithLifeCycle {
-  final List<String> steps = [];
+  final List<String> steps;
+
+  /// Class constructor
+  _RecordingManager() : steps = [];
 
   @override
   Future<void> initLifeCycle() async {

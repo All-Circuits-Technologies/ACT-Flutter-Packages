@@ -47,10 +47,10 @@ class FakeOcsigenDevice extends AbstractHaloRequestToDeviceHardware {
   HaloPayloadPacket? result;
 
   /// The requests the device received, in the order it received them.
-  final List<HaloRequestParamsPacket> calls = [];
+  final List<HaloRequestParamsPacket> calls;
 
   /// Class constructor
-  FakeOcsigenDevice({this.error = HaloErrorType.noError, this.result});
+  FakeOcsigenDevice({this.error = HaloErrorType.noError, this.result}) : calls = [];
 
   /// The request the device received, when it received one only.
   HaloRequestParamsPacket get call => calls.single;

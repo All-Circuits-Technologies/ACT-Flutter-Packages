@@ -11,13 +11,15 @@ import 'package:flutter_test/flutter_test.dart';
 /// A configuration manager which declares the variables the tests read.
 class _TestConfigManager extends AbstractConfigManager {
   /// The level of the logs, which has a default value.
-  final logLevel = const NotNullableConfigVar<String>("logs.level", defaultValue: "info");
+  final NotNullableConfigVar<String> logLevel;
 
   /// The number of log files to keep.
-  final logsNb = const ConfigVar<int>("logs.logsNb");
+  final ConfigVar<int> logsNb;
 
   /// Class constructor
-  _TestConfigManager({required super.logger, super.configPath});
+  _TestConfigManager({required super.logger, super.configPath})
+    : logLevel = const NotNullableConfigVar<String>("logs.level", defaultValue: "info"),
+      logsNb = const ConfigVar<int>("logs.logsNb");
 }
 
 /// A builder of the manager the tests use.

@@ -11,13 +11,13 @@ class FakeProvider {
   final List<int> source;
 
   /// The calls the provider received, in the order it received them.
-  final List<LoaderCall> calls = [];
+  final List<LoaderCall> calls;
 
   /// Whether the provider fails instead of answering.
-  bool fails = false;
+  bool fails;
 
   /// Class constructor
-  FakeProvider(this.source);
+  FakeProvider(this.source) : calls = [], fails = false;
 
   /// Answers the elements which are at [offset], [limit] of them at most.
   Future<List<int>?> load({required int offset, required int limit}) async {

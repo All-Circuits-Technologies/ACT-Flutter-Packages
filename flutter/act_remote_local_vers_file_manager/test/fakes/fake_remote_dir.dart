@@ -54,14 +54,16 @@ class FakeStorage extends AbsRemoteStorageManager<FakeStorageConfig> {
   final Map<String, String> files;
 
   /// The paths the storage was asked for, and whether the cache was allowed each time.
-  final List<({String path, bool useCache})> requests = [];
+  final List<({String path, bool useCache})> requests;
 
   /// The answer of a storage which does not hold the file it was asked for.
-  StorageRequestResult missingFileResult = StorageRequestResult.ioError;
+  StorageRequestResult missingFileResult;
 
   /// Class constructor
   FakeStorage({required this.root, Map<String, String> files = const {}})
-    : files = Map<String, String>.from(files);
+    : requests = [],
+      missingFileResult = StorageRequestResult.ioError,
+      files = Map<String, String>.from(files);
 
   /// The paths the storage was asked for, in the order it was asked.
   List<String> get askedPaths => requests.map((request) => request.path).toList();

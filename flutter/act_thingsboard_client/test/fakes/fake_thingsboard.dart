@@ -72,10 +72,11 @@ class FakeTbAuthStorageService with MixinAuthStorageService {
   ({String username, String password})? storedUserIds;
 
   /// The calls the storage received, in the order it received them.
-  final List<String> calls = [];
+  final List<String> calls;
 
   /// Class constructor
-  FakeTbAuthStorageService({this.userIdsSupported = true, this.storedTokens, this.storedUserIds});
+  FakeTbAuthStorageService({this.userIdsSupported = true, this.storedTokens, this.storedUserIds})
+    : calls = [];
 
   /// {@macro act_shared_auth.MixinAuthStorageService.isUserIdsStorageSupported}
   @override
@@ -136,10 +137,10 @@ class FakeTbAuthStorageService with MixinAuthStorageService {
 /// were subscribed and which subscription was given up.
 class FakeTelemetryService implements TelemetryService {
   /// The subscribers which were handed over, in the order they were.
-  final List<TelemetrySubscriber> subscribed = [];
+  final List<TelemetrySubscriber> subscribed;
 
   /// The subscribers which were given up, in the order they were.
-  final List<TelemetrySubscriber> unsubscribed = [];
+  final List<TelemetrySubscriber> unsubscribed;
 
   /// The subscribers which are still listening, in the order they were handed over.
   List<TelemetrySubscriber> get live =>
@@ -152,6 +153,9 @@ class FakeTelemetryService implements TelemetryService {
   ///
   /// The list is empty when nothing is listening.
   List<String> get currentKeys => keysOf(current);
+
+  /// Class constructor
+  FakeTelemetryService() : subscribed = [], unsubscribed = [];
 
   /// The subscriber which is currently listening the attributes of [scope], if there is one.
   TelemetrySubscriber? attributesOf(AttributeScope scope) =>
@@ -203,10 +207,10 @@ class FakeTelemetryService implements TelemetryService {
 /// tells a test that the package reached the server in a way it did not expect.
 class FakeTbClient extends Mock implements ThingsboardClient {
   /// The websocket the telemetry of the devices is pushed over.
-  final FakeTelemetryService telemetryService = FakeTelemetryService();
+  final FakeTelemetryService telemetryService;
 
   /// Class constructor
-  FakeTbClient() {
+  FakeTbClient() : telemetryService = FakeTelemetryService() {
     when(getTelemetryService).thenReturn(telemetryService);
   }
 }
@@ -228,14 +232,16 @@ class FakeTbRequestManager extends AbsTbServerReqManager {
   /// The statuses the manager answers, one per request, in the order they are answered.
   ///
   /// Once the list is empty, every request is let through.
-  final List<RequestStatus> answers = [];
+  final List<RequestStatus> answers;
 
   /// The number of requests the manager received.
-  int requestCount = 0;
+  int requestCount;
 
   /// Class constructor
   FakeTbRequestManager({FakeTbClient? client})
-    : client = client ?? FakeTbClient(),
+    : answers = [],
+      requestCount = 0,
+      client = client ?? FakeTbClient(),
       super(logCategory: "fake");
 
   /// The client every request of the package is handed.
@@ -259,16 +265,18 @@ class FakeTbRequestManager extends AbsTbServerReqManager {
 /// An authentication which answers the tokens the test decided.
 class FakeTokensAuthService with MixinAuthService {
   /// The stream the service tells the application about its status through.
-  final StreamController<AuthStatus> _statusCtrl = StreamController<AuthStatus>.broadcast();
+  final StreamController<AuthStatus> _statusCtrl;
 
   /// The tokens the service answers, if it has any.
   AuthTokens? tokens;
 
   /// The number of times the tokens were asked for.
-  int tokensCalls = 0;
+  int tokensCalls;
 
   /// Class constructor
-  FakeTokensAuthService({this.tokens});
+  FakeTokensAuthService({this.tokens})
+    : _statusCtrl = StreamController<AuthStatus>.broadcast(),
+      tokensCalls = 0;
 
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
@@ -339,14 +347,16 @@ class FakeNoAuthReqManager extends TbNoAuthServerReqManager {
   /// The statuses the manager answers, one per request, in the order they are answered.
   ///
   /// Once the list is empty, every request is let through.
-  final List<RequestStatus> answers = [];
+  final List<RequestStatus> answers;
 
   /// The number of requests the manager received.
-  int requestCount = 0;
+  int requestCount;
 
   /// Class constructor
   FakeNoAuthReqManager({FakeTbClient? client})
-    : client = client ?? FakeTbClient(),
+    : answers = [],
+      requestCount = 0,
+      client = client ?? FakeTbClient(),
       super(storageServiceGetter: null, confGetter: _confIsNeverRead);
 
   /// The client every request of the package is handed.

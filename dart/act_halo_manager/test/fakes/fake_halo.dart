@@ -50,19 +50,22 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
   final HaloPayloadPacket? result;
 
   /// The requests the device received, in the order it received them.
-  final List<MixinHaloRequestId> calls = [];
+  final List<MixinHaloRequestId> calls;
 
   /// The timeouts the requests were given, in the order they were received.
-  final List<Duration> timeouts = [];
+  final List<Duration> timeouts;
 
   /// True once the component has been closed.
-  bool isClosed = false;
+  bool isClosed;
 
   /// Class constructor
   FakeRequestToDeviceHardware({
     List<HaloErrorType> errors = const [HaloErrorType.noError],
     this.result,
-  }) : errors = List<HaloErrorType>.from(errors);
+  }) : calls = [],
+       timeouts = [],
+       isClosed = false,
+       errors = List<HaloErrorType>.from(errors);
 
   /// The error the device answers the call which is running with.
   HaloErrorType _errorOf(int callIndex) =>

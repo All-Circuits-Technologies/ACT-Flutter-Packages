@@ -55,17 +55,17 @@ class FakeCompulsoryContext extends AbstractViewContext with MixinCompulsoryAcce
 /// records the pages, so that the view builder can be driven without a view.
 class FakeRouterManager extends AbstractRouterManager<FakeRoute> {
   /// The pages the router was asked to push, with the extra each one was given.
-  final List<({FakeRoute route, Object? extra})> pushed = [];
+  final List<({FakeRoute route, Object? extra})> pushed;
 
   /// The number of times the router was asked to pop the page on top.
-  int popCount = 0;
+  int popCount;
 
   /// The page which is on top, which is the last one which was pushed unless the test says
   /// otherwise.
   FakeRoute? topView;
 
   /// Class constructor
-  FakeRouterManager();
+  FakeRouterManager() : pushed = [], popCount = 0;
 
   /// {@macro act_router_manager.AbstractRouterManager.push}
   @override
@@ -111,13 +111,13 @@ class FakeViewBuilder extends AbstractViewBuilder {
   final void Function(FakeViewBuilder builder)? register;
 
   /// The number of times the builder was disposed.
-  int disposeCount = 0;
+  int disposeCount;
 
   /// The router the builder was handed when it was initialized.
   AbstractRouterManager get routerManagerOfTheApplication => routerManager;
 
   /// Class constructor
-  FakeViewBuilder({this.register});
+  FakeViewBuilder({this.register}) : disposeCount = 0;
 
   /// {@macro act_contextual_views_manager.AbstractViewBuilder.initProcess}
   @override

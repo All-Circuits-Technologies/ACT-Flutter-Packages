@@ -7,10 +7,13 @@ import 'package:act_dart_life_cycle/act_dart_life_cycle.dart';
 /// A manager which records the steps of its life cycle it has been through.
 class FakeManager extends AbsWithLifeCycle {
   /// The number of times the manager has been initialized.
-  int initCount = 0;
+  int initCount;
 
   /// The number of times the manager has been disposed.
-  int disposeCount = 0;
+  int disposeCount;
+
+  /// Class constructor
+  FakeManager() : initCount = 0, disposeCount = 0;
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override

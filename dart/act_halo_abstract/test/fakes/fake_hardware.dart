@@ -8,7 +8,10 @@ import 'package:act_halo_abstract/act_halo_abstract.dart';
 /// The attributes of a device which answers whatever the test asks it to.
 class FakeAttributeHardware extends AbstractHaloAttributeHardware {
   /// True once the component has been closed.
-  bool isClosed = false;
+  bool isClosed;
+
+  /// Class constructor
+  FakeAttributeHardware() : isClosed = false;
 
   /// Pushes [packet] the way the device pushes an updated attribute.
   void pushNewValue(HaloPacket packet) => attributeNewValueCtrl.add(packet);
@@ -38,7 +41,10 @@ class FakeAttributeHardware extends AbstractHaloAttributeHardware {
 /// The instant data of a device which answers whatever the test asks it to.
 class FakeInstantDataHardware extends AbstractHaloInstantDataHardware {
   /// True once the component has been closed.
-  bool isClosed = false;
+  bool isClosed;
+
+  /// Class constructor
+  FakeInstantDataHardware() : isClosed = false;
 
   /// Pushes [packet] the way the device pushes updated instant data.
   void pushNewValue(HaloPacket packet) => instantDataNewValueCtrl.add(packet);
@@ -70,7 +76,10 @@ class FakeInstantDataHardware extends AbstractHaloInstantDataHardware {
 /// The record data of a device which answers whatever the test asks it to.
 class FakeRecordDataHardware extends AbstractHaloRecordDataHardware {
   /// True once the component has been closed.
-  bool isClosed = false;
+  bool isClosed;
+
+  /// Class constructor
+  FakeRecordDataHardware() : isClosed = false;
 
   /// Pushes [packet] the way the device pushes a new record.
   void pushNewValue(HaloRecordPacket packet) => recordDataNewValueCtrl.add(packet);
@@ -114,7 +123,10 @@ class FakeRecordDataHardware extends AbstractHaloRecordDataHardware {
 /// The requests a device sends to the application.
 class FakeRequestFromDeviceHardware extends AbstractHaloRequestFromDeviceHardware {
   /// True once the component has been closed.
-  bool isClosed = false;
+  bool isClosed;
+
+  /// Class constructor
+  FakeRequestFromDeviceHardware() : isClosed = false;
 
   @override
   Future<void> close() async {
@@ -130,19 +142,27 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
   HaloRequestResult? functionResult;
 
   /// The error the device answers a procedure with.
-  HaloErrorType procedureError = HaloErrorType.noError;
+  HaloErrorType procedureError;
 
   /// The error the device answers an order with.
-  HaloErrorType orderError = HaloErrorType.noError;
+  HaloErrorType orderError;
 
   /// The requests which reached the device.
-  final List<HaloRequestParamsPacket> calledRequests = [];
+  final List<HaloRequestParamsPacket> calledRequests;
 
   /// The timeouts the requests reached the device with.
-  final List<Duration> executionTimeouts = [];
+  final List<Duration> executionTimeouts;
 
   /// True once the component has been closed.
-  bool isClosed = false;
+  bool isClosed;
+
+  /// Class constructor
+  FakeRequestToDeviceHardware()
+    : procedureError = HaloErrorType.noError,
+      orderError = HaloErrorType.noError,
+      calledRequests = [],
+      executionTimeouts = [],
+      isClosed = false;
 
   @override
   Future<HaloRequestResult> implCallFunction({

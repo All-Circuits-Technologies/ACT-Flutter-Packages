@@ -46,13 +46,13 @@ enum FakeTermsRoute with MixinRoute, MixinTermsRoute {
 /// records the pages, so that the redirection can be driven without a view.
 class FakeTermsRouterManager extends AbstractRouterManager<FakeTermsRoute> {
   /// The pages the router was asked to replace the page on top with.
-  final List<FakeTermsRoute> replaced = [];
+  final List<FakeTermsRoute> replaced;
 
   /// The page which is on top.
   FakeTermsRoute? topView;
 
   /// Class constructor
-  FakeTermsRouterManager({this.topView});
+  FakeTermsRouterManager({this.topView}) : replaced = [];
 
   /// {@macro act_router_manager.AbstractRouterManager.registerRedirect}
   @override
