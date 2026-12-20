@@ -13,6 +13,7 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 - [Architecture](#architecture)
   - [The manager and its configuration](#the-manager-and-its-configuration)
   - [Asking the device](#asking-the-device)
+  - [Exchanging the data of the device](#exchanging-the-data-of-the-device)
   - [One request at a time](#one-request-at-a-time)
   - [Asking again](#asking-again)
   - [How long a request may take](#how-long-a-request-may-take)
@@ -20,6 +21,7 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
   - [Installation](#installation)
   - [Register the manager](#register-the-manager)
   - [Ask the device](#ask-the-device)
+  - [Read the data of the device](#read-the-data-of-the-device)
 - [Testing](#testing)
 
 ## Presentation
@@ -36,13 +38,15 @@ offers on top.
 ### The manager and its configuration
 
 `AbstractHaloManager` is the manager an application registers. It asks the application for its
-configuration when it starts, and builds the feature which asks the device out of it.
+configuration when it starts, and builds its three features out of it: `requestToDeviceFeature`,
+`attributeFeature` and `instantDataFeature`. Each of them is built by a `create...Feature` method an
+application may override to give a derived feature.
 
 The configuration names three things: the ways the application can reach its device, the requests
 it knows of, and how many times a request is worth asking again.
 
 An application which cannot build a configuration says so by giving none. The manager then holds
-no configuration and builds no feature: it says so in its logs, and an application which asks it
+no configuration and builds no features: it says so in its logs, and an application which asks it
 for a feature anyway has a bug of its own to fix.
 
 Disposing the manager closes the ways to the device.
@@ -67,17 +71,32 @@ The way to the device is named on every call, which is what lets an application 
 device over two of them choose. A call which names a way the configuration does not know answers
 an error, and nothing is sent.
 
+### Exchanging the data of the device
+
+Two features exchange the data the device holds, each one over a part of the protocol:
+
+- `HaloAttributeFeature` reads, writes and subscribes to the attributes;
+- `HaloInstantDataFeature` reads and subscribes to the instant data.
+
+A read gives back a `ResultWithRequiredValue<HaloErrorType, T>`, whose `value` is the payload of
+the data on success; the other calls give back the `HaloErrorType` of the call. As for the
+requests, the way to the device is named on every call.
+
+What the device sends by itself is given on a stream of each feature: `attrNewValueStream` and
+`instDataNewValueStream`. A stream for a way the configuration does not know is empty.
+
 ### One request at a time
 
-A device does one thing at a time, so the feature holds a lock: a call waits for the one before it
-to be over, whatever way to the device either of them named.
+A device does one thing at a time, so the features share one lock: a call waits for the one before
+it to be over, whatever feature it went through and whatever way to the device either of them named.
 
 The lock is released whichever way the call ends, including the calls which never reach the
 device.
 
 ### Asking again
 
-An error says whether it is worth asking again: a device which is busy or a link which dropped a
+Every call of every feature is asked again the same way. An error says whether it is worth asking
+again: a device which is busy or a link which dropped a
 message may well answer the next time, whereas a request the device does not understand will
 answer the same forever.
 
@@ -157,6 +176,21 @@ final error = await feature.callProcedure(
 );
 ```
 
+### Read the data of the device
+
+```dart
+final manager = globalGetIt().get<MyHaloManager>();
+
+final battery = await manager.attributeFeature!.readAttribute(
+  hardwareType: MyHwType.ble,
+  dataId: MyDataId.batteryLevel,
+);
+
+if (battery.isSuccess) {
+  print("The battery is at ${battery.value!.getUInt(0).data}%");
+}
+```
+
 ## Testing
 
 The tests drive the manager and the feature over a device which answers what the test lined up,
@@ -166,6 +200,11 @@ They cover the three kinds of request, the single values read out of a function,
 device the configuration does not know, the errors which are asked again and the ones which are
 not, the number of times the application allows, the four ways the waiting time is decided, and
 the ways to the device being closed with the manager.
+
+The features of the attributes and of the instant data are covered on the read which answers the
+payload, on the errors which are asked again and the ones which are not, on the way to the device
+the configuration does not know, on the hardware which threw and the lock which is released all
+the same, on the write, the subscription and the streams of what the device sends.
 
 The application which cannot build a configuration is covered too: the manager keeps none, warns,
 and builds no feature.
