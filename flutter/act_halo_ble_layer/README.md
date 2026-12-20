@@ -19,11 +19,13 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
   - [Waiting for a device](#waiting-for-a-device)
   - [Calling a request](#calling-a-request)
   - [Reading the result of a request](#reading-the-result-of-a-request)
+  - [Reading and writing the attributes](#reading-and-writing-the-attributes)
 - [How to use](#how-to-use)
   - [Installation](#installation)
   - [Name the characteristics of the device](#name-the-characteristics-of-the-device)
   - [Hand a device over](#hand-a-device-over)
   - [Ask the device for a request](#ask-the-device-for-a-request)
+  - [Read an attribute](#read-an-attribute)
 - [What is not carried yet](#what-is-not-carried-yet)
 - [Testing](#testing)
 
@@ -45,14 +47,19 @@ permissions it needs and the connection to a device are none of its business.
 flowchart TD
     hardware["HaloBleHardware"]
     request["HaloBleRequestToDeviceHardware"]
-    others["the layers of the attributes and of the data"]
+    attribute["HaloBleAttributeHardware"]
+    others["the layers of the instant data and of the records"]
+    exchange["HaloBleDataExchange"]
     companion["HaloBleCompanion"]
     config["HaloBleConfig (the characteristics)"]
     manager["BleManager"]
 
     hardware --> request
+    hardware --> attribute
     hardware --> others
+    attribute --> exchange
     request --> companion
+    exchange --> companion
     others --> companion
     companion --> config
     companion --> manager
@@ -61,7 +68,8 @@ flowchart TD
 `HaloBleHardware` is what an application hands to the abstract HALO package: one layer per part of
 the protocol. Every layer goes through the same companion, which is the only place where a
 characteristic is written to or read from, and the companion reads the configuration to know which
-characteristic is which.
+characteristic is which. The attributes go through `HaloBleDataExchange`, which holds the exchange
+of a service of data of the device: its command, exchange zone and flags characteristics.
 
 ### The thirteen characteristics
 
@@ -173,6 +181,27 @@ device answers a packet, and it goes on until a packet ends with the byte which 
 packet whose end byte is followed by zeroes is cleaned rather than dropped, because that is a device
 which padded its answer; a packet which holds anything else after that byte is a failure.
 
+### Reading and writing the attributes
+
+A command is written on the command characteristic (B) as `[CMD_ID, VALUE_NB, ID]` and the device
+answers on the same characteristic as `[ERROR, VALUE_NB, ID]`; an answer which is not of that size,
+or which is about another identifier, is read as a format error. The values go through the exchange
+zone (C):
+
+- a read is the command `HaloCmdId.read`, then `HaloCmdId.readReady` packet by packet until the
+  end of the payload, as for the result of a request;
+- a write is the command `HaloCmdId.write` with the number of values, then the payload cut in
+  packets, each of them acknowledged by the device on the command characteristic;
+- a subscription and an unsubscription are a command alone.
+
+The device notifies on A the flags of the attributes which changed: little endian, bit `n` for the
+identifier `n`. Every attribute whose flag is raised is read, which clears its flag in the device,
+and its new value is given on `attrNewValueStream`. A read which fails is logged and the next flag
+is handled, so one attribute which cannot be read does not hide the others.
+
+Two exchanges of the attributes never mix their steps: the second one waits for the first to be
+over.
+
 ## How to use
 
 ### Installation
@@ -239,12 +268,25 @@ final error = await hardware.requestToDeviceHardware.callOrder(
 );
 ```
 
+### Read an attribute
+
+```dart
+final batteryLevel = HaloDataId(id: 0x04, value: AppAttribute.batteryLevel);
+final result = await hardware.attributeHardware.readAttribute(dataId: batteryLevel);
+
+if (result.isSuccess) {
+  final level = result.value!.payload.getUInt(0).data;
+}
+
+hardware.attributeHardware.attrNewValueStream.listen(_onAttributeChanged);
+```
+
 ## What is not carried yet
 
-Only the requests which are asked of the device are carried. The attributes, the instant data, the
-records and the requests a device asks for have their layers in place but every one of their methods
-raises: the characteristics are named and subscribed to, and the writing and the reading are there,
-so what is left is the packets of each of those parts.
+Only the requests which are asked of the device and the attributes are carried. The instant data,
+the records and the requests a device asks for have their layers in place but every one of their
+methods raises: the characteristics are named and subscribed to, and the writing and the reading
+are there, so what is left is the packets of each of those parts.
 
 ## Testing
 
@@ -278,6 +320,12 @@ which fails at each step, and on the request whose kind is not the one which was
 The companion is covered on the size of the packets with no device, capped by the configuration
 and left as the device negotiated it, on the subscription which fails and has the device given up,
 and on the trace of a writing and of a notification in its own category.
+
+The attributes are covered on the byte sequences of the specification: the read in one packet and
+in several, the write cut in packets, the subscription and the flags which are read. They are
+covered too on the error the device answers, on the answer which is malformed or about another
+identifier, on the communication which fails, on two exchanges asked at once, and on the read which
+fails or throws while the flags are handled.
 
 What is out of reach is the scanning and the connecting of a device, which belong to the manager of
 the Bluetooth, and the equality of a configuration, whose characteristics are told apart by instance
