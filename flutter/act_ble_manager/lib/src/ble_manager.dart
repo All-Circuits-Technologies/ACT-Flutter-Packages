@@ -49,6 +49,9 @@ class BleManager extends AbstractPeriphManager {
   /// The logs helper linked to the BLE manager
   late final LogsHelper logsHelper;
 
+  /// The ATT MTU asked to the devices once connected, read from the configuration
+  late final int requestedMtu;
+
   /// This is the controller of the BLE re-init stream
   final StreamController<void> _bleReInitCtrl;
 
@@ -80,6 +83,7 @@ class BleManager extends AbstractPeriphManager {
     // We get the "display scanned device in logs" information from env manager and set it to the
     // GAP service
     bleGapService.displayScannedDeviceInLogs = _confGetter().displayScannedDeviceInLogs.load();
+    requestedMtu = _confGetter().requestedMtu.load();
 
     await bleGattService.initLifeCycle();
   }

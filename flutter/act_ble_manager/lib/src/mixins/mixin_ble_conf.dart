@@ -12,4 +12,10 @@ mixin MixinBleConf on AbstractConfigManager {
     "ble.logs.displayScannedDevice",
     defaultValue: false,
   );
+
+  /// The ATT MTU asked to the devices once connected
+  ///
+  /// The device answers the MTU it can take, and the smaller of the two is kept. The default value
+  /// is the maximum of the BLE 4.2 data length.
+  final requestedMtu = const NotNullableConfigVar<int>("ble.mtu.requested", defaultValue: 247);
 }
