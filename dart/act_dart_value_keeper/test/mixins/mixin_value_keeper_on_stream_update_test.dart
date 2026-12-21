@@ -23,7 +23,10 @@ void main() {
         parserCallback: _lengthOf,
       );
 
-      await keeper.initStreamListener(listenedStream: controller.stream);
+      await keeper.initStreamListener(
+        listenedStream: controller.stream,
+        logger: const SilentLogger(),
+      );
       controller.add("four");
       await pumpEventQueue();
 
@@ -40,7 +43,10 @@ void main() {
         parserCallback: _lengthOf,
       );
 
-      await keeper.initStreamListener(listenedStream: controller.stream);
+      await keeper.initStreamListener(
+        listenedStream: controller.stream,
+        logger: const SilentLogger(),
+      );
       controller.add("");
       await pumpEventQueue();
 
@@ -60,6 +66,7 @@ void main() {
       await keeper.initStreamListener(
         listenedStream: controller.stream,
         initListenedValueGetter: () => "three",
+        logger: const SilentLogger(),
       );
 
       expect(keeper.value, 5);
@@ -78,6 +85,7 @@ void main() {
       await keeper.initStreamListener(
         listenedStream: controller.stream,
         initListenedValueGetter: () async => "three",
+        logger: const SilentLogger(),
       );
 
       expect(keeper.value, 5);
@@ -96,6 +104,7 @@ void main() {
       await keeper.initStreamListener(
         listenedStream: controller.stream,
         initListenedValueGetter: () => null,
+        logger: const SilentLogger(),
       );
 
       expect(keeper.value, 42);
@@ -157,8 +166,14 @@ void main() {
         parserCallback: _lengthOf,
       );
 
-      await keeper.initStreamListener(listenedStream: controller.stream);
-      await keeper.initStreamListener(listenedStream: otherController.stream);
+      await keeper.initStreamListener(
+        listenedStream: controller.stream,
+        logger: const SilentLogger(),
+      );
+      await keeper.initStreamListener(
+        listenedStream: otherController.stream,
+        logger: const SilentLogger(),
+      );
       controller.add("four");
       await pumpEventQueue();
 
@@ -183,7 +198,10 @@ void main() {
         parserCallback: _lengthOf,
       );
 
-      await keeper.initStreamListener(listenedStream: controller.stream);
+      await keeper.initStreamListener(
+        listenedStream: controller.stream,
+        logger: const SilentLogger(),
+      );
       await keeper.disposeLifeCycle();
       controller.add("four");
       await pumpEventQueue();

@@ -48,7 +48,7 @@ class BaseValueKeeperOnStream<S extends T, T, Listened> extends BaseValueKeeper<
     required this.parserCallback,
     required Stream<Listened> listenedStream,
     FutureOr<Listened?> Function()? initListenedValueGetter,
-    MixinActLogger? logger,
+    required MixinActLogger logger,
   }) : super(value: initialValue) {
     unawaited(
       initStreamListener(

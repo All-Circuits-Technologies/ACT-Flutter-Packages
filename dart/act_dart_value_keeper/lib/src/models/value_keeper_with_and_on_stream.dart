@@ -65,7 +65,7 @@ class BaseValueKeeperWithAndOnStream<S extends T, T, Listened> extends BaseValue
     required Stream<Listened> listenedStream,
     this.emitUnchangedValue = false,
     FutureOr<Listened?> Function()? initListenedValueGetter,
-    MixinActLogger? logger,
+    required MixinActLogger logger,
   }) : super(value: initialValue) {
     unawaited(
       initStreamListener(

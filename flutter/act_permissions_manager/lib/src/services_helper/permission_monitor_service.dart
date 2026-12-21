@@ -289,6 +289,7 @@ class PermissionMonitorService {
       return true;
     },
     timeout: openAppSettingGetStatusTimeout,
+    logger: _logsHelper,
   );
 
   /// Open the settings of the application.

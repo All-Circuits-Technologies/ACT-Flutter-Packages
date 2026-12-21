@@ -280,6 +280,7 @@ class BleManager extends AbstractPeriphManager {
         statusEmitter: _flutterBle.statusStream,
         valueGetter: () => _flutterBle.status,
         timeout: _enableTimeout,
+        logger: logsHelper,
       );
 
   /// This method is useful to open an app setting and wait for the ble status update before

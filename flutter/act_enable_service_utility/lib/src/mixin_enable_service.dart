@@ -176,6 +176,7 @@ mixin MEnableService on AbsWithLifeCycle {
       return true;
     },
     timeout: timeout,
+    logger: appLogger(),
   );
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}

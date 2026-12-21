@@ -20,14 +20,14 @@ sealed class WaitUtility {
   /// The timeout (if given) is not operational while [doAction] is called.
   ///
   /// If [statusEmitter] emits an error, the method stops waiting and returns the current value
-  /// (retrieved with [valueGetter]), the error is logged with [logger] when it is given.
+  /// (retrieved with [valueGetter]), and the error is logged with [logger].
   static Future<T> waitForStatus<T>({
     required FutureOr<bool> Function(T status) isExpectedStatus,
     required FutureOr<T> Function() valueGetter,
     required Stream<T> statusEmitter,
     FutureOr<bool> Function()? doAction,
     Duration? timeout,
-    MixinActLogger? logger,
+    required MixinActLogger logger,
   }) async {
     final result = await nullableWaitForStatus<T>(
       isExpectedStatus: isExpectedStatus,
@@ -57,14 +57,14 @@ sealed class WaitUtility {
   /// Otherwise, the method always returns a non null value.
   ///
   /// If [statusEmitter] emits an error, the method stops waiting and returns the current value
-  /// (retrieved with [valueGetter]), the error is logged with [logger] when it is given.
+  /// (retrieved with [valueGetter]), and the error is logged with [logger].
   static Future<T?> nullableWaitForStatus<T>({
     required FutureOr<bool> Function(T status) isExpectedStatus,
     required Stream<T> statusEmitter,
     FutureOr<T?> Function()? valueGetter,
     FutureOr<bool> Function()? doAction,
     Duration? timeout,
-    MixinActLogger? logger,
+    required MixinActLogger logger,
   }) async {
     // Completer is useful to block a method until an expected data is received
     final completer = Completer<T>();
@@ -140,11 +140,11 @@ class _StatusListener<T> {
   /// The completer awaited by the waiting method.
   final Completer<T> completer;
 
-  /// The logger used to report a stream error, if any.
-  final MixinActLogger? logger;
+  /// The logger used to report a stream error.
+  final MixinActLogger logger;
 
   /// Class constructor
-  _StatusListener({required this.isExpectedStatus, required this.completer, this.logger});
+  _StatusListener({required this.isExpectedStatus, required this.completer, required this.logger});
 
   /// Complete the awaiting [completer] with the received [status], when it is the one expected by
   /// [isExpectedStatus] and the [completer] isn't already completed.
@@ -164,7 +164,7 @@ class _StatusListener<T> {
   /// Complete the awaiting [completer] with the [error] emitted by the stream, if it isn't already
   /// completed. The waiting method then falls back on the current value.
   void _onError(Object error, StackTrace stackTrace) {
-    logger?.w("The stream of statuses emitted an error, we stop waiting for the status: $error");
+    logger.w("The stream of statuses emitted an error, we stop waiting for the status: $error");
 
     if (!completer.isCompleted) {
       completer.completeError(error, stackTrace);

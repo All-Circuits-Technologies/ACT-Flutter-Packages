@@ -44,6 +44,7 @@ void main() {
         isExpectedStatus: (status) => status == "ready",
         valueGetter: () => source.status,
         statusEmitter: source.controller.stream,
+        logger: const SilentLogger(),
       );
 
       expect(status, "ready");
@@ -54,6 +55,7 @@ void main() {
         isExpectedStatus: (status) => status == "ready",
         valueGetter: () => source.status,
         statusEmitter: source.controller.stream,
+        logger: const SilentLogger(),
       );
 
       await pumpEventQueue();
@@ -67,6 +69,7 @@ void main() {
         isExpectedStatus: (status) => status == "ready",
         valueGetter: () => source.status,
         statusEmitter: source.controller.stream,
+        logger: const SilentLogger(),
       );
 
       await pumpEventQueue();
@@ -86,6 +89,7 @@ void main() {
           source.emit("ready");
           return true;
         },
+        logger: const SilentLogger(),
       );
 
       expect(status, "ready");
@@ -97,6 +101,7 @@ void main() {
         valueGetter: () => source.status,
         statusEmitter: source.controller.stream,
         doAction: () => false,
+        logger: const SilentLogger(),
       );
 
       expect(status, "idle");
@@ -108,6 +113,7 @@ void main() {
         valueGetter: () => source.status,
         statusEmitter: source.controller.stream,
         timeout: const Duration(milliseconds: 20),
+        logger: const SilentLogger(),
       );
 
       expect(status, "idle");
@@ -118,6 +124,7 @@ void main() {
         isExpectedStatus: (status) => status == "ready",
         valueGetter: () => source.status,
         statusEmitter: source.controller.stream,
+        logger: const SilentLogger(),
       );
 
       await pumpEventQueue();
@@ -137,6 +144,7 @@ void main() {
 
           return true;
         },
+        logger: const SilentLogger(),
       );
 
       expect(status, "idle");
@@ -166,6 +174,7 @@ void main() {
         isExpectedStatus: (status) async => status == "ready",
         valueGetter: () async => source.status,
         statusEmitter: source.controller.stream,
+        logger: const SilentLogger(),
       );
 
       await pumpEventQueue();
@@ -180,6 +189,7 @@ void main() {
       final future = WaitUtility.nullableWaitForStatus<String>(
         isExpectedStatus: (status) => status == "ready",
         statusEmitter: source.controller.stream,
+        logger: const SilentLogger(),
       );
 
       await pumpEventQueue();
@@ -193,6 +203,7 @@ void main() {
         isExpectedStatus: (status) => status == "ready",
         statusEmitter: source.controller.stream,
         timeout: const Duration(milliseconds: 20),
+        logger: const SilentLogger(),
       );
 
       expect(status, isNull);
@@ -203,6 +214,7 @@ void main() {
         isExpectedStatus: (status) => status == "ready",
         statusEmitter: source.controller.stream,
         doAction: () => false,
+        logger: const SilentLogger(),
       );
 
       expect(status, isNull);
@@ -216,6 +228,7 @@ void main() {
           source.emit("ready");
           return true;
         },
+        logger: const SilentLogger(),
       );
 
       expect(source.controller.hasListener, isFalse);

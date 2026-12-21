@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:test/test.dart';
 
@@ -18,6 +19,7 @@ void main() {
         initialValue: 42,
         parserCallback: _lengthOf,
         listenedStream: controller.stream,
+        logger: const SilentLogger(),
       );
 
       await pumpEventQueue();
@@ -34,6 +36,7 @@ void main() {
         initialValue: 0,
         parserCallback: _lengthOf,
         listenedStream: controller.stream,
+        logger: const SilentLogger(),
       );
 
       await pumpEventQueue();
@@ -53,6 +56,7 @@ void main() {
         parserCallback: _lengthOf,
         listenedStream: controller.stream,
         initListenedValueGetter: () => "three",
+        logger: const SilentLogger(),
       );
 
       await pumpEventQueue();
@@ -85,7 +89,10 @@ void main() {
         parserCallback: _lengthOf,
       );
 
-      await keeper.initStreamListener(listenedStream: controller.stream);
+      await keeper.initStreamListener(
+        listenedStream: controller.stream,
+        logger: const SilentLogger(),
+      );
       controller.add("four");
       await pumpEventQueue();
 
@@ -103,6 +110,7 @@ void main() {
         initialValue: null,
         parserCallback: _lengthOf,
         listenedStream: controller.stream,
+        logger: const SilentLogger(),
       );
 
       await pumpEventQueue();

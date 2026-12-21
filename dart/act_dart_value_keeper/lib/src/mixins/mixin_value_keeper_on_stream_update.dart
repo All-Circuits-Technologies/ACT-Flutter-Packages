@@ -20,7 +20,7 @@ mixin MixinValueKeeperOnStreamUpdate<S extends T, T, Listened>
 
   /// The logger given to [initStreamListener], used to report the errors of the listened stream and
   /// of the initial listened value getter
-  MixinActLogger? _logger;
+  late MixinActLogger _logger;
 
   /// {@template act_dart_value_keeper.MixinValueKeeperOnStreamUpdate.parserCallback}
   /// This callback is called when the listened stream emits a new value, to parse it and update
@@ -36,12 +36,12 @@ mixin MixinValueKeeperOnStreamUpdate<S extends T, T, Listened>
   /// value of the value keeper based on the listened stream.
   ///
   /// When the listened stream emits an error or when [initListenedValueGetter] fails, the value is
-  /// kept as it is; the error is logged with [logger] if it is given.
+  /// kept as it is, and the error is logged with [logger].
   /// {@endtemplate}
   Future<void> initStreamListener({
     required Stream<Listened> listenedStream,
     FutureOr<Listened?> Function()? initListenedValueGetter,
-    MixinActLogger? logger,
+    required MixinActLogger logger,
   }) async {
     _logger = logger;
     await _listenedStreamSubscription?.cancel();
@@ -51,7 +51,7 @@ mixin MixinValueKeeperOnStreamUpdate<S extends T, T, Listened>
     try {
       initListenedValue = await initListenedValueGetter?.call();
     } catch (error) {
-      _logger?.w("Failed to get the initial listened value, the value is kept: $error");
+      _logger.w("Failed to get the initial listened value, the value is kept: $error");
     }
 
     if (initListenedValue == null) {
@@ -79,9 +79,9 @@ mixin MixinValueKeeperOnStreamUpdate<S extends T, T, Listened>
   }
 
   /// Called when the listened stream emits an error: the value is kept and the error is logged with
-  /// the logger given to [initStreamListener], if any.
+  /// the logger given to [initStreamListener].
   void _onStreamError(Object error, StackTrace stackTrace) {
-    _logger?.w("The listened stream emitted an error, the value is kept: $error");
+    _logger.w("The listened stream emitted an error, the value is kept: $error");
   }
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
