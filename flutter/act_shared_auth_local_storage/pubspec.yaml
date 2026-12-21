@@ -57,6 +57,7 @@ dev_dependencies:
 
   # The in memory storages the tests keep the properties and the secrets in
   flutter_secure_storage: ^9.2.4
+  flutter_secure_storage_platform_interface: ^1.1.2
   shared_preferences_platform_interface: ^2.4.1
 
   # The levels the tests read the logs of the package at

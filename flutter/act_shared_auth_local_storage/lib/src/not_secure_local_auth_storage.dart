@@ -24,10 +24,8 @@ class NotSecureLocalAuthStorage<P extends MixinAuthNotSecuredSecrets> with Mixin
 
   /// {@macro act_shared_auth.MixinAuthStorageService.storeTokens}
   @override
-  Future<bool> storeTokens({required AuthTokens tokens}) async {
-    await _propertiesManager.authTokens.store(tokens);
-    return true;
-  }
+  Future<bool> storeTokens({required AuthTokens tokens}) =>
+      _propertiesManager.authTokens.store(tokens);
 
   /// {@macro act_shared_auth.MixinAuthStorageService.loadTokens}
   @override

@@ -39,10 +39,7 @@ class SecureLocalAuthStorage<C extends MixinAuthLocalStorageConf, S extends Mixi
 
   /// {@macro act_shared_auth.MixinAuthStorageService.storeTokens}
   @override
-  Future<bool> storeTokens({required AuthTokens tokens}) async {
-    await _tokensItem.store(tokens);
-    return true;
-  }
+  Future<bool> storeTokens({required AuthTokens tokens}) => _tokensItem.store(tokens);
 
   /// {@macro act_shared_auth.MixinAuthStorageService.loadTokens}
   @override
@@ -68,8 +65,7 @@ class SecureLocalAuthStorage<C extends MixinAuthLocalStorageConf, S extends Mixi
       return false;
     }
 
-    await _secretsManager.authIds.store(AuthUserIds(username: username, password: password));
-    return true;
+    return _secretsManager.authIds.store(AuthUserIds(username: username, password: password));
   }
 
   /// {@macro act_shared_auth.MixinAuthStorageService.loadUserIds}

@@ -5,9 +5,11 @@
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_shared_auth_local_storage/act_shared_auth_local_storage.dart';
 import 'package:act_test_utility/act_test_utility.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
 
 import 'fakes/fake_auth_storage_app.dart';
 
@@ -18,17 +20,44 @@ final _tokens = AuthTokens(
   idToken: "an id token",
 );
 
+/// The in memory preferences, whose writes fail on demand
+///
+/// The properties keep the platform they found when they were first created, so a test cannot
+/// replace it: it makes it fail instead.
+base class _FailingPrefsPlatform extends InMemorySharedPreferencesAsync {
+  /// When true, the writes of a string fail
+  bool isFailing;
+
+  /// Creates the platform, with no preference and which does not fail
+  _FailingPrefsPlatform() : isFailing = false, super.empty();
+
+  /// Fails when [isFailing] is true, writes the string otherwise
+  @override
+  Future<bool> setString(String key, String value, SharedPreferencesOptions options) {
+    if (isFailing) {
+      throw PlatformException(code: "failure");
+    }
+
+    return super.setString(key, value, options);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() => SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty());
+  final prefs = _FailingPrefsPlatform();
+
+  setUpAll(() => SharedPreferencesAsyncPlatform.instance = prefs);
 
   late FakeGlobalManager globalManager;
   late FakeAuthProperties properties;
 
   setUp(() => globalManager = FakeGlobalManager.install());
 
-  tearDown(() => globalManager.reset());
+  tearDown(() async {
+    prefs.isFailing = false;
+    await globalManager.reset();
+  });
 
   /// The storage of the tokens of an application which keeps them in clear text.
   Future<NotSecureLocalAuthStorage<FakeAuthProperties>> aStorage() async {
@@ -73,6 +102,13 @@ void main() {
       await storage.storeTokens(tokens: newTokens);
 
       expect(await storage.loadTokens(), newTokens);
+    });
+
+    test("fails when the preferences can't keep the tokens", () async {
+      final storage = await aStorage();
+      prefs.isFailing = true;
+
+      expect(await storage.storeTokens(tokens: _tokens), isFalse);
     });
   });
 
