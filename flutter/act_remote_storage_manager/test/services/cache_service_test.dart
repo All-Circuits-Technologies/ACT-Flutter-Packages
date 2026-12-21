@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../fakes/fake_storage.dart';
 
-/// Tests of the logs of the cache service
+/// Tests of the logs and of the life cycle of the cache service
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -39,6 +39,14 @@ void main() {
     await cacheFolder.delete(recursive: true);
   });
 
+  /// Waits until the cache manager has created its folder, which it does in the background from its
+  /// construction: deleting [cacheFolder] in the meantime would make the creation fail.
+  Future<void> waitForCacheFolder() async {
+    while (!Directory("${cacheFolder.path}/aCache").existsSync()) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+  }
+
   /// Builds the cache service of a storage manager which logs with [logs] under "storage".
   CacheService aService() => CacheService(
     cacheConfig: const CacheStorageConfig(
@@ -56,8 +64,21 @@ void main() {
       addTearDown(service.disposeLifeCycle);
 
       await service.initLifeCycle();
+      await waitForCacheFolder();
 
       expect(logs.records.single.categories, ["storage", "cache"]);
+    });
+  });
+
+  group("CacheService.disposeLifeCycle", () {
+    test("waits for the cache to be open before closing it", () async {
+      final service = aService();
+      await service.initLifeCycle();
+
+      // Closing the cache while it opens makes the opening fail, out of reach of the caller
+      await service.disposeLifeCycle();
+
+      await waitForCacheFolder();
     });
   });
 }

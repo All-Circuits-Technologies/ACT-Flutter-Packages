@@ -142,7 +142,7 @@ class CacheService extends AbsWithLifeCycle {
   /// Dispose the [_cacheManager].
   @override
   Future<void> disposeLifeCycle() async {
-    await _cacheManager.dispose();
+    await _cacheManager.store.dispose();
     return super.disposeLifeCycle();
   }
 }
