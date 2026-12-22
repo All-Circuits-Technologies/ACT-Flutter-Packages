@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_client_manager/act_http_client_manager.dart';
 import 'package:act_http_core/act_http_core.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -141,12 +142,12 @@ void main() {
       expect((await ask(manager)).status, RequestStatus.ok);
     });
 
-    test("logs under the category of the requester", () async {
+    test("logs the requests under a sub category of the category of the requester", () async {
       final manager = await aManager(config: aConfig(parentLogsHelper: logs.buildHelper()));
 
       await ask(manager);
 
-      expect(logs.records.first.categories, ["aClient"]);
+      expect(logs.records.first.categories, ["aClient", "requester"]);
     });
 
     test("logs nothing for a requester whose logger is not enabled", () async {
@@ -376,6 +377,23 @@ void main() {
 
       expect(response.value, isNull);
     });
+
+    test(
+      "warns with the logger of the manager about an element which isn't a json object",
+      () async {
+        server.answers.add(ServerAnswer.json(["a name"]));
+        final manager = await aManager(config: aConfig(parentLogsHelper: logs.buildHelper()));
+
+        await manager.executeRequestWithJsonObjArrayRespBody<String>(
+          requestParam: RequestParam(httpMethod: HttpMethods.get, relativeRoute: "items"),
+          parseRespBody: (body) => body["name"] as String,
+        );
+
+        final warning = logs.recordsAtLevel(LogsLevel.warn).single;
+        expect(warning.categories, ["aClient"]);
+        expect(warning.message, contains("isn't a JSON object"));
+      },
+    );
 
     test("builds nothing when one json object of the array cannot be parsed", () async {
       server.answers.add(

@@ -57,14 +57,14 @@ abstract class AbstractJwtHandler {
     final signResult = await signImpl(payload);
 
     if (signResult == null) {
-      logsHelper.w("A problem occurred when tried to test the signing of the JWT process.");
+      logsHelper.e("A problem occurred when tried to test the signing of the JWT process.");
       return false;
     }
 
     final verifyResult = await verify(token: signResult.jwt);
 
     if (verifyResult == null) {
-      logsHelper.w("A problem occurred when tried to test the verification of the JWT process");
+      logsHelper.e("A problem occurred when tried to test the verification of the JWT process");
       return false;
     }
 
@@ -80,14 +80,14 @@ abstract class AbstractJwtHandler {
     Map<String, dynamic>? header,
   }) async {
     if (_privateKey == null) {
-      logsHelper.w("Can't sign a JWT token without the private key");
+      logsHelper.e("Can't sign a JWT token without the private key");
       return null;
     }
 
     if (_jwtOptions.issuer == null ||
         _jwtOptions.expirationTime == null ||
         _jwtOptions.audience == null) {
-      logsHelper.w(
+      logsHelper.e(
         "Can't sign a JWT token, the issuer, expiration time and audience information "
         "haven't been given",
       );
@@ -121,7 +121,7 @@ abstract class AbstractJwtHandler {
   /// Verify the given [token] thanks to the [_publicKey]
   Future<JWT?> verify({required String token}) async {
     if (_publicKey == null) {
-      logsHelper.w("We can't verify the JWT given, the public key is unknown");
+      logsHelper.e("We can't verify the JWT given, the public key is unknown");
       return null;
     }
 

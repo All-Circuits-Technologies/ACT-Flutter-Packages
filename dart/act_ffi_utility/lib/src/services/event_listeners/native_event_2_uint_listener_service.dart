@@ -65,15 +65,18 @@ class NativeEvent2UintListenerService<Result extends MixinResultStatus, ParsedOb
 
   /// Get the current value from the value getter, protected with [RuntimeProtectCmd] to catch any
   /// exceptions and log them.
-  ParsedObject? _getValueFromGetter() =>
-      RuntimeProtectCmd.protectWithCalloc<ParsedObject?>((register) {
-        final firstParamPtr = register.add(calloc<ffi.UnsignedInt>());
-        final secondParamPtr = register.add(calloc<ffi.UnsignedInt>());
-        return handleGetterResult(
-          result: valueGetter!(firstParamPtr, secondParamPtr),
-          extract: () => parseParamsToObject(firstParamPtr.value, secondParamPtr.value),
-        );
-      }, description: getDescriptionForRuntimeProtectCmd("getValueFromGetter"));
+  ParsedObject? _getValueFromGetter() => RuntimeProtectCmd.protectWithCalloc<ParsedObject?>(
+    (register) {
+      final firstParamPtr = register.add(calloc<ffi.UnsignedInt>());
+      final secondParamPtr = register.add(calloc<ffi.UnsignedInt>());
+      return handleGetterResult(
+        result: valueGetter!(firstParamPtr, secondParamPtr),
+        extract: () => parseParamsToObject(firstParamPtr.value, secondParamPtr.value),
+      );
+    },
+    description: getDescriptionForRuntimeProtectCmd("getValueFromGetter"),
+    logger: logsHelper,
+  );
 
   /// Callback that gets called from the native code with two unsigned int parameters. It parses the
   /// parameters into a [ParsedObject] and adds it to the stream.

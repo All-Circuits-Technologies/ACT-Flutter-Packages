@@ -31,7 +31,9 @@ abstract class AbsNativeEventListenerService<
     extends ValueKeeperWithStreamAndNullInit<ParsedObject>
     with MixinWithLifeCycle {
   /// Logs helper for this service.
-  final LogsHelper logsHelper;
+  ///
+  /// It is created in [initLifeCycle].
+  late final LogsHelper logsHelper;
 
   /// The callback used to register the native callback in the C library.
   ///
@@ -42,21 +44,27 @@ abstract class AbsNativeEventListenerService<
   /// The native callable registered with the C library.
   ffi.NativeCallable<Callback>? _nativeCallable;
 
+  /// The category of the logger of the service
+  final String _logsCategory;
+
+  /// The logger the service creates its own logger from, null when it has no parent
+  final LogsHelper? _parentLogsHelper;
+
   /// Class constructor
   AbsNativeEventListenerService({
-    required String logsCategory,
+    required this._logsCategory,
     required this._registerNativeCallback,
-    LogsHelper? parentLogsHelper,
+    this._parentLogsHelper,
     super.emitUnchangedValue = false,
-  }) : logsHelper =
-           parentLogsHelper?.createSubLogger(subCategory: logsCategory) ??
-           LogsHelper(category: logsCategory),
-       super(value: null);
+  }) : super(value: null);
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    logsHelper =
+        _parentLogsHelper?.createSubLogger(subCategory: _logsCategory) ??
+        LogsHelper(category: _logsCategory);
 
     _registerNativeCallbackProtectCmd();
 
@@ -122,16 +130,20 @@ abstract class AbsNativeEventListenerService<
 
   /// Helper to register the native callback in the C library, protected with [RuntimeProtectCmd] to
   /// catch any exceptions and log them.
-  Result? _registerNativeCallbackProtectCmd() => RuntimeProtectCmd.protect<Result>(() {
-    _nativeCallable ??= getNativeCallback();
+  Result? _registerNativeCallbackProtectCmd() => RuntimeProtectCmd.protect<Result>(
+    () {
+      _nativeCallable ??= getNativeCallback();
 
-    final result = _registerNativeCallback(_nativeCallable!.nativeFunction);
-    if (result.isError) {
-      logsHelper.e("Failed to register native callback: $result");
-    }
+      final result = _registerNativeCallback(_nativeCallable!.nativeFunction);
+      if (result.isError) {
+        logsHelper.e("Failed to register native callback: $result");
+      }
 
-    return result;
-  }, description: getDescriptionForRuntimeProtectCmd("registerNativeCallback"));
+      return result;
+    },
+    description: getDescriptionForRuntimeProtectCmd("registerNativeCallback"),
+    logger: logsHelper,
+  );
 
   /// If a value getter is provided, use it to get the current value and set it in the service.
   Future<void> _getValueFromGetterAndSetObject() async {

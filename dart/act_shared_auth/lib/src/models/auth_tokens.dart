@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_shared_auth/src/models/auth_token.dart';
 import 'package:equatable/equatable.dart';
 
@@ -11,6 +12,9 @@ import 'package:equatable/equatable.dart';
 ///
 /// It can be used to represents a JWT and a refresh JWT, but also OAuth tokens with id token.
 class AuthTokens extends Equatable {
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "authTokens";
+
   /// This is the key used to stringify or parse the access token from a JSON object
   static const _accessTokenKey = "accessToken";
 
@@ -54,32 +58,39 @@ class AuthTokens extends Equatable {
   };
 
   /// Parse the given [json] to a [AuthTokens] object
-  static AuthTokens? fromJson(Map<String, dynamic> json) {
+  ///
+  /// The parsing problems are logged with [logger], or with a logger of the class when it's null.
+  static AuthTokens? fromJson(Map<String, dynamic> json, {MixinActLogger? logger}) {
+    final parsingLogger = _resolveLogger(logger);
+    // Gives the logger of the parsing to the parser of the tokens
+    AuthToken? parseToken(Map<String, dynamic> tokenJson) =>
+        AuthToken.fromJson(tokenJson, logger: parsingLogger);
+
     final accessTokenResult = JsonUtility.getOneElement<AuthToken, Map<String, dynamic>>(
       json: json,
       key: _accessTokenKey,
       canBeUndefined: true,
-      castValueFunc: AuthToken.fromJson,
-      logger: appLogger(),
+      castValueFunc: parseToken,
+      logger: parsingLogger,
     );
 
     final refreshTokenResult = JsonUtility.getOneElement<AuthToken, Map<String, dynamic>>(
       json: json,
       key: _refreshTokenKey,
       canBeUndefined: true,
-      castValueFunc: AuthToken.fromJson,
-      logger: appLogger(),
+      castValueFunc: parseToken,
+      logger: parsingLogger,
     );
 
     final idTokenResult = JsonUtility.getOnePrimaryElement<String>(
       json: json,
       key: _idTokenKey,
       canBeUndefined: true,
-      logger: appLogger(),
+      logger: parsingLogger,
     );
 
     if (accessTokenResult.isError || refreshTokenResult.isError || idTokenResult.isError) {
-      appLogger().w(
+      parsingLogger.w(
         "A problem occurred when tried to get the authentication tokens from the given JSON",
       );
       return null;
@@ -91,6 +102,10 @@ class AuthTokens extends Equatable {
       idToken: idTokenResult.value,
     );
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the model
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Object properties
   @override

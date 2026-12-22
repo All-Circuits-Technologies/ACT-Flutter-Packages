@@ -93,6 +93,19 @@ void main() {
       expect(logs.recordsAtLevel(LogsLevel.error).length, 1);
     });
 
+    test(
+      "logs with its own logger a library which throws when it is asked for its value",
+      () async {
+        final service = aService(valueGetter: (param) => throw StateError("the library failed"));
+
+        await service.initLifeCycle();
+        addTearDown(service.disposeLifeCycle);
+
+        expect(service.value, isNull);
+        expect(logs.recordsAtLevel(LogsLevel.error).length, 1);
+      },
+    );
+
     test("knows no value when the application asks the library for none", () async {
       final service = aService();
 
@@ -117,6 +130,7 @@ void main() {
       final service = aService();
 
       await expectLater(service.initLifeCycle(), completes);
+      expect(logs.recordsAtLevel(LogsLevel.error).length, 1);
 
       library.throwsOnRegister = false;
       await service.disposeLifeCycle();
@@ -159,6 +173,21 @@ void main() {
 
       await announced;
     });
+
+    test(
+      "logs with its own logger a library which throws when it is asked for its value",
+      () async {
+        final service = aService(
+          valueGetter: (first, second) => throw StateError("the library failed"),
+        );
+
+        await service.initLifeCycle();
+        addTearDown(service.disposeLifeCycle);
+
+        expect(service.value, isNull);
+        expect(logs.recordsAtLevel(LogsLevel.error).length, 1);
+      },
+    );
 
     test("reads the two values the library already holds", () async {
       final service = aService(
@@ -203,6 +232,19 @@ void main() {
 
       await announced;
     });
+
+    test(
+      "logs with its own logger a library which throws when it is asked for its value",
+      () async {
+        final service = aService(valueGetter: (param) => throw StateError("the library failed"));
+
+        await service.initLifeCycle();
+        addTearDown(service.disposeLifeCycle);
+
+        expect(service.value, isNull);
+        expect(logs.recordsAtLevel(LogsLevel.error).length, 1);
+      },
+    );
 
     test("reads the measure the library already holds", () async {
       final service = aService(

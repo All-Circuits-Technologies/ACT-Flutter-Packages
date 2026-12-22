@@ -73,7 +73,11 @@ void main() {
 
   group("WebsocketClientDerivedBuilder", () {
     test("depends on the logger manager", () {
-      expect(WebsocketClientDerivedBuilder<FakeWsConfig>().dependsOn(), [LoggerManager]);
+      expect(WebsocketClientDerivedBuilder<FakeWsConfig>().dependsOn(), contains(LoggerManager));
+    });
+
+    test("depends on the config manager the manager reads when it is initialized", () {
+      expect(WebsocketClientDerivedBuilder<FakeWsConfig>().dependsOn(), contains(FakeWsConfig));
     });
   });
 

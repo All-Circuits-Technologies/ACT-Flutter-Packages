@@ -185,6 +185,17 @@ void main() {
       expect(store.tryToGetList<int>("ports"), isNull);
     });
 
+    test("warns under a sub category of the logger the store was created with", () {
+      final logger = FakeLogger(category: "conf");
+      final store = _createStore({
+        "ports": [80, "443"],
+      }, logger: logger);
+
+      store.tryToGetList<int>("ports");
+
+      expect(logger.records.single.categories, ["conf", "store"]);
+    });
+
     test("warns when one element of the list is not of the expected type", () {
       final logger = FakeLogger();
       final store = _createStore({

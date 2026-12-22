@@ -104,7 +104,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   }) async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't sign up the user");
+      logsHelper.e("No provider has been set, we can't sign up the user");
       return const AuthSignUpResult(status: AuthSignUpStatus.genericError);
     }
 
@@ -116,7 +116,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<AuthSignUpResult> confirmSignUp({required String accountId, required String code}) async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't confirm the user sign up");
+      logsHelper.e("No provider has been set, we can't confirm the user sign up");
       return const AuthSignUpResult(status: AuthSignUpStatus.genericError);
     }
 
@@ -128,7 +128,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<AuthSignUpResult> resendSignUpCode({required String accountId}) async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't resend the sign up code");
+      logsHelper.e("No provider has been set, we can't resend the sign up code");
       return const AuthSignUpResult(status: AuthSignUpStatus.genericError);
     }
 
@@ -151,7 +151,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
 
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't sign in the user");
+      logsHelper.e("No provider has been set, we can't sign in the user");
       return const AuthSignInResult(status: AuthSignInStatus.genericError);
     }
 
@@ -163,7 +163,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<AuthSignInResult> confirmSignIn({required String confirmationValue}) async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't confirm the user sign in");
+      logsHelper.e("No provider has been set, we can't confirm the user sign in");
       return const AuthSignInResult(status: AuthSignInStatus.genericError);
     }
 
@@ -179,7 +179,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
 
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w(
+      logsHelper.e(
         "No provider has been set, we can't redirect sign in to an external user interface",
       );
       return const AuthSignInResult(status: AuthSignInStatus.genericError);
@@ -193,7 +193,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<bool> signOut() async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't sign out the user");
+      logsHelper.e("No provider has been set, we can't sign out the user");
       return false;
     }
 
@@ -217,7 +217,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<ResultWithBoolStatus<String>> getCurrentUserId() async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't get the current user id");
+      logsHelper.e("No provider has been set, we can't get the current user id");
       return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
@@ -229,7 +229,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<ResultWithBoolStatus<AuthTokens>> getTokens() async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't get the access token");
+      logsHelper.e("No provider has been set, we can't get the access token");
       return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
@@ -241,7 +241,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<AuthResetPwdResult> resetPassword({required String username}) async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't reset the password");
+      logsHelper.e("No provider has been set, we can't reset the password");
       return const AuthResetPwdResult(status: AuthResetPwdStatus.genericError);
     }
 
@@ -257,7 +257,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   }) async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't confirm the password reset");
+      logsHelper.e("No provider has been set, we can't confirm the password reset");
       return const AuthResetPwdResult(status: AuthResetPwdStatus.genericError);
     }
 
@@ -276,7 +276,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   }) async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't update the password");
+      logsHelper.e("No provider has been set, we can't update the password");
       return const AuthResetPwdResult(status: AuthResetPwdStatus.genericError);
     }
 
@@ -288,7 +288,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<String?> getEmailAddress() async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't get the email address");
+      logsHelper.e("No provider has been set, we can't get the email address");
       return null;
     }
 
@@ -300,7 +300,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<AuthPropertyResult> setEmailAddress(String address) async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't set the email address");
+      logsHelper.e("No provider has been set, we can't set the email address");
       return const AuthPropertyResult(status: AuthPropertyStatus.genericError);
     }
 
@@ -312,7 +312,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<AuthPropertyResult> confirmEmailAddressUpdate({required String code}) async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't confirm the email address update");
+      logsHelper.e("No provider has been set, we can't confirm the email address update");
       return const AuthPropertyResult(status: AuthPropertyStatus.genericError);
     }
 
@@ -324,7 +324,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<AuthDeleteResult> deleteAccount() async {
     final provider = _getCurrentProvider();
     if (provider == null) {
-      logsHelper.w("No provider has been set, we can't delete the account");
+      logsHelper.e("No provider has been set, we can't delete the account");
       return const AuthDeleteResult(status: AuthDeleteStatus.genericError);
     }
 

@@ -146,14 +146,14 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
     final response = await serverRequester.executeRequestWithoutAuth(requestParam: requestParam);
 
     if (response.status != RequestStatus.ok) {
-      logsHelper.w("A problem occurred when trying to log in to the app");
+      logsHelper.e("A problem occurred when trying to log in to the app");
       return response.status;
     }
 
     final jwtResponse = await parseLoginResponse(response);
 
     if (jwtResponse == null) {
-      logsHelper.w(
+      logsHelper.e(
         "A problem occurred when parsed the response received to get the JWT login "
         "token",
       );
@@ -172,21 +172,21 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
     final loginRequest = await getLoginRequestFromMemory();
 
     if (loginRequest == null) {
-      logsHelper.w("Can't create the JWT token login request");
+      logsHelper.e("Can't create the JWT token login request");
       return RequestStatus.globalError;
     }
 
     final response = await serverRequester.executeRequestWithoutAuth(requestParam: loginRequest);
 
     if (response.status != RequestStatus.ok) {
-      logsHelper.w("A problem occurred when trying to log in to the app");
+      logsHelper.e("A problem occurred when trying to log in to the app");
       return response.status;
     }
 
     final jwtResponse = await parseLoginResponse(response);
 
     if (jwtResponse == null) {
-      logsHelper.w(
+      logsHelper.e(
         "A problem occurred when parsed the response received to get the JWT login "
         "token",
       );

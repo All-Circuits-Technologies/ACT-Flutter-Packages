@@ -4,8 +4,8 @@
 
 import 'dart:async';
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_life_cycle/act_dart_life_cycle.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_logging_manager/src/models/http_log.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:meta/meta.dart';
@@ -28,8 +28,19 @@ class HttpLoggingBuilder extends AbsHttpLoggingBuilder<HttpLoggingManager> {
 
 /// This class is used to manage the logging of http requests
 class HttpLoggingManager extends AbsWithLifeCycle {
+  /// The logger category linked to the manager
+  static const _loggerCategory = "httpLogging";
+
   /// Optional source information to add to each log
   late final String? sourceInfo;
+
+  /// The logger which relays the http logs, at their level
+  ///
+  /// It is created in [initLifeCycle].
+  late final MixinActLogger _logger;
+
+  /// The logger the manager creates its own logger from, null when it has no parent
+  final MixinActLogger? _parentLogger;
 
   /// Stream controller for the http logs
   final StreamController<HttpLog> _logStreamController;
@@ -38,12 +49,19 @@ class HttpLoggingManager extends AbsWithLifeCycle {
   Stream<HttpLog> get logStream => _logStreamController.stream;
 
   /// Default constructor
-  HttpLoggingManager() : _logStreamController = StreamController<HttpLog>.broadcast();
+  ///
+  /// `parentLogger` is the logger the manager creates its own logger from; when it's null, the
+  /// manager logs with a logger which hasn't any parent.
+  HttpLoggingManager({this._parentLogger})
+    : _logStreamController = StreamController<HttpLog>.broadcast();
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    _logger =
+        _parentLogger?.createAbsSubLogger(subCategory: _loggerCategory) ??
+        LogsHelper(category: _loggerCategory);
 
     sourceInfo = await getSourceInfo();
   }
@@ -57,7 +75,7 @@ class HttpLoggingManager extends AbsWithLifeCycle {
       tmpLog = log;
     }
 
-    appLogger().log(tmpLog.formattedLogMsg, level: tmpLog.logLevel);
+    _logger.log(tmpLog.formattedLogMsg, level: tmpLog.logLevel);
     _logStreamController.add(tmpLog);
   }
 

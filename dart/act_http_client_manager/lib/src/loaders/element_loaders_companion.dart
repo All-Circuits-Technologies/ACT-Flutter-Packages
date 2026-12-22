@@ -4,7 +4,6 @@
 
 import 'dart:async';
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_http_client_manager/src/loaders/abs_element_loader.dart';
 import 'package:act_http_client_manager/src/loaders/element_loader.dart';
@@ -25,9 +24,12 @@ class ElementLoadersCompanion<T> extends AbsElementLoader<T> {
   /// Private constructor
   ///
   /// The constructor will create the [ElementLoader] thanks to the given [config].callbacks
-  ElementLoadersCompanion(this.config)
+  ///
+  /// `parentLogger` is the logger the companion and the loaders it creates build their own logger
+  /// from, see [AbsElementLoader.new].
+  ElementLoadersCompanion(this.config, {super.parentLogger})
     : _loaderModels = config.callbacks
-          .map((callback) => ElementLoader(callback: callback))
+          .map((callback) => ElementLoader(callback: callback, parentLogger: parentLogger))
           .toList(),
       _loadingMutex = Mutex(),
       super(preventLoadingFewElements: false);
@@ -76,7 +78,7 @@ class ElementLoadersCompanion<T> extends AbsElementLoader<T> {
         final loaderElements = await loader.load(offset: tmpOffset, limit: limit);
 
         if (loaderElements == null) {
-          appLogger().w(
+          logger.w(
             "We failed to get the elements from the server, with offset: $offset, "
             "limit: $limit",
           );

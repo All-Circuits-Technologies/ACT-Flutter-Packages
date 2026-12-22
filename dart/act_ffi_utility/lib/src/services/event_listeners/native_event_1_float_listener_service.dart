@@ -57,14 +57,17 @@ class NativeEvent1FloatListenerService<Result extends MixinResultStatus, ParsedO
 
   /// Get the current value from the value getter, protected with [RuntimeProtectCmd] to catch any
   /// exceptions and log them.
-  ParsedObject? _getValueFromGetter() =>
-      RuntimeProtectCmd.protectWithCalloc<ParsedObject?>((register) {
-        final paramPtr = register.add(calloc<ffi.Float>());
-        return handleGetterResult(
-          result: valueGetter!(paramPtr),
-          extract: () => parseParamToObject(paramPtr.value),
-        );
-      }, description: getDescriptionForRuntimeProtectCmd("getValueFromGetter"));
+  ParsedObject? _getValueFromGetter() => RuntimeProtectCmd.protectWithCalloc<ParsedObject?>(
+    (register) {
+      final paramPtr = register.add(calloc<ffi.Float>());
+      return handleGetterResult(
+        result: valueGetter!(paramPtr),
+        extract: () => parseParamToObject(paramPtr.value),
+      );
+    },
+    description: getDescriptionForRuntimeProtectCmd("getValueFromGetter"),
+    logger: logsHelper,
+  );
 
   /// Callback that gets called from the native code with one float parameter. It parses the
   /// parameter into a [ParsedObject] and adds it to the stream.

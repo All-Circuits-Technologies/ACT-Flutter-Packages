@@ -15,6 +15,9 @@ import 'package:act_foundation/act_foundation.dart';
 /// To use a singleton here simplifies all the process even if it doesn't match the manager design
 /// pattern.
 class ConfigStore {
+  /// The logger category linked to the store
+  static const _loggerCategory = "store";
+
   /// The instance of this singleton
   static ConfigStore? _instance;
 
@@ -115,6 +118,8 @@ class ConfigStore {
   /// Create the store instance.
   ///
   /// This method has to be called only once or an exception will be raised.
+  ///
+  /// The store logs with a sub logger of the given [logger].
   static ConfigStore create({
     required MixinActLogger logger,
     required Map<String, dynamic> configs,
@@ -123,7 +128,10 @@ class ConfigStore {
       throw ActSingletonAlreadyCreatedError<ConfigStore>();
     }
 
-    _instance = ConfigStore._(logger: logger, configs: configs);
+    _instance = ConfigStore._(
+      logger: logger.createAbsSubLogger(subCategory: _loggerCategory),
+      configs: configs,
+    );
     return _instance!;
   }
 

@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_tb_extender_client/src/models/broker_user.dart';
 import 'package:equatable/equatable.dart';
 
@@ -12,6 +13,9 @@ import 'package:equatable/equatable.dart';
 ///
 /// It carries the freshly minted ThingsBoard tokens and the [BrokerUser] they belong to.
 class BrokerLoginResponse extends Equatable {
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "brokerLoginResponse";
+
   /// This is the key used to parse the ThingsBoard access token from a JSON object
   static const _tbTokenKey = "tbToken";
 
@@ -46,33 +50,34 @@ class BrokerLoginResponse extends Equatable {
 
   /// Try to parse the [BrokerLoginResponse] from a [json] object.
   ///
-  /// Return null when a mandatory field is missing or malformed.
-  static BrokerLoginResponse? fromJson(Map<String, dynamic> json) {
-    final logger = appLogger();
+  /// Return null when a mandatory field is missing or malformed. The parsing problems are logged
+  /// with [logger], or with a logger of the class when it's null.
+  static BrokerLoginResponse? fromJson(Map<String, dynamic> json, {MixinActLogger? logger}) {
+    final parsingLogger = _resolveLogger(logger);
 
     final tbToken = JsonUtility.getNotNullOnePrimaryElement<String>(
       json: json,
       key: _tbTokenKey,
-      logger: logger,
+      logger: parsingLogger,
     );
 
     final tbRefreshToken = JsonUtility.getNotNullOnePrimaryElement<String>(
       json: json,
       key: _tbRefreshTokenKey,
-      logger: logger,
+      logger: parsingLogger,
     );
 
     final expiresIn = JsonUtility.getNotNullOnePrimaryElement<int>(
       json: json,
       key: _expiresInKey,
-      logger: logger,
+      logger: parsingLogger,
     );
 
     final userResult = JsonUtility.getOneElement<BrokerUser, Map<String, dynamic>>(
       json: json,
       key: _userKey,
-      castValueFunc: BrokerUser.fromJson,
-      logger: logger,
+      castValueFunc: (userJson) => BrokerUser.fromJson(userJson, logger: parsingLogger),
+      logger: parsingLogger,
     );
 
     if (tbToken == null ||
@@ -80,7 +85,9 @@ class BrokerLoginResponse extends Equatable {
         expiresIn == null ||
         userResult.isError ||
         userResult.value == null) {
-      logger.w("Can't parse the broker login response, a mandatory field is missing in the JSON");
+      parsingLogger.w(
+        "Can't parse the broker login response, a mandatory field is missing in the JSON",
+      );
       return null;
     }
 
@@ -91,6 +98,10 @@ class BrokerLoginResponse extends Equatable {
       user: userResult.value!,
     );
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the model
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Object properties
   @override

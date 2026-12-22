@@ -7,6 +7,7 @@ import 'dart:ffi' as ffi;
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_ffi_utility/act_ffi_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:ffi/ffi.dart';
 import 'package:test/test.dart';
 
@@ -21,7 +22,12 @@ final class _NativeDevice extends ffi.Struct {
 }
 
 void main() {
-  setUp(FakeGlobalManager.install);
+  late FakeLogger logger;
+
+  setUp(() {
+    logger = FakeLogger();
+    FakeGlobalManager.install();
+  });
 
   /// Builds a structure whose name holds [codeUnits].
   ffi.Pointer<_NativeDevice> aDevice(List<int> codeUnits) {
@@ -114,6 +120,28 @@ void main() {
         RuntimeStringUtility.charPointerToUtf8String(buffer: buffer.cast<ffi.Char>()),
         "a nàme",
       );
+    });
+
+    test("returns null and warns with the given logger when the buffer isn't valid UTF-8", () {
+      final buffer = calloc<ffi.Uint8>(2);
+      addTearDown(() => calloc.free(buffer));
+      buffer[0] = 0xFF;
+
+      final value = RuntimeStringUtility.charPointerToUtf8String(
+        buffer: buffer.cast<ffi.Char>(),
+        logger: logger,
+      );
+
+      expect(value, isNull);
+      expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
+    });
+
+    test("returns null when the buffer isn't valid UTF-8 and no logger is given", () {
+      final buffer = calloc<ffi.Uint8>(2);
+      addTearDown(() => calloc.free(buffer));
+      buffer[0] = 0xFF;
+
+      expect(RuntimeStringUtility.charPointerToUtf8String(buffer: buffer.cast<ffi.Char>()), isNull);
     });
 
     test("returns null when the library gave no buffer at all", () {

@@ -123,8 +123,9 @@ class FakeJwtLogin extends AbsJwtLogin {
     super.headerAuthKey,
     super.headerAuthValueFormatted,
     super.verifyTokenExpirationDate,
+    FakeExternalLogger? logs,
   }) : parsedLogins = 0,
-       super(logsHelper: FakeExternalLogger().buildHelper(category: "test"));
+       super(logsHelper: (logs ?? FakeExternalLogger()).buildHelper(category: "test"));
 
   /// Keeps [tokens] the way the answer of a server does.
   Future<void> keep(AuthTokens tokens) => updateTokenInfo(tokens);

@@ -4,7 +4,6 @@
 
 import 'dart:async' show FutureOr;
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_websocket_core/act_websocket_core.dart';
@@ -57,7 +56,6 @@ mixin MixinWsEventMsgParserService<Event extends MixinStringValueType> on MixinW
   Future<void> onRawMessageReceived(dynamic message) async {
     await super.onRawMessageReceived(message);
 
-    final loggerManager = appLogger();
     if (message is! String && message is! Map<String, dynamic>) {
       logsHelper.w(
         "The message received by the WebSocket isn't a string or JSON object; therefore we can't "
@@ -69,7 +67,7 @@ mixin MixinWsEventMsgParserService<Event extends MixinStringValueType> on MixinW
     var jsonMsg = message;
 
     if (jsonMsg is String) {
-      jsonMsg = JsonUtility.parseJsonBodyToObj(jsonMsg, logger: loggerManager);
+      jsonMsg = JsonUtility.parseJsonBodyToObj(jsonMsg, logger: logsHelper);
     }
 
     if (jsonMsg == null || jsonMsg is! Map<String, dynamic>) {
@@ -83,7 +81,7 @@ mixin MixinWsEventMsgParserService<Event extends MixinStringValueType> on MixinW
     final event = JsonUtility.getNotNullOneElement<Event, String>(
       json: jsonMsg,
       key: eventJsonKey,
-      logger: loggerManager,
+      logger: logsHelper,
       castValueFunc: (toCast) =>
           MixinStringValueType.tryToParseFromStringValue(value: toCast, values: eventsList),
     );

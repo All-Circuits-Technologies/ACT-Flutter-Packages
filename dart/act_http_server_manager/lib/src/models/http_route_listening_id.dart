@@ -2,9 +2,10 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_core/act_http_core.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:equatable/equatable.dart';
 import 'package:shelf/shelf.dart';
 
@@ -18,6 +19,9 @@ class HttpRouteListeningId extends Equatable {
 
   /// Used when the method is unknown
   static const unknownMethod = "UNKNOWN";
+
+  /// The logger category of the model, used when the caller gives no logger
+  static const _loggerCategory = "httpRouteListeningId";
 
   /// This is the method
   final HttpMethods? method;
@@ -39,15 +43,23 @@ class HttpRouteListeningId extends Equatable {
   }
 
   /// Creates a new [HttpRouteListeningId] from the given [request]
-  factory HttpRouteListeningId.fromRequest({required Request request}) {
+  ///
+  /// If the method of the request isn't known, it's logged with [logger], or with a logger of the
+  /// model when it's null.
+  factory HttpRouteListeningId.fromRequest({required Request request, MixinActLogger? logger}) {
     final parsedMethod = HttpMethods.parseFromValue(request.method);
     if (parsedMethod == null) {
-      appLogger().w("The request method: ${request.method} isn't known, we can't parse it");
+      _resolveLogger(logger)
+          .w("The request method: ${request.method} isn't known, we can't parse it");
     }
     final pathSegments = StringListUtility.trim(request.url.pathSegments);
 
     return HttpRouteListeningId._(method: parsedMethod, pathSegments: pathSegments);
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the model
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 
   /// Test if the current path segments are the same as the [otherPathSegments] given
   ///

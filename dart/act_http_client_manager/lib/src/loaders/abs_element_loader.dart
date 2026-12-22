@@ -4,8 +4,9 @@
 
 import 'dart:async';
 
-import 'package:act_dart_global_manager/act_dart_global_manager.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:meta/meta.dart';
 
 /// This callback is used to request an element from a provider.
@@ -28,12 +29,22 @@ typedef ElementLoaderCallback<T> = Future<List<T>?> Function({
 /// For instance, if [loadedElements] contains 6 items and if we ask 3 elements from offset 8, the
 /// class will also load the elements at offset 6 and 7, to fill the gap.
 abstract class AbsElementLoader<T> {
+  /// The logger category linked to the loader
+  static const _loggerCategory = "elementLoader";
+
   /// This is the loaded elements
   final List<T> loadedElements;
 
   /// If true we always get the limit wanted (if we haven't already all the needed elements), in
   /// order to avoid to request servers for few elements.
   final bool preventLoadingFewElements;
+
+  /// The logger of the loader.
+  ///
+  /// It's a sub logger of the parent logger given to the constructor, or a logger on its own when
+  /// there is no parent logger.
+  @protected
+  final MixinActLogger logger;
 
   /// True if all the elements have been retrieved from provider and no more can be retrieved.
   bool _isAllLoaded;
@@ -42,8 +53,14 @@ abstract class AbsElementLoader<T> {
   bool get isAllLoaded => _isAllLoaded;
 
   /// Class constructor
-  AbsElementLoader({this.preventLoadingFewElements = true})
+  ///
+  /// [parentLogger] is the logger the loader creates its own logger from; when it's null, the
+  /// loader logs with a logger which hasn't any parent.
+  AbsElementLoader({this.preventLoadingFewElements = true, MixinActLogger? parentLogger})
     : loadedElements = [],
+      logger =
+          parentLogger?.createAbsSubLogger(subCategory: _loggerCategory) ??
+          LogsHelper(category: _loggerCategory),
       _isAllLoaded = false;
 
   /// Load elements from [loadedElements], and ask more elements from provider, if needed.
@@ -83,7 +100,7 @@ abstract class AbsElementLoader<T> {
 
       final tmpElements = await loadFromProvider(offset: offsetToGet, limit: limitToGet);
       if (tmpElements == null) {
-        appLogger().w(
+        logger.w(
           "A problem occurred when tried to get elements with offset: $offsetToGet, "
           "limit: $limitToGet",
         );
