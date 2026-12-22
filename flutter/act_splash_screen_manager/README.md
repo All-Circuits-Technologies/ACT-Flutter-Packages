@@ -38,11 +38,11 @@ that time; with it, the splash screen covers the whole initialization.
 Who draws the splash screen, and what has to be asked to remove it, differs from one platform to the
 other:
 
-| Platforms      | Who draws the splash screen                                       | What the manager asks                                                  |
-| -------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Android, iOS   | the platform, from the files `flutter_native_splash` generates    | nothing: the platform removes it by itself once the first frame is out |
-| web            | the page hosting the application, generated the same way          | the page to remove it                                                  |
-| Linux, Windows | the runner of the application, with the native code of this package | the runner to remove it                                              |
+| Platforms      | Who draws the splash screen                                         | What the manager asks                                                  |
+| -------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Android, iOS   | the platform, from the files `flutter_native_splash` generates      | nothing: the platform removes it by itself once the first frame is out |
+| web            | the page hosting the application, generated the same way            | the page to remove it                                                  |
+| Linux, Windows | the runner of the application, with the native code of this package | the runner to remove it                                                |
 
 The package brings the three behaviours and picks the right one at runtime. An application depends
 on it, registers one builder, and runs everywhere.
@@ -61,11 +61,11 @@ one thing at each of its two steps:
 The managers of the three families of platforms derive from it, and only differ by what they ask
 when the first view is built. They live in `lib/src/platforms/` and are not part of the public API:
 
-| Manager                       | Platforms      | What `hideNativeSplashScreen` does                                            |
-| ----------------------------- | -------------- | ----------------------------------------------------------------------------- |
-| `MobileSplashScreenManager`   | Android, iOS   | nothing, the platform removes its splash screen by itself                     |
-| `WebSplashScreenManager`      | web            | asks the page to remove the splash screen, through `flutter_native_splash`    |
-| `DesktopSplashScreenManager`  | Linux, Windows | asks the runner to remove the splash screen, through the `act_splash_screen` method channel |
+| Manager                      | Platforms      | What `hideNativeSplashScreen` does                                                          |
+| ---------------------------- | -------------- | ------------------------------------------------------------------------------------------- |
+| `MobileSplashScreenManager`  | Android, iOS   | nothing, the platform removes its splash screen by itself                                   |
+| `WebSplashScreenManager`     | web            | asks the page to remove the splash screen, through `flutter_native_splash`                  |
+| `DesktopSplashScreenManager` | Linux, Windows | asks the runner to remove the splash screen, through the `act_splash_screen` method channel |
 
 `SplashScreenBuilder` is the factory to register with. It builds the manager of the platform the
 application really runs on, the one `act_platform_manager` reports, and not the one Flutter draws

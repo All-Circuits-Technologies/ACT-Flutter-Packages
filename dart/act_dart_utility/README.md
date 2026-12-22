@@ -57,31 +57,31 @@ behaviour is written in the helper, and only then mirrored in the extension.
 
 The helpers are `sealed` classes of static methods, one per subject:
 
-| Class                    | Subject                                                        |
-| ------------------------ | -------------------------------------------------------------- |
-| `StringUtility`          | Validation, capitalization, parsing, MAC addresses, hexadecimal |
-| `StringListUtility`      | Trimming the empty strings of a list                            |
-| `BoolUtility`            | The parsing Dart does not give to `bool`                        |
-| `NumUtility`             | Turning a decimal number into an integer for a device           |
-| `ByteUtility`            | Integer limits, LSB and MSB byte lists, hexadecimal             |
-| `MathUtility`            | Degrees and radians                                             |
-| `Base64Utility`          | Decoding a base64 value, wrapped or not                         |
-| `CryptoUtility`          | Random strings                                                  |
-| `TypeUtility`            | Testing the type of a value against a `Type`                    |
-| `PathUtility`            | File extensions                                                 |
-| `UriUtility`             | Building paths and appending segments to a uri                  |
-| `MapUtility`             | Copying and merging maps                                        |
-| `ListUtility`            | Copying, slicing, interleaving, indexing and moving elements    |
-| `IterableUtility`        | What of the above applies to any iterable                       |
-| `ComparableUtility`      | Comparing values which may be null, and booleans                |
-| `JsonUtility`            | Reading a JSON object field by field, and merging two of them   |
-| `DateTimeUtility`        | Building dates from epochs, parsing, ages                       |
-| `DurationUtility`        | Formatting and parsing durations and time zone offsets          |
-| `AssetsBundleUtility`    | Reading a file of the assets bundle                             |
-| `FutureUtility`          | Aggregating the results of several futures                      |
-| `LoopUtility`            | Gathering a whole collection through paged requests             |
-| `LockUtility`            | Serialising the accesses to a resource                          |
-| `WaitUtility`            | Waiting for a status on a stream                                |
+| Class                 | Subject                                                         |
+| --------------------- | --------------------------------------------------------------- |
+| `StringUtility`       | Validation, capitalization, parsing, MAC addresses, hexadecimal |
+| `StringListUtility`   | Trimming the empty strings of a list                            |
+| `BoolUtility`         | The parsing Dart does not give to `bool`                        |
+| `NumUtility`          | Turning a decimal number into an integer for a device           |
+| `ByteUtility`         | Integer limits, LSB and MSB byte lists, hexadecimal             |
+| `MathUtility`         | Degrees and radians                                             |
+| `Base64Utility`       | Decoding a base64 value, wrapped or not                         |
+| `CryptoUtility`       | Random strings                                                  |
+| `TypeUtility`         | Testing the type of a value against a `Type`                    |
+| `PathUtility`         | File extensions                                                 |
+| `UriUtility`          | Building paths and appending segments to a uri                  |
+| `MapUtility`          | Copying and merging maps                                        |
+| `ListUtility`         | Copying, slicing, interleaving, indexing and moving elements    |
+| `IterableUtility`     | What of the above applies to any iterable                       |
+| `ComparableUtility`   | Comparing values which may be null, and booleans                |
+| `JsonUtility`         | Reading a JSON object field by field, and merging two of them   |
+| `DateTimeUtility`     | Building dates from epochs, parsing, ages                       |
+| `DurationUtility`     | Formatting and parsing durations and time zone offsets          |
+| `AssetsBundleUtility` | Reading a file of the assets bundle                             |
+| `FutureUtility`       | Aggregating the results of several futures                      |
+| `LoopUtility`         | Gathering a whole collection through paged requests             |
+| `LockUtility`         | Serialising the accesses to a resource                          |
+| `WaitUtility`         | Waiting for a status on a stream                                |
 
 The result of a call which can fail takes one of two shapes: `null` when the failure needs no
 explanation, and a result of `act_dart_result` when a missing value and a failure have to be told

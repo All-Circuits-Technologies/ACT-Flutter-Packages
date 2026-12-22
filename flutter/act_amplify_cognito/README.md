@@ -104,16 +104,16 @@ them.
 Cognito raises rather than answering, and every call of this package catches that and gives back a
 status with the exception next to it, so an application which wants the detail still has it:
 
-| The exception of Cognito       | What it means to the application               |
-| ------------------------------ | ---------------------------------------------- |
-| `NetworkException`             | The device is not online                       |
-| `NotAuthorizedServiceException` | The credentials are wrong, or the session ended |
-| `InvalidPasswordException`     | The password does not follow the rules         |
-| `UsernameExistsException`      | The account is already taken                   |
-| `AliasExistsException`         | The email address is already taken             |
-| `CodeMismatchException`        | The code the user read is not the one which was sent |
-| `ExpiredCodeException`         | The code is too old                            |
-| `InvalidParameterException`    | One of the values is not one the pool takes    |
+| The exception of Cognito        | What it means to the application                     |
+| ------------------------------- | ---------------------------------------------------- |
+| `NetworkException`              | The device is not online                             |
+| `NotAuthorizedServiceException` | The credentials are wrong, or the session ended      |
+| `InvalidPasswordException`      | The password does not follow the rules               |
+| `UsernameExistsException`       | The account is already taken                         |
+| `AliasExistsException`          | The email address is already taken                   |
+| `CodeMismatchException`         | The code the user read is not the one which was sent |
+| `ExpiredCodeException`          | The code is too old                                  |
+| `InvalidParameterException`     | One of the values is not one the pool takes          |
 
 The session which ended is told from the credentials which are wrong by the message of the
 exception: Cognito raises the same one for both, and only the message says that a session expired
