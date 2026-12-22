@@ -147,6 +147,21 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
     return disposeLifeCycle();
   }
 
+  /// Close the sink of the WebSocket channel.
+  ///
+  /// The WebSocket only accepts the normal closure and the codes an application defines itself:
+  /// the ones the protocol reserves are refused, "going away" included.
+  ///
+  /// If the sink can't be closed, the error is logged and the method returns normally, so the
+  /// service can go on with its disposal.
+  Future<void> _closeSink() async {
+    try {
+      await _webSocket.sink.close(status.normalClosure);
+    } catch (error) {
+      appLogger().w("Failed to close the WebSocket of the client: $clientUuid, $error");
+    }
+  }
+
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
@@ -161,9 +176,7 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
       ),
     );
     await _onMessageSub?.cancel();
-    // The WebSocket only accepts the normal closure and the codes an application defines itself:
-    // the ones the protocol reserves are refused, "going away" included.
-    await _webSocket.sink.close(status.normalClosure);
+    await _closeSink();
     _onClose(clientUuid);
 
     return super.disposeLifeCycle();

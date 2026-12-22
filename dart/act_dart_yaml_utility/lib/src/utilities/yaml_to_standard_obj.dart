@@ -35,12 +35,15 @@ sealed class YamlToStandardObj {
   ///
   /// This loses specific YAML elements like comments.
   ///
+  /// A JSON object only has string keys: the key of an entry which isn't a string (an integer for
+  /// instance) is converted with `toString`. If two keys give the same string, the last entry wins.
+  ///
   /// This method is recursive with [fromYamlList], [_fromYamlNode] and [fromYamlValue] methods.
   static Map<String, dynamic> fromYamlMap(YamlMap map) {
     final newMap = <String, dynamic>{};
 
     for (final entry in map.entries) {
-      newMap[entry.key as String] = fromYamlValue(entry.value);
+      newMap[entry.key.toString()] = fromYamlValue(entry.value);
     }
 
     return newMap;

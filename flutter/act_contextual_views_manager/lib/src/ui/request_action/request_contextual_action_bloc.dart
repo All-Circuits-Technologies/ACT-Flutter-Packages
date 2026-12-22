@@ -133,10 +133,26 @@ class RequestContextualActionBloc<ViewContext extends AbstractViewContext>
     Emitter<RequestContextualActionState> emitter,
   ) => _whenEndedMutex.protect(() async => _manageCallWhenEndedWithoutMutex(status, emitter));
 
+  /// Notify the end of the view with [ViewDisplayStatus.cancel] if it has not been notified yet.
+  ///
+  /// It is called when the bloc is disposed: a view left another way than by the user answer (the
+  /// back button for instance) would otherwise leave the caller of the view waiting forever.
+  ///
+  /// This method isn't protected by the [_whenEndedMutex] mutex.
+  Future<void> _manageCancelOnDisposeWithoutMutex() async {
+    if (state.isEnded) {
+      // The end has already been notified, nothing to do more
+      return;
+    }
+
+    return config.callWhenEnded(ViewDisplayStatus.cancel);
+  }
+
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
     await _isOkSub.cancel();
+    await _whenEndedMutex.protect(_manageCancelOnDisposeWithoutMutex);
 
     return super.disposeLifeCycle();
   }

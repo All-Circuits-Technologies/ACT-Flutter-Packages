@@ -4,6 +4,8 @@
 
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
+import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,6 +36,7 @@ void main() {
   late AppLifeCycleManager manager;
 
   setUp(() async {
+    FakeGlobalManager.install();
     manager = AppLifeCycleManager();
     await manager.initLifeCycle();
   });
@@ -161,8 +164,8 @@ void main() {
   });
 
   group("AppLifeCycleBuilder", () {
-    test("depends on no other manager", () {
-      expect(AppLifeCycleBuilder().dependsOn(), isEmpty);
+    test("depends on the logger manager", () {
+      expect(AppLifeCycleBuilder().dependsOn(), [LoggerManager]);
     });
 
     test("builds an application life cycle manager", () {

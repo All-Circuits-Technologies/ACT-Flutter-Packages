@@ -23,3 +23,7 @@ dev_dependencies:
   # lints), so it brings no Flutter dependency.
   flutter_lints: ^6.0.0
   test: ^1.32.0
+
+  # Logger the tests read what is written to
+  act_dart_test_utility:
+    path: ../act_dart_test_utility

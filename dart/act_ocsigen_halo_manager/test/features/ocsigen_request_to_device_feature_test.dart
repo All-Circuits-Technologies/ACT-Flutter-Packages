@@ -398,6 +398,18 @@ void main() {
       expect(device.call.parameters.getUInt(0).data, RestrictedEndComStatus.endComOk.rawValue);
     });
 
+    test("answers a format error without calling the device when the status is too big", () async {
+      final feature = aFeature();
+
+      final result = await feature.quitCommunication(
+        hardwareType: FakeHwType.ble,
+        endComStatus: AnOutOfRangeEndCom.tooBig,
+      );
+
+      expect(result, HaloErrorType.formatError);
+      expect(device.calls, isEmpty);
+    });
+
     test("answers the error when the device could not be reached", () async {
       final feature = aFeature(error: HaloErrorType.commError);
 

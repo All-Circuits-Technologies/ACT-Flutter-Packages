@@ -102,6 +102,7 @@ class BleGattFindDeviceService extends AbsWithLifeCycle {
       statusEmitter: _scanHandler.scannedDevices,
       timeout: ble_constants.scanOnConnectionDuration,
       doAction: () async => _scanHandler.startScan(scanMode: ScanMode.lowLatency),
+      logger: _bleManager.logsHelper,
     );
 
     await _scanHandler.stopScan();

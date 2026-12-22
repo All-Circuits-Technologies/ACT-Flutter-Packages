@@ -75,7 +75,9 @@ configuration names, and keeps one of the two:
 
 The current locale is only settled once the view is up: until then the manager knows what the user
 wants, not what the device reads. An application which waits for a locale waits for
-`initAfterView`.
+`initAfterView`. When the device reports a locale the manager can't read (one with three sub tags
+like `en_US_POSIX`), the manager says so in its logs and falls back on the first locale the
+application is translated in.
 
 ### Watching the locale of the device
 
@@ -92,7 +94,7 @@ without it nothing follows the device.
 - `IntlUtility` reads a translation by its key and gives back nothing when the key is not
   translated, where `Intl` gives the key back.
 - `IntlFileUtility` reads a text asset translated in the locale of the page, and falls back on the
-  locale of the device.
+  locale of the device. A path without extension finds no file and gives back nothing.
 
 ## How to use
 
@@ -169,8 +171,9 @@ of the device is changed under the page to check that the manager follows it. Th
 `Intl` package answers with are installed by the tests, so both a key which is translated and one
 which is not are read.
 
-The messages the manager logs are not read: it writes to the logger of the application, which the
-tests have no hold on.
+The locale of the device which can't be read is covered too: the manager falls back on the first
+locale of the application. The messages the manager logs are not read: it writes to the logger of
+the application, which the tests have no hold on.
 
 ```console
 > flutter test

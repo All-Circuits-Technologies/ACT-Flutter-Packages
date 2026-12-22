@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:test/test.dart';
 
@@ -18,6 +19,7 @@ void main() {
         initialValue: 0,
         parserCallback: _lengthOf,
         listenedStream: controller.stream,
+        logger: const SilentLogger(),
       );
       final emitted = <int>[];
       final subscription = keeper.valueStream.listen(emitted.add);
@@ -42,6 +44,7 @@ void main() {
         initialValue: 0,
         parserCallback: _lengthOf,
         listenedStream: controller.stream,
+        logger: const SilentLogger(),
       );
       final emitted = <int>[];
       final subscription = keeper.valueStream.listen(emitted.add);
@@ -63,6 +66,7 @@ void main() {
         initialValue: 0,
         parserCallback: _lengthOf,
         listenedStream: controller.stream,
+        logger: const SilentLogger(),
       );
       final emitted = <int>[];
       final subscription = keeper.valueStream.listen(emitted.add);
@@ -87,6 +91,7 @@ void main() {
         parserCallback: _lengthOf,
         listenedStream: controller.stream,
         emitUnchangedValue: true,
+        logger: const SilentLogger(),
       );
       final emitted = <int>[];
       final subscription = keeper.valueStream.listen(emitted.add);
@@ -110,6 +115,7 @@ void main() {
         initialValue: 0,
         parserCallback: _lengthOf,
         listenedStream: controller.stream,
+        logger: const SilentLogger(),
       );
       final emitted = <int>[];
       final subscription = keeper.valueStream.listen(emitted.add);
@@ -148,6 +154,7 @@ void main() {
         initialValue: 0,
         parserCallback: _lengthOf,
         listenedStream: controller.stream,
+        logger: const SilentLogger(),
       );
       final expectation = expectLater(keeper.valueStream, emitsDone);
 

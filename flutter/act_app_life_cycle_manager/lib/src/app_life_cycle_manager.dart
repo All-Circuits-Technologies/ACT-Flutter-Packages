@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter/widgets.dart';
 
 /// Builder for creating the AppLifeCycleManager
@@ -16,11 +17,19 @@ class AppLifeCycleBuilder extends AbsLifeCycleFactory<AppLifeCycleManager> {
 
   /// List of manager dependence
   @override
-  Iterable<Type> dependsOn() => [];
+  Iterable<Type> dependsOn() => [LoggerManager];
 }
 
 /// Useful manager to know the current application life cycle state
 class AppLifeCycleManager extends AbsWithLifeCycle {
+  /// The category of the logs of the manager
+  static const _loggerCategory = "appLifeCycle";
+
+  /// The logger of the manager, which reports the errors of the life cycle stream.
+  ///
+  /// It is created by [initLifeCycle].
+  late final LogsHelper _logsHelper;
+
   /// The observer which gets the life cycle states from the Flutter binding.
   ///
   /// It is created by [initLifeCycle].
@@ -36,6 +45,7 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    _logsHelper = LogsHelper(category: _loggerCategory);
     _widgetsObserver = _WidgetsObserver();
 
     WidgetsBinding.instance.addObserver(_widgetsObserver);
@@ -57,6 +67,7 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
       valueGetter: () => _widgetsObserver._lifeCycleState,
       statusEmitter: lifeCycleStream,
       doAction: leaveTheApp,
+      logger: _logsHelper,
     );
 
     // Second we wait the return to the app
@@ -64,6 +75,7 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
       isExpectedStatus: (status) => (status == AppLifecycleState.resumed),
       valueGetter: () => _widgetsObserver._lifeCycleState,
       statusEmitter: lifeCycleStream,
+      logger: _logsHelper,
     );
   }
 

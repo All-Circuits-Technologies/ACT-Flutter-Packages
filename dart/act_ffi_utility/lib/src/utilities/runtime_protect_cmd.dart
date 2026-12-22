@@ -10,6 +10,8 @@ sealed class RuntimeProtectCmd {
   /// {@template act_ffi_utility.RuntimeProtectCmd.protect}
   /// Helper to safely call a runtime command that returns a value, catching any exceptions.
   /// {@endtemplate}
+  ///
+  /// Returns null when the command threw (the exception is logged), or when it answered null.
   static T? protect<T>(T Function() cmd, {String? description}) {
     T? result;
     try {
@@ -39,6 +41,8 @@ sealed class RuntimeProtectCmd {
   /// Add a [RuntimeCallocRegister] to the command, allowing it to allocate memory with calloc and
   /// ensuring it is freed after the call.
   /// {@endtemplate}
+  ///
+  /// Returns null when the command threw (the exception is logged), or when it answered null.
   static T? protectWithCalloc<T>(
     T Function(RuntimeCallocRegister register) cmd, {
     String? description,

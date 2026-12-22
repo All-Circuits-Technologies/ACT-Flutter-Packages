@@ -93,10 +93,10 @@ The mixin owns a stream controller, so a keeper which carries it has to be dispo
 listened value brings nothing, either because it cannot be parsed or because it must not change what
 is kept.
 
-`initStreamListener` is what starts the listening. It accepts an `initListenedValueGetter`, which is
-how a keeper takes the current value of a source which only emits its changes. Calling it again
-moves the keeper to another stream and cancels the previous subscription. `disposeLifeCycle` cancels
-it too.
+`initStreamListener` is what starts the listening. It takes the logger which reports the errors of
+the stream, and accepts an `initListenedValueGetter`, which is how a keeper takes the current value
+of a source which only emits its changes. Calling it again moves the keeper to another stream and
+cancels the previous subscription. `disposeLifeCycle` cancels it too.
 
 The keepers which carry that mixin start listening from their constructor. Their `lateInitStream`
 constructor is for the case where the stream is not known yet: the keeper holds its initial value
@@ -158,6 +158,7 @@ final level = ValueKeeperOnStream<int, SensorFrame>(
   parserCallback: (frame) => frame.isValid ? frame.level : null,
   listenedStream: _sensor.frames,
   initListenedValueGetter: _sensor.readLastFrame,
+  logger: _logsHelper,
 );
 ```
 
@@ -172,7 +173,7 @@ final level = ValueKeeperOnStream<int, SensorFrame>.lateInitStream(
 @override
 Future<void> initLifeCycle() async {
   await super.initLifeCycle();
-  await level.initStreamListener(listenedStream: _sensor.frames);
+  await level.initStreamListener(listenedStream: _sensor.frames, logger: _logsHelper);
 }
 ```
 
@@ -191,8 +192,9 @@ Therefore, to use this package, you need to have a dart version superior to 3.11
 
 The tests cover what a keeper returns and accepts, the initialisation flag and the two constructors
 which set it, the values the stream emits and the ones it drops, the effect of `emitUnchangedValue`,
-the parser returning `null`, the initial listened value including an asynchronous one, the move from
-a stream to another one, and what the dispose closes and cancels.
+the parser returning `null`, the initial listened value including an asynchronous one, the errors
+of the stream and of the initial listened value getter which keep the value and are logged, the
+move from a stream to another one, and what the dispose closes and cancels.
 
 ```console
 > dart test

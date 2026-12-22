@@ -132,6 +132,22 @@ void main() {
       expect(ended, [ViewDisplayStatus.ok]);
     });
 
+    test("ends the view with a cancel when it is closed before the user answered", () async {
+      final bloc = await aBloc();
+
+      await bloc.close();
+
+      expect(ended, [ViewDisplayStatus.cancel]);
+    });
+
+    test("does not end the view again when it is closed after it ended", () async {
+      final bloc = await aBloc(isOkAtStart: true);
+
+      await bloc.close();
+
+      expect(ended, [ViewDisplayStatus.ok]);
+    });
+
     test("stops following what is answered elsewhere once it is closed", () async {
       final bloc = await aBloc(withAction: false);
 
@@ -139,7 +155,7 @@ void main() {
       isOk.add(true);
       await pumpEventQueue();
 
-      expect(ended, isEmpty);
+      expect(ended, [ViewDisplayStatus.cancel]);
     });
   });
 }

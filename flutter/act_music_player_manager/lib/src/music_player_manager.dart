@@ -275,6 +275,18 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
     return _audioPlayers[tmpMusicSound.filePath]?.audioPlayer;
   }
 
+  /// Free the cache memory of the audio files.
+  ///
+  /// If the cache can't be cleared, the error is logged and the method returns normally, so the
+  /// disposal can end.
+  Future<void> _clearAudioCache() async {
+    try {
+      await AudioCache.instance.clearAll();
+    } catch (error) {
+      appLogger().e("An error occurred when tried to clear the audio cache: $error");
+    }
+  }
+
   /// To call in order to stop all sounds played and free the cache memory
   ///
   /// After calling  [disposeLifeCycle], you have to call the [initLifeCycle] method if you want
@@ -308,6 +320,6 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
 
     await Future.wait(futures);
     _audioPlayers.clear();
-    await AudioCache.instance.clearAll();
+    await _clearAudioCache();
   }
 }

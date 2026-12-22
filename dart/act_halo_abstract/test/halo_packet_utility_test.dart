@@ -383,6 +383,13 @@ void main() {
       );
     });
 
+    test("returns an error when the timestamp is out of the range of the dates", () {
+      // Six bytes of seconds give a date far beyond the one a DateTime holds
+      final element = Uint8List.fromList([0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, _tsSeparator, 0x05]);
+
+      expect(HaloPacketUtility.getNumber(element, isSigned: false).isError, isTrue);
+    });
+
     test("returns an error when the element ends on an escape byte", () {
       expect(
         HaloPacketUtility.getNumber(

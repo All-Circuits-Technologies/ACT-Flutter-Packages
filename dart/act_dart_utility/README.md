@@ -212,8 +212,12 @@ final status = await WaitUtility.waitForStatus<ConnectionStatus>(
   statusEmitter: _client.statusStream,
   doAction: _client.connect,
   timeout: const Duration(seconds: 30),
+  logger: _logger,
 );
 ```
+
+When the stream fails, the wait stops and the current value is returned, the error being written
+to the logger when one is given.
 
 ### Watch a shared resource
 
@@ -247,7 +251,8 @@ enum FrameKind with MixinUniqueValueType<int> {
 Every source file of the package has its test file, under the same path in `test`. The tests cover
 the nominal use of each helper and, for every one of them, what it does with an empty input, a value
 outside of its range, a type it does not support and a value it cannot parse, as well as the
-warnings it writes when it is given a logger. The tests which involve time run under a fake clock,
+warnings it writes when it is given a logger, including the one of a stream of statuses which
+fails. The tests which involve time run under a fake clock,
 so they never wait on a real delay.
 
 ```console

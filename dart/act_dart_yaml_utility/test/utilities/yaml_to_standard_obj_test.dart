@@ -36,6 +36,14 @@ void main() {
       });
     });
 
+    test("converts the keys which are not strings", () {
+      final converted = YamlToStandardObj.fromYamlMap(
+        loadYaml("1: one\ntrue: yes\n~: none") as YamlMap,
+      );
+
+      expect(converted, {"1": "one", "true": "yes", "null": "none"});
+    });
+
     test("returns an empty map for an empty one", () {
       expect(YamlToStandardObj.fromYamlMap(loadYaml("{}") as YamlMap), isEmpty);
     });

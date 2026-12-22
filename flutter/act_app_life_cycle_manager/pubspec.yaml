@@ -38,6 +38,10 @@ dependencies:
   act_life_cycle:
     path: ../act_life_cycle
 
+  # Log the errors of the manager
+  act_logger_manager:
+    path: ../../dart/act_logger_manager
+
 # Dependencies used by developer
 dev_dependencies:
   # API to test Flutter applications
@@ -46,3 +50,7 @@ dev_dependencies:
 
   # Recommended lints for Flutter apps
   flutter_lints: ^6.0.0
+
+  # Fakes shared by the tests of the ACT packages
+  act_test_utility:
+    path: ../act_test_utility

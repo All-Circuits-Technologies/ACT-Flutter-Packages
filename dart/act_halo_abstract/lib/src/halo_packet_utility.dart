@@ -473,7 +473,11 @@ abstract class HaloPacketUtility {
 
       // The protocol carries the timestamp as a number of seconds, not of milliseconds
       final tsInS = ByteUtility.unsafeConvertFromLsb(lsbNumber: tmpTs, isSigned: false);
-      ts = DateTime.fromMillisecondsSinceEpoch(tsInS * Duration.millisecondsPerSecond, isUtc: true);
+      ts = DateTimeUtility.fromSecondsSinceEpochUtc(tsInS, logger: appLogger());
+      if (ts == null) {
+        appLogger().w("The timestamp of a payload packet element is out of the supported range");
+        return const BoolResultWithRequiredValue.error();
+      }
 
       // Remove the ts from the temporary element
       tmpElement = element.sublist(tsSepIndex + 1);

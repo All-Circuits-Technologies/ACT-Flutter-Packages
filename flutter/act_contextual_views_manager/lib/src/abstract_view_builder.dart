@@ -155,7 +155,9 @@ abstract class AbstractViewBuilder {
       return const ViewDisplayResult.error();
     }
 
-    return (await builder(context, doAction)).toCast<C>();
+    final result = await builder(context, doAction);
+
+    return result.toCast<C>();
   }
 
   /// {@template act_contextual_views_manager.AbstractViewBuilder.initProcess}
