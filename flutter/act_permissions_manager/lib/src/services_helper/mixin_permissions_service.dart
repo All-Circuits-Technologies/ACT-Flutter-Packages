@@ -146,10 +146,11 @@ mixin MPermissionsService on AbsWithLifeCycle {
           continue;
         }
 
-        if (!(await containerEntry.value.checkAndAskPermission(
+        final isElementGranted = await containerEntry.value.checkAndAskPermission(
           displayContextualIfNeeded: displayContextualIfNeeded,
           isAcceptanceCompulsory: isAcceptanceCompulsory,
-        ))) {
+        );
+        if (!isElementGranted) {
           // At least one element hasn't the permission, but we continue to test all
           tmpHasPermission = false;
         }

@@ -183,7 +183,8 @@ Start from the initial state, then move it as the call goes:
 var state = const AsyncCallBoolStatus.init();
 
 state = state.copyWithLoading();
-state = state.copyWithResult(result: await BoolResultStatus.convertAsyncBoolReturn(_api.send()));
+final sendStatus = await BoolResultStatus.convertAsyncBoolReturn(_api.send());
+state = state.copyWithResult(result: sendStatus);
 ```
 
 ## Testing

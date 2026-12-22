@@ -206,7 +206,8 @@ The status of a permission can also be read once, without watching anything:
 ```dart
 final manager = globalGetIt().get<PermissionsManager>();
 
-if (await manager.isGranted(PermissionElement.locationWhenInUse)) {
+final isGranted = await manager.isGranted(PermissionElement.locationWhenInUse);
+if (isGranted) {
   ...
 }
 ```
@@ -235,7 +236,8 @@ class BleServiceBuilder extends AbsLifeCycleFactory<BleService>
 Before it does something which needs those permissions, the service asks:
 
 ```dart
-if (await checkAndAskPermissions()) {
+final arePermissionsGranted = await checkAndAskPermissions();
+if (arePermissionsGranted) {
   ...
 }
 ```

@@ -113,11 +113,14 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
       onError: _onConnectivityError,
     );
 
-    if (await isPeriodicVerificationEnable()) {
+    final isPeriodicVerificationEnabled = await isPeriodicVerificationEnable();
+    if (isPeriodicVerificationEnabled) {
+      final minDuration = await getPeriodicVerificationMinDuration();
+      final maxDuration = await getPeriodicVerificationMaxDuration();
       _restartableTimer = ProgressingRestartableTimer.expFactor(
-        await getPeriodicVerificationMinDuration(),
+        minDuration,
         _checkConnection,
-        maxDuration: await getPeriodicVerificationMaxDuration(),
+        maxDuration: maxDuration,
         waitNextRestartToStart: true,
       );
     }

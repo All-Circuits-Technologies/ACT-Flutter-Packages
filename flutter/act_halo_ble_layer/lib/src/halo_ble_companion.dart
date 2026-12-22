@@ -171,11 +171,12 @@ class HaloBleCompanion with MixinWithLifeCycleDispose {
     required AbstractHaloCharacteristic toWriteInto,
     required Uint8List dataToWrite,
   }) async {
-    if (!(await bleManager.bleGattService.writeBleCharacteristic(
+    final writeResult = await bleManager.bleGattService.writeBleCharacteristic(
       _bleDevice!,
       toWriteInto.uuid,
       dataToWrite,
-    )).isSuccess) {
+    );
+    if (!writeResult.isSuccess) {
       logsHelper.e(
         "A problem occurred when tried to write in the HALO characteristic: "
         "${toWriteInto.name} (uuid: ${toWriteInto.uuid})",

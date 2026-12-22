@@ -140,7 +140,8 @@ class AppRedirectService
 The service is initialized once the router and the authentication of the application are:
 
 ```dart
-if (!await redirectService.initRedirectService()) {
+final isInitialized = await redirectService.initRedirectService();
+if (!isInitialized) {
   // Another redirection is already registered on the router
 }
 ```

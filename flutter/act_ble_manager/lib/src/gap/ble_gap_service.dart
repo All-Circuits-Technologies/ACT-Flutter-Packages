@@ -262,7 +262,8 @@ class BleGapService extends AbsWithLifeCycle {
       return true;
     }
 
-    if (!await _bleManager.checkAndAskForPermissionsAndServices()) {
+    final hasPermissionsAndServices = await _bleManager.checkAndAskForPermissionsAndServices();
+    if (!hasPermissionsAndServices) {
       // This test manage the case where the user haven't accepted the BLE
       // permissions or if the BLE service isn't enabled
       _logsHelper.w(
@@ -272,7 +273,8 @@ class BleGapService extends AbsWithLifeCycle {
       return false;
     }
 
-    if (!(await _launchScan())) {
+    final isScanLaunched = await _launchScan();
+    if (!isScanLaunched) {
       return false;
     }
 

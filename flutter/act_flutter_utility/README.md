@@ -203,7 +203,8 @@ class CounterBloc extends BlocForMixin<CounterState> with MixinAsyncInitBloc<Cou
   Future<void> initAsyncBloc({required Emitter<CounterState> emit}) async {
     await super.initAsyncBloc(emit: emit);
 
-    emit(state.copyWith(value: await _readTheLastValue()));
+    final lastValue = await _readTheLastValue();
+    emit(state.copyWith(value: lastValue));
   }
 }
 ```

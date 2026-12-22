@@ -262,7 +262,8 @@ final service = globalGetIt().get<AppConsentManager>().getService<TermsOptions>(
 
 if (service.consentState.isNotAccepted) {
   final text = await service.getConsentTextWidget();
-  final options = (await service.getConsentOptions()).copyWithOptionState(
+  final currentOptions = await service.getConsentOptions();
+  final options = currentOptions.copyWithOptionState(
     TermsOptions.terms,
     ConsentStateEnum.accepted,
   );

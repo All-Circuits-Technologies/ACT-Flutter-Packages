@@ -148,9 +148,11 @@ class DeviceTokenHandler extends AbstractJwtHandler {
 
   @override
   Future<bool> initHandlerImpl() async {
+    final publicKeyPem = await _readAsset("assets/keys/public.pem");
+    final privateKeyPem = await _readAsset("assets/keys/private.pem");
     await initKeys(
-      publicKey: RSAPublicKey(await _readAsset("assets/keys/public.pem")),
-      privateKey: RSAPrivateKey(await _readAsset("assets/keys/private.pem")),
+      publicKey: RSAPublicKey(publicKeyPem),
+      privateKey: RSAPrivateKey(privateKeyPem),
     );
 
     return true;
@@ -174,7 +176,8 @@ registerManagerAsync(JwtBuilder());
 
 ```dart
 final manager = globalGetIt().get<JwtManager>();
-if (!await manager.addAndInitJwtHandler(DeviceTokenHandler(logsHelper: logsHelper))) {
+final isAdded = await manager.addAndInitJwtHandler(DeviceTokenHandler(logsHelper: logsHelper));
+if (!isAdded) {
   // The keys could not be loaded, or the pair does not work
 }
 ```

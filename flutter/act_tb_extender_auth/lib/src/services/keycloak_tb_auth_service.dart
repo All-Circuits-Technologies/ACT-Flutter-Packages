@@ -450,7 +450,8 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// do with the error would keep the user signed in.
   Future<void> _endKeycloakSession() async {
     try {
-      if (!await _provider.signOut()) {
+      final isSessionEnded = await _provider.signOut();
+      if (!isSessionEnded) {
         _logsHelper.w("Keycloak didn't end its session; the tokens are forgotten all the same");
       }
     } catch (error) {

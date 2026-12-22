@@ -109,11 +109,15 @@ class AppConfigManager extends AbstractConfigManager with MixinAmplifyApiConfig 
 
 class AppAmplifyManager extends AbsAmplifyManager {
   @override
-  Future<AmplifyManagerConfig> getAmplifyConfig() async => AmplifyManagerConfig(
-        loggerEnabled: true,
-        amplifyConfig: await rootBundle.loadString("lib/amplifyconfiguration.dart"),
-        amplifyServices: [AmplifyApiService<AppConfigManager>()],
-      );
+  Future<AmplifyManagerConfig> getAmplifyConfig() async {
+    final amplifyConfig = await rootBundle.loadString("lib/amplifyconfiguration.dart");
+
+    return AmplifyManagerConfig(
+      loggerEnabled: true,
+      amplifyConfig: amplifyConfig,
+      amplifyServices: [AmplifyApiService<AppConfigManager>()],
+    );
+  }
 }
 ```
 

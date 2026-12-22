@@ -79,7 +79,8 @@ class BleGattConnectService extends AbsWithLifeCycle {
   /// {@endtemplate}
   Future<bool> connect(BleDevice device, {VoidCallback? onLowLevelConnect}) =>
       _bleMutex.protect(() async {
-        if (!(await _bleManager.checkAndAskForPermissionsAndServices())) {
+        final hasPermissionsAndServices = await _bleManager.checkAndAskForPermissionsAndServices();
+        if (!hasPermissionsAndServices) {
           // This test manage the case where the user haven't accepted the BLE permissions or BLE is
           // not activated on phone
           _logsHelper.w(

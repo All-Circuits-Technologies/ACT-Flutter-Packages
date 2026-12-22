@@ -131,10 +131,11 @@ class BleManager extends AbstractPeriphManager {
     bool displayContextualIfNeeded = true,
     bool isAcceptanceCompulsory = false,
   }) async {
-    if (!(await super.checkAndAskPermissions(
+    final arePermissionsGranted = await super.checkAndAskPermissions(
       displayContextualIfNeeded: displayContextualIfNeeded,
       isAcceptanceCompulsory: isAcceptanceCompulsory,
-    ))) {
+    );
+    if (!arePermissionsGranted) {
       return false;
     }
 

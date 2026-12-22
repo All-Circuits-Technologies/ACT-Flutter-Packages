@@ -74,7 +74,8 @@ class ActTbStorage extends TbStorage<String> {
       return false;
     }
 
-    var tokens = (await storageService.loadTokens()) ?? const AuthTokens();
+    final storedTokens = await storageService.loadTokens();
+    var tokens = storedTokens ?? const AuthTokens();
 
     switch (key) {
       case _tokenTbKey:

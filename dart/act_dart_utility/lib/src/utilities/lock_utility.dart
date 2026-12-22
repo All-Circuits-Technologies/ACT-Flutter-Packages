@@ -76,7 +76,11 @@ class LockUtility {
   ///
   /// The method returns a [LockEntity] object which has to be kept in order to
   /// free the lock.
-  Future<LockEntity> waitAndLock() async => (await waitAndOrLock())!;
+  Future<LockEntity> waitAndLock() async {
+    final lockEntity = await waitAndOrLock();
+
+    return lockEntity!;
+  }
 
   /// This method allows to encapsulate the locking before and after calling the given method
   /// [criticalSection].

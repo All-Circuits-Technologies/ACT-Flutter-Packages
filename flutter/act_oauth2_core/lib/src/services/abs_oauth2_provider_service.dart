@@ -118,7 +118,8 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
 
     _conf = await getDefaultOAuth2Conf();
 
-    if (await isUserSigned()) {
+    final isSigned = await isUserSigned();
+    if (isSigned) {
       _authStatusKeeper.value = AuthStatus.signedIn;
     }
   }
@@ -184,7 +185,8 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
       return AuthSignInResult(status: errorStatus);
     }
 
-    if (!await _parseTokenResponseAndRefreshTokenIfNeeded(response!)) {
+    final isTokenResponseParsed = await _parseTokenResponseAndRefreshTokenIfNeeded(response!);
+    if (!isTokenResponseParsed) {
       return const AuthSignInResult(status: AuthSignInStatus.genericError);
     }
 
@@ -264,7 +266,8 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
           return const ResultWithBoolStatus(status: BoolResultStatus.success);
         }
 
-        if (!(await _getTokenFromRefresh(refreshToken: refreshToken.raw))) {
+        final isRefreshed = await _getTokenFromRefresh(refreshToken: refreshToken.raw);
+        if (!isRefreshed) {
           return const ResultWithBoolStatus(status: BoolResultStatus.error);
         }
 

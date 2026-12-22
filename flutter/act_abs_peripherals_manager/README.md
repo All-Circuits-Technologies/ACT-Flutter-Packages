@@ -104,7 +104,8 @@ _adapterStateSub = _ble.adapterState.listen((state) => setEnabled(state.isOn));
 ```dart
 final manager = globalGetIt().get<BleManager>();
 
-if (await manager.checkAndAskForPermissionsAndServices()) {
+final hasPermissionsAndServices = await manager.checkAndAskForPermissionsAndServices();
+if (hasPermissionsAndServices) {
   await manager.startScan();
 }
 ```
