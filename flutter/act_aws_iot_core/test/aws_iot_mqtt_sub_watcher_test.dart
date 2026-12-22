@@ -242,6 +242,40 @@ void main() {
       expect(await watcher.isSubscribed(), isTrue);
     });
 
+    test("keeps its state when the server tells twice that the subscription is done", () async {
+      mqtt.answersSubscriptions = false;
+      final watcher = aWatcher();
+      await aReaderOf(watcher);
+
+      watcher.onSubEvent(AwsIotMqttSubEvent.subscribed);
+      watcher.onSubEvent(AwsIotMqttSubEvent.subscribed);
+
+      expect(await watcher.isSubscribed(), isTrue);
+    });
+
+    test("keeps its state when the server turns down a subscription which is done", () async {
+      mqtt.answersSubscriptions = false;
+      final watcher = aWatcher();
+      await aReaderOf(watcher);
+
+      watcher.onSubEvent(AwsIotMqttSubEvent.subscribed);
+      watcher.onSubEvent(AwsIotMqttSubEvent.subscriptionFailed);
+
+      expect(await watcher.isSubscribed(), isTrue);
+    });
+
+    test("keeps its state when the server tells twice that the unsubscription is done", () async {
+      mqtt.answersSubscriptions = false;
+      final watcher = aWatcher();
+      await aReaderOf(watcher);
+      watcher.onSubEvent(AwsIotMqttSubEvent.subscribed);
+
+      watcher.onSubEvent(AwsIotMqttSubEvent.unsubscribed);
+      watcher.onSubEvent(AwsIotMqttSubEvent.unsubscribed);
+
+      expect(await watcher.isUnsubscribed(), isTrue);
+    });
+
     test("stops telling the application about its topic once it is closed", () async {
       final watcher = AwsIotMqttSubWatcher(topic: aTopic, awsIotMqttService: mqtt);
       var closed = 0;
