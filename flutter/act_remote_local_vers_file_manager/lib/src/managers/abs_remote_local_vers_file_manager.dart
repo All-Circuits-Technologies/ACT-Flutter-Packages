@@ -6,6 +6,7 @@
 import 'dart:io' show File;
 import 'dart:ui' show Locale;
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_remote_local_vers_file_manager/src/models/remote_local_dir_config.dart';
@@ -79,7 +80,10 @@ abstract class AbsRemoteLocalVersFileManager<D extends MixinRemoteLocalVersFileT
   ///
   /// Result can be cached or not by storage using [useCache] or options.cacheFile,
   /// defaulting to true when choice is left null.
-  Future<({StorageRequestResult result, ({Locale locale, String filePath, File file})? data})>
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the locale found with the path
+  /// and the file. Otherwise, there is no value.
+  Future<ResultWithStatus<StorageRequestResult, ({Locale locale, String filePath, File file})>>
   getLocalizedFile({
     required D dirType,
     required String fileName,
@@ -109,7 +113,10 @@ abstract class AbsRemoteLocalVersFileManager<D extends MixinRemoteLocalVersFileT
   /// Intermediate and result can be cached or not by storage using [cacheVersion] and [cacheFile],
   /// or options.cacheVersion and options.cacheFile, defaulting to false for [cacheVersion] and true
   /// for [cacheFile] when choice is left null.
-  Future<({StorageRequestResult result, ({String version, String filePath, File file})? data})>
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the version with the path and
+  /// the file of the versioned file. Otherwise, there is no value.
+  Future<ResultWithStatus<StorageRequestResult, ({String version, String filePath, File file})>>
   getVersionedFile({
     required D dirType,
     String Function(String)? versionToFileName,
@@ -136,7 +143,10 @@ abstract class AbsRemoteLocalVersFileManager<D extends MixinRemoteLocalVersFileT
   /// That is, read "version" file within [storage] [dirType] folder, optionally caching result
   /// using [cacheVersion] or options.cacheVersion, defaulting to false for [cacheVersion] when
   /// choice is left null.
-  Future<({StorageRequestResult requestResult, String? version})> getFileCurrentVersion({
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the current version. Otherwise,
+  /// there is no value.
+  Future<ResultWithStatus<StorageRequestResult, String>> getFileCurrentVersion({
     required D dirType,
     bool? cacheVersion,
   }) async => _getDefaultConfig(
@@ -166,11 +176,14 @@ abstract class AbsRemoteLocalVersFileManager<D extends MixinRemoteLocalVersFileT
   /// Intermediate and result can be cached or not by storage using [cacheVersion] and [cacheFile],
   /// or options.cacheVersion and options.cacheFile, defaulting to false for [cacheVersion] and true
   /// for [cacheFile] when choice is left null.
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the locale found with the
+  /// version, the path and the file of the versioned file. Otherwise, there is no value.
   Future<
-    ({
-      StorageRequestResult result,
-      ({Locale locale, String version, String filePath, File file})? data,
-    })
+    ResultWithStatus<
+      StorageRequestResult,
+      ({Locale locale, String version, String filePath, File file})
+    >
   >
   getLocalizedVersionedFile({
     required D dirType,
@@ -204,7 +217,10 @@ abstract class AbsRemoteLocalVersFileManager<D extends MixinRemoteLocalVersFileT
   /// That is, read "version" file within [storage] [dirType] folder, optionally caching result
   /// using [cacheVersion] or options.cacheVersion, defaulting to false for [cacheVersion] when
   /// choice is left null.
-  Future<({StorageRequestResult result, ({Locale locale, String version})? data})>
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the locale found with the
+  /// current version. Otherwise, there is no value.
+  Future<ResultWithStatus<StorageRequestResult, ({Locale locale, String version})>>
   getFileLocalizedCurrentVersion({
     required D dirType,
     List<Locale>? locales,

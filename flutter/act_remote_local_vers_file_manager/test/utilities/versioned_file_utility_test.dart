@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_remote_local_vers_file_manager/src/utilities/versioned_file_utility.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -36,8 +37,8 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.requestResult, StorageRequestResult.ok);
-      expect(result.version, "v2");
+      expect(result.status, StorageRequestResult.ok);
+      expect(result.value, "v2");
     });
 
     test("reads a version which was written with spaces around it", () async {
@@ -50,7 +51,7 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.version, "v2");
+      expect(result.value, "v2");
     });
 
     test("says how the storage failed when the stamp file is not there", () async {
@@ -63,8 +64,24 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.requestResult, StorageRequestResult.ioError);
-      expect(result.version, isNull);
+      expect(result.status, StorageRequestResult.ioError);
+      expect(result.value, isNull);
+    });
+
+    test("says the stamp file could not be read, and logs it, when the disk fails", () async {
+      final storage = aStorage({"terms/current.txt": "v2"})
+        ..unreadablePaths.add("terms/current.txt");
+
+      final result = await VersionedFileUtility.getFileCurrentVersion(
+        storage: storage,
+        dirId: "terms",
+        cacheVersion: false,
+        logsHelper: logs.buildHelper(),
+      );
+
+      expect(result.status, StorageRequestResult.ioError);
+      expect(result.value, isNull);
+      expect(logs.recordsAtLevel(LogsLevel.error), isNotEmpty);
     });
 
     test("gives up on a stamp file which names no version", () async {
@@ -77,8 +94,8 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.requestResult, StorageRequestResult.genericError);
-      expect(result.version, isNull);
+      expect(result.status, StorageRequestResult.genericError);
+      expect(result.value, isNull);
     });
 
     test("lets the storage keep the stamp file when it is told to", () async {
@@ -108,10 +125,10 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.result, StorageRequestResult.ok);
-      expect(result.data?.version, "v2");
-      expect(result.data?.filePath, "terms/v2.md");
-      expect(await result.data?.file.readAsString(), "the terms");
+      expect(result.status, StorageRequestResult.ok);
+      expect(result.value?.version, "v2");
+      expect(result.value?.filePath, "terms/v2.md");
+      expect(await result.value?.file.readAsString(), "the terms");
       expect(storage.askedPaths, ["terms/current.txt", "terms/v2.md"]);
     });
 
@@ -128,7 +145,7 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.data?.version, "v1");
+      expect(result.value?.version, "v1");
       expect(storage.askedPaths, ["terms/v1.md"]);
     });
 
@@ -144,8 +161,8 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.result, StorageRequestResult.ioError);
-      expect(result.data, isNull);
+      expect(result.status, StorageRequestResult.ioError);
+      expect(result.value, isNull);
     });
 
     test("gives up when the version names a file which is not there", () async {
@@ -160,8 +177,8 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.result, StorageRequestResult.ioError);
-      expect(result.data, isNull);
+      expect(result.status, StorageRequestResult.ioError);
+      expect(result.value, isNull);
     });
 
     test("lets the storage keep the file and not the version", () async {

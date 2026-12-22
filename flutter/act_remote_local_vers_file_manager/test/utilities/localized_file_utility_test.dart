@@ -5,6 +5,7 @@
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_remote_local_vers_file_manager/src/utilities/localized_file_utility.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -24,7 +25,7 @@ void main() {
   });
 
   /// Searches for the localized file of an application whose storage holds [files].
-  Future<({StorageRequestResult result, ({Locale locale, String filePath, File file})? data})>
+  Future<ResultWithStatus<StorageRequestResult, ({Locale locale, String filePath, File file})>>
   aSearch(
     FakeStorage storage, {
     List<Locale> locales = const [Locale("fr", "FR"), Locale("en", "GB")],
@@ -46,9 +47,9 @@ void main() {
 
       final result = await aSearch(storage);
 
-      expect(result.result, StorageRequestResult.ok);
-      expect(result.data?.locale, const Locale("fr", "FR"));
-      expect(await result.data?.file.readAsString(), "les conditions");
+      expect(result.status, StorageRequestResult.ok);
+      expect(result.value?.locale, const Locale("fr", "FR"));
+      expect(await result.value?.file.readAsString(), "les conditions");
     });
 
     test("falls back to the language of a locale whose country has no file", () async {
@@ -56,7 +57,7 @@ void main() {
 
       final result = await aSearch(storage);
 
-      expect(result.data?.locale, const Locale("fr"));
+      expect(result.value?.locale, const Locale("fr"));
       expect(storage.askedPaths.take(2), ["terms/fr_fr/terms.md", "terms/fr/terms.md"]);
     });
 
@@ -65,8 +66,8 @@ void main() {
 
       final result = await aSearch(storage);
 
-      expect(result.data?.locale, const Locale("en", "GB"));
-      expect(await result.data?.file.readAsString(), "the terms");
+      expect(result.value?.locale, const Locale("en", "GB"));
+      expect(await result.value?.file.readAsString(), "the terms");
     });
 
     test("answers how the storage failed when no locale has a file", () async {
@@ -75,8 +76,8 @@ void main() {
 
       final result = await aSearch(storage);
 
-      expect(result.result, StorageRequestResult.accessDenied);
-      expect(result.data, isNull);
+      expect(result.status, StorageRequestResult.accessDenied);
+      expect(result.value, isNull);
     });
   });
 }

@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 
@@ -18,8 +19,12 @@ import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 sealed class VariantFileUtility {
   /// Get a file from [storage], whose path may vary among [variants] values and is computed using
   /// [variantToFilePath]. Fetched file is cached locally if [useCache] is true (storage feature).
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the variant found with its file path
+  /// and its file. Otherwise, the status is the error of the first variant tried (or
+  /// [StorageRequestResult.genericError] if there is no variant) and there is no value.
   static Future<
-    ({StorageRequestResult result, ({String variant, String filePath, File file})? data})
+    ResultWithStatus<StorageRequestResult, ({String variant, String filePath, File file})>
   >
   getVariantFile({
     required AbsRemoteStorageManager storage,
@@ -38,9 +43,9 @@ sealed class VariantFileUtility {
       final fetchedFile = fetchResult.value;
       if (fetchResult.isSuccess && fetchedFile != null) {
         // File found, no need to go further
-        return (
-          result: fetchResult.status,
-          data: (variant: variant, filePath: variantPath, file: fetchedFile),
+        return ResultWithStatus(
+          status: fetchResult.status,
+          value: (variant: variant, filePath: variantPath, file: fetchedFile),
         );
       }
 
@@ -51,6 +56,6 @@ sealed class VariantFileUtility {
 
     // Failed to find file from any variant
     logsHelper.w("Failed to find any '${variantToFilePath("<variant>")}' file");
-    return (result: firstError ?? StorageRequestResult.genericError, data: null);
+    return ResultWithStatus(status: firstError ?? StorageRequestResult.genericError);
   }
 }
