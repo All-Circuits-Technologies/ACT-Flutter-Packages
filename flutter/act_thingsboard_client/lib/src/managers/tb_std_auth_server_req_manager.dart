@@ -69,8 +69,9 @@ class TbStdAuthServerReqManager extends AbsTbServerReqManager {
     ResultWithStatus<RequestStatus, T> result;
 
     do {
-      final tokens = await _authGetter().authService.getTokens();
-      if (tokens == null) {
+      final tokensResult = await _authGetter().authService.getTokens();
+      final tokens = tokensResult.value;
+      if (tokensResult.isError || tokens == null) {
         return ResultWithStatus(status: RequestStatus.loginError);
       }
 

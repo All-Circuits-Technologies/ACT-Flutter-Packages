@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -243,26 +244,32 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
 
   /// {@macro act_shared_auth.MixinAuthService.getTokens}
   ///
+  /// The value is `null`, with a success, when there is no valid access token and no valid refresh
+  /// token: the user is signed out. The status is an error when the provider failed to refresh the
+  /// tokens.
+  ///
   /// When [forceRefresh] is true, fresh tokens are asked to the provider even if the access token
   /// is still valid: an application asks it when the account changed on the provider side and the
   /// claims of the token in hand are known to be behind, the acceptance of the terms for instance.
   @override
-  Future<AuthTokens?> getTokens({bool forceRefresh = false}) => _mutex.protect(() async {
-    if (!forceRefresh && (_authTokens.accessToken?.isValid() ?? false)) {
-      return _authTokens;
-    }
+  Future<ResultWithBoolStatus<AuthTokens>> getTokens({bool forceRefresh = false}) =>
+      _mutex.protect(() async {
+        if (!forceRefresh && (_authTokens.accessToken?.isValid() ?? false)) {
+          return ResultWithBoolStatus(status: BoolResultStatus.success, value: _authTokens);
+        }
 
-    if (_authTokens.refreshToken == null || !_authTokens.refreshToken!.isValid()) {
-      // There is no valid access and refresh token
-      return null;
-    }
+        final refreshToken = _authTokens.refreshToken;
+        if (refreshToken == null || !refreshToken.isValid()) {
+          // There is no valid access and refresh token
+          return const ResultWithBoolStatus(status: BoolResultStatus.success);
+        }
 
-    if (!(await _getTokenFromRefresh(refreshToken: _authTokens.refreshToken!.raw))) {
-      return null;
-    }
+        if (!(await _getTokenFromRefresh(refreshToken: refreshToken.raw))) {
+          return const ResultWithBoolStatus(status: BoolResultStatus.error);
+        }
 
-    return _authTokens;
-  });
+        return ResultWithBoolStatus(status: BoolResultStatus.success, value: _authTokens);
+      });
 
   /// {@template act_oauth2_google.AbsOAuth2ProviderService.getDefaultOAuth2Conf}
   /// Get the OAuth2 configuration to use with this provider

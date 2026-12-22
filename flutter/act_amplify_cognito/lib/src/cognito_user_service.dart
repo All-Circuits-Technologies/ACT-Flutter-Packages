@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility_ext.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -36,18 +37,28 @@ class CognitoUserService extends AbsWithLifeCycle {
   /// {@template CognitoUserService.getCurrentUserId}
   /// Get the identity id of the current user
   ///
+  /// On success, the value is the identity id of the current user, or `null` if no user is
+  /// signed in. The status is an error when the session could not be read.
+  ///
   /// If [includeRegion] is equals to true, the id retrieved will look like this:
   /// us-west-2:d2cf2506-40fc-c9e7-2bb5-d09d109fbe16
   /// If [includeRegion] is equals to false, only the UUID part will be returned
   /// {@endtemplate}
-  Future<String?> getCurrentUserId({bool includeRegion = true}) async {
+  Future<ResultWithBoolStatus<String>> getCurrentUserId({bool includeRegion = true}) async {
     String? userId;
+    var hasFailed = false;
     try {
       final amplifyResult = await Amplify.Auth.fetchAuthSession() as CognitoAuthSession;
-      userId = amplifyResult.userPoolTokensResult.value.userId;
+      if (amplifyResult.isSignedIn) {
+        userId = amplifyResult.userPoolTokensResult.value.userId;
+      }
     } on AuthException catch (e) {
       logsHelper.d("Error retrieving auth session: ${e.message}");
-      userId = null;
+      hasFailed = true;
+    }
+
+    if (hasFailed) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
     if (userId != null && !includeRegion) {
@@ -56,29 +67,36 @@ class CognitoUserService extends AbsWithLifeCycle {
       userId = userId.split(_identityIdRegionSeparator).last;
     }
 
-    return userId;
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: userId);
   }
 
   /// {@macro act_shared_auth.MixinAuthService.getTokens}
-  Future<AuthTokens?> getTokens() async {
+  Future<ResultWithBoolStatus<AuthTokens>> getTokens() async {
     AuthTokens? tokens;
+    var hasFailed = false;
     try {
       final amplifyResult = await Amplify.Auth.fetchAuthSession() as CognitoAuthSession;
-      final userPoolTokens = amplifyResult.userPoolTokensResult.value;
-      tokens = AuthTokens(
-        accessToken: AuthToken(
-          raw: userPoolTokens.accessToken.raw,
-          expiration: userPoolTokens.accessToken.claims.expiration,
-        ),
-        refreshToken: AuthToken(raw: userPoolTokens.refreshToken),
-        idToken: userPoolTokens.idToken.raw,
-      );
+      if (amplifyResult.isSignedIn) {
+        final userPoolTokens = amplifyResult.userPoolTokensResult.value;
+        tokens = AuthTokens(
+          accessToken: AuthToken(
+            raw: userPoolTokens.accessToken.raw,
+            expiration: userPoolTokens.accessToken.claims.expiration,
+          ),
+          refreshToken: AuthToken(raw: userPoolTokens.refreshToken),
+          idToken: userPoolTokens.idToken.raw,
+        );
+      }
     } on AuthException catch (e) {
       logsHelper.d("Error retrieving auth session: ${e.message}");
-      tokens = null;
+      hasFailed = true;
     }
 
-    return tokens;
+    if (hasFailed) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
+
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: tokens);
   }
 
   /// Get email address of currently logged user

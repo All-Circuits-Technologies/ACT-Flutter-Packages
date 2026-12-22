@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:act_dart_life_cycle/act_dart_life_cycle.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:meta/meta.dart';
@@ -213,11 +214,11 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
 
   /// {@macro act_shared_auth.MixinAuthService.getCurrentUserId}
   @override
-  Future<String?> getCurrentUserId() async {
+  Future<ResultWithBoolStatus<String>> getCurrentUserId() async {
     final provider = _getCurrentProvider();
     if (provider == null) {
       logsHelper.w("No provider has been set, we can't get the current user id");
-      return null;
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
     return provider.getCurrentUserId();
@@ -225,11 +226,11 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
 
   /// {@macro act_shared_auth.MixinAuthService.getTokens}
   @override
-  Future<AuthTokens?> getTokens() async {
+  Future<ResultWithBoolStatus<AuthTokens>> getTokens() async {
     final provider = _getCurrentProvider();
     if (provider == null) {
       logsHelper.w("No provider has been set, we can't get the access token");
-      return null;
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
     return provider.getTokens();
