@@ -167,7 +167,7 @@ gap.scannedDevices.listen(_onScannedDevice);
 A handler which is no longer needed has to be disposed, otherwise the scanning never stops:
 
 ```dart
-await handler.dispose();
+await handler.disposeLifeCycle();
 ```
 
 ### Reach a device

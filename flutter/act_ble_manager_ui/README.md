@@ -141,8 +141,11 @@ enum AppRoutes with MixinRoute, MixinBleConnectionRoute<AppRoutes> {
   const AppRoutes({required this.redirectToIfBleDeviceDisconnected});
 }
 
-class AppRedirectService extends MixinRedirectService<AppRoutes>
-    with MixinBleConnectionRedirectService<AppRoutes> {
+class AppRedirectService
+    with
+        MixinWithLifeCycleDispose,
+        MixinRedirectService<AppRoutes>,
+        MixinBleConnectionRedirectService<AppRoutes> {
   ...
 }
 ```
@@ -150,7 +153,7 @@ class AppRedirectService extends MixinRedirectService<AppRoutes>
 A page which watches one device on its own:
 
 ```dart
-class DevicePageBloc extends Bloc<AnEvent, AState>
+class DevicePageBloc extends BlocForMixin<AState>
     with MixinBleDeviceConnectionObserver<AppRoutes, AppRouterManager> {
   Future<void> init() => initObserver(
     routerManager: globalGetIt().get<AppRouterManager>(),
@@ -158,6 +161,9 @@ class DevicePageBloc extends Bloc<AnEvent, AState>
   );
 }
 ```
+
+The observer follows the device, it does not own it: call `disposeLifeCycle` to stop following, and
+dispose the device where you received it from.
 
 ## Testing
 

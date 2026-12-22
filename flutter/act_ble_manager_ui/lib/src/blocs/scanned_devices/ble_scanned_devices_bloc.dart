@@ -265,7 +265,7 @@ class BleScannedDevicesBloc extends BlocForMixin<BleScannedDevicesState>
   Future<void> disposeLifeCycle() async {
     await Future.wait([_scannedDevicesSub.cancel(), _bluetoothEnableSub.cancel()]);
 
-    await _scanHandler.dispose();
+    await _scanHandler.disposeLifeCycle();
 
     if (_manageDeviceMutex.isLocked) {
       await _manageDeviceMutex.acquire();

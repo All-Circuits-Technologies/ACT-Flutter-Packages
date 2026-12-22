@@ -6,6 +6,7 @@
 import 'dart:async';
 
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter/widgets.dart';
@@ -90,14 +91,14 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
     // stream
     WidgetsBinding.instance.removeObserver(_widgetsObserver);
 
-    await _widgetsObserver.dispose();
+    await _widgetsObserver.disposeLifeCycle();
 
     await super.disposeLifeCycle();
   }
 }
 
 /// Useful class to observe the application life cycle
-class _WidgetsObserver extends WidgetsBindingObserver {
+class _WidgetsObserver extends WidgetsBindingObserver with MixinWithLifeCycleDispose {
   /// The last life cycle state the application went into, null until the first change.
   AppLifecycleState? _lifeCycleState;
 
@@ -125,5 +126,10 @@ class _WidgetsObserver extends WidgetsBindingObserver {
   }
 
   /// Close the stream of the life cycle states.
-  Future<void> dispose() async => _lifeCycleStreamCtrl.close();
+  @override
+  Future<void> disposeLifeCycle() async {
+    await _lifeCycleStreamCtrl.close();
+
+    await super.disposeLifeCycle();
+  }
 }

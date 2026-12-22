@@ -81,7 +81,7 @@ class AwsIotShadowsService extends AbsAwsIotService {
 
   /// Dispose all the given [shadows]
   Future<void> _disposeShadows(Iterable<AwsIotNamedShadow> shadows) =>
-      Future.wait(shadows.map((shadow) => shadow.dispose()));
+      Future.wait(shadows.map((shadow) => shadow.disposeLifeCycle()));
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override

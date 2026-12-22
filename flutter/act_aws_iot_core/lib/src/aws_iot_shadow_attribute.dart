@@ -10,7 +10,7 @@ import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:mutex/mutex.dart';
 
 /// This class is used to track an attribute of a shadow
-class AwsIotShadowAttribute<T> {
+class AwsIotShadowAttribute<T> with MixinWithLifeCycleDispose {
   /// The logger category linked to the attribute, a sub category of the one of its parent logger
   static const _loggerCategory = "attribute";
 
@@ -155,11 +155,14 @@ class AwsIotShadowAttribute<T> {
   }
 
   /// Call this method to dispose the streams
-  Future<void> dispose() async {
+  @override
+  Future<void> disposeLifeCycle() async {
     await Future.wait([
       ..._streamSubscriptions.map((sub) => sub.cancel()),
       _desiredStreamController.close(),
       _reportedStreamController.close(),
     ]);
+
+    await super.disposeLifeCycle();
   }
 }

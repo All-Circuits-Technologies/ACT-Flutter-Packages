@@ -114,7 +114,7 @@ void main() {
   /// of the manager and the disposing of the manager waits for it forever.
   Future<void> endTheConnection(FakeAsync fake, BleDevice device) async {
     await letTimePass(fake, ble_constants.connectTimeout * 3);
-    fake.run((_) => unawaited(device.dispose()));
+    fake.run((_) => unawaited(device.disposeLifeCycle()));
     await letTimePass(fake, _aMargin);
   }
 
@@ -156,7 +156,7 @@ void main() {
     final handler = manager.bleGapService.toGenerateScanHandler();
     fake.run((_) => unawaited(handler.startScan(scanMode: scanMode)));
     addTearDown(() async {
-      fake.run((_) => unawaited(handler.dispose()));
+      fake.run((_) => unawaited(handler.disposeLifeCycle()));
       await letTimePass(fake, _aMargin);
     });
     await letTimePass(fake, _aMargin);

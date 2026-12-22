@@ -165,8 +165,8 @@ class AppViewBuilder extends AbstractViewBuilder {
     );
   }
 
-  @override
-  Future<void> dispose() async {}
+  // Override `disposeLifeCycle` to release what the builder owns, and call
+  // `super.disposeLifeCycle()` last
 }
 ```
 

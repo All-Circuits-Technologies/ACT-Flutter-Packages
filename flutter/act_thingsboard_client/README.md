@@ -318,7 +318,7 @@ final temperature = TbTelemetriesHelper.getAttributeValue<double>(
 A page which closes has to close its handler, otherwise the device is watched forever:
 
 ```dart
-await handler.close();
+await handler.disposeLifeCycle();
 ```
 
 ## Configuration

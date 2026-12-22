@@ -231,7 +231,7 @@ class BarcodeScannerBloc extends BlocForMixin<BarcodeScannerState>
     await _permissionSub?.cancel();
     await _barcodesSub.cancel();
     _controller.removeListener(_onControllerChanged);
-    await _monitor?.close();
+    await _monitor?.disposeLifeCycle();
 
     if (_ownsController) {
       try {
