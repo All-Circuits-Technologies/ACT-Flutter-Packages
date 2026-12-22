@@ -31,13 +31,15 @@ void main() {
     test("returns an empty content for a file which holds nothing", () async {
       final file = XFile.fromData(Uint8List(0), name: "a.txt");
 
-      expect(await XFileUtilities.getBinaryFileContent(xFile: file), isEmpty);
+      final content = await XFileUtilities.getBinaryFileContent(xFile: file);
+      expect(content, isEmpty);
     });
 
     test("returns null for a file which is not there", () async {
       final file = XFile("a/file/which/does/not/exist.txt");
 
-      expect(await XFileUtilities.getBinaryFileContent(xFile: file), isNull);
+      final content = await XFileUtilities.getBinaryFileContent(xFile: file);
+      expect(content, isNull);
     });
 
     test("reports the file it cannot read", () async {

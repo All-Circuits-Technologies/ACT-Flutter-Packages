@@ -82,7 +82,8 @@ void main() {
     test("answers an error for a reason no view was registered for", () async {
       final manager = await aManager(FakeViewBuilder());
 
-      expect((await manager.display<void>(context: _aContext)).status, ViewDisplayStatus.error);
+      final displayResult = await manager.display<void>(context: _aContext);
+      expect(displayResult.status, ViewDisplayStatus.error);
     });
   });
 

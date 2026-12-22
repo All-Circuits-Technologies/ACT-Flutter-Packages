@@ -152,8 +152,10 @@ void main() {
 
     globalGetIt()
       ..registerSingleton<PlatformManager>(_FakePlatformManager())
-      ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
+      ..registerSingleton<AppLifeCycleManager>(lifeCycle);
+
+    final permissionsManager = await _anInitializedPermissionsManager();
+    globalGetIt().registerSingleton<PermissionsManager>(permissionsManager);
   });
 
   tearDown(() async {
@@ -196,8 +198,8 @@ void main() {
     });
 
     test("says that a peripheral whose permissions are missing is not usable", () async {
-      final manager = await aManager()
-        ..tellEnabled(isEnabled: true);
+      final manager = await aManager();
+      manager.tellEnabled(isEnabled: true);
 
       expect(manager.isEnabled, isTrue);
       expect(manager.isFullyEnabled(), isFalse);

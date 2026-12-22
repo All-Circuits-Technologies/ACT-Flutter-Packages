@@ -23,19 +23,22 @@ void main() {
     test("returns the content of the asset", () async {
       FakeAssets.serve({"assets/config/default.yaml": "logs:\n  level: warning"});
 
-      expect(await reader.readRaw("assets/config/default.yaml"), "logs:\n  level: warning");
+      final content = await reader.readRaw("assets/config/default.yaml");
+      expect(content, "logs:\n  level: warning");
     });
 
     test("returns null when the asset doesn't exist", () async {
       FakeAssets.serve({});
 
-      expect(await reader.readRaw("assets/config/default.yaml"), isNull);
+      final content = await reader.readRaw("assets/config/default.yaml");
+      expect(content, isNull);
     });
 
     test("returns an empty content for an empty asset", () async {
       FakeAssets.serve({"assets/config/.env": ""});
 
-      expect(await reader.readRaw("assets/config/.env"), "");
+      final content = await reader.readRaw("assets/config/.env");
+      expect(content, "");
     });
   });
 }

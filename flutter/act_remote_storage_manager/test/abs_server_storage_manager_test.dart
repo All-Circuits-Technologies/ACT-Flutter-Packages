@@ -90,7 +90,8 @@ void main() {
       final manager = await aManager();
       service.fileResult = StorageRequestResult.accessDenied;
 
-      expect((await manager.getFile("aFile")).status, StorageRequestResult.accessDenied);
+      final fileResult = await manager.getFile("aFile");
+      expect(fileResult.status, StorageRequestResult.accessDenied);
     });
 
     test("goes to the storage when the caller asks for the cache and there is none", () async {

@@ -125,7 +125,9 @@ void main() {
     final service = await aService(userData: _agreed());
     await service.loadAllConsentInfo();
 
-    return (await service.getConsentTextWidget())!;
+    final widget = await service.getConsentTextWidget();
+
+    return widget!;
   }
 
   group("AbstractConsentService.loadAllConsentInfo", () {
@@ -372,21 +374,24 @@ void main() {
       await service.loadAllConsentInfo();
       final widget = await service.getConsentTextWidget();
 
-      expect(await service.getConsentTextWidget(), same(widget));
+      final widgetAgain = await service.getConsentTextWidget();
+      expect(widgetAgain, same(widget));
       expect(service.askedTexts, ["v2"]);
     });
 
     test("builds nothing before the version of the consent is known", () async {
       final service = await aService();
 
-      expect(await service.getConsentTextWidget(), isNull);
+      final widget = await service.getConsentTextWidget();
+      expect(widget, isNull);
     });
 
     test("builds nothing when the text cannot be loaded", () async {
       final service = await aService(userData: _agreed(), textStatus: ConsentLoadStatus.failed);
       await service.loadAllConsentInfo();
 
-      expect(await service.getConsentTextWidget(), isNull);
+      final widget = await service.getConsentTextWidget();
+      expect(widget, isNull);
     });
   });
 
@@ -394,7 +399,8 @@ void main() {
     testWidgets("shows the text in the color of the theme of the application", (tester) async {
       final theme = ThemeData.dark();
 
-      await tester.pumpWidget(_Application(text: await aText(), theme: theme));
+      final text = await aText();
+      await tester.pumpWidget(_Application(text: text, theme: theme));
 
       expect(_shownColor(tester), theme.textTheme.bodyMedium!.color);
     }, variant: TargetPlatformVariant.all());
@@ -411,7 +417,8 @@ void main() {
     });
 
     testWidgets("shows the selection toolbar of the application on the text", (tester) async {
-      await tester.pumpWidget(_Application(text: await aText(), theme: ThemeData.dark()));
+      final text = await aText();
+      await tester.pumpWidget(_Application(text: text, theme: ThemeData.dark()));
 
       await _askForTheToolbar(tester);
 
@@ -425,7 +432,8 @@ void main() {
       final service = await aService(userData: _agreed(version: "v1"));
       await service.loadAllConsentInfo();
 
-      expect(await service.consent(_options()), isTrue);
+      final isSuccess = await service.consent(_options());
+      expect(isSuccess, isTrue);
       expect(service.saved.single.version, "v2");
       expect(
         service.saved.single.options.getOptionState(FakeOptions.optional),
@@ -456,14 +464,16 @@ void main() {
       final service = await aService(userData: _agreed());
       await service.loadAllConsentInfo();
 
-      expect(await service.consent(_agreed().options), isTrue);
+      final isSuccess = await service.consent(_agreed().options);
+      expect(isSuccess, isTrue);
       expect(service.saved, isEmpty);
     });
 
     test("refuses to keep anything before it knows where the consent stands", () async {
       final service = await aService();
 
-      expect(await service.consent(_options()), isFalse);
+      final isSuccess = await service.consent(_options());
+      expect(isSuccess, isFalse);
       expect(service.saved, isEmpty);
     });
 
@@ -472,7 +482,8 @@ void main() {
       await service.loadAllConsentInfo();
       service.saveAnswer = false;
 
-      expect(await service.consent(_options()), isFalse);
+      final isSuccess = await service.consent(_options());
+      expect(isSuccess, isFalse);
       expect(service.consentState, ConsentStateEnum.notAccepted);
     });
   });

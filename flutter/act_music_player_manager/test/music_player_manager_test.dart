@@ -168,7 +168,8 @@ void main() {
     });
 
     test("returns nothing for a sound which has not been loaded yet", () async {
-      expect(await manager.getDuration(_Sound.click), isNull);
+      final duration = await manager.getDuration(_Sound.click);
+      expect(duration, isNull);
     });
   });
 

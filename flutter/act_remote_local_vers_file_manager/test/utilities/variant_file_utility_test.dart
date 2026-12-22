@@ -45,7 +45,8 @@ void main() {
       expect(result.status, StorageRequestResult.ok);
       expect(result.value?.variant, "fr_fr");
       expect(result.value?.filePath, "terms/fr_fr/terms.md");
-      expect(await result.value?.file.readAsString(), "les conditions");
+      final content = await result.value?.file.readAsString();
+      expect(content, "les conditions");
     });
 
     test("falls back to the next variant when the first has no file", () async {

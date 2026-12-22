@@ -35,7 +35,8 @@ void main() {
     test("says the url was opened when the platform opened it", () async {
       FakeUrlLauncher.install();
 
-      expect(await UrlLauncherUtility.openUrlInBrowser(uri), isTrue);
+      final isOpened = await UrlLauncherUtility.openUrlInBrowser(uri);
+      expect(isOpened, isTrue);
     });
 
     test("asks the platform before handing it the url", () async {
@@ -50,7 +51,8 @@ void main() {
     test("says the url was not opened when the platform cannot open it", () async {
       FakeUrlLauncher.install(canLaunchAnswer: false);
 
-      expect(await UrlLauncherUtility.openUrlInBrowser(uri), isFalse);
+      final isOpened = await UrlLauncherUtility.openUrlInBrowser(uri);
+      expect(isOpened, isFalse);
     });
 
     test("warns when the platform cannot open the url", () async {
@@ -64,13 +66,15 @@ void main() {
     test("says the url was not opened when the platform gave up on it", () async {
       FakeUrlLauncher.install(launchAnswer: false);
 
-      expect(await UrlLauncherUtility.openUrlInBrowser(uri), isFalse);
+      final isOpened = await UrlLauncherUtility.openUrlInBrowser(uri);
+      expect(isOpened, isFalse);
     });
 
     test("says the url was not opened and logs the error when the platform fails", () async {
       FakeUrlLauncher.install(error: PlatformException(code: "failed"));
 
-      expect(await UrlLauncherUtility.openUrlInBrowser(uri, logger: logger), isFalse);
+      final isOpened = await UrlLauncherUtility.openUrlInBrowser(uri, logger: logger);
+      expect(isOpened, isFalse);
       expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });

@@ -174,7 +174,12 @@ mixin FakeOwnRedirect on MixinRedirectService<FakeAuthRoute> {
     BuildContext context,
     FakeAuthRoute route,
     GoRouterState state,
-  ) async => ownAnswer ?? await super.onRedirect(context, route, state);
+  ) async {
+    var redirection = ownAnswer;
+    redirection ??= await super.onRedirect(context, route, state);
+
+    return redirection;
+  }
 }
 
 /// The redirection of an application which sends its users to the sign in page.

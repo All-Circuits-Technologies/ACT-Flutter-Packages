@@ -226,7 +226,8 @@ void main() {
 
       expect(result.value?.locale, const Locale("fr", "FR"));
       expect(result.value?.version, "v2");
-      expect(await result.value?.file.readAsString(), "les conditions");
+      final content = await result.value?.file.readAsString();
+      expect(content, "les conditions");
     });
 
     test("reads the file of the version the caller asked for", () async {

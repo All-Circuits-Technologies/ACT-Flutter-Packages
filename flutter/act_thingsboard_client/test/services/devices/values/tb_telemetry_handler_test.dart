@@ -165,7 +165,8 @@ void main() {
     });
 
     test("answers that there was nothing to forget", () async {
-      expect(await deviceValues.createTelemetryHandler().removeAll(), isTrue);
+      final isRemoved = await deviceValues.createTelemetryHandler().removeAll();
+      expect(isRemoved, isTrue);
     });
   });
 

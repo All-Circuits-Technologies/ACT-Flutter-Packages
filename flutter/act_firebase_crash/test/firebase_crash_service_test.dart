@@ -172,7 +172,8 @@ void main() {
       final service = await aService(content: _collectingConf);
       crashlytics.failure = null;
 
-      expect(await service.setEnableAutoDataCollection(true), isTrue);
+      final isSet = await service.setEnableAutoDataCollection(true);
+      expect(isSet, isTrue);
       expect(crashlytics.collectionEnabled, isTrue);
     });
 
@@ -181,7 +182,8 @@ void main() {
       final service = await aService(session: _aSession);
       crashlytics.failure = null;
 
-      expect(await service.setCrashDebugConfig(_aSession), isTrue);
+      final isSet = await service.setCrashDebugConfig(_aSession);
+      expect(isSet, isTrue);
       expect(crashlytics.identifiers, ["anId"]);
     });
   });
@@ -267,7 +269,8 @@ void main() {
     test("answers that the collection is in the asked state", () async {
       final service = await aService();
 
-      expect(await service.setEnableDataCollection(true), isTrue);
+      final isSet = await service.setEnableDataCollection(true);
+      expect(isSet, isTrue);
     });
 
     test(
@@ -292,7 +295,8 @@ void main() {
       await service.setEnableDataCollection(false);
       crashlytics.failure = null;
 
-      expect(await service.setEnableDataCollection(false), isTrue);
+      final isSet = await service.setEnableDataCollection(false);
+      expect(isSet, isTrue);
       expect(crashlytics.deleteUnsentReportsCount, 1);
     });
   });
@@ -333,14 +337,16 @@ void main() {
     test("answers that the sending is in the asked state", () async {
       final service = await aService();
 
-      expect(await service.setEnableAutoDataCollection(true), isTrue);
+      final isSet = await service.setEnableAutoDataCollection(true);
+      expect(isSet, isTrue);
     });
 
     test("answers a failure when the device cannot change the collection", () async {
       final service = await aService();
       crashlytics.failure = StateError("a failure");
 
-      expect(await service.setEnableAutoDataCollection(true), isFalse);
+      final isSet = await service.setEnableAutoDataCollection(true);
+      expect(isSet, isFalse);
       expect(crashlytics.collectionEnabled, isFalse);
     });
 
@@ -348,7 +354,8 @@ void main() {
       final service = await aService();
       crashlytics.sendUnsentReportsFailure = StateError("a failure");
 
-      expect(await service.setEnableAutoDataCollection(true), isTrue);
+      final isSet = await service.setEnableAutoDataCollection(true);
+      expect(isSet, isTrue);
       expect(crashlytics.collectionEnabled, isTrue);
     });
 
@@ -358,7 +365,8 @@ void main() {
       await service.setEnableAutoDataCollection(true);
       crashlytics.failure = null;
 
-      expect(await service.setEnableAutoDataCollection(true), isTrue);
+      final isSet = await service.setEnableAutoDataCollection(true);
+      expect(isSet, isTrue);
       expect(crashlytics.collectionEnabled, isTrue);
     });
   });
@@ -404,14 +412,16 @@ void main() {
       final service = await aService();
       crashlytics.failure = StateError("a failure");
 
-      expect(await service.sendUnsentReports(), isFalse);
+      final isAsked = await service.sendUnsentReports();
+      expect(isAsked, isFalse);
     });
 
     test("answers that the reports were kept when the device cannot drop them", () async {
       final service = await aService();
       crashlytics.failure = StateError("a failure");
 
-      expect(await service.deleteUnsentReports(), isFalse);
+      final isDeleted = await service.deleteUnsentReports();
+      expect(isDeleted, isFalse);
     });
 
     test("answers an error when the device cannot tell whether it kept reports", () async {
@@ -458,7 +468,8 @@ void main() {
     test("answers that the report of the session was recorded", () async {
       final service = await aService(session: _aSession);
 
-      expect(await service.sendCrashDebugReport(), isTrue);
+      final isRecorded = await service.sendCrashDebugReport();
+      expect(isRecorded, isTrue);
     });
 
     test("records nothing when no session was opened", () async {
@@ -472,14 +483,16 @@ void main() {
     test("answers that nothing was recorded when no session was opened", () async {
       final service = await aService();
 
-      expect(await service.sendCrashDebugReport(), isFalse);
+      final isRecorded = await service.sendCrashDebugReport();
+      expect(isRecorded, isFalse);
     });
 
     test("answers that nothing was recorded when the device cannot record it", () async {
       final service = await aService(session: _aSession);
       crashlytics.failure = StateError("a failure");
 
-      expect(await service.sendCrashDebugReport(), isFalse);
+      final isRecorded = await service.sendCrashDebugReport();
+      expect(isRecorded, isFalse);
     });
 
     test("logs under the logs it hangs from that no session was opened", () async {
@@ -538,7 +551,8 @@ void main() {
       final service = await aService();
       loggerManager.addExternalLoggerFailure = StateError("a failure");
 
-      expect(await service.setCrashDebugConfig(_aSession), isTrue);
+      final isSet = await service.setCrashDebugConfig(_aSession);
+      expect(isSet, isTrue);
       expect(crashlytics.identifiers, ["anId"]);
     });
 
@@ -613,7 +627,8 @@ void main() {
       await service.setCrashDebugConfig(_aSession);
       crashlytics.failure = null;
 
-      expect(await service.setCrashDebugConfig(_aSession), isTrue);
+      final isSet = await service.setCrashDebugConfig(_aSession);
+      expect(isSet, isTrue);
       expect(crashlytics.identifiers, ["anId"]);
     });
 

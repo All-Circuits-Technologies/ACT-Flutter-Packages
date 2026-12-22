@@ -58,8 +58,11 @@ void main() {
 
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
-      ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager())
+      ..registerSingleton<AppLifeCycleManager>(lifeCycle);
+
+    final permissionsManager = await _anInitializedPermissionsManager();
+    globalGetIt()
+      ..registerSingleton<PermissionsManager>(permissionsManager)
       ..registerSingleton<FakeBleRouterManager>(FakeBleRouterManager());
 
     final contextualViews = ContextualViewsBuilder<FakeBleRouterManager>(

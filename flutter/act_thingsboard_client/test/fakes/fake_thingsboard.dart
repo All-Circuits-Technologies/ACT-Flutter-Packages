@@ -269,7 +269,9 @@ class FakeTbRequestManager extends AbsTbServerReqManager {
       return ResultWithStatus<RequestStatus, T>(status: answer);
     }
 
-    return ResultWithStatus<RequestStatus, T>(status: answer, value: await requestToCall(client));
+    final value = await requestToCall(client);
+
+    return ResultWithStatus<RequestStatus, T>(status: answer, value: value);
   }
 }
 
@@ -393,7 +395,9 @@ class FakeNoAuthReqManager extends TbNoAuthServerReqManager {
       return ResultWithStatus<RequestStatus, T>(status: answer);
     }
 
-    return ResultWithStatus<RequestStatus, T>(status: answer, value: await requestToCall(client));
+    final value = await requestToCall(client);
+
+    return ResultWithStatus<RequestStatus, T>(status: answer, value: value);
   }
 
   /// The configuration a manager which is never initialized never reads.

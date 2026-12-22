@@ -63,7 +63,8 @@ void main() {
     test("answers the status of the permission of the device", () async {
       permissions.statuses[_aPermission] = PermissionStatus.granted;
 
-      expect(await aHandler().currentStatus, PermissionStatus.granted);
+      final status = await aHandler().currentStatus;
+      expect(status, PermissionStatus.granted);
     });
 
     test("answers the status it already read rather than reading it again", () async {
@@ -73,7 +74,8 @@ void main() {
 
       permissions.statuses[_aPermission] = PermissionStatus.denied;
 
-      expect(await handler.currentStatus, PermissionStatus.granted);
+      final status = await handler.currentStatus;
+      expect(status, PermissionStatus.granted);
     });
   });
 
@@ -110,7 +112,8 @@ void main() {
       }
 
       expect(statuses, [PermissionStatus.restricted, PermissionStatus.permanentlyDenied]);
-      expect(await handler.currentStatus, PermissionStatus.permanentlyDenied);
+      final status = await handler.currentStatus;
+      expect(status, PermissionStatus.permanentlyDenied);
     });
 
     test("says nothing when the status of the permission did not change", () async {
@@ -142,7 +145,8 @@ void main() {
     test("says whether the user was already asked for the permission", () async {
       permissions.rationales.add(_aPermission);
 
-      expect(await aHandler().shouldShowRationale(), isTrue);
+      final shouldExplain = await aHandler().shouldShowRationale();
+      expect(shouldExplain, isTrue);
     });
   });
 
@@ -211,7 +215,8 @@ void main() {
       await lifeCycle.goTo(AppLifecycleState.resumed);
       await pumpEventQueue();
 
-      expect(await handler.currentStatus, PermissionStatus.granted);
+      final status = await handler.currentStatus;
+      expect(status, PermissionStatus.granted);
     });
 
     test("stops reading the permission once its last handler is closed", () async {
