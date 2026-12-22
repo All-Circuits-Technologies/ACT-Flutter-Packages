@@ -47,7 +47,7 @@ class TbStdAuthServerReqManager extends AbsTbServerReqManager {
   /// Class constructor
   TbStdAuthServerReqManager({required this._authGetter}) : super(logCategory: _loggerCategory);
 
-  /// {@macro act_life_cycle.AbsWithLifeCycle.initLifeCycle}
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
@@ -116,7 +116,7 @@ class TbStdAuthServerReqManager extends AbsTbServerReqManager {
     }
   }
 
-  /// {@macro act_life_cycle.AbsWithLifeCycle.disposeLifeCycle}
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
     await _signedInSub.cancel();

@@ -31,6 +31,15 @@ class _FakeConnectivityPlatform extends ConnectivityPlatform with MockPlatformIn
   Future<List<ConnectivityResult>> checkConnectivity() async => [ConnectivityResult.wifi];
 }
 
+/// A manager which tells the time it waits for the server, as it reads it from the configuration.
+class _TimeoutProbe extends InternetConnectivityManager {
+  /// The time the manager waits for the answer of the server.
+  Future<Duration> get requestTimeout => getRequestTimeout();
+
+  /// Creates the probe, which reads the configuration [configGetter] returns.
+  _TimeoutProbe({required super.configGetter});
+}
+
 /// Runs [body] and returns the lines it wrote to the console.
 Future<List<String>> _consoleLines(Future<void> Function() body) async {
   final lines = <String>[];
@@ -60,8 +69,13 @@ void main() {
   });
 
   /// Builds the manager of an application which tests [host], and initializes it.
-  Future<InternetConnectivityManager> aManager({String host = reachableHost}) async {
-    final config = await FakeInternetConfig.build(host: host);
+  ///
+  /// [extra] is added to the configuration of the application.
+  Future<InternetConnectivityManager> aManager({
+    String host = reachableHost,
+    String extra = "",
+  }) async {
+    final config = await FakeInternetConfig.build(host: host, extra: extra);
     addTearDown(config.disposeLifeCycle);
     globalManager.managers.registerSingleton<FakeInternetConfig>(config);
 
@@ -98,6 +112,15 @@ void main() {
       final manager = await aManager(host: unreachableHost);
 
       expect(manager.hasConnection, isFalse);
+    });
+
+    test("waits for the server the time the configuration gives", () async {
+      final config = await FakeInternetConfig.build(extra: "  requestTimeoutInS: 3\n");
+      addTearDown(config.disposeLifeCycle);
+
+      final manager = _TimeoutProbe(configGetter: () => config);
+
+      expect(await manager.requestTimeout, const Duration(seconds: 3));
     });
 
     test("logs the failure of the lookup of the server and says there is no connection", () async {

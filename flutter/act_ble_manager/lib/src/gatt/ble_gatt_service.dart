@@ -31,11 +31,15 @@ class BleGattService extends AbsWithLifeCycle {
   /// Mutex used to manage concurrency inside BLE manager
   final Mutex _bleMutex;
 
+  /// {@template act_ble_manager.BleGattService.lastConnectedDevice}
   /// Returns the last connected device
+  /// {@endtemplate}
   BleDevice? get lastConnectedDevice => _connectService.lastConnectedDevice;
 
+  /// {@template act_ble_manager.BleGattService.lastConnectedDeviceStream}
   /// This stream emits the new last connected device
   /// This emits null, when we are disconnected from the device.
+  /// {@endtemplate}
   Stream<BleDevice?> get lastConnectedDeviceStream => _connectService.lastConnectedDeviceStream;
 
   /// Class constructor

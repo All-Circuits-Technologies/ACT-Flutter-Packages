@@ -136,6 +136,7 @@ their own types.
 | Key                                      | Default          | What it does                    |
 | ---------------------------------------- | ---------------- | ------------------------------- |
 | `serverUriToTest`                        | `www.google.com` | The server which is asked       |
+| `requestTimeoutInS`                      | `15`             | Wait for the server to answer   |
 | `testPeriodInMs`                         | `300`            | Wait between two answers        |
 | `constantValueNb`                        | `3`              | Answers which have to agree     |
 | `periodicVerification.enable`            | `false`          | Tests again on its own          |

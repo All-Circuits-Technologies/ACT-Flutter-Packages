@@ -19,6 +19,10 @@ class TranslatedHtmlText extends StatefulWidget {
   /// This is the path of the HTML text to translate
   final String textPath;
 
+  /// This is the text displayed when the file has no translation in any locale of the
+  /// application. It is given by the application, which knows the language of its users.
+  final String fallbackText;
+
   /// This is the alignment of the translated HTML text
   final AlignmentGeometry alignment;
 
@@ -33,10 +37,12 @@ class TranslatedHtmlText extends StatefulWidget {
 
   /// Default constructor
   ///
-  /// [textPath] is an absolute path to the file
+  /// [textPath] is an absolute path to the file. [fallbackText] is displayed when the file has no
+  /// translation in any locale of the application.
   const TranslatedHtmlText({
     super.key,
     required this.textPath,
+    required this.fallbackText,
     this.alignment = Alignment.center,
     this.horizontalPadding = 0,
     this.bodyFontSize,
@@ -74,7 +80,7 @@ class _TranslatedHtmlTextState extends State<TranslatedHtmlText> {
   Future<void> loadTxtFile(BuildContext context) async {
     final translated =
         await IntlFileUtility.loadTransAssetFileText(context, widget.textPath) ??
-        "Cannot find a proper translation";
+        widget.fallbackText;
 
     if (mounted) {
       setState(() {

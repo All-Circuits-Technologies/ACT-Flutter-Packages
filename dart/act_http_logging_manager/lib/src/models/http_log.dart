@@ -86,7 +86,7 @@ class HttpLog extends Equatable {
     sourceInfo: sourceInfo ?? (forceSourceInfoValue ? null : this.sourceInfo),
   );
 
-  /// {@macro equatable_props}
+  /// The properties which tell whether two logs are equal.
   @override
   List<Object?> get props => [timestamp, requestId, route, method, logLevel, message, sourceInfo];
 }

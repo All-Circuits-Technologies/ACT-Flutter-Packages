@@ -37,12 +37,18 @@ void main() {
   }
 
   /// The configuration of the server, as it is read from the application.
-  AwsIotMqttConfigModel? read({Duration? signerValidityDuration, int? mqttPort}) =>
-      AwsIotMqttConfigModel.get<FakeAwsIotConfigManager>(
-        cognitoService: cognito,
-        signerValidityDuration: signerValidityDuration,
-        mqttPort: mqttPort,
-      );
+  AwsIotMqttConfigModel? read({
+    Duration? signerValidityDuration,
+    int? mqttPort,
+    Duration? keepAlivePeriod,
+    Duration? noResponseDisconnectionPeriod,
+  }) => AwsIotMqttConfigModel.get<FakeAwsIotConfigManager>(
+    cognitoService: cognito,
+    signerValidityDuration: signerValidityDuration,
+    mqttPort: mqttPort,
+    keepAlivePeriod: keepAlivePeriod,
+    noResponseDisconnectionPeriod: noResponseDisconnectionPeriod,
+  );
 
   group("AwsIotMqttConfigModel.get", () {
     test("reads where the server is from the configuration of the application", () async {
@@ -82,6 +88,39 @@ void main() {
 
       expect(model?.mqttPort, 8883);
       expect(model?.signerValidityDuration, const Duration(minutes: 2));
+    });
+
+    test(
+      "keeps the connection alive every half minute and gives up after 45 s of silence",
+      () async {
+        await anApplicationConfiguredWith(anAwsIotConf);
+
+        final model = read();
+
+        expect(model?.keepAlivePeriod, const Duration(seconds: 30));
+        expect(model?.noResponseDisconnectionPeriod, const Duration(seconds: 45));
+      },
+    );
+
+    test("takes the keep alive and the silence the caller asked for", () async {
+      await anApplicationConfiguredWith(anAwsIotConf);
+
+      final model = read(
+        keepAlivePeriod: const Duration(seconds: 10),
+        noResponseDisconnectionPeriod: const Duration(seconds: 20),
+      );
+
+      expect(model?.keepAlivePeriod, const Duration(seconds: 10));
+      expect(model?.noResponseDisconnectionPeriod, const Duration(seconds: 20));
+    });
+
+    test("reads a configuration whose keep alive differs as another one", () async {
+      await anApplicationConfiguredWith(anAwsIotConf);
+
+      expect(
+        read(keepAlivePeriod: const Duration(seconds: 10)),
+        isNot(read(keepAlivePeriod: const Duration(seconds: 20))),
+      );
     });
 
     test("reads the same configuration twice as the same one", () async {

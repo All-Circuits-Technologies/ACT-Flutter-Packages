@@ -19,6 +19,9 @@ import 'package:path_provider/path_provider.dart';
 /// [MixinStorageService] therefore it can be used with the [AbsRemoteStorageManager] which provides
 /// an optional cache system.
 class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService {
+  /// The time a download URL stays valid, when the caller does not give another one
+  static const defaultDownloadUrlExpiresIn = Duration(minutes: 5);
+
   /// Logs category for the amplify storage s3 service
   static const _loggerCategory = "storages3";
 
@@ -158,21 +161,23 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
   /// Get a download URL for a file. The path of the file must be given from the root
   /// of the bucket.
   ///
+  /// The URL stays valid during [expiresIn].
+  ///
   /// If the status is [StorageRequestResult.ok], the value is the download url. Otherwise, the
   /// status gives the cause of the failure and there is no value.
   @override
-  Future<ResultWithStatus<StorageRequestResult, String>> getDownloadUrl(String fileId) async {
+  Future<ResultWithStatus<StorageRequestResult, String>> getDownloadUrl(
+    String fileId, {
+    Duration expiresIn = defaultDownloadUrlExpiresIn,
+  }) async {
     StorageGetUrlResult? urlResult;
     StorageRequestResult? errorResult;
 
     try {
       urlResult = await Amplify.Storage.getUrl(
         path: StoragePath.fromString(fileId),
-        options: const StorageGetUrlOptions(
-          pluginOptions: S3GetUrlPluginOptions(
-            expiresIn: Duration(minutes: 5),
-            validateObjectExistence: true,
-          ),
+        options: StorageGetUrlOptions(
+          pluginOptions: S3GetUrlPluginOptions(expiresIn: expiresIn, validateObjectExistence: true),
         ),
       ).result;
     } on Exception catch (e) {

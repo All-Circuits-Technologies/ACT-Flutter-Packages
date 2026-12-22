@@ -21,6 +21,12 @@ class AwsIotMqttConfigModel extends Equatable {
   /// The default duration for which the signer validity is maintained.
   static const _defaultSignerValidityDuration = Duration(minutes: 15);
 
+  /// The default time between two keep alive messages sent to the broker.
+  static const _defaultKeepAlivePeriod = Duration(seconds: 30);
+
+  /// The default time after which the client is disconnected when the broker does not answer.
+  static const _defaultNoResponseDisconnectionPeriod = Duration(seconds: 45);
+
   /// The region to use to connect to the mqtt server
   final String region;
 
@@ -36,6 +42,12 @@ class AwsIotMqttConfigModel extends Equatable {
   /// The port number used for MQTT connections.
   final int mqttPort;
 
+  /// The time between two keep alive messages sent to the broker.
+  final Duration keepAlivePeriod;
+
+  /// The time after which the client is disconnected when the broker does not answer.
+  final Duration noResponseDisconnectionPeriod;
+
   /// Class constructor
   const AwsIotMqttConfigModel._({
     required this.region,
@@ -43,6 +55,8 @@ class AwsIotMqttConfigModel extends Equatable {
     required this.cognitoService,
     required this.signerValidityDuration,
     required this.mqttPort,
+    required this.keepAlivePeriod,
+    required this.noResponseDisconnectionPeriod,
   });
 
   /// This method tries to get the configuration from the
@@ -52,6 +66,8 @@ class AwsIotMqttConfigModel extends Equatable {
     required AmplifyCognitoService cognitoService,
     Duration? signerValidityDuration,
     int? mqttPort,
+    Duration? keepAlivePeriod,
+    Duration? noResponseDisconnectionPeriod,
     MixinActLogger? logger,
   }) {
     final configManager = globalGetIt().get<ConfigManager>();
@@ -75,6 +91,9 @@ class AwsIotMqttConfigModel extends Equatable {
       cognitoService: cognitoService,
       signerValidityDuration: signerValidityDuration ?? _defaultSignerValidityDuration,
       mqttPort: mqttPort ?? _defaultMqttPort,
+      keepAlivePeriod: keepAlivePeriod ?? _defaultKeepAlivePeriod,
+      noResponseDisconnectionPeriod:
+          noResponseDisconnectionPeriod ?? _defaultNoResponseDisconnectionPeriod,
     );
   }
 
@@ -84,5 +103,13 @@ class AwsIotMqttConfigModel extends Equatable {
 
   /// Properties of the model
   @override
-  List<Object?> get props => [region, endpoint, cognitoService, signerValidityDuration, mqttPort];
+  List<Object?> get props => [
+    region,
+    endpoint,
+    cognitoService,
+    signerValidityDuration,
+    mqttPort,
+    keepAlivePeriod,
+    noResponseDisconnectionPeriod,
+  ];
 }

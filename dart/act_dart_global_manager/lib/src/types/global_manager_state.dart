@@ -4,9 +4,6 @@
 
 /// This enum represents the state of the global manager
 enum GlobalManagerState {
-  /// The global manager is not created yet
-  notCreated,
-
   /// The global manager is created but not all the managers are ready yet
   created,
 

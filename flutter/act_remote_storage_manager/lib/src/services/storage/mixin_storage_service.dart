@@ -21,7 +21,9 @@ mixin MixinStorageService on AbsWithLifeCycle {
   /// Default page size
   static const int defaultPageSize = 50;
 
+  /// {@template act_remote_storage_manager.MixinStorageService.headers}
   /// Headers to be used in requests. This can be overridden by the implementation.
+  /// {@endtemplate}
   Map<String, String>? get headers => null;
 
   /// Get the download url of a file based on a [fileId].

@@ -14,6 +14,9 @@ import '../fakes/fake_remote_dir.dart';
 RemoteLocalDirConfig<FakeDirType>? _parse(Map<String, dynamic> json) =>
     RemoteLocalDirConfig.parseFromJson<FakeDirType>(json, dirTypes: FakeDirType.values);
 
+/// Gives the type of the folders [config] is statically typed with.
+Type _dirTypeOf<T extends MixinRemoteLocalVersFileType>(RemoteLocalDirConfig<T> config) => T;
+
 void main() {
   setUp(FakeGlobalManager.install);
 
@@ -108,6 +111,14 @@ void main() {
       );
 
       expect(copy.options[FakeDirType.terms]?.cacheFile, isTrue);
+    });
+
+    test("keeps the type of the folders of the configuration", () {
+      final config = _parse(const {
+        "terms": {"cacheFile": false},
+      })!;
+
+      expect(_dirTypeOf(config.copyWith()), FakeDirType);
     });
   });
 }

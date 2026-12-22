@@ -13,6 +13,9 @@ import '../fakes/fake_intl_ui.dart';
 /// The path of the text the page of the tests displays, without the locale.
 const _textPath = "assets/texts/terms.html";
 
+/// The text the page of the tests gives for a file which is translated in no locale.
+const _fallbackText = "<p>no translation</p>";
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -27,7 +30,13 @@ void main() {
         locale: locale,
         supportedLocales: supportedLocales,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: const Scaffold(body: TranslatedHtmlText(textPath: _textPath, horizontalPadding: 8)),
+        home: const Scaffold(
+          body: TranslatedHtmlText(
+            textPath: _textPath,
+            fallbackText: _fallbackText,
+            horizontalPadding: 8,
+          ),
+        ),
       ),
     );
   }
@@ -71,7 +80,7 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
-    testWidgets("says so when the text is translated in no locale of the application", (
+    testWidgets("displays the fallback text the application gave when no locale has the text", (
       tester,
     ) async {
       FakeAssets.serve(const {});
@@ -79,7 +88,7 @@ void main() {
       await aPage(tester);
       await tester.pumpAndSettle();
 
-      expect(tester.widget<Html>(find.byType(Html)).data, "Cannot find a proper translation");
+      expect(tester.widget<Html>(find.byType(Html)).data, _fallbackText);
     });
 
     testWidgets("lets the user scroll a text which is longer than the page", (tester) async {

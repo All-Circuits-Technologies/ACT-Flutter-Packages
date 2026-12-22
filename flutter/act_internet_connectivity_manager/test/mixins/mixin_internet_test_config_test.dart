@@ -35,6 +35,16 @@ void main() {
       expect(config.serverUriToTest.load(), Uri.parse("https://example.com"));
     });
 
+    test("gives the server fifteen seconds to answer by default", () async {
+      expect((await aConfig()).requestTimeout.load(), const Duration(seconds: 15));
+    });
+
+    test("reads the time the server has to answer from the configuration", () async {
+      final config = await aConfig("internetConnectivity:\n  requestTimeoutInS: 4");
+
+      expect(config.requestTimeout.load(), const Duration(seconds: 4));
+    });
+
     test("waits three hundred milliseconds between two answers by default", () async {
       expect((await aConfig()).testPeriod.load(), const Duration(milliseconds: 300));
     });

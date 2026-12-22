@@ -80,10 +80,14 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   /// This is the getter of the config manager
   final MixinInternetTestConfig Function() _configGetter;
 
-  /// Consent values getter
+  /// {@template act_internet_connectivity_manager.InternetConnectivityManager.hasConnection}
+  /// Whether the device is connected to the internet
+  /// {@endtemplate}
   bool get hasConnection => _connectionValue;
 
-  /// Consent streams getter
+  /// {@template act_internet_connectivity_manager.InternetConnectivityManager.hasInternetStream}
+  /// The stream of the changes of the connection to the internet
+  /// {@endtemplate}
   Stream<bool> get hasInternetStream => _connectionCtrl.stream;
 
   /// Class constructor
@@ -125,6 +129,13 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   /// {@endtemplate}
   @protected
   Future<Uri> getTheServerUriToTest() async => _configGetter().serverUriToTest.load();
+
+  /// {@template act_internet_connectivity_manager.InternetConnectivityManager.getRequestTimeout}
+  /// Get the time to wait for the answer of the server, before considering that the internet is
+  /// lost
+  /// {@endtemplate}
+  @protected
+  Future<Duration> getRequestTimeout() async => _configGetter().requestTimeout.load();
 
   /// {@template act_internet_connectivity_manager.InternetConnectivityManager.getTestPeriod}
   /// Get the period for retesting internet connection and verify if the internet connection
@@ -212,6 +223,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
 
     final constantValueNb = await getConstantValueNb();
     final testPeriod = await getTestPeriod();
+    final requestTimeout = await getRequestTimeout();
 
     final resultValues = <bool>[];
     var constantValue = false;
@@ -219,6 +231,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
     while (!constantValue) {
       final connection = await InternetTest.requestUriAndTestIfConnectionOk(
         uri: _serverTestUri,
+        timeout: requestTimeout,
         logger: _logsHelper,
       );
 
