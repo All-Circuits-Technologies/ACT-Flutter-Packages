@@ -33,13 +33,13 @@ dependencies:
   # Get current device information from within the Flutter application.
   device_info_plus: ^11.5.0
 
-  # Default global manager, to log the errors
-  act_dart_global_manager:
-    path: ../../dart/act_dart_global_manager
-
   # Easily create managers
   act_life_cycle:
     path: ../act_life_cycle
+
+  # Logger manager
+  act_logger_manager:
+    path: ../../dart/act_logger_manager
 
 # Dependencies used by developer
 dev_dependencies:

@@ -136,6 +136,15 @@ final storage = SecureLocalAuthStorage<AppConfigManager, AppSecretsManager>();
 await authService.setStorageService(storage);
 ```
 
+The secure storage logs with a sub logger of the `parentLogger` it is given, usually the logger of
+the authentication manager which owns it. Without one, it logs with a logger of its own:
+
+```dart
+final storage = SecureLocalAuthStorage<AppConfigManager, AppSecretsManager>(
+  parentLogger: logsHelper,
+);
+```
+
 An application which keeps its tokens in clear text builds the other one:
 
 ```dart
@@ -183,13 +192,13 @@ for.
 
 Both storages are covered on the tokens they keep, read back, replace and forget, and on the user
 who was never signed in. The secure one is covered on the credentials it keeps and forgets when the
-application allows it, on each of the three calls which do nothing when it does not, and on two
-storages built on two items, which neither read nor forget each other's tokens.
+application allows it, on each of the three calls which do nothing, and log an error, when it does
+not, and on two storages built on two items, which neither read nor forget each other's tokens.
 
 The writing of a value is covered on the tokens and the credentials which are written and read
 back, including the tokens of a user who has none, and on the values which cannot be read: the text
 which is not json, the json which is not an object, and the object which carries nothing of what is
-expected.
+expected. What they say goes to the logger they are given.
 
 ```console
 > flutter test

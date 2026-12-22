@@ -12,6 +12,18 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fakes/fake_routes.dart';
 
+/// Runs [body] and returns what it returned, with the lines it wrote to the console.
+(T, List<String>) _withConsoleLines<T>(T Function() body) {
+  final lines = <String>[];
+
+  final result = runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return (result, lines);
+}
+
 void main() {
   setUp(FakeGlobalManager.install);
 
@@ -47,6 +59,12 @@ void main() {
       final manager = await pumpManager(tester);
 
       expect(manager.initialRoute, FakeRoute.home);
+    });
+
+    testWidgets("gives the routes helper a sub logger of its own logger", (tester) async {
+      final manager = await pumpManager(tester);
+
+      expect(manager.routesHelper.logsHelper.categories, ["router", "routesHelper"]);
     });
   });
 
@@ -370,6 +388,15 @@ void main() {
 
       expect(manager.registerRedirect(_noRedirection), isTrue);
     });
+
+    testWidgets("logs an error when it refuses a second redirection", (tester) async {
+      final manager = await pumpManager(tester);
+      manager.registerRedirect(_noRedirection);
+
+      final (_, lines) = _withConsoleLines(() => manager.registerRedirect(_toHome));
+
+      expect(lines.single, allOf(contains("[error]"), contains("[router]")));
+    });
   });
 
   group("AbstractRouterManager.unregisterRedirect", () {
@@ -393,6 +420,15 @@ void main() {
 
       expect(manager.unregisterRedirect(_toHome), isFalse);
       expect(manager.hasARouterRedirection, isTrue);
+    });
+
+    testWidgets("logs an error when it refuses to forget another redirection", (tester) async {
+      final manager = await pumpManager(tester);
+      manager.registerRedirect(_noRedirection);
+
+      final (_, lines) = _withConsoleLines(() => manager.unregisterRedirect(_toHome));
+
+      expect(lines.single, allOf(contains("[error]"), contains("[router]")));
     });
   });
 

@@ -33,9 +33,6 @@ dependencies:
   act_foundation:
     path: ../../dart/act_foundation
 
-  act_global_manager:
-    path: ../act_global_manager
-
   act_life_cycle:
     path: ../act_life_cycle
 

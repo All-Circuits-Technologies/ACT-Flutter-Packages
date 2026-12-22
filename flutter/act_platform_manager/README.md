@@ -68,7 +68,8 @@ Windows.
 `version` is the only value which is not there from the start: `initLifeCycle` reads the SDK level
 on Android and the system version on iOS, and leaves it null everywhere else.
 
-`PlatformBuilder` is the factory to register the manager with, and it depends on no other manager.
+`PlatformBuilder` is the factory to register the manager with, and it depends on the logger manager,
+which the manager logs with.
 
 ## How to use
 

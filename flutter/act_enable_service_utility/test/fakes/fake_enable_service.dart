@@ -9,6 +9,7 @@ import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_enable_service_utility/act_enable_service_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_router_manager/act_router_manager.dart';
@@ -214,12 +215,14 @@ class FakeEnableService extends AbsWithLifeCycle with MEnableService {
   Future<bool> openSettings({
     AppSettingsType settingsType = AppSettingsType.bluetooth,
     Duration timeout = const Duration(milliseconds: 200),
+    MixinActLogger? logger,
   }) => MEnableService.openAppSettingAndWaitForUpdate<bool>(
     isExpectedStatus: (status) => status,
     valueGetter: () => isEnabled,
     statusEmitter: enabledStream,
     settingsType: settingsType,
     timeout: timeout,
+    logger: logger,
   );
 
   /// {@macro act_enable_service_utility.MEnableService.askForEnabling}

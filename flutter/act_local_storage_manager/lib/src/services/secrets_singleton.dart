@@ -4,10 +4,10 @@
 
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_local_storage_manager/src/mixins/mixin_storage_singleton.dart';
 import 'package:act_local_storage_manager/src/mixins/mixin_string_storage_singleton.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -37,6 +37,9 @@ class SecretsSingleton extends AbsWithLifeCycle
   @visibleForTesting
   static const deleteIOSOptions = IOSOptions(accessibility: null);
 
+  /// The logger category linked to the singleton
+  static const _loggerCategory = "secrets";
+
   /// This is the singleton instance
   static SecretsSingleton? _instance;
 
@@ -54,8 +57,18 @@ class SecretsSingleton extends AbsWithLifeCycle
   /// This is the secure storage instance to use for the items
   final FlutterSecureStorage _secureStorage;
 
+  /// The [LogsHelper] linked to the singleton
+  ///
+  /// The singleton has no owner when it's created, it logs with a logger of its own.
+  final LogsHelper _logsHelper;
+
+  /// {@macro act_local_storage_manager.MixinStringStorageSingleton.logsHelper}
+  @override
+  LogsHelper get logsHelper => _logsHelper;
+
   /// Private constructor
-  SecretsSingleton._({required this._secureStorage});
+  SecretsSingleton._({required this._secureStorage})
+    : _logsHelper = LogsHelper(category: _loggerCategory);
 
   /// {@macro act_local_storage_manager.MixinStorageSingleton.deleteImpl}
   @override
@@ -65,7 +78,7 @@ class SecretsSingleton extends AbsWithLifeCycle
       await _secureStorage.delete(key: key, iOptions: deleteIOSOptions);
       deleted = true;
     } catch (error) {
-      appLogger().e("An error occurred when tried to delete the secret: $key: $error");
+      _logsHelper.e("An error occurred when tried to delete the secret: $key: $error");
     }
 
     return deleted;
@@ -79,7 +92,7 @@ class SecretsSingleton extends AbsWithLifeCycle
       await _secureStorage.deleteAll(iOptions: deleteIOSOptions);
       cleared = true;
     } catch (error) {
-      appLogger().e("An error occurred when tried to delete all the secrets: $error");
+      _logsHelper.e("An error occurred when tried to delete all the secrets: $error");
     }
 
     return cleared;
@@ -96,7 +109,7 @@ class SecretsSingleton extends AbsWithLifeCycle
       final value = await _secureStorage.read(key: key);
       result = ResultWithBoolStatus(status: BoolResultStatus.success, value: value);
     } catch (error) {
-      appLogger().e("An error occurred when tried to read the secret: $key: $error");
+      _logsHelper.e("An error occurred when tried to read the secret: $key: $error");
       result = const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
@@ -127,7 +140,7 @@ class SecretsSingleton extends AbsWithLifeCycle
       );
       written = true;
     } catch (error) {
-      appLogger().e("An error occurred when tried to write the secret: $key: $error");
+      _logsHelper.e("An error occurred when tried to write the secret: $key: $error");
     }
 
     return written;

@@ -50,6 +50,14 @@ class InternetConnectivityBuilder<C extends MixinInternetTestConfig>
 
 /// Service to check connection to internet
 class InternetConnectivityManager extends AbsWithLifeCycle {
+  /// The logger category linked to the manager
+  static const _loggerCategory = "internet";
+
+  /// The [LogsHelper] linked to the manager
+  ///
+  /// It is created in [initLifeCycle].
+  late final LogsHelper _logsHelper;
+
   /// This is how we'll allow subscribing to connection changes
   final StreamController<bool> _connectionCtrl;
 
@@ -91,6 +99,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    _logsHelper = LogsHelper(category: _loggerCategory);
 
     _serverTestUri = await getTheServerUriToTest();
 
@@ -159,7 +168,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
 
   /// Called when the connectivity stream reports an error, the error is logged
   void _onConnectivityError(Object error, StackTrace stackTrace) =>
-      appLogger().e("An error occurred in the connectivity stream: $error");
+      _logsHelper.e("An error occurred in the connectivity stream: $error");
 
   /// Check the current connection to internet
   Future<bool> _checkConnection([List<ConnectivityResult>? result]) async {
@@ -180,7 +189,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
     }
 
     if (_connectionValue != connection) {
-      appLogger().d("Internet connection is : ${connection ? "up" : "down"}");
+      _logsHelper.d("Internet connection is : ${connection ? "up" : "down"}");
       _connectionValue = connection;
       _connectionCtrl.add(connection);
     }
@@ -208,7 +217,10 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
     var constantValue = false;
 
     while (!constantValue) {
-      final connection = await InternetTest.requestUriAndTestIfConnectionOk(uri: _serverTestUri);
+      final connection = await InternetTest.requestUriAndTestIfConnectionOk(
+        uri: _serverTestUri,
+        logger: _logsHelper,
+      );
 
       resultValues.add(connection);
 

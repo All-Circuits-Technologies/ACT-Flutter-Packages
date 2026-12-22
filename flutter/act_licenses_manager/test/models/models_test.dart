@@ -17,7 +17,7 @@ void main() {
 
   setUp(() {
     logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
   });
 
   tearDown(FakeAssets.stop);
@@ -48,7 +48,7 @@ void main() {
     });
 
     test("warns about the element it skips", () {
-      LicensesKeysInfoModel.fromJson(const {"MyApp": 42});
+      LicensesKeysInfoModel.fromJson(const {"MyApp": 42}, logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn), isNotEmpty);
     });
@@ -109,7 +109,7 @@ void main() {
     });
 
     test("warns about the license it skips", () {
-      LicensesTextModel.fromJson(const {"MIT": 42});
+      LicensesTextModel.fromJson(const {"MIT": 42}, logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn), isNotEmpty);
     });
@@ -192,7 +192,7 @@ void main() {
         licenseKey: "MIT",
         packageNames: ["MyApp"],
         licensePath: "LICENSES/MIT.txt",
-      ).paragraphsLoader();
+      ).paragraphsLoader(logger: logger);
 
       expect(logger.recordsAtLevel(LogsLevel.warn), isNotEmpty);
     });

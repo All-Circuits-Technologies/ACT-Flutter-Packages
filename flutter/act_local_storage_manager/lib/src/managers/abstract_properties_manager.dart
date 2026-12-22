@@ -6,7 +6,6 @@
 
 import 'dart:async';
 
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_local_storage_manager/src/models/shared_preferences_item.dart';
 import 'package:act_local_storage_manager/src/services/properties_singleton.dart';
@@ -31,11 +30,19 @@ abstract class AbstractPropertiesBuilder<T extends AbstractPropertiesManager>
 ///
 /// {@macro act_local_storage_manager.PropertiesSingleton.details}
 abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
+  /// The logger category linked to the manager
+  static const _loggerCategory = "propertiesManager";
+
   /// True if it's the first start of the application
   bool isFirstStart;
 
   /// Tell if it's the first start of the app after install
   final SharedPreferencesItem<bool> _isFirstStart;
+
+  /// The [LogsHelper] linked to the manager
+  ///
+  /// It is created in [initLifeCycle].
+  late final LogsHelper _logsHelper;
 
   /// Builds an instance of [AbstractPropertiesManager].
   ///
@@ -50,6 +57,7 @@ abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
   @override
   Future<void> initLifeCycle() async {
     await super.initLifeCycle();
+    _logsHelper = LogsHelper(category: _loggerCategory);
     PropertiesSingleton.createInstance();
 
     // If the read failed, the singleton logged it and we keep the first start
@@ -62,7 +70,7 @@ abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
       // We keep isFirstStart true so app can say we are currently in the first start
       final isStored = await _isFirstStart.store(false);
       if (!isStored) {
-        appLogger().w(
+        _logsHelper.w(
           "The first start couldn't be stored, the next start of the application will be "
           "considered as a first start too",
         );

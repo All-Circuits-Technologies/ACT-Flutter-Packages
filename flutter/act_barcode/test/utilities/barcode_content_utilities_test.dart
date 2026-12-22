@@ -8,15 +8,9 @@ import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  late FakeGlobalManager globalManager;
   late FakeLogger logger;
 
-  setUp(() {
-    logger = FakeLogger();
-    globalManager = FakeGlobalManager.install(logger: logger);
-  });
-
-  tearDown(() => globalManager.reset());
+  setUp(() => logger = FakeLogger());
 
   group("BarcodeContentUtilities.generateWifiQrCodeData", () {
     test("writes the type, the SSID and the password of a WPA network", () {
@@ -47,6 +41,7 @@ void main() {
           ssid: "Farm",
           security: QrCodeDataWifiSecurity.none,
           password: null,
+          logger: logger,
         ),
         "WIFI:T:nopass;S:Farm;;",
       );
@@ -73,6 +68,7 @@ void main() {
             ssid: "Farm",
             security: QrCodeDataWifiSecurity.wpa,
             password: password,
+            logger: logger,
           ),
           "WIFI:T:nopass;S:Farm;;",
         );

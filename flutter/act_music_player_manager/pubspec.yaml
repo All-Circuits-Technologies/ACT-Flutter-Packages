@@ -36,10 +36,6 @@ dependencies:
   # Help to implement value based equality without explicit override
   equatable: ^2.0.7
 
-  # Default global manager
-  act_global_manager:
-    path: ../act_global_manager
-
   # Easily create managers
   act_life_cycle:
     path: ../act_life_cycle
@@ -56,10 +52,6 @@ dev_dependencies:
 
   # Recommended lints for Flutter apps
   flutter_lints: ^6.0.0
-
-  # Log levels the tests assert on
-  act_foundation:
-    path: ../../dart/act_foundation
 
   # Fakes shared by the tests of the ACT packages
   act_test_utility:
