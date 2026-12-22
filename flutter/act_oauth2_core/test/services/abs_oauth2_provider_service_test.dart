@@ -122,7 +122,8 @@ void main() {
       final service = await aService();
 
       expect(service.authStatus, AuthStatus.signedOut);
-      expect(await service.isUserSigned(), isFalse);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isFalse);
     });
   });
 
@@ -132,8 +133,10 @@ void main() {
 
       final service = await aService(storage: storage);
 
-      expect(await service.isUserSigned(), isTrue);
-      expect((await service.getTokens()).value?.accessToken, _validToken);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isTrue);
+      final tokensResult = await service.getTokens();
+      expect(tokensResult.value?.accessToken, _validToken);
     });
 
     test("keeps the tokens of the run over the ones which were kept", () async {
@@ -150,7 +153,8 @@ void main() {
     test("reads nothing from a storage which kept no token", () async {
       final service = await aService(storage: FakeTokensStorage());
 
-      expectSignedOut(await service.getTokens());
+      final tokensResult = await service.getTokens();
+      expectSignedOut(tokensResult);
     });
 
     test("forgets the storage of the tokens when it is given none", () async {
@@ -319,7 +323,8 @@ void main() {
 
       expect(result.status, AuthSignInStatus.done);
       expect(appAuth.tokenRequests.single.refreshToken, "a refresh token");
-      expect((await service.getTokens()).value?.accessToken?.raw, "another token");
+      final tokensResult = await service.getTokens();
+      expect(tokensResult.value?.accessToken?.raw, "another token");
     });
 
     test("gives up when the provider hands no token over at all", () async {
@@ -362,7 +367,8 @@ void main() {
       appAuth.authorizationAnswer = _authorized();
       await service.redirectToExternalUserSignIn();
 
-      expect(await service.signOut(), isTrue);
+      final isSignedOut = await service.signOut();
+      expect(isSignedOut, isTrue);
       expect(appAuth.endSessions.single.idTokenHint, "an id token");
       expect(appAuth.endSessions.single.postLogoutRedirectUrl, "com.example.app:/");
     });
@@ -391,7 +397,8 @@ void main() {
 
       await service.signOut();
 
-      expectSignedOut(await service.getTokens());
+      final tokensResult = await service.getTokens();
+      expectSignedOut(tokensResult);
       expect(storage.tokens, isNull);
       expect(storage.clearCount, 1);
       expect(service.authStatus, AuthStatus.signedOut);
@@ -405,12 +412,15 @@ void main() {
       await service.redirectToExternalUserSignIn();
       appAuth.endSessionError = Exception("the browser page was closed");
 
-      expect(await service.signOut(), isFalse);
+      final isSignedOut = await service.signOut();
+      expect(isSignedOut, isFalse);
 
       expect(service.authStatus, AuthStatus.signedOut);
       expect(storage.tokens, isNull);
-      expectSignedOut(await service.getTokens());
-      expect(await service.isUserSigned(), isFalse);
+      final tokensResult = await service.getTokens();
+      expectSignedOut(tokensResult);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isFalse);
       expect(appAuth.tokenRequests, isEmpty, reason: "nothing may sign the user in silently");
     });
   });
@@ -421,7 +431,8 @@ void main() {
         storage: FakeTokensStorage(tokens: AuthTokens(accessToken: _validToken)),
       );
 
-      expect(await service.isUserSigned(), isTrue);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isTrue);
     });
 
     test("says that a user whose refresh token is still valid is signed in", () async {
@@ -431,7 +442,8 @@ void main() {
         ),
       );
 
-      expect(await service.isUserSigned(), isTrue);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isTrue);
     });
 
     test("signs out a user whose tokens have all expired", () async {
@@ -441,7 +453,8 @@ void main() {
         ),
       );
 
-      expect(await service.isUserSigned(), isFalse);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isFalse);
       expect(service.authStatus, AuthStatus.signedOut);
     });
   });
@@ -452,7 +465,8 @@ void main() {
         storage: FakeTokensStorage(tokens: AuthTokens(accessToken: _validToken)),
       );
 
-      expect((await service.getTokens()).value?.accessToken, _validToken);
+      final tokensResult = await service.getTokens();
+      expect(tokensResult.value?.accessToken, _validToken);
       expect(appAuth.tokenRequests, isEmpty);
     });
 
@@ -478,7 +492,8 @@ void main() {
         ),
       );
 
-      expectSignedOut(await service.getTokens());
+      final tokensResult = await service.getTokens();
+      expectSignedOut(tokensResult);
       expect(appAuth.tokenRequests, isEmpty);
     });
 
@@ -504,7 +519,8 @@ void main() {
       await service.redirectToExternalUserSignIn();
       appAuth.tokenAnswer = _tokens(refreshToken: "a newer refresh token");
 
-      final tokens = (await service.getTokens(forceRefresh: true)).value;
+      final tokensResult = await service.getTokens(forceRefresh: true);
+      final tokens = tokensResult.value;
 
       expect(tokens?.accessToken?.raw, "another token");
       expect(appAuth.tokenRequests.single.refreshToken, "a refresh token");
@@ -515,7 +531,8 @@ void main() {
       () async {
         final service = await aService();
 
-        expectSignedOut(await service.getTokens(forceRefresh: true));
+        final tokensResult = await service.getTokens(forceRefresh: true);
+        expectSignedOut(tokensResult);
         expect(appAuth.tokenRequests, isEmpty);
       },
     );

@@ -126,14 +126,10 @@ void main() {
     });
 
     test("refuses to confirm without an account or a code", () async {
-      expect(
-        (await service.confirmSignUp(accountId: "", code: "123456")).status,
-        AuthSignUpStatus.badArgument,
-      );
-      expect(
-        (await service.confirmSignUp(accountId: "a user", code: "")).status,
-        AuthSignUpStatus.badArgument,
-      );
+      final noAccountResult = await service.confirmSignUp(accountId: "", code: "123456");
+      expect(noAccountResult.status, AuthSignUpStatus.badArgument);
+      final noCodeResult = await service.confirmSignUp(accountId: "a user", code: "");
+      expect(noCodeResult.status, AuthSignUpStatus.badArgument);
       expect(cloud.calls, isEmpty);
     });
 

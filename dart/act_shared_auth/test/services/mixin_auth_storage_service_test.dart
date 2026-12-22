@@ -13,11 +13,13 @@ void main() {
 
   group("MixinAuthStorageService.isUserIdsStorageSupported", () {
     test("keeps no identifier of the user unless the storage says it does", () async {
-      expect(await storage.isUserIdsStorageSupported(), isFalse);
+      final isSupported = await storage.isUserIdsStorageSupported();
+      expect(isSupported, isFalse);
     });
 
     test("keeps the identifiers of the user when the storage says it does", () async {
-      expect(await FakeAuthStorageService().isUserIdsStorageSupported(), isTrue);
+      final isSupported = await FakeAuthStorageService().isUserIdsStorageSupported();
+      expect(isSupported, isTrue);
     });
   });
 

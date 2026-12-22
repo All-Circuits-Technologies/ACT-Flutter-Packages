@@ -8,21 +8,24 @@ import 'package:test/test.dart';
 void main() {
   group("FutureUtility.waitGlobalBooleanSuccess", () {
     test("returns true when every future succeeded", () async {
-      expect(
-        await FutureUtility.waitGlobalBooleanSuccess([Future.value(true), Future.value(true)]),
-        isTrue,
-      );
+      final isSuccess = await FutureUtility.waitGlobalBooleanSuccess([
+        Future.value(true),
+        Future.value(true),
+      ]);
+      expect(isSuccess, isTrue);
     });
 
     test("returns false when one future failed", () async {
-      expect(
-        await FutureUtility.waitGlobalBooleanSuccess([Future.value(true), Future.value(false)]),
-        isFalse,
-      );
+      final isSuccess = await FutureUtility.waitGlobalBooleanSuccess([
+        Future.value(true),
+        Future.value(false),
+      ]);
+      expect(isSuccess, isFalse);
     });
 
     test("returns true when there is nothing to wait for", () async {
-      expect(await FutureUtility.waitGlobalBooleanSuccess(const []), isTrue);
+      final isSuccess = await FutureUtility.waitGlobalBooleanSuccess(const []);
+      expect(isSuccess, isTrue);
     });
 
     test("waits for every future, even after one has failed", () async {
@@ -40,21 +43,24 @@ void main() {
 
   group("FutureUtility.waitGlobalNotNullableSuccess", () {
     test("returns true when every future returned a value", () async {
-      expect(
-        await FutureUtility.waitGlobalNotNullableSuccess([Future.value(1), Future.value("a")]),
-        isTrue,
-      );
+      final isSuccess = await FutureUtility.waitGlobalNotNullableSuccess([
+        Future.value(1),
+        Future.value("a"),
+      ]);
+      expect(isSuccess, isTrue);
     });
 
     test("returns false when one future returned nothing", () async {
-      expect(
-        await FutureUtility.waitGlobalNotNullableSuccess([Future.value(1), Future<int?>.value()]),
-        isFalse,
-      );
+      final isSuccess = await FutureUtility.waitGlobalNotNullableSuccess([
+        Future.value(1),
+        Future<int?>.value(),
+      ]);
+      expect(isSuccess, isFalse);
     });
 
     test("returns true when there is nothing to wait for", () async {
-      expect(await FutureUtility.waitGlobalNotNullableSuccess(const []), isTrue);
+      final isSuccess = await FutureUtility.waitGlobalNotNullableSuccess(const []);
+      expect(isSuccess, isTrue);
     });
   });
 
@@ -92,13 +98,11 @@ void main() {
 
   group("FutureUtility.waitGlobalResult", () {
     test("gives every result to the aggregation function", () async {
-      expect(
-        await FutureUtility.waitGlobalResult([
-          Future.value(1),
-          Future.value(2),
-        ], (results) => results.fold<int>(0, (sum, result) => sum + result)),
-        3,
-      );
+      final aggregatedResult = await FutureUtility.waitGlobalResult([
+        Future.value(1),
+        Future.value(2),
+      ], (results) => results.fold<int>(0, (sum, result) => sum + result));
+      expect(aggregatedResult, 3);
     });
 
     test("gives an empty list to the aggregation function when there is nothing to wait for", () {

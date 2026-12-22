@@ -120,7 +120,8 @@ void main() {
     test("returns the result of the critical section", () async {
       final lock = LockUtility();
 
-      expect(await lock.protectLock(() async => 42), 42);
+      final sectionResult = await lock.protectLock(() async => 42);
+      expect(sectionResult, 42);
     });
 
     test("frees the lock once the critical section is over", () async {
@@ -176,7 +177,8 @@ void main() {
     test("returns nothing when it only waits", () async {
       final lock = LockUtility();
 
-      expect(await lock.waitAndOrLock(onlyWait: true), isNull);
+      final waitResult = await lock.waitAndOrLock(onlyWait: true);
+      expect(waitResult, isNull);
     });
   });
 }

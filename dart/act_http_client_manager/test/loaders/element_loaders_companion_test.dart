@@ -38,14 +38,16 @@ void main() {
     test("merges what the sources answered, in the order the config sorts them", () async {
       final companion = aCompanion();
 
-      expect(await companion.load(offset: 0, limit: 4), [0, 1, 2, 3]);
+      final elements = await companion.load(offset: 0, limit: 4);
+      expect(elements, [0, 1, 2, 3]);
     });
 
     test("asks each source from where the elements it answered were used", () async {
       final companion = aCompanion();
       await companion.load(offset: 0, limit: 4);
 
-      expect(await companion.load(offset: 4, limit: 4), [4, 5, 6, 7]);
+      final elements = await companion.load(offset: 4, limit: 4);
+      expect(elements, [4, 5, 6, 7]);
     });
 
     test("gives back what is left when the sources have nothing more", () async {
@@ -53,7 +55,8 @@ void main() {
       await companion.load(offset: 0, limit: 4);
       await companion.load(offset: 4, limit: 4);
 
-      expect(await companion.load(offset: 8, limit: 4), [8, 9]);
+      final elements = await companion.load(offset: 8, limit: 4);
+      expect(elements, [8, 9]);
       expect(companion.isAllLoaded, isTrue);
     });
 
@@ -62,14 +65,16 @@ void main() {
       await companion.load(offset: 0, limit: 4);
       final callsNb = even.calls.length;
 
-      expect(await companion.load(offset: 0, limit: 4), [0, 1, 2, 3]);
+      final elements = await companion.load(offset: 0, limit: 4);
+      expect(elements, [0, 1, 2, 3]);
       expect(even.calls.length, callsNb);
     });
 
     test("keeps only the elements the filters of the config accept", () async {
       final companion = aCompanion(filters: [(model) => model.isEven]);
 
-      expect(await companion.load(offset: 0, limit: 4), [0, 2, 4, 6]);
+      final elements = await companion.load(offset: 0, limit: 4);
+      expect(elements, [0, 2, 4, 6]);
     });
 
     test("asks a source again until it has enough elements the filters accept", () async {
@@ -84,7 +89,8 @@ void main() {
       final companion = aCompanion();
       odd.fails = true;
 
-      expect(await companion.load(offset: 0, limit: 4), isNull);
+      final elements = await companion.load(offset: 0, limit: 4);
+      expect(elements, isNull);
     });
 
     test("warns with a sub logger of the given logger when a source failed", () async {
@@ -121,7 +127,8 @@ void main() {
       await companion.clearLoadedElements();
 
       expect(companion.loadedElements, isEmpty);
-      expect(await companion.load(offset: 0, limit: 4), [0, 1, 2, 3]);
+      final elements = await companion.load(offset: 0, limit: 4);
+      expect(elements, [0, 1, 2, 3]);
       expect(even.calls.length, 2);
     });
   });
@@ -158,7 +165,8 @@ void main() {
       await companion.load(offset: 0, limit: 4);
       companion.deletedElement((item) => item == 2);
 
-      expect(await companion.load(offset: 3, limit: 2), [4, 5]);
+      final elements = await companion.load(offset: 3, limit: 2);
+      expect(elements, [4, 5]);
     });
   });
 }

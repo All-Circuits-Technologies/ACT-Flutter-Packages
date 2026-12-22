@@ -115,14 +115,17 @@ void main() {
     test("answers on the routes under the base path of the server", () async {
       await aServer(basePath: "/api");
 
-      expect((await ask("/api/hello")).statusCode, 200);
-      expect((await ask("/hello")).statusCode, 404);
+      final apiResponse = await ask("/api/hello");
+      expect(apiResponse.statusCode, 200);
+      final rootResponse = await ask("/hello");
+      expect(rootResponse.statusCode, 404);
     });
 
     test("turns away a request for a route no service answers on", () async {
       await aServer();
 
-      expect((await ask("/nothing")).statusCode, 404);
+      final unknownRouteResponse = await ask("/nothing");
+      expect(unknownRouteResponse.statusCode, 404);
     });
 
     test("writes that it did not find the route of a request it turned away", () async {

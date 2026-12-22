@@ -34,19 +34,22 @@ void main() {
 
   group("CognitoUserService.isUserSigned", () {
     test("says that the user of a session which is open is signed in", () async {
-      expect(await service.isUserSigned(), isTrue);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isTrue);
     });
 
     test("says that the user of a session which is closed is not signed in", () async {
       cloud.isSignedIn = false;
 
-      expect(await service.isUserSigned(), isFalse);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isFalse);
     });
 
     test("says that a user whose session cannot be read is not signed in", () async {
       cloud.exception = const SignedOutException("no session");
 
-      expect(await service.isUserSigned(), isFalse);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isFalse);
     });
   });
 
@@ -60,7 +63,8 @@ void main() {
         ),
       ];
 
-      expect(await service.getEmailAddress(), "a.user@example.com");
+      final emailAddress = await service.getEmailAddress();
+      expect(emailAddress, "a.user@example.com");
     });
 
     test("reads nothing for a user whose attributes carry no address", () async {
@@ -68,13 +72,15 @@ void main() {
         AuthUserAttribute(userAttributeKey: AuthUserAttributeKey.name, value: "a name"),
       ];
 
-      expect(await service.getEmailAddress(), isNull);
+      final emailAddress = await service.getEmailAddress();
+      expect(emailAddress, isNull);
     });
 
     test("reads nothing when the attributes cannot be read", () async {
       cloud.exception = const SignedOutException("no session");
 
-      expect(await service.getEmailAddress(), isNull);
+      final emailAddress = await service.getEmailAddress();
+      expect(emailAddress, isNull);
     });
   });
 
@@ -176,7 +182,8 @@ void main() {
     test("says that the tokens could not be read when the cloud cannot be reached", () async {
       cloud.exception = const NetworkException("no network");
 
-      expect((await service.getTokens()).isError, isTrue);
+      final tokensResult = await service.getTokens();
+      expect(tokensResult.isError, isTrue);
     });
   });
 
@@ -200,7 +207,8 @@ void main() {
     test("says that the identity could not be read when the cloud cannot be reached", () async {
       cloud.exception = const NetworkException("no network");
 
-      expect((await service.getCurrentUserId()).isError, isTrue);
+      final userIdResult = await service.getCurrentUserId();
+      expect(userIdResult.isError, isTrue);
     });
   });
   group("CognitoUserService logger", () {

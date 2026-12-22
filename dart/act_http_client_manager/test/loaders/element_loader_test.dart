@@ -23,7 +23,8 @@ void main() {
     test("asks the callback it was built with for the elements", () async {
       final loader = ElementLoader<int>(callback: provider.load);
 
-      expect(await loader.load(offset: 0, limit: 3), [0, 1, 2]);
+      final elements = await loader.load(offset: 0, limit: 3);
+      expect(elements, [0, 1, 2]);
       expect(provider.calls.single, (offset: 0, limit: 3));
     });
   });
