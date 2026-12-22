@@ -33,7 +33,7 @@ class TbStdAuthServerReqBuilder<A extends AbsAuthManager>
 /// {@macro act_thingsboard_client.AbsTbServerReqManager.details}
 class TbStdAuthServerReqManager extends AbsTbServerReqManager {
   /// This is the log category of the [TbStdAuthServerReqManager]
-  static final _stdAuthTbLogsCategory = "stdAuth";
+  static const _loggerCategory = "stdAuth";
 
   /// Getter to access the [AbsAuthManager]
   final AbsAuthManager Function() _authGetter;
@@ -45,8 +45,7 @@ class TbStdAuthServerReqManager extends AbsTbServerReqManager {
   late final StreamSubscription<bool> _signedInSub;
 
   /// Class constructor
-  TbStdAuthServerReqManager({required this._authGetter})
-    : super(logCategory: _stdAuthTbLogsCategory);
+  TbStdAuthServerReqManager({required this._authGetter}) : super(logCategory: _loggerCategory);
 
   /// {@macro act_life_cycle.AbsWithLifeCycle.initLifeCycle}
   @override

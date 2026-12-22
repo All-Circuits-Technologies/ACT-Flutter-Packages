@@ -4,6 +4,7 @@
 
 import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_oauth2_core/act_oauth2_core.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_tb_extender_auth/act_tb_extender_auth.dart';
@@ -76,6 +77,7 @@ void main() {
     String? issuer = "https://keycloak.example.test/realms/a-realm",
     OnSignOut? onSignOut,
     FlutterAppAuth? appAuth,
+    LogsHelper? parentLogsHelper,
   }) => KeycloakTbAuthService(
     keycloakProvider: provider,
     brokerClient: broker,
@@ -84,6 +86,7 @@ void main() {
     keycloakConfLoader: () => (issuer == null) ? null : _conf(issuer),
     appAuth: appAuth,
     onSignOut: onSignOut,
+    parentLogsHelper: parentLogsHelper,
   );
 
   /// The same service, holding the ThingsBoard tokens of a previous run.
@@ -639,6 +642,30 @@ void main() {
 
       expect(await service.acceptTerms(version: "2026-09-16"), isTrue);
       expect(provider.refreshCalls, 1);
+    });
+  });
+
+  group("KeycloakTbAuthService logger", () {
+    test("logs under a sub category of the logger of its parent", () async {
+      final logs = FakeExternalLogger();
+      final service = aService(parentLogsHelper: logs.buildHelper(category: "parent"));
+
+      // The service logs before it is initialized
+      await service.redirectToExternalUserSignIn();
+
+      expect(logs.records, isNotEmpty);
+      expect(logs.records.every((r) => r.categories.join() == "parentkeycloakTbAuth"), isTrue);
+    });
+  });
+
+  group("KeycloakTbAuthService.redirectToExternalUserSignIn level (RFL27)", () {
+    test("logs at error level a sign in which answered no valid access token", () async {
+      final logs = FakeExternalLogger();
+      final service = aService(parentLogsHelper: logs.buildHelper(category: "parent"));
+
+      await service.redirectToExternalUserSignIn();
+
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });
 }

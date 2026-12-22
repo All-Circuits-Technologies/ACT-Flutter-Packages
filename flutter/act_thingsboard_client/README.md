@@ -366,6 +366,10 @@ What is out of reach is the ten seconds a key which is no longer watched is kept
 address the client is built with: the first is read from the clock of the device rather than from a
 timer a test can move, and the second is kept by the client without ever being answered.
 
+The logs are covered on the category the services of the devices, the telemetry handler and the
+authentication log under, and on the level of the error of an update and of a request the server
+answers an error to.
+
 ```console
 > flutter test
 ```

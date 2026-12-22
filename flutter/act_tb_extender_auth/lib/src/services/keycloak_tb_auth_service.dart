@@ -66,7 +66,7 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   static const defaultDeletionMaxSignInAge = Duration(minutes: 5);
 
   /// This is the logs category linked to the auth service
-  static const _logsCategory = "keycloakTbAuth";
+  static const _loggerCategory = "keycloakTbAuth";
 
   /// The Keycloak provider, which runs the PKCE flow and owns the Keycloak tokens
   final AbsOAuth2ProviderService _provider;
@@ -96,6 +96,11 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   final Mutex _mutex;
 
   /// The logs helper linked to the service
+  ///
+  /// It is a sub logger of the parent logger given to the constructor, or a logger on its own when
+  /// there is no parent logger. It is created in the constructor, and not in [initLifeCycle]:
+  /// [setStorageService] logs the status of the user, and an application may call it before the
+  /// service is initialized.
   final LogsHelper _logsHelper;
 
   /// The current authentication status
@@ -133,6 +138,10 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   ///
   /// [appAuth] defaults to a plain [FlutterAppAuth], and [_onSignOut] is what an application is
   /// told a session ended with.
+  ///
+  /// [parentLogsHelper] is the logger the service creates its own logger from, usually the one of
+  /// the authentication manager which owns it. When it's null, the service logs with a logger
+  /// which hasn't any parent.
   KeycloakTbAuthService({
     required AbsOAuth2ProviderService keycloakProvider,
     required this._brokerClient,
@@ -141,13 +150,16 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
     required this._keycloakConfLoader,
     FlutterAppAuth? appAuth,
     this._onSignOut,
+    LogsHelper? parentLogsHelper,
   }) : _provider = keycloakProvider,
        _appAuth = appAuth ?? const FlutterAppAuth(),
        _authStatus = AuthStatus.signedOut,
        _authStatusCtrl = StreamController<AuthStatus>.broadcast(),
        _mutex = Mutex(),
        _brokerClientInitialized = false,
-       _logsHelper = LogsHelper(category: _logsCategory);
+       _logsHelper =
+           parentLogsHelper?.createSubLogger(subCategory: _loggerCategory) ??
+           LogsHelper(category: _loggerCategory);
 
   /// Init the service, which initializes the broker client and hands the provider the storage of
   /// the Keycloak tokens and the library it speaks OAuth 2.0 with.
@@ -502,7 +514,7 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
     final kcTokenResult = await _validKeycloakAccessToken();
     final kcAccessToken = kcTokenResult.value;
     if (kcAccessToken == null) {
-      _logsHelper.w("The Keycloak sign in succeeded but answered no valid access token");
+      _logsHelper.e("The Keycloak sign in succeeded but answered no valid access token");
       return const AuthSignInResult(status: AuthSignInStatus.genericError);
     }
 

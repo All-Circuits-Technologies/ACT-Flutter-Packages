@@ -11,7 +11,7 @@ import 'package:act_aws_iot_core/src/services/aws_iot_mqtt_service.dart';
 /// This service handles the [AwsIotNamedShadow] of devices
 class AwsIotShadowsService extends AbsAwsIotService {
   /// This is the logs category for the service
-  static const _logsCategory = 'shadows';
+  static const _loggerCategory = 'shadows';
 
   /// This is the mqtt service that will be used to interact with the shadows
   final AwsIotMqttService mqttService;
@@ -31,7 +31,7 @@ class AwsIotShadowsService extends AbsAwsIotService {
     required this.mqttService,
     required super.iotManagerLogsHelper,
   }) : _shadowsMap = {},
-       super(logsCategory: _logsCategory);
+       super(logsCategory: _loggerCategory);
 
   /// This method will add the shadows of a given [deviceName] to the service if they don't
   /// exist yet and return them

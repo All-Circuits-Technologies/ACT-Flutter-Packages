@@ -11,13 +11,15 @@ import '../../../fakes/fake_thingsboard.dart';
 void main() {
   late FakeTbRequestManager requestManager;
   late TbDeviceValues deviceValues;
+  late FakeExternalLogger logs;
 
   setUp(() {
     requestManager = FakeTbRequestManager();
+    logs = FakeExternalLogger();
     deviceValues = TbDeviceValues(
       requestManager: requestManager,
       deviceId: aDeviceId,
-      logsHelper: FakeExternalLogger().buildHelper(category: "test"),
+      logsHelper: logs.buildHelper(category: "test"),
     );
   });
 
@@ -309,6 +311,17 @@ void main() {
 
       expect(other.timeSeriesKeys, ["hum"]);
       expect(websocket().keysOf(websocket().timeSeries), contains("hum"));
+    });
+  });
+
+  group("TbTelemetryHandler logger", () {
+    test("logs under a sub category of the logger of the device it listens to", () async {
+      final handler = deviceValues.createTelemetryHandler();
+      requestManager.answers.add(RequestStatus.globalError);
+
+      await handler.add(tsKeys: ["temp"]);
+
+      expect(logs.records.where((record) => record.categories.last == "handler"), isNotEmpty);
     });
   });
 }

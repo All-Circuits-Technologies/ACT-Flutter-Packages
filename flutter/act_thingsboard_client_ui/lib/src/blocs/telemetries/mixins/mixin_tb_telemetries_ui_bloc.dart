@@ -8,6 +8,7 @@ import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_flutter_utility/act_flutter_utility.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_thingsboard_client/act_thingsboard_client.dart';
 import 'package:act_thingsboard_client_ui/act_thingsboard_client_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -65,6 +66,14 @@ mixin MixinTbTelemetriesUiBloc<
   /// {@endtemplate}
   GetDeviceInfo get getDeviceInfo;
 
+  /// {@template act_thingsboard_client_ui.MixinTbTelemetriesUiBloc.logsHelper}
+  /// The logger of the BLoC, the mixin logs with it.
+  ///
+  /// The class which uses the mixin provides it.
+  /// {@endtemplate}
+  @protected
+  LogsHelper get logsHelper;
+
   /// {@macro act_flutter_utility.BlocForMixin.registerMixinEvents}
   @override
   void registerMixinEvents() {
@@ -101,7 +110,7 @@ mixin MixinTbTelemetriesUiBloc<
       serverKeys: serverAttributesKeys,
       clientKeys: clientAttributesKeys,
     ))) {
-      appLogger().w("Can't subscribe to listen some time series and client attributes");
+      logsHelper.w("Can't subscribe to listen some time series and client attributes");
       emit.call(state.copyWithErrorUiState(genericError: TbTelemetriesUiError.serverError));
       return;
     }
@@ -141,7 +150,7 @@ mixin MixinTbTelemetriesUiBloc<
   /// Called to init the [TbTelemetryHandler] linked to this BLoC
   Future<DeviceInfo?> _initTelemetryHandler(Emitter<S> emitter) async {
     if (!await _manageInternetConnectivity()) {
-      appLogger().w(
+      logsHelper.w(
         "We can't init the telemetry subscription: the phone isn't connected to "
         "internet",
       );
@@ -156,7 +165,7 @@ mixin MixinTbTelemetriesUiBloc<
     final result = await getDeviceInfo();
 
     if (result.isError) {
-      appLogger().w(
+      logsHelper.w(
         "A problem occurred when tried to get the info of the thingsboard device, when "
         "getting to try to get its telemetries",
       );
@@ -166,7 +175,7 @@ mixin MixinTbTelemetriesUiBloc<
 
     final deviceInfo = result.value;
     if (deviceInfo == null) {
-      appLogger().w(
+      logsHelper.w(
         "The wanted device info hasn't been found in thingsboard, when getting to try "
         "to get its telemetries",
       );
@@ -177,7 +186,7 @@ mixin MixinTbTelemetriesUiBloc<
     final deviceId = deviceInfo.id?.id;
 
     if (deviceId == null) {
-      appLogger().w(
+      logsHelper.e(
         "A problem occurred when tried to get the device id of the thingsboard device, "
         "when getting to try to get its telemetries",
       );

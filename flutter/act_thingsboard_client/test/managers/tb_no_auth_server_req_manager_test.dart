@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
@@ -13,6 +15,16 @@ import 'package:mocktail/mocktail.dart';
 import 'package:thingsboard_client/thingsboard_client.dart';
 
 import '../fakes/fake_thingsboard.dart';
+
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLinesOf(Future<void> Function() body) async {
+  final lines = <String>[];
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+  return lines;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -287,6 +299,34 @@ void main() {
 
       expect(response.status, RequestStatus.globalError);
       expect(response.value, isNull);
+    });
+  });
+
+  group("TbNoAuthServerReqManager.request level (RFL27)", () {
+    test("logs at error level an error the server answers", () async {
+      final manager = await aManager();
+
+      final lines = await _consoleLinesOf(
+        () => manager.request<String>(
+          (tbClient) async => throw ThingsboardError(errorCode: ThingsBoardErrorCode.itemNotFound),
+        ),
+      );
+
+      expect(lines.where((line) => line.contains("[error]")), hasLength(1));
+    });
+
+    test("logs at warning level the tokens the server refuses", () async {
+      final manager = await aManager();
+
+      final lines = await _consoleLinesOf(
+        () => manager.request<String>(
+          (tbClient) async =>
+              throw ThingsboardError(errorCode: ThingsBoardErrorCode.authentication),
+        ),
+      );
+
+      expect(lines.where((line) => line.contains("[warn]")), hasLength(1));
+      expect(lines.where((line) => line.contains("[error]")), isEmpty);
     });
   });
 }
