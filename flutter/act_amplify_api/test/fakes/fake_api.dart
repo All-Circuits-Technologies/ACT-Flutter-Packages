@@ -67,7 +67,7 @@ class FakeApiPlugin extends APIPluginInterface {
   AWSHttpResponse response;
 
   /// The error the cloud throws instead of answering, when the test gave one.
-  Exception? error;
+  Object? error;
 
   /// Class constructor
   FakeApiPlugin()
@@ -170,7 +170,7 @@ class FakeApiPlugin extends APIPluginInterface {
 
     final error = this.error;
     if (error != null) {
-      throw error;
+      Error.throwWithStackTrace(error, StackTrace.current);
     }
 
     return RestOperation.fromHttpOperation(

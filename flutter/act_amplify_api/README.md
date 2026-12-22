@@ -41,25 +41,35 @@ The service offers the HTTP methods an application calls: `get`, `head`, `put`, 
 `delete`. The path of a request is relative to the endpoint the configuration of the cloud names,
 and an application which reaches more than one endpoint names the one it wants for each request.
 
-A request never throws. What it answers is the response of the server, or nothing at all when there
-is no response to answer with, so a caller reads the answer instead of catching an exception.
+A request never throws. What it answers is a `ResultWithStatus<AmplifyApiStatus, AWSHttpResponse>`
+from `act_dart_result`, so a caller reads the status instead of catching an exception. The value is
+the response of the server when there is one, and nothing otherwise.
 
 ### What a failure answers
 
 ```mermaid
 flowchart TD
     call[A request is sent] --> ok{The cloud answered?}
-    ok -->|yes| response[The response of the server]
-    ok -->|no, a status which is an error| carried[The response the error carries]
-    ok -->|no, anything else| nothing[Nothing, and the failure is logged]
+    ok -->|yes, a 2xx status| response[ok, with the response]
+    ok -->|yes, another status| carried[httpError, with the response]
+    ok -->|no, the network failed| network[networkError, without response]
+    ok -->|no, the credentials failed| auth[authError, without response]
+    ok -->|no, anything else| generic[genericError, without response]
 ```
 
-A status which is an error is still an answer of the server: Amplify raises it as an exception which
-carries the response, and the service hands that response back. A caller therefore reads the status
-of the response rather than telling the two apart.
+| Status         | Meaning                                              | Can be retried |
+| -------------- | ---------------------------------------------------- | -------------- |
+| `ok`           | The server answered with a 2xx status.               | yes            |
+| `networkError` | The server could not be reached, or it timed out.    | yes            |
+| `authError`    | The credentials of the user are missing or refused.  | no             |
+| `httpError`    | The server answered with a status which is not 2xx.  | no             |
+| `genericError` | Any other failure, `Error`s included.                | yes            |
 
-Nothing is answered when the request never reached a server, or when the answer could not be read.
-Those are the failures which are logged, under the logs of the Amplify manager.
+A status which is an error is still an answer of the server: Amplify raises it as an exception which
+carries the response, and the service hands that response back as the value of an `httpError`. A
+caller therefore reads the status code of the response to tell a 404 from a 500.
+
+Every failure is logged, under the logs of the Amplify manager.
 
 ### The failures of the credentials
 
@@ -110,18 +120,21 @@ class AppAmplifyManager extends AbsAmplifyManager {
 ### Call the API
 
 ```dart
-final response = await apiService.post(
+final result = await apiService.post(
   "items",
   body: HttpPayload.json({"name": "Mow the lawn"}),
 );
 
-if (response == null) {
-  // the server was not reached
+final response = result.value;
+if (result.isError && response == null) {
+  // the server was not reached, or the credentials failed
   return;
 }
 
-final status = HttpResponseUtility.getStatus(response);
-final body = HttpResponseUtility.tryDecodeBody(response);
+if (response != null) {
+  final status = HttpResponseUtility.getStatus(response);
+  final body = HttpResponseUtility.tryDecodeBody(response);
+}
 ```
 
 ### Watch the failures of the credentials
@@ -157,9 +170,9 @@ https://docs.amplify.aws/gen1/flutter/build-a-backend/restapi/existing-resources
 The tests answer for the REST API of a cloud and read back what it was asked, which covers each
 HTTP method reaching the cloud, the path, the headers, the query and the name of the endpoint being
 handed over, the body of the requests which carry one, the endpoints read from the configuration and
-merged into the one of Amplify, and the failures: the response an error carries, the nothing which
-is answered otherwise, what is logged, and what is announced to an application which named the types
-it watches.
+merged into the one of Amplify, and the failures: each of the five statuses of the result, the
+response an error carries, what is logged, and what is announced to an application which named the
+types it watches.
 
 The categories of Amplify are shared by the whole test file, so each test adds the API of its own
 cloud and forgets it once it is over.

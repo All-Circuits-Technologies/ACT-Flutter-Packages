@@ -15,7 +15,6 @@ import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
-import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
 import 'package:aws_common/aws_common.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
@@ -298,14 +297,11 @@ class AwsIotMqttService<
     final cognitoService = config.cognitoService;
 
     // Get the credentials to setup the mqtt client
-    CognitoAuthSession? authSession;
-    try {
-      authSession = await cognitoService.getAwsAuthSession();
-    } catch (e) {
-      logsHelper.e('Failed to get the auth session, retrying. Error: $e');
-    }
-
-    if (authSession == null) {
+    final authSessionResult = await cognitoService.getAwsAuthSession();
+    final authSession = authSessionResult.value;
+    if (authSessionResult.isError || authSession == null) {
+      // The error is logged by the cognito service
+      logsHelper.e('Failed to get the auth session, retrying');
       return null;
     }
 
