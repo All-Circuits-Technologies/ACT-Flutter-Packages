@@ -35,6 +35,12 @@ class FakeAuthPlugin extends AuthPluginInterface {
   /// The session of the cloud, of a user who is signed in unless the test says otherwise.
   bool isSignedIn;
 
+  /// Whether the cloud says the password is already reset when it is asked to start resetting it.
+  bool resetPasswordIsAlreadyDone;
+
+  /// Whether the cloud says the password is reset when it is asked to confirm the reset.
+  bool confirmResetPasswordIsDone;
+
   /// The attributes of the user of the cloud.
   List<AuthUserAttribute> attributes;
 
@@ -54,6 +60,8 @@ class FakeAuthPlugin extends AuthPluginInterface {
       signUpStep = AuthSignUpStep.done,
       updateAttributeStep = AuthUpdateAttributeStep.done,
       isSignedIn = true,
+      resetPasswordIsAlreadyDone = false,
+      confirmResetPasswordIsDone = true,
       attributes = const [];
 
   /// The arguments of the call named [name], when it was asked for once only.
@@ -152,9 +160,9 @@ class FakeAuthPlugin extends AuthPluginInterface {
   }) async {
     _record("resetPassword", {"username": username});
 
-    return const CognitoResetPasswordResult(
-      isPasswordReset: false,
-      nextStep: ResetPasswordStep(
+    return CognitoResetPasswordResult(
+      isPasswordReset: resetPasswordIsAlreadyDone,
+      nextStep: const ResetPasswordStep(
         updateStep: AuthResetPasswordStep.confirmResetPasswordWithCode,
         codeDeliveryDetails: AuthCodeDeliveryDetails(deliveryMedium: DeliveryMedium.email),
       ),
@@ -175,9 +183,9 @@ class FakeAuthPlugin extends AuthPluginInterface {
       "confirmationCode": confirmationCode,
     });
 
-    return const CognitoResetPasswordResult(
-      isPasswordReset: true,
-      nextStep: ResetPasswordStep(updateStep: AuthResetPasswordStep.done),
+    return CognitoResetPasswordResult(
+      isPasswordReset: confirmResetPasswordIsDone,
+      nextStep: const ResetPasswordStep(updateStep: AuthResetPasswordStep.done),
     );
   }
 

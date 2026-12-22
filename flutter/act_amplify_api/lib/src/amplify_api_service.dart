@@ -16,7 +16,7 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 /// This service manages the API part of Amplify
 class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyService {
   /// Logs category for the amplify api service
-  static const _logsCategory = "api";
+  static const _loggerCategory = "api";
 
   /// This optional set contains types of all known exceptions which should trigger an event
   /// in [authFailuresStream] stream.
@@ -72,7 +72,7 @@ class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyServi
   Future<void> initLifeCycle({LogsHelper? parentLogsHelper}) async {
     await super.initLifeCycle();
     _logsHelper = AbsAmplifyService.createLogsHelper(
-      logCategory: _logsCategory,
+      logCategory: _loggerCategory,
       parentLogsHelper: parentLogsHelper,
     );
 

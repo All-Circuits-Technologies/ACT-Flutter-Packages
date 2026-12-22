@@ -10,11 +10,28 @@ import 'package:amplify_flutter/amplify_flutter.dart';
 
 /// This service manages the password mechanisms such as: update, reset password, etc.
 class CognitoPasswordService extends AbsWithLifeCycle {
+  /// The logger category of the service, a sub category of the Cognito service one
+  static const _loggerCategory = "password";
+
   /// This is the Cognito service logs helper
-  final LogsHelper logsHelper;
+  ///
+  /// It is a sub logger of the logger given to the constructor, created in [initLifeCycle].
+  late final LogsHelper logsHelper;
+
+  /// The logger the service creates its own logger from, the one of the Cognito service
+  final LogsHelper _parentLogsHelper;
 
   /// Class constructor
-  CognitoPasswordService({required this.logsHelper}) : super();
+  ///
+  /// `parentLogsHelper` is the logger of the Cognito service which owns this service.
+  CognitoPasswordService({required this._parentLogsHelper}) : super();
+
+  /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
+  @override
+  Future<void> initLifeCycle() async {
+    await super.initLifeCycle();
+    logsHelper = _parentLogsHelper.createSubLogger(subCategory: _loggerCategory);
+  }
 
   /// This method fires the password resets. A confirmation code should be sent.
   ///
@@ -24,7 +41,7 @@ class CognitoPasswordService extends AbsWithLifeCycle {
     try {
       final amplifyResult = await Amplify.Auth.resetPassword(username: username);
       if (amplifyResult.isPasswordReset) {
-        logsHelper.w(
+        logsHelper.e(
           "We ask for password reset but we aren't in the right step (it said that "
           "everything is done)",
         );
@@ -56,7 +73,7 @@ class CognitoPasswordService extends AbsWithLifeCycle {
         confirmationCode: confirmationCode,
       );
       if (!amplifyResult.isPasswordReset) {
-        logsHelper.w(
+        logsHelper.e(
           "We try to confirm the password resetting but it hasn't been acknowledged: "
           "$amplifyResult",
         );

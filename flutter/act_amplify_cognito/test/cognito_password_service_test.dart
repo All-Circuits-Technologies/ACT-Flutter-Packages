@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_amplify_cognito/src/cognito_password_service.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
@@ -22,7 +23,7 @@ void main() {
     FakeGlobalManager.install();
     logs = FakeExternalLogger();
     cloud = await FakeAuthPlugin.install();
-    service = CognitoPasswordService(logsHelper: logs.buildHelper(category: "cognito"));
+    service = CognitoPasswordService(parentLogsHelper: logs.buildHelper(category: "cognito"));
     await service.initLifeCycle();
   });
 
@@ -129,6 +130,34 @@ void main() {
       final result = await service.updatePassword(oldPassword: "a password", newPassword: "short");
 
       expect(result.status, AuthResetPwdStatus.newPasswordNotConform);
+    });
+  });
+  group("CognitoPasswordService logger", () {
+    test("logs under a sub category of the logger of the Cognito service", () {
+      expect(service.logsHelper.categories, ["cognito", "password"]);
+    });
+  });
+  group("CognitoPasswordService unexpected step level (RFL27)", () {
+    test("logs at error level that the pool says the password is reset before it is", () async {
+      cloud.resetPasswordIsAlreadyDone = true;
+
+      final result = await service.resetPassword(username: "a user");
+
+      expect(result.status, AuthResetPwdStatus.genericError);
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs at error level that the pool does not acknowledge the new password", () async {
+      cloud.confirmResetPasswordIsDone = false;
+
+      final result = await service.confirmResetPassword(
+        username: "a user",
+        newPassword: "a new password",
+        confirmationCode: "123456",
+      );
+
+      expect(result.status, AuthResetPwdStatus.genericError);
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });
 }

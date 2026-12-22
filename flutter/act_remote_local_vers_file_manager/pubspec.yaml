@@ -38,9 +38,9 @@ dependencies:
   act_dart_utility:
     path: ../../dart/act_dart_utility
 
-  # Global manager
-  act_global_manager:
-    path: ../act_global_manager
+  # The logger interface the models log with
+  act_foundation:
+    path: ../../dart/act_foundation
 
   # Utilities around dart core types
   act_intl:
@@ -62,10 +62,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-
-  # The levels the tests read the logs of the package at
-  act_foundation:
-    path: ../../dart/act_foundation
 
   # Fakes shared by the tests of the ACT packages
   act_test_utility:

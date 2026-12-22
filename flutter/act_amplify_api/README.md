@@ -177,6 +177,8 @@ types it watches.
 The categories of Amplify are shared by the whole test file, so each test adds the API of its own
 cloud and forgets it once it is over.
 
+The decoding of a body which cannot be read is covered on the logger it is given.
+
 ```console
 > flutter test
 ```
