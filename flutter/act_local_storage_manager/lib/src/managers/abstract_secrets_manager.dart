@@ -72,6 +72,6 @@ abstract class AbstractSecretsManager extends AbsWithLifeCycle {
 
   /// Delete all stored secrets.
   ///
-  /// Can throw a `PlatformException`.
+  /// If the secure storage cannot be cleared, the failure is logged and the secrets are kept.
   Future<void> deleteAll() async => SecretsSingleton.instance.deleteAll();
 }

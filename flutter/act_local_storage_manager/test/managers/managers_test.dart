@@ -14,6 +14,8 @@ import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -70,6 +72,37 @@ base class _FailingPrefsPlatform extends InMemorySharedPreferencesAsync {
 
     return super.setBool(key, value, options);
   }
+}
+
+/// The secure storage of a device where it cannot be reached, as on Linux without a keyring
+class _UnreachableSecureStoragePlatform extends TestFlutterSecureStoragePlatform {
+  /// The exception every access throws
+  final Exception exception;
+
+  /// Creates the platform, which throws [exception] at each access
+  _UnreachableSecureStoragePlatform({required this.exception}) : super({});
+
+  /// Always fails
+  @override
+  Future<void> delete({required String key, required Map<String, String> options}) async =>
+      throw exception;
+
+  /// Always fails
+  @override
+  Future<void> deleteAll({required Map<String, String> options}) async => throw exception;
+
+  /// Always fails
+  @override
+  Future<String?> read({required String key, required Map<String, String> options}) async =>
+      throw exception;
+
+  /// Always fails
+  @override
+  Future<void> write({
+    required String key,
+    required String value,
+    required Map<String, String> options,
+  }) async => throw exception;
 }
 
 /// Runs [body] and returns what it returned, with the lines it wrote to the console.
@@ -242,6 +275,53 @@ void main() {
 
       expect((await const SecretItem<String>("aKey").load()).value, isNull);
     });
+  });
+
+  group("AbstractSecretsManager without a reachable secure storage", () {
+    // On Linux, the plugin may give an error message which is not valid UTF-8: decoding it throws a
+    // FormatException instead of the PlatformException
+    final exceptions = <Exception>[
+      PlatformException(code: "failure"),
+      const FormatException("Unexpected extension byte"),
+    ];
+
+    for (final exception in exceptions) {
+      /// Initializes the secrets manager on a first start, with a storage throwing [exception].
+      Future<void> initOnFirstStart() async {
+        final properties = _PropertiesManager();
+        await properties.initLifeCycle();
+        final config = await aConfig(cleanWhenReInstall: true);
+        FlutterSecureStoragePlatform.instance = _UnreachableSecureStoragePlatform(
+          exception: exception,
+        );
+
+        await _SecretsManager(
+          propertiesGetter: () => properties,
+          confGetter: () => config,
+        ).initLifeCycle();
+      }
+
+      test("starts and logs the error of a ${exception.runtimeType}", () async {
+        final (_, lines) = await _withConsoleLines(initOnFirstStart);
+
+        final errors = lines.where((line) => line.contains("[error]"));
+        expect(errors, hasLength(1));
+        expect(errors.single, contains("[secrets]"));
+      });
+
+      test("tells that the accesses fail with a ${exception.runtimeType}", () async {
+        await initOnFirstStart();
+        const item = SecretItem<String>("aKey");
+
+        final loadResult = await item.load();
+        final isStored = await item.store("a value");
+        final isDeleted = await item.delete();
+
+        expect(loadResult.isError, isTrue);
+        expect(isStored, isFalse);
+        expect(isDeleted, isFalse);
+      });
+    }
   });
 
   group("MixinStoresConf", () {
