@@ -110,6 +110,18 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
   /// What the settings of the application become when they are opened.
   Map<Permission, PermissionStatus> settingsAnswer;
 
+  /// The error the plugin throws when the status of a permission is read, if the test set one.
+  Exception? statusError;
+
+  /// The error the plugin throws when a permission is requested, if the test set one.
+  Exception? requestError;
+
+  /// The error the plugin throws when the rationale of a permission is asked, if the test set one.
+  Exception? rationaleError;
+
+  /// The error the plugin throws when the settings are opened, if the test set one.
+  Exception? settingsError;
+
   /// Class constructor
   FakePermissionsPlatform()
     : statuses = {},
@@ -126,6 +138,11 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
   Future<PermissionStatus> checkPermissionStatus(Permission permission) async {
     checked.add(permission);
 
+    final error = statusError;
+    if (error != null) {
+      throw error;
+    }
+
     return statuses[permission] ?? PermissionStatus.denied;
   }
 
@@ -133,6 +150,11 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
   /// when it set none, and keeps it as the status of the permission.
   @override
   Future<Map<Permission, PermissionStatus>> requestPermissions(List<Permission> permissions) async {
+    final error = requestError;
+    if (error != null) {
+      throw error;
+    }
+
     final answers = <Permission, PermissionStatus>{};
 
     for (final permission in permissions) {
@@ -147,14 +169,26 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
 
   /// Tells whether the test asked for the rationale of the permission.
   @override
-  Future<bool> shouldShowRequestPermissionRationale(Permission permission) async =>
-      rationales.contains(permission);
+  Future<bool> shouldShowRequestPermissionRationale(Permission permission) async {
+    final error = rationaleError;
+    if (error != null) {
+      throw error;
+    }
+
+    return rationales.contains(permission);
+  }
 
   /// Counts the openings of the settings and applies the statuses the test chose for them, then
   /// accepts.
   @override
   Future<bool> openAppSettings() async {
     settingsCount++;
+
+    final error = settingsError;
+    if (error != null) {
+      throw error;
+    }
+
     statuses.addAll(settingsAnswer);
 
     return true;

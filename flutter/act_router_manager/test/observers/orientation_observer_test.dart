@@ -16,16 +16,22 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late List<List<String>> askedOrientations;
+  late bool platformFails;
 
   setUp(() {
     FakeGlobalManager.install();
     askedOrientations = [];
+    platformFails = false;
 
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
       (call) async {
         if (call.method == "SystemChrome.setPreferredOrientations") {
           askedOrientations.add((call.arguments as List<Object?>).cast<String>());
+
+          if (platformFails) {
+            throw PlatformException(code: "failed");
+          }
         }
 
         return null;
@@ -92,6 +98,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(askedOrientations.last, ScreenOrientationOption.landscapeOnly.orientations.names);
+    });
+
+    testWidgets("logs the error and goes on when the platform refuses the orientation", (
+      tester,
+    ) async {
+      final manager = await pumpManager(tester);
+      askedOrientations.clear();
+      platformFails = true;
+
+      unawaited(manager.push(FakeRoute.scanner));
+      await tester.pumpAndSettle();
+
+      expect(askedOrientations, isNotEmpty);
+      expect(tester.takeException(), isNull);
     });
   });
 }

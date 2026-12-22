@@ -43,6 +43,23 @@ void main() {
       expect(tester.binding.sendFramesToEngine, isTrue);
       expect(logger.records.map((record) => record.level), [LogsLevel.warn]);
     });
+
+    testWidgets("starts the application anyway when the runner fails to remove the splash screen", (
+      tester,
+    ) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        DesktopSplashScreenManager.channel,
+        (call) async => throw PlatformException(code: "failed"),
+      );
+      final logger = FakeLogger();
+      final manager = DesktopSplashScreenManager(logger: logger);
+      await manager.initLifeCycle();
+
+      await expectLater(manager.initAfterView(_aContext(tester)), completes);
+
+      expect(tester.binding.sendFramesToEngine, isTrue);
+      expect(logger.records.map((record) => record.level), [LogsLevel.error]);
+    });
   });
 }
 

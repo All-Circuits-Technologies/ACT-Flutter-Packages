@@ -94,7 +94,10 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
 
     _serverTestUri = await getTheServerUriToTest();
 
-    _connectivity.onConnectivityChanged.listen(_onConnectivityChanged);
+    _connectivity.onConnectivityChanged.listen(
+      _onConnectivityChanged,
+      onError: _onConnectivityError,
+    );
 
     if (await isPeriodicVerificationEnable()) {
       _restartableTimer = ProgressingRestartableTimer.expFactor(
@@ -153,6 +156,10 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   Future<void> _onConnectivityChanged(List<ConnectivityResult> result) async {
     await _checkConnection(result);
   }
+
+  /// Called when the connectivity stream reports an error, the error is logged
+  void _onConnectivityError(Object error, StackTrace stackTrace) =>
+      appLogger().e("An error occurred in the connectivity stream: $error");
 
   /// Check the current connection to internet
   Future<bool> _checkConnection([List<ConnectivityResult>? result]) async {

@@ -53,7 +53,7 @@ void main() {
 
       await manager.initLifeCycle();
 
-      expect(manager.requestToDeviceFeature?.haloManagerConfig, config);
+      expect(manager.requestToDeviceFeature.haloManagerConfig, config);
     });
 
     test("uses the feature the application built when it built one", () async {
@@ -66,30 +66,18 @@ void main() {
       expect(manager.requestToDeviceFeature, feature);
     });
 
-    test("keeps no configuration when the application could not build one", () async {
+    test("throws when the application could not build a configuration", () async {
       final manager = FakeHaloManager();
 
-      await manager.initLifeCycle();
-
-      expect(manager.haloManagerConfig, isNull);
+      await expectLater(manager.initLifeCycle(), throwsA(isA<ActHaloManagerInitException>()));
     });
 
-    test("warns when the application could not build a configuration", () async {
+    test("logs an error when the application could not build a configuration", () async {
       final manager = FakeHaloManager();
 
-      await manager.initLifeCycle();
+      await expectLater(manager.initLifeCycle(), throwsA(isA<ActHaloManagerInitException>()));
 
-      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
-    });
-
-    test("builds no feature when the application could not build a configuration", () async {
-      final manager = FakeHaloManager();
-
-      await manager.initLifeCycle();
-
-      // The feature is never built, and reading it is a mistake of an application which did not
-      // check that the manager has a configuration.
-      expect(() => manager.requestToDeviceFeature, throwsA(isA<Error>()));
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });
 
@@ -106,7 +94,7 @@ void main() {
 
     test("closes nothing when the application could not build a configuration", () async {
       final manager = FakeHaloManager();
-      await manager.initLifeCycle();
+      await expectLater(manager.initLifeCycle(), throwsA(isA<ActHaloManagerInitException>()));
 
       await expectLater(manager.disposeLifeCycle(), completes);
     });

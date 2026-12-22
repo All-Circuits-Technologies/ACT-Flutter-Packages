@@ -6,4 +6,5 @@ library;
 
 export 'src/abs_amplify_manager.dart';
 export 'src/abs_amplify_service.dart';
+export 'src/errors/act_amplify_init_exception.dart';
 export 'src/models/amplify_manager_config.dart';
