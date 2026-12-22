@@ -22,7 +22,7 @@ void main() {
     });
 
     test("follows the device when the application has no brightness of its own", () {
-      const state = FakeThemesState(currentTheme: FakeThemes.blue);
+      const state = FakeThemesState.init(currentTheme: FakeThemes.blue);
 
       expect(state.themeMode, ThemeMode.system);
     });
@@ -69,7 +69,7 @@ void main() {
     test("is another state as soon as the brightness differs", () {
       expect(
         const FakeThemesState(currentTheme: FakeThemes.blue, brightness: Brightness.dark),
-        isNot(const FakeThemesState(currentTheme: FakeThemes.blue)),
+        isNot(const FakeThemesState.init(currentTheme: FakeThemes.blue)),
       );
     });
   });

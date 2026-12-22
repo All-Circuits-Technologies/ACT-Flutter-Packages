@@ -33,7 +33,11 @@ class BarcodeScannerState extends BlocStateForMixin<BarcodeScannerState> {
       status == BarcodeScannerStatus.error;
 
   /// Create the state from all its values.
-  const BarcodeScannerState({required this.status, required this.hasCameraRun, this.capture});
+  const BarcodeScannerState({
+    required this.status,
+    required this.hasCameraRun,
+    required this.capture,
+  });
 
   /// Create the state the bloc starts with, which has no status yet.
   const BarcodeScannerState.init() : status = null, hasCameraRun = false, capture = null;
@@ -45,10 +49,11 @@ class BarcodeScannerState extends BlocStateForMixin<BarcodeScannerState> {
     bool forceStatusValue = false,
     bool? hasCameraRun,
     BarcodeCapture? capture,
+    bool forceCaptureValue = false,
   }) => BarcodeScannerState(
     status: forceStatusValue ? status : (status ?? this.status),
     hasCameraRun: hasCameraRun ?? this.hasCameraRun,
-    capture: capture ?? this.capture,
+    capture: capture ?? (forceCaptureValue ? null : this.capture),
   );
 
   /// Copy the state to the one of a platform where the camera can't be read.

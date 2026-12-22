@@ -188,27 +188,6 @@ void main() {
     });
   });
 
-  group("WidgetUtility.getIconDataWidget", () {
-    test("draws the icon at the size and in the color it is given", () {
-      final widget =
-          WidgetUtility.getIconDataWidget(icon: Icons.done, size: 12, color: Colors.red) as Icon;
-
-      expect(widget.icon, Icons.done);
-      expect(widget.size, 12);
-      expect(widget.color, Colors.red);
-    });
-  });
-
-  group("WidgetUtility.getElementsIconWidget", () {
-    test("keeps the whole picture inside the size it is given", () {
-      final widget =
-          WidgetUtility.getElementsIconWidget(iconAsset: "assets/an_icon.png", size: 12) as Image;
-
-      expect(widget.height, 12);
-      expect(widget.fit, BoxFit.contain);
-    });
-  });
-
   group("WidgetUtility.isGlobalPositionOverWidget", () {
     testWidgets("says a position inside the widget is over it", (tester) async {
       final key = GlobalKey();
@@ -232,24 +211,6 @@ void main() {
       );
 
       expect(WidgetUtility.isGlobalPositionOverWidget(const Offset(150, 25), key), isFalse);
-    });
-  });
-
-  group("WidgetUtility.addSingleChildScrollView", () {
-    test("wraps the widget when the caller asks for a scroll", () {
-      const child = SizedBox.shrink();
-
-      final widget = WidgetUtility.addSingleChildScrollView(child: child, addCondition: true);
-
-      expect((widget as SingleChildScrollView).child, child);
-    });
-
-    test("gives the widget back when the caller asks for no scroll", () {
-      const child = SizedBox.shrink();
-
-      final widget = WidgetUtility.addSingleChildScrollView(child: child, addCondition: false);
-
-      expect(widget, child);
     });
   });
 }

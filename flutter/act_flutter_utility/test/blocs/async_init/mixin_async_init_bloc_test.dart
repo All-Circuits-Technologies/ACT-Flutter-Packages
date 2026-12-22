@@ -10,7 +10,7 @@ import '../../fakes/fake_blocs.dart';
 void main() {
   group("MixinAsyncInitBloc", () {
     test("initializes the bloc as soon as it is built", () async {
-      final bloc = FakeAsyncInitBloc(FakeBlocState());
+      final bloc = FakeAsyncInitBloc(FakeBlocState.init());
       addTearDown(bloc.close);
 
       await pumpEventQueue();
@@ -19,7 +19,7 @@ void main() {
     });
 
     test("emits the state the initialization built", () async {
-      final bloc = FakeAsyncInitBloc(FakeBlocState());
+      final bloc = FakeAsyncInitBloc(FakeBlocState.init());
       addTearDown(bloc.close);
 
       await pumpEventQueue();
@@ -28,7 +28,7 @@ void main() {
     });
 
     test("initializes the bloc again when the event is added again", () async {
-      final bloc = FakeAsyncInitBloc(FakeBlocState());
+      final bloc = FakeAsyncInitBloc(FakeBlocState.init());
       addTearDown(bloc.close);
       await pumpEventQueue();
 

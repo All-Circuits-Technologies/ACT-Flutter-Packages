@@ -30,8 +30,10 @@ class FakeBlocState extends BlocStateForMixin<FakeBlocState> {
   final int value;
 
   /// Class constructor
-  FakeBlocState({List<FakeBlocState>? disposedStates, this.value = 0})
-    : disposedStates = disposedStates ?? [];
+  const FakeBlocState({required this.disposedStates, required this.value});
+
+  /// Init class constructor
+  FakeBlocState.init() : disposedStates = [], value = 0;
 
   /// {@macro act_flutter_utility.BlocStateForMixin.copyWith}
   @override
@@ -110,7 +112,10 @@ class FakeLoadingState extends BlocStateForMixin<FakeLoadingState>
   final bool anErrorOccurred;
 
   /// Class constructor
-  const FakeLoadingState({this.loading = false, this.anErrorOccurred = false});
+  const FakeLoadingState({required this.loading, required this.anErrorOccurred});
+
+  /// Init class constructor
+  const FakeLoadingState.init() : loading = false, anErrorOccurred = false;
 
   /// {@macro act_flutter_utility.BlocStateForMixin.copyWith}
   @override
@@ -139,7 +144,10 @@ class FakeReadOnlyState extends BlocStateForMixin<FakeReadOnlyState>
   bool get interactionsDisabled => super.interactionsDisabled || readOnly;
 
   /// Class constructor
-  const FakeReadOnlyState({this.readOnly = false, this.loading = false});
+  const FakeReadOnlyState({required this.readOnly, required this.loading});
+
+  /// Init class constructor
+  const FakeReadOnlyState.init() : readOnly = false, loading = false;
 
   /// {@macro act_flutter_utility.BlocStateForMixin.copyWith}
   @override

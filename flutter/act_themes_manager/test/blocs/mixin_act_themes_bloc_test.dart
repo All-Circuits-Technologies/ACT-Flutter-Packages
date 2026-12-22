@@ -49,7 +49,7 @@ void main() {
 
   /// The bloc of the page of an application which shows its themes.
   FakeThemesBloc aBloc() {
-    final bloc = FakeThemesBloc(const FakeThemesState(currentTheme: FakeThemes.blue));
+    final bloc = FakeThemesBloc(const FakeThemesState.init(currentTheme: FakeThemes.blue));
     addTearDown(bloc.close);
 
     return bloc;

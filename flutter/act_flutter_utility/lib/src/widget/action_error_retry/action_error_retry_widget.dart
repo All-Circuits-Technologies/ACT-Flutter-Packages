@@ -72,13 +72,14 @@ class ActionErrorRetryWidget extends StatelessWidget {
 
     return Column(
       children: [
-        _buildDefaultSizedBoxOrSpacer(
+        _SizedBoxOrSpacer(
+          expandInParent: theme.expandInParent,
           userHeight: theme.topPadding,
           defaultHeight: 90,
           defaultFlexSpacer: 6,
         ),
         if (headerIcon != null || headerTitle != null) ...[
-          _wrapPadding(
+          _OptionalPadding(
             padding: theme.headerPadding,
             child: Column(
               children: [
@@ -97,13 +98,14 @@ class ActionErrorRetryWidget extends StatelessWidget {
             ),
           ),
           if (theme.headerPadding == null)
-            _buildDefaultSizedBoxOrSpacer(
+            _SizedBoxOrSpacer(
+              expandInParent: theme.expandInParent,
               userHeight: null,
               defaultHeight: 130,
               defaultFlexSpacer: 6,
             ),
         ],
-        _wrapPadding(padding: theme.contentPadding, child: content),
+        _OptionalPadding(padding: theme.contentPadding, child: content),
         // We add a default spacer between the buttons and the content if [expandInParent] is equals
         // to true, because the user can't add himself a flex spacer.
         if (theme.expandInParent && theme.contentPadding == null) const Spacer(flex: 4),
@@ -111,7 +113,8 @@ class ActionErrorRetryWidget extends StatelessWidget {
           buttons,
           () => SizedBox(height: theme.buttonsSeparator ?? 15),
         ),
-        _buildDefaultSizedBoxOrSpacer(
+        _SizedBoxOrSpacer(
+          expandInParent: theme.expandInParent,
           userHeight: theme.bottomPadding,
           defaultHeight: 15,
           defaultFlexSpacer: 1,
@@ -119,31 +122,64 @@ class ActionErrorRetryWidget extends StatelessWidget {
       ],
     );
   }
+}
 
-  /// Wrap the [child] with a [Padding] widget if the given [padding] is not null
-  Widget _wrapPadding({required EdgeInsets? padding, required Widget child}) {
+/// Wrap the [child] with a [Padding] widget if the given [padding] is not null
+class _OptionalPadding extends StatelessWidget {
+  /// The padding to add around the [child], if null the [child] is displayed as it is
+  final EdgeInsets? padding;
+
+  /// The widget to wrap
+  final Widget child;
+
+  /// Class constructor
+  const _OptionalPadding({required this.padding, required this.child});
+
+  /// Build the [child], wrapped with the [padding] if there is one.
+  @override
+  Widget build(BuildContext context) {
     if (padding == null) {
       return child;
     }
 
-    return Padding(padding: padding, child: child);
+    return Padding(padding: padding!, child: child);
   }
+}
 
-  /// Build a widget to add a space between elements.
-  ///
-  /// If [theme].expandInParent is equals to true, this tries to add a Spacer, with the
-  /// [defaultFlexSpacer] as flex value.
-  /// If [theme].expandInParent is equals to false, this adds a SizedBox, with the [userHeight] or
-  /// the [defaultHeight] (if [userHeight] is null) as height value.
-  ///
-  /// If [userHeight] is different than null, this adds a SizedBox (even if [theme].expandInParent
-  /// is equals to true).
-  Widget _buildDefaultSizedBoxOrSpacer({
-    required double? userHeight,
-    required double defaultHeight,
-    required int defaultFlexSpacer,
-  }) {
-    if (userHeight != null || !theme.expandInParent) {
+/// Add a space between elements.
+///
+/// If [expandInParent] is equals to true, this tries to add a Spacer, with the
+/// [defaultFlexSpacer] as flex value.
+/// If [expandInParent] is equals to false, this adds a SizedBox, with the [userHeight] or
+/// the [defaultHeight] (if [userHeight] is null) as height value.
+///
+/// If [userHeight] is different than null, this adds a SizedBox (even if [expandInParent]
+/// is equals to true).
+class _SizedBoxOrSpacer extends StatelessWidget {
+  /// True if the widget expands in its parent: a Spacer is then used, unless [userHeight] is given
+  final bool expandInParent;
+
+  /// The height wanted by the user, if null, the default values are used
+  final double? userHeight;
+
+  /// The height of the SizedBox when [userHeight] is null and [expandInParent] is false
+  final double defaultHeight;
+
+  /// The flex value of the Spacer
+  final int defaultFlexSpacer;
+
+  /// Class constructor
+  const _SizedBoxOrSpacer({
+    required this.expandInParent,
+    required this.userHeight,
+    required this.defaultHeight,
+    required this.defaultFlexSpacer,
+  });
+
+  /// Build the SizedBox, or the Spacer, to add a space between elements.
+  @override
+  Widget build(BuildContext context) {
+    if (userHeight != null || !expandInParent) {
       return SizedBox(height: userHeight ?? defaultHeight);
     }
 

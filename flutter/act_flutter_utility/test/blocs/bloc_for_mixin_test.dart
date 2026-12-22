@@ -19,13 +19,13 @@ void main() {
 
   group("BlocStateForMixin.copyWith", () {
     test("keeps the values the caller did not give", () {
-      final state = FakeBlocState(value: 7);
+      final state = FakeBlocState.init().copyWith(value: 7);
 
       expect(state.copyWith().value, 7);
     });
 
     test("replaces the value the caller gave", () {
-      final state = FakeBlocState(value: 7);
+      final state = FakeBlocState.init().copyWith(value: 7);
 
       expect(state.copyWith(value: 8).value, 8);
     });
@@ -33,7 +33,7 @@ void main() {
 
   group("BlocForMixin", () {
     test("handles the events its mixins registered", () async {
-      final bloc = FakeBloc(FakeBlocState());
+      final bloc = FakeBloc(FakeBlocState.init());
 
       bloc.add(const FakeValueEvent(5));
       await pumpEventQueue();
@@ -42,7 +42,7 @@ void main() {
     });
 
     test("disposes its own life cycle when it is closed", () async {
-      final bloc = FakeBloc(FakeBlocState());
+      final bloc = FakeBloc(FakeBlocState.init());
 
       await bloc.close();
 
@@ -50,7 +50,7 @@ void main() {
     });
 
     test("disposes the life cycle of the state it holds when it is closed", () async {
-      final initialState = FakeBlocState();
+      final initialState = FakeBlocState.init();
       final bloc = FakeBloc(initialState);
       bloc.add(const FakeValueEvent(5));
       await pumpEventQueue();

@@ -122,7 +122,7 @@ mixin MixinTbTelemetriesUiBloc<
   /// {@endtemplate}
   @protected
   Future<void> onNewTsValuesEvent(NewTbTimeSeriesValuesUiEvent event, Emitter<S> emitter) async {
-    emitter.call(state.copyWithNewValuesUiState(tsValues: event.tsValues));
+    emitter.call(state.copyWithNewTsValues(tsValues: event.tsValues));
   }
 
   /// {@template act_thingsboard_client_ui.MixinTbTelemetriesUiBloc.onNewAttributesValuesEvent}
@@ -133,7 +133,7 @@ mixin MixinTbTelemetriesUiBloc<
     NewTbAttributesValuesUiEvent event,
     Emitter<S> emitter,
   ) async {
-    emitter.call(state.copyWithNewValuesUiState(attributesValues: event.attributesValues));
+    emitter.call(state.copyWithNewAttributesValues(attributesValues: event.attributesValues));
   }
 
   /// Called to init the [TbTelemetryHandler] linked to this BLoC
