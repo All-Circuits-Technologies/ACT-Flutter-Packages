@@ -63,7 +63,7 @@ class FakeServerRequester extends ServerRequester {
     requests.add(requestParam);
 
     return RequestResponse<ParsedRespBody>(
-      status: answers[requestParam.relativeRoute] ?? RequestStatus.success,
+      status: answers[requestParam.relativeRoute] ?? RequestStatus.ok,
     );
   }
 }

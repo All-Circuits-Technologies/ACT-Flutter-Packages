@@ -44,15 +44,16 @@ about tokens signed by someone else.
 | Method                      | Answers                                          |
 | --------------------------- | ------------------------------------------------ |
 | `tryToParseToken`           | The decoded token, or null when it is not one    |
-| `getExpiration`             | The instant a token expires at                   |
+| `getExpiration`             | The instant a token expires at, as a result      |
 | `isTokenValid`              | Whether that instant is still ahead              |
 | `getExpirationFromString`   | The same, from the token as a string             |
 | `isTokenFromStringValid`    | The same, from the token as a string             |
 | `extractJwtFromHeaderValue` | The token which follows a bearer key in a header |
 
 A token which carries no expiration is held as valid: the claim is optional, even though a server
-is strongly advised to set it. A token whose expiration is not a number is refused instead, because
-the application cannot tell whether it is still valid.
+is strongly advised to set it, and `getExpiration` answers a success without value. A token whose
+expiration is not a number, or is out of the range of the dates, is refused instead (an error),
+because the application cannot tell whether it is still valid.
 
 The expiration claim is a number of seconds in the standard, which is what these methods expect;
 `isTsInSeconds` is there for the servers which write milliseconds instead.
@@ -122,8 +123,9 @@ if (token != null && JwtParserUtility.isTokenFromStringValid(token)) {
 The expiration is what tells a caller when to refresh:
 
 ```dart
-final (:isOk, :exp) = JwtParserUtility.getExpirationFromString(token);
-if (isOk && exp != null) {
+final result = JwtParserUtility.getExpirationFromString(token);
+final exp = result.value;
+if (result.isSuccess && exp != null) {
   _scheduleRefreshAt(exp);
 }
 ```

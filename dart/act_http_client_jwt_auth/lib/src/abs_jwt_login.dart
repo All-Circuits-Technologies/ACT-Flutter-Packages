@@ -61,7 +61,7 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
     } else {
       final result = await _manageLogInToServerFromMemory();
 
-      if (result != RequestStatus.success) {
+      if (result != RequestStatus.ok) {
         // Nothing has worked, we stop here
         await clearLogins();
         return result;
@@ -81,7 +81,7 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
     }
 
     _formatHeaderWithToken(requestParam, accessToken.raw);
-    return RequestStatus.success;
+    return RequestStatus.ok;
   }
 
   /// {@macro act_http_client_manager.AbsServerLogin.clearLogins}
@@ -145,7 +145,7 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
   Future<RequestStatus> manageLogInToServer({required RequestParam requestParam}) async {
     final response = await serverRequester.executeRequestWithoutAuth(requestParam: requestParam);
 
-    if (response.status != RequestStatus.success) {
+    if (response.status != RequestStatus.ok) {
       logsHelper.w("A problem occurred when trying to log in to the app");
       return response.status;
     }
@@ -163,7 +163,7 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
     await updateTokenInfo(jwtResponse);
 
     logsHelper.d("New token retrieved from server");
-    return RequestStatus.success;
+    return RequestStatus.ok;
   }
 
   /// This manages the logIn into the server via the [getLoginRequestFromMemory] executed. By
@@ -178,7 +178,7 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
 
     final response = await serverRequester.executeRequestWithoutAuth(requestParam: loginRequest);
 
-    if (response.status != RequestStatus.success) {
+    if (response.status != RequestStatus.ok) {
       logsHelper.w("A problem occurred when trying to log in to the app");
       return response.status;
     }
@@ -196,7 +196,7 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
     await updateTokenInfo(jwtResponse);
 
     logsHelper.d("New token retrieved from server");
-    return RequestStatus.success;
+    return RequestStatus.ok;
   }
 
   /// This method adds the token into the headers of the future request

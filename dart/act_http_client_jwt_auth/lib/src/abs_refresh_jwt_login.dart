@@ -50,7 +50,7 @@ abstract class AbsRefreshJwtLogin extends AbsJwtLogin {
 
     final response = await serverRequester.executeRequestWithoutAuth(requestParam: loginRequest);
 
-    if (response.status != RequestStatus.success) {
+    if (response.status != RequestStatus.ok) {
       logsHelper.w("A problem occurred when trying to get the refresh token");
       return false;
     }

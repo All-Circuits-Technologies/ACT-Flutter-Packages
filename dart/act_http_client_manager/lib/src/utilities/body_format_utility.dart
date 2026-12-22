@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_http_client_manager/src/models/converted_body.dart';
 import 'package:act_http_client_manager/src/models/request_param.dart';
 import 'package:act_http_client_manager/src/models/request_response.dart';
@@ -162,9 +163,9 @@ sealed class BodyFormatUtility {
       logsHelper: logsHelper,
     );
 
-    var finalResult = RequestStatus.success;
+    var finalResult = RequestStatus.ok;
 
-    if (!result.isOk) {
+    if (result.isError) {
       logsHelper.w(
         "An error occurred when trying to parse body from response of request: "
         "$urlToRequest",
@@ -173,11 +174,12 @@ sealed class BodyFormatUtility {
     }
 
     ParsedBody? parsedBody;
-    if (result.body != null) {
+    final resultBody = result.value;
+    if (resultBody != null) {
       if (parseRespBody != null) {
-        parsedBody = parseRespBody(result.body as RespBody);
-      } else if (result.body is ParsedBody) {
-        parsedBody = result.body as ParsedBody;
+        parsedBody = parseRespBody(resultBody as RespBody);
+      } else if (resultBody is ParsedBody) {
+        parsedBody = resultBody as ParsedBody;
       } else {
         logsHelper.w(
           "The received body type: $RespBody, hasn't the same type as the parsed body: "
@@ -190,7 +192,7 @@ sealed class BodyFormatUtility {
     return RequestResponse<ParsedBody>(
       status: finalResult,
       response: responseReceived,
-      castedBody: parsedBody,
+      value: parsedBody,
     );
   }
 
@@ -359,7 +361,10 @@ sealed class BodyFormatUtility {
   }
 
   /// Parse and cast the response body of [Response] to the expected body type
-  static ({bool isOk, Body? body}) _parseResponseBody<Body>({
+  ///
+  /// Returns a success with a null value if no body is expected or if the response has no content
+  /// type. Returns an error if the body can't be parsed or cast to the expected type.
+  static ResultWithBoolStatus<Body> _parseResponseBody<Body>({
     required RequestParam requestParam,
     required Response responseReceived,
     required LogsHelper logsHelper,
@@ -376,7 +381,7 @@ sealed class BodyFormatUtility {
 
     if (responseType == HttpMimeTypes.empty) {
       // Nothing to do
-      return (isOk: true, body: null);
+      return const ResultWithBoolStatus(status: BoolResultStatus.success);
     }
 
     try {
@@ -412,7 +417,11 @@ sealed class BodyFormatUtility {
       );
     }
 
-    return (isOk: (body != null), body: body);
+    if (body == null) {
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
+    }
+
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: body);
   }
 
   /// Create and format a [BaseRequest] from the converted body, http method and url given

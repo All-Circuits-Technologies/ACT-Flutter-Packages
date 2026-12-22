@@ -142,7 +142,7 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
         (tbClient) async => tbClient.login(LoginRequest(username, password)),
       );
 
-      if (loginResponse.status != RequestStatus.success) {
+      if (loginResponse.status != RequestStatus.ok) {
         _logsHelper.w(
           "A problem occurred when tried to sign in the user thanks to the identifiers "
           "given",
@@ -300,7 +300,7 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   ///
   /// Return the refreshed token and the token, or null if a problem occurred
   Future<AuthTokens?> _refreshToken(AuthToken refreshToken) async {
-    final tokens = (await _noAuthReqManager.refreshTokens(refreshToken.raw)).requestResponse;
+    final tokens = (await _noAuthReqManager.refreshTokens(refreshToken.raw)).value;
     if (tokens == null) {
       _logsHelper.w("A problem occurred when tried to refresh the tb token");
     }

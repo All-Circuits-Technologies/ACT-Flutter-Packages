@@ -81,7 +81,7 @@ void main() {
       // network is down
       final refresh = await manager.refreshTokens(tokens.refreshToken!.raw);
 
-      expect(refresh.isOk, isFalse);
+      expect(refresh.isSuccess, isFalse);
       expect(storage.storedTokens, tokens);
       expect(storage.calls, isEmpty);
     });
@@ -148,8 +148,8 @@ void main() {
 
       final response = await manager.request((tbClient) async => "an answer");
 
-      expect(response.status, RequestStatus.success);
-      expect(response.requestResponse, "an answer");
+      expect(response.status, RequestStatus.ok);
+      expect(response.value, "an answer");
     });
 
     test("hands the client of the manager over to the request", () async {
@@ -157,7 +157,7 @@ void main() {
 
       final response = await manager.request((tbClient) async => tbClient);
 
-      expect(response.requestResponse, same(manager.tbClient));
+      expect(response.value, same(manager.tbClient));
     });
 
     test("answers a login error when the token of the user expired", () async {
@@ -223,7 +223,7 @@ void main() {
       );
 
       expect(response.status, RequestStatus.globalError);
-      expect(response.requestResponse, isNull);
+      expect(response.value, isNull);
     });
   });
 
@@ -240,9 +240,9 @@ void main() {
 
       final response = await manager.refreshTokens("a refresh token");
 
-      expect(response.status, RequestStatus.success);
-      expect(response.requestResponse?.accessToken?.raw, token);
-      expect(response.requestResponse?.refreshToken?.raw, refreshToken);
+      expect(response.status, RequestStatus.ok);
+      expect(response.value?.accessToken?.raw, token);
+      expect(response.value?.refreshToken?.raw, refreshToken);
     });
 
     test("answers a login error when the server refused the refresh token", () async {
@@ -251,7 +251,7 @@ void main() {
       final response = await manager.refreshTokens("a refresh token");
 
       expect(response.status, RequestStatus.loginError);
-      expect(response.requestResponse, isNull);
+      expect(response.value, isNull);
     });
 
     test("tells a server it couldn't reach apart from a refusal of the refresh token", () async {
@@ -275,7 +275,7 @@ void main() {
       final response = await manager.refreshTokens("a refresh token");
 
       expect(response.status, RequestStatus.globalError);
-      expect(response.requestResponse, isNull);
+      expect(response.value, isNull);
     });
   });
 }

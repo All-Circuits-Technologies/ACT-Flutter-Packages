@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_global_manager/act_global_manager.dart';
@@ -12,7 +13,6 @@ import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_thingsboard_client/src/act_tb_storage.dart';
 import 'package:act_thingsboard_client/src/constants/tb_constants.dart' as tb_constants;
 import 'package:act_thingsboard_client/src/mixins/mixin_thingsboard_conf.dart';
-import 'package:act_thingsboard_client/src/models/tb_request_response.dart';
 import 'package:thingsboard_client/thingsboard_client.dart';
 
 /// The base of the builders of the [TbNoAuthServerReqManager] class
@@ -122,8 +122,10 @@ class TbNoAuthServerReqManager extends AbsWithLifeCycle {
   /// returning [RequestStatus] information
   ///
   /// The method doesn't manage the reconnection and/or getting of user tokens
-  Future<TbRequestResponse<T>> request<T>(tb_constants.TbRequestToCall<T> requestToCall) async {
-    var status = RequestStatus.success;
+  Future<ResultWithStatus<RequestStatus, T>> request<T>(
+    tb_constants.TbRequestToCall<T> requestToCall,
+  ) async {
+    var status = RequestStatus.ok;
     T? result;
 
     try {
@@ -143,7 +145,7 @@ class TbNoAuthServerReqManager extends AbsWithLifeCycle {
       _logsHelper.d("An error occurred when requesting Thingsboard: $error");
     }
 
-    return TbRequestResponse<T>(status: status, requestResponse: result);
+    return ResultWithStatus<RequestStatus, T>(status: status, value: result);
   }
 
   /// Refresh the tokens of the user with [refreshToken], against Thingsboard.
@@ -153,22 +155,22 @@ class TbNoAuthServerReqManager extends AbsWithLifeCycle {
   ///
   /// Answer the status of the request: [RequestStatus.loginError] when Thingsboard refused the
   /// refresh token, another error when it couldn't be reached or when what it minted can't be
-  /// read. The tokens are only given with [RequestStatus.success].
-  Future<TbRequestResponse<AuthTokens>> refreshTokens(String refreshToken) async {
+  /// read. The tokens are only given with [RequestStatus.ok].
+  Future<ResultWithStatus<RequestStatus, AuthTokens>> refreshTokens(String refreshToken) async {
     final response = await request<void>(
       (tbClient) async => tbClient.refreshJwtToken(refreshToken: refreshToken),
     );
 
-    if (!response.isOk) {
-      return TbRequestResponse(status: response.status);
+    if (response.isError) {
+      return ResultWithStatus(status: response.status);
     }
 
     final tokens = readTokensFromClient();
     if (tokens == null) {
-      return const TbRequestResponse(status: RequestStatus.globalError);
+      return const ResultWithStatus(status: RequestStatus.globalError);
     }
 
-    return TbRequestResponse(status: RequestStatus.success, requestResponse: tokens);
+    return ResultWithStatus(status: RequestStatus.ok, value: tokens);
   }
 
   /// Read the tokens the client holds.

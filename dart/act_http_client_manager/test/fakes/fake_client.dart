@@ -30,7 +30,7 @@ class FakeClientLogin extends AbsHttpClientLogin {
     required super.logsHelper,
     super.loginFailPolicy,
     this.initResult = true,
-    this.defaultResult = RequestStatus.success,
+    this.defaultResult = RequestStatus.ok,
   }) : results = [],
        signed = [],
        clearCount = 0;
