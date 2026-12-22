@@ -62,8 +62,8 @@ void main() {
     test("returns the results when every future returned a value", () async {
       final result = await FutureUtility.waitForResults([Future.value(1), Future.value(2)]);
 
-      expect(result.success, isTrue);
-      expect(result.results, [1, 2]);
+      expect(result.isSuccess, isTrue);
+      expect(result.value, [1, 2]);
     });
 
     test("keeps the results in the order of the futures", () async {
@@ -72,21 +72,21 @@ void main() {
         Future.value(2),
       ]);
 
-      expect(result.results, [1, 2]);
+      expect(result.value, [1, 2]);
     });
 
-    test("returns no result at all when one future returned nothing", () async {
+    test("returns an error without value when one future returned nothing", () async {
       final result = await FutureUtility.waitForResults([Future.value(1), Future<int?>.value()]);
 
-      expect(result.success, isFalse);
-      expect(result.results, isEmpty);
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
     });
 
     test("succeeds with no result when there is nothing to wait for", () async {
       final result = await FutureUtility.waitForResults(const <Future<int?>>[]);
 
-      expect(result.success, isTrue);
-      expect(result.results, isEmpty);
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isEmpty);
     });
   });
 

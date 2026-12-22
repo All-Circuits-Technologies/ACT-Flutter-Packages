@@ -136,10 +136,10 @@ class DefaultOAuth2Conf extends Equatable {
     );
 
     if (clientId == null ||
-        !discoveryUrlResult.isOk ||
-        !issuerResult.isOk ||
-        !serviceConfJson.isOk ||
-        !ephemeralSessionResult.isOk ||
+        discoveryUrlResult.isError ||
+        issuerResult.isError ||
+        serviceConfJson.isError ||
+        ephemeralSessionResult.isError ||
         scopes == null ||
         appAuthRedirectScheme == null) {
       loggerManager.w("Can't parse the default oauth2 conf, there is a problem in the given JSON");

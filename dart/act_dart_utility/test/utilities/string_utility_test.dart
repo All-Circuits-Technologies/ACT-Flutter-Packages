@@ -131,21 +131,29 @@ void main() {
 
   group("StringUtility.castToString", () {
     test("casts the supported types", () {
-      expect(StringUtility.castToString<int>(42), (isOk: true, value: "42"));
-      expect(StringUtility.castToString<double>(4.2), (isOk: true, value: "4.2"));
-      expect(StringUtility.castToString<String>("a value"), (isOk: true, value: "a value"));
-      expect(StringUtility.castToString<bool>(true), (isOk: true, value: "true"));
+      final results = [
+        StringUtility.castToString<int>(42),
+        StringUtility.castToString<double>(4.2),
+        StringUtility.castToString<String>("a value"),
+        StringUtility.castToString<bool>(true),
+      ];
+
+      expect(results.every((result) => result.isSuccess), isTrue);
+      expect(results.map((result) => result.value), ["42", "4.2", "a value", "true"]);
     });
 
     test("succeeds without any value when the value is null", () {
-      expect(StringUtility.castToString<int>(null), (isOk: true, value: null));
+      final result = StringUtility.castToString<int>(null);
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
 
     test("fails on a type which is not supported", () {
-      expect(StringUtility.castToString<Duration>(const Duration(seconds: 1)), (
-        isOk: false,
-        value: null,
-      ));
+      final result = StringUtility.castToString<Duration>(const Duration(seconds: 1));
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
     });
   });
 
