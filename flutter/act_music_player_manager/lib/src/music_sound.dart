@@ -23,30 +23,3 @@ class MusicSound<T> extends Equatable {
   @override
   List<Object?> get props => [value];
 }
-
-/// Utility methods to manage [MusicSound] enum
-abstract class AbstractMusicSoundHelper<T> {
-  /// The list of musics
-  final Map<T, MusicSound<T>> musicSounds;
-
-  /// The music sound files list
-  List<String>? _filesList;
-
-  /// Class constructor
-  ///
-  /// [musicSounds] is the different [MusicSound] which can be played
-  AbstractMusicSoundHelper({required this.musicSounds}) : super();
-
-  /// Get the files list of all the [MusicSound] available
-  List<String> getFilesList() {
-    if (_filesList == null) {
-      _filesList = [];
-
-      for (final sound in musicSounds.values) {
-        _filesList!.add(sound.filePath);
-      }
-    }
-
-    return _filesList!;
-  }
-}

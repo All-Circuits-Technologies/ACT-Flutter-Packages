@@ -4,5 +4,7 @@
 
 library;
 
+export 'package:act_music_player_manager/src/abstract_music_sound_helper.dart';
+export 'package:act_music_player_manager/src/audio_player_helper.dart';
 export 'package:act_music_player_manager/src/music_player_manager.dart';
 export 'package:act_music_player_manager/src/music_sound.dart';

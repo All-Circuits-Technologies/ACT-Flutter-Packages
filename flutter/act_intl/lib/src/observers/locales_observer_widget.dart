@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_intl/src/managers/locales_manager.dart';
 import 'package:flutter/widgets.dart';
 
@@ -43,7 +44,7 @@ class _LocalesObserverWidgetState extends State<LocalesObserverWidget> with Widg
       return;
     }
 
-    InternalCurrentLocaleSetter.setCurrentLocale(locales!.first);
+    globalGetIt().get<LocalesManager>().setCurrentLocale(locales!.first);
   }
 
   /// Build the widget tree for this state.

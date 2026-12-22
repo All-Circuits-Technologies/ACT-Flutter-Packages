@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_permissions_manager/src/element/permission_element_extension.dart';
+import 'package:act_permissions_manager/src/element/permission_element_helper.dart';
 import 'package:permission_handler/permission_handler.dart' as permission_handler;
 
 /// The permissions managed in the application

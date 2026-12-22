@@ -10,59 +10,11 @@ import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_permissions_manager/src/element/permission_element.dart';
 import 'package:act_permissions_manager/src/handlers/permission_handler.dart';
 import 'package:act_permissions_manager/src/permissions_manager.dart';
+import 'package:act_permissions_manager/src/services_helper/not_known_dependency_exception.dart';
+import 'package:act_permissions_manager/src/services_helper/permission_config.dart';
 import 'package:act_permissions_manager/src/services_helper/permission_monitor_service.dart';
-import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
-
-/// Contains useful information to describe the permission to verify
-class PermissionConfig extends Equatable {
-  /// The permission element
-  final PermissionElement element;
-
-  /// Say if we need to check rationale when asking for permission
-  final bool whenAskingCheckRationale;
-
-  /// Say if we need to go to settings page when asking for permission
-  final bool whenAskingForceGoToSettings;
-
-  /// The permissions list, this permission depends on
-  final List<PermissionElement> whenAskingDependsOn;
-
-  /// Class constructor
-  const PermissionConfig({
-    required this.element,
-    this.whenAskingCheckRationale = false,
-    this.whenAskingForceGoToSettings = false,
-    this.whenAskingDependsOn = const [],
-  });
-
-  /// Class properties
-  @override
-  List<Object?> get props => [
-    element,
-    whenAskingCheckRationale,
-    whenAskingForceGoToSettings,
-    whenAskingDependsOn,
-  ];
-}
-
-/// This exception is raised when a permission element say it depends of an unknown dependency
-class NotKnownDependencyException implements Exception {
-  /// The unknown permission element
-  PermissionElement permissionElement;
-
-  /// Class constructor
-  NotKnownDependencyException(this.permissionElement) : super();
-}
-
-/// This contains the dependencies needed by the [MPermissionsService] when using the mixin on
-/// AbstractManager
-mixin MPermissionsServiceBuilder<T extends AbsWithLifeCycle> on AbsLifeCycleFactory<T> {
-  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
-  @override
-  Iterable<Type> dependsOn() => [PermissionsManager];
-}
 
 /// This mixin contains the management of permissions for Managers (you give the permissions linked
 /// to what you are doing and this mixin manages the asking and verification if you have the needed
