@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_manager/act_halo_manager.dart';
 import 'package:test/test.dart';
@@ -36,6 +37,7 @@ void main() {
     int retryNbBeforeReturningError = HaloManagerConfig.defaultRetryNumber,
     Map<int, Duration> overriddenExecutionTimeout = const {},
     Duration? defaultRequestTimeout,
+    FakeLogger? parentLogger,
   }) {
     final device = FakeRequestToDeviceHardware(
       errors: errors,
@@ -52,7 +54,10 @@ void main() {
     );
 
     return (
-      feature: HaloRequestToDeviceFeature<FakeHwType>(haloManagerConfig: config),
+      feature: HaloRequestToDeviceFeature<FakeHwType>(
+        haloManagerConfig: config,
+        parentLogger: parentLogger,
+      ),
       device: device,
     );
   }
@@ -303,6 +308,54 @@ void main() {
 
       expect(value.status, HaloErrorType.commError);
       expect(device.calls, hasLength(3));
+    });
+  });
+
+  group("HaloRequestToDeviceFeature logs", () {
+    late FakeLogger logger;
+
+    setUp(() => logger = FakeLogger());
+
+    test(
+      "logs the failure of the call at warn level, with a sub logger of the given one",
+      () async {
+        final (:feature, device: _) = aFeature(
+          errors: [HaloErrorType.formatError],
+          parentLogger: logger,
+        );
+
+        await feature.callBooleanFunction(hardwareType: FakeHwType.ble, request: aRequest());
+
+        final warning = logger.recordsAtLevel(LogsLevel.warn).single;
+        expect(warning.categories, ["haloFeature"]);
+      },
+    );
+
+    test("logs the answer which has not the expected shape as an error", () async {
+      final (:feature, device: _) = aFeature(result: _aPayload((packet) {}), parentLogger: logger);
+
+      await feature.callBooleanFunction(hardwareType: FakeHwType.ble, request: aRequest());
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs the value of the wrong type as an error", () async {
+      final (:feature, device: _) = aFeature(
+        result: _aPayload((packet) => packet.addString("20 degrees")),
+        parentLogger: logger,
+      );
+
+      await feature.callIntFunction(hardwareType: FakeHwType.ble, request: aRequest());
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
+    test("logs the unknown hardware layer as an error", () async {
+      final (:feature, device: _) = aFeature(hardwareType: FakeHwType.serial, parentLogger: logger);
+
+      await feature.callFunction(hardwareType: FakeHwType.ble, request: aRequest());
+
+      expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
   });
 

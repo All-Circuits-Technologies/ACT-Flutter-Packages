@@ -18,10 +18,6 @@ dependencies:
 
   mutex: ^3.1.0
 
-  # Default global manager
-  act_dart_global_manager:
-    path: ../act_dart_global_manager
-
   # Easily create managers
   act_dart_life_cycle:
     path: ../act_dart_life_cycle
@@ -30,7 +26,7 @@ dependencies:
   act_dart_result:
     path: ../act_dart_result
 
-  # Base errors/exceptions hierarchy
+  # Base errors/exceptions hierarchy and logger interface
   act_foundation:
     path: ../act_foundation
 

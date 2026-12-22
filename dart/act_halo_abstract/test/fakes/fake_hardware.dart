@@ -174,7 +174,7 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
   bool isClosed;
 
   /// Class constructor
-  FakeRequestToDeviceHardware()
+  FakeRequestToDeviceHardware({super.parentLogger})
     : procedureError = HaloErrorType.noError,
       orderError = HaloErrorType.noError,
       calledRequests = [],

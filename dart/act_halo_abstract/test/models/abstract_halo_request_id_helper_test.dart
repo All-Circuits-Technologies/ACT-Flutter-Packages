@@ -14,7 +14,7 @@ void main() {
 
   setUp(() {
     logger = FakeLogger();
-    FakeGlobalManager.install(logger: logger);
+    FakeGlobalManager.install();
   });
 
   group("AbstractHaloRequestIdHelper", () {
@@ -67,6 +67,7 @@ void main() {
         toOverwriteWith: {
           OtherFakeRequestId.readTemperature.uniqueId: OtherFakeRequestId.readTemperature,
         },
+        logger: logger,
       );
 
       expect(logger.recordsAtLevel(LogsLevel.warn).length, 1);
@@ -76,6 +77,7 @@ void main() {
       AbstractHaloRequestIdHelper.mergeRequestElement(
         elementRequests: {FakeRequestId.readTemperature.uniqueId: FakeRequestId.readTemperature},
         toOverwriteWith: {FakeRequestId.reboot.uniqueId: FakeRequestId.reboot},
+        logger: logger,
       );
 
       expect(logger.recordsAtLevel(LogsLevel.warn), isEmpty);

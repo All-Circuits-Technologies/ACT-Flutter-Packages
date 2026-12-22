@@ -123,6 +123,13 @@ anything into a generic error, because a function always returns a value; and it
 default execution timeout when the caller gives none. What is left to the transport are the three
 `impl` methods, which are only reached once those checks have passed.
 
+The layer logs the two failures it detects at error level. It builds its logger as a sub logger of
+the `parentLogger` given to its constructor, for instance the logger of the HALO manager, and logs
+with a logger of its own when there is none. The packet classes and the helpers follow the same
+rule with an optional `logger` parameter: `HaloPayloadPacket` takes one on each method which logs
+(`getString`, `getListString`, `getNumber`, the `add` methods of the numbers, `fromDevice`...), and
+`AbstractHaloRequestIdHelper.mergeRequestElement` takes one too.
+
 `AbstractHaloHwTypeHelper` holds the layers of an application which talks to its device over
 several transports, and closes them all at once.
 
@@ -251,6 +258,9 @@ They also cover what the abstract classes decide before a transport is reached: 
 are refused because their kind does not match the method called, the function which succeeds
 without a value, the default execution timeout, the streams of the components, and the closing of a
 whole layer.
+
+The messages are tested with a fake logger given to the methods and to the constructor: the level
+of the message and the category of the sub logger are asserted.
 
 ```console
 > dart test
