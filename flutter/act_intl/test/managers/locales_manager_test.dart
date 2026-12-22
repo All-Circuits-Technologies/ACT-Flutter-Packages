@@ -286,6 +286,44 @@ void main() {
       expect(current, const [Locale("fr", "FR")]);
     });
 
+    test("tells each wanted and current locale once, and the getters follow", () async {
+      final manager = await aManager();
+      final wanted = <Locale?>[];
+      final current = <Locale>[];
+      final wantedSub = manager.wantedLocaleStream.listen(wanted.add);
+      final currentSub = manager.currentLocaleStream.listen(current.add);
+      addTearDown(wantedSub.cancel);
+      addTearDown(currentSub.cancel);
+
+      manager
+        ..wantedLocale = const Locale("fr", "FR")
+        ..wantedLocale = const Locale("fr", "FR")
+        ..wantedLocale = const Locale("en", "GB");
+      await pumpEventQueue();
+
+      expect(wanted, const [Locale("fr", "FR"), Locale("en", "GB")]);
+      expect(current, const [Locale("fr", "FR"), Locale("en", "GB")]);
+      expect(manager.wantedLocale, const Locale("en", "GB"));
+      expect(manager.currentLocale, const Locale("en", "GB"));
+    });
+
+    test("emits nothing when only the language of the kept locale is requested", () async {
+      final manager = await aManager(storedLocale: "fr-FR");
+      final wanted = <Locale?>[];
+      final current = <Locale>[];
+      final wantedSub = manager.wantedLocaleStream.listen(wanted.add);
+      final currentSub = manager.currentLocaleStream.listen(current.add);
+      addTearDown(wantedSub.cancel);
+      addTearDown(currentSub.cancel);
+
+      manager.wantedLocale = const Locale("fr");
+      await pumpEventQueue();
+
+      expect(wanted, isEmpty);
+      expect(current, isEmpty);
+      expect(manager.wantedLocale, const Locale("fr", "FR"));
+    });
+
     test("remembers the locale the user chose for the next start", () async {
       final manager = await aManager();
 

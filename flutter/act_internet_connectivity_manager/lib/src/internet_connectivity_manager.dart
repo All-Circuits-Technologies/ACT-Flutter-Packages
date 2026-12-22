@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:act_dart_timer/act_dart_timer.dart';
 import 'package:act_dart_utility/act_dart_utility.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_internet_connectivity_manager/src/mixins/mixin_internet_test_config.dart';
 import 'package:act_internet_connectivity_manager/src/platform_deps/internet_test.dart';
@@ -58,14 +59,11 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   /// It is created in [initLifeCycle].
   late final LogsHelper _logsHelper;
 
-  /// This is how we'll allow subscribing to connection changes
-  final StreamController<bool> _connectionCtrl;
+  /// The current connection value, and the stream which allows subscribing to its changes
+  final ValueKeeperWithStream<bool> _connectionKeeper;
 
   /// Lock to wait a check connection result before retrying a new one
   final LockUtility _lockUtility;
-
-  /// The current connection value
-  bool _connectionValue;
 
   /// This is the uri to test, in order to know we don't have internet for now
   late final Uri _serverTestUri;
@@ -86,17 +84,16 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   /// {@template act_internet_connectivity_manager.InternetConnectivityManager.hasConnection}
   /// Whether the device is connected to the internet
   /// {@endtemplate}
-  bool get hasConnection => _connectionValue;
+  bool get hasConnection => _connectionKeeper.value;
 
   /// {@template act_internet_connectivity_manager.InternetConnectivityManager.hasInternetStream}
   /// The stream of the changes of the connection to the internet
   /// {@endtemplate}
-  Stream<bool> get hasInternetStream => _connectionCtrl.stream;
+  Stream<bool> get hasInternetStream => _connectionKeeper.valueStream;
 
   /// Class constructor
   InternetConnectivityManager({required this._configGetter})
-    : _connectionCtrl = StreamController<bool>.broadcast(),
-      _connectionValue = true,
+    : _connectionKeeper = ValueKeeperWithStream(value: true),
       _connectivity = Connectivity(),
       _lockUtility = LockUtility(),
       _restartableTimer = null,
@@ -191,7 +188,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
       // In that case, there is already someone which is testing internet, no need to test ourself,
       // we just wait for the result
       await _lockUtility.wait();
-      return _connectionValue;
+      return hasConnection;
     }
 
     final entity = await _lockUtility.waitAndLock();
@@ -203,10 +200,9 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
       connection = await _testInternet();
     }
 
-    if (_connectionValue != connection) {
+    if (hasConnection != connection) {
       _logsHelper.d("Internet connection is : ${connection ? "up" : "down"}");
-      _connectionValue = connection;
-      _connectionCtrl.add(connection);
+      _connectionKeeper.value = connection;
     }
 
     entity.freeLock();
@@ -265,7 +261,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   Future<void> disposeLifeCycle() async {
     await _connectivitySub?.cancel();
     _connectivitySub = null;
-    await _connectionCtrl.close();
+    await _connectionKeeper.disposeLifeCycle();
     _restartableTimer?.cancel();
     _restartableTimer = null;
     await super.disposeLifeCycle();

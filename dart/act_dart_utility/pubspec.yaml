@@ -24,6 +24,9 @@ dependencies:
   act_dart_result:
     path: ../act_dart_result
 
+  act_dart_value_keeper:
+    path: ../act_dart_value_keeper
+
   act_foundation:
     path: ../act_foundation
 

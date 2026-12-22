@@ -125,6 +125,26 @@ void main() {
       expect(statuses, [WsConnectionStatus.connecting, WsConnectionStatus.connected]);
     });
 
+    test("tells each status once, and the getter follows", () async {
+      final manager = await aManager(startWsAtManagerInit: false);
+      final statuses = <WsConnectionStatus>[];
+      final subscription = manager.connectionStatusStream.listen(statuses.add);
+      addTearDown(subscription.cancel);
+
+      await manager.tryToConnect();
+      await manager.tryToConnect();
+      await manager.close();
+      await manager.close();
+      await pumpEventQueue();
+
+      expect(statuses, [
+        WsConnectionStatus.connecting,
+        WsConnectionStatus.connected,
+        WsConnectionStatus.disconnected,
+      ]);
+      expect(manager.connectionStatus, WsConnectionStatus.disconnected);
+    });
+
     test("opens no second socket when it is already connected", () async {
       final manager = await aConnectedManager();
 
