@@ -199,7 +199,7 @@ abstract class ATbTelemetry<T> {
       createSubCmd(elementsToSub.join(_keysSeparator)),
     ]);
 
-    final subscription = subscriber.dataStream.listen(_onUpdateValues);
+    final subscription = subscriber.dataStream.listen(_onUpdateValues, onError: _onDataStreamError);
 
     final subscribeResult = await _requestManager.request(
       (tbClient) async => subscriber.subscribe(),
@@ -216,6 +216,11 @@ abstract class ATbTelemetry<T> {
     _currentlySubscribed.addAll(elementsToSub);
 
     return true;
+  }
+
+  /// Called when the stream of the telemetry values of the subscription fails
+  void _onDataStreamError(Object error, StackTrace stackTrace) {
+    _logsHelper.w("The telemetry subscription stream failed: $error");
   }
 
   /// Called when new values linked to the subscribed telemetry elements are received

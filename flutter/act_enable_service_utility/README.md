@@ -121,7 +121,10 @@ class BleManager extends AbsWithLifeCycle with MEnableService {
           settingsType: AppSettingsType.bluetooth,
         );
 
-        return (enabled, enabled);
+        return ResultWithBoolStatus(
+          status: BoolResultStatus.convertBoolReturn(enabled),
+          value: enabled,
+        );
       },
     );
 

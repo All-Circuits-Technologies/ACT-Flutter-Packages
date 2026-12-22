@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_foundation/act_foundation.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,7 +136,7 @@ void main() {
         doAction: () {
           called = true;
 
-          return (true, null);
+          return const ResultWithBoolStatus(status: BoolResultStatus.success);
         },
       );
 
@@ -210,7 +211,8 @@ void main() {
 
       final display = builder.display<String>(
         context: _aContext,
-        doAction: () async => (true, "a name"),
+        doAction: () async =>
+            const ResultWithBoolStatus(status: BoolResultStatus.success, value: "a name"),
       );
       await pumpEventQueue();
       final extra = router.extraOf<FakeViewContext>();
@@ -272,7 +274,8 @@ void main() {
 
       final display = builder.display<String>(
         context: _aContext,
-        doAction: () async => (false, "a name"),
+        doAction: () async =>
+            const ResultWithBoolStatus(status: BoolResultStatus.error, value: "a name"),
       );
       await pumpEventQueue();
 

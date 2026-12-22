@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_flutter_utility/act_flutter_utility.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_internet_connectivity_manager/act_internet_connectivity_manager.dart';
@@ -13,12 +14,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// This callback is used to get the information of a thingsboard device
-/// The first return element is a boolean and tells if a problem occurred in the process or not
-/// The second return element is a nullable [DeviceInfo]
 ///
-/// When we succeed to contact Thingsboard but the device is not known, the method will return
-/// (true, null)
-typedef GetDeviceInfo = Future<({bool success, DeviceInfo? deviceInfo})> Function();
+/// The status of the result tells if a problem occurred in the process or not, and its value is a
+/// nullable [DeviceInfo].
+///
+/// When we succeed to contact Thingsboard but the device is not known, the method will return a
+/// success with a null value.
+typedef GetDeviceInfo = Future<ResultWithBoolStatus<DeviceInfo>> Function();
 
 /// This mixin is helpful to use the [TbTelemetriesUiBloc] and its states without extending it
 mixin MixinTbTelemetriesUiBloc<
@@ -153,7 +155,7 @@ mixin MixinTbTelemetriesUiBloc<
 
     final result = await getDeviceInfo();
 
-    if (!result.success) {
+    if (result.isError) {
       appLogger().w(
         "A problem occurred when tried to get the info of the thingsboard device, when "
         "getting to try to get its telemetries",
@@ -162,7 +164,8 @@ mixin MixinTbTelemetriesUiBloc<
       return null;
     }
 
-    if (result.deviceInfo == null) {
+    final deviceInfo = result.value;
+    if (deviceInfo == null) {
       appLogger().w(
         "The wanted device info hasn't been found in thingsboard, when getting to try "
         "to get its telemetries",
@@ -171,7 +174,7 @@ mixin MixinTbTelemetriesUiBloc<
       return null;
     }
 
-    final deviceId = result.deviceInfo!.id?.id;
+    final deviceId = deviceInfo.id?.id;
 
     if (deviceId == null) {
       appLogger().w(
@@ -187,7 +190,7 @@ mixin MixinTbTelemetriesUiBloc<
     _timeSeriesSub = handler.timeSeriesStream.listen(_onTimeSeriesUpdate);
     _attributesSub = handler.attributesStream.listen(_onAttributesUpdate);
 
-    return result.deviceInfo;
+    return deviceInfo;
   }
 
   /// This manages the internet connectivity in the [_initTelemetryHandler] method

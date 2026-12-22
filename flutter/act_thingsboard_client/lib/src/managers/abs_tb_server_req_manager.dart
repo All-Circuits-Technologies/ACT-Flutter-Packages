@@ -46,6 +46,10 @@ abstract class AbsTbServerReqManager extends AbsWithLifeCycle {
   /// This is the created thingsboard client
   ThingsboardClient get tbClient => _noAuthManager.tbClient;
 
+  /// The logs helper linked to the manager, for the classes which extend it
+  @protected
+  LogsHelper get logsHelper => _logsHelper;
+
   /// This allows to access the no auth request manager
   @protected
   TbNoAuthServerReqManager get noAuthManager => _noAuthManager;

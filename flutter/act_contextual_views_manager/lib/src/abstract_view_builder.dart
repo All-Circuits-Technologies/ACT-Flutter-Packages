@@ -6,6 +6,7 @@
 import 'dart:async';
 
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_router_manager/act_router_manager.dart';
 import 'package:flutter/foundation.dart';
@@ -14,10 +15,10 @@ import 'package:flutter/foundation.dart';
 ///
 /// The action and the expected result depends of the context.
 ///
-/// The first item in the tuple represents the success or not of the method.
-/// The second item in the tuple represents the real value returned by the method. The first item
-/// is used to not have to interpret the second item in the view builder.
-typedef DoActionDisplayCallback<C> = FutureOr<(bool, C?)> Function();
+/// The status of the result represents the success or not of the method.
+/// The value of the result is the real value returned by the method. The status is used to not
+/// have to interpret the value in the view builder.
+typedef DoActionDisplayCallback<C> = FutureOr<ResultWithBoolStatus<C>> Function();
 
 /// This method represents a callback to display a contextual view
 typedef ViewDisplayCallback<T extends AbstractViewContext, C> =
@@ -136,10 +137,9 @@ abstract class AbstractViewBuilder {
   /// Ask to display a view thanks to the registered builders
   ///
   /// The meaning and usage of the [doAction] method depends of the [context]. The method returns
-  /// two elements.
-  /// The first item is a boolean and it's used by the delegated view to know if everything is
-  /// alright.
-  /// The second item has to be returned in the [ViewDisplayResult]
+  /// a [ResultWithBoolStatus].
+  /// Its status is used by the delegated view to know if everything is alright.
+  /// Its value has to be returned in the [ViewDisplayResult]
   /// {@endtemplate}
   Future<ViewDisplayResult<C>> display<C>({
     required AbstractViewContext context,
@@ -185,11 +185,11 @@ abstract class AbstractViewBuilder {
           context: context,
           requestExtraAction: (doAction != null)
               ? () async {
-                  final (ok, value) = await doAction();
+                  final result = await doAction();
 
-                  tmpOtherValue = value;
+                  tmpOtherValue = result.value;
 
-                  return ok;
+                  return result.isSuccess;
                 }
               : null,
           callWhenEnded: (status) async {
@@ -227,11 +227,11 @@ abstract class AbstractViewBuilder {
         context: context,
         requestExtraAction: (doAction != null)
             ? () async {
-                final (ok, value) = await doAction();
+                final result = await doAction();
 
-                tmpOtherValue = value;
+                tmpOtherValue = result.value;
 
-                return ok;
+                return result.isSuccess;
               }
             : null,
         callWhenEnded: (status) async {

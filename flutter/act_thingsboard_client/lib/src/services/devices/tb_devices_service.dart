@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_http_client_manager/act_http_client_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_thingsboard_client/src/managers/abs_tb_server_req_manager.dart';
@@ -50,16 +52,25 @@ class TbDevicesService extends AbsWithLifeCycle {
   /// Get the customer id of the current user. This can only work if the current user is linked to
   /// a customer and not a tenant.
   ///
-  /// Returns null if a problem occurred.
-  Future<String?> getCurrentCustomerId() async {
+  /// The status is [RequestStatus.ok] and the value is the customer id when it succeeds. Otherwise
+  /// the value is null and the status is:
+  /// - [RequestStatus.loginError] if nobody is logged;
+  /// - [RequestStatus.forbiddenError] if the logged user isn't linked to a customer;
+  /// - the status of the failed request if the server could not be reached.
+  Future<ResultWithStatus<RequestStatus, String>> getCurrentCustomerId() async {
     final authUserResult = await _requestManager.request(
       (tbClient) async => tbClient.getAuthUser(),
     );
     final authUser = authUserResult.value;
 
-    if (authUserResult.isError || authUser == null) {
+    if (authUserResult.isError) {
+      _logsHelper.w("The request of the auth user failed, we can't get the customer id");
+      return ResultWithStatus(status: authUserResult.status);
+    }
+
+    if (authUser == null) {
       _logsHelper.w("We aren't logged, we can't get the customer id");
-      return null;
+      return const ResultWithStatus(status: RequestStatus.loginError);
     }
 
     final customerId = authUser.customerId;
@@ -69,24 +80,30 @@ class TbDevicesService extends AbsWithLifeCycle {
         "We aren't logged with a customer user account; therefore we can't get its "
         "customer id",
       );
-      return null;
+      return const ResultWithStatus(status: RequestStatus.forbiddenError);
     }
 
-    return customerId;
+    return ResultWithStatus(status: RequestStatus.ok, value: customerId);
   }
 
   /// Get the devices linked to the current user, the user has to be a customer user
   ///
-  /// Returns null if a problem occurred.
-  Future<PageData<Device>?> getCurrentCustomerDevices({PageLink? pageLink}) async {
-    final customerId = await getCurrentCustomerId();
+  /// The status is [RequestStatus.ok] and the value is the page of devices when it succeeds.
+  /// Otherwise the value is null and the status is the one of the failure, see
+  /// [getCurrentCustomerId] for the cases of the customer id, or the status of the failed request
+  /// of the devices.
+  Future<ResultWithStatus<RequestStatus, PageData<Device>>> getCurrentCustomerDevices({
+    PageLink? pageLink,
+  }) async {
+    final customerIdResult = await getCurrentCustomerId();
+    final customerId = customerIdResult.value;
 
-    if (customerId == null) {
+    if (customerIdResult.isError || customerId == null) {
       _logsHelper.w(
         "There is a problem with user customer id; we can't get the current customer "
         "devices",
       );
-      return null;
+      return ResultWithStatus(status: customerIdResult.status);
     }
 
     final result = await _requestManager.request(
@@ -101,10 +118,9 @@ class TbDevicesService extends AbsWithLifeCycle {
         "A problem occurred when tried to request the customer devices from the "
         "server",
       );
-      return null;
     }
 
-    return result.value;
+    return result;
   }
 
   /// Get the devices of the current user, with the information the server adds to them, the user
@@ -113,16 +129,22 @@ class TbDevicesService extends AbsWithLifeCycle {
   /// A [DeviceInfo] carries what a [Device] does not: whether the device is active, the title of
   /// the customer it belongs to and the name of its profile.
   ///
-  /// Returns null if a problem occurred.
-  Future<PageData<DeviceInfo>?> getCurrentCustomerDeviceInfos({PageLink? pageLink}) async {
-    final customerId = await getCurrentCustomerId();
+  /// The status is [RequestStatus.ok] and the value is the page of device infos when it succeeds.
+  /// Otherwise the value is null and the status is the one of the failure, see
+  /// [getCurrentCustomerId] for the cases of the customer id, or the status of the failed request
+  /// of the device infos.
+  Future<ResultWithStatus<RequestStatus, PageData<DeviceInfo>>> getCurrentCustomerDeviceInfos({
+    PageLink? pageLink,
+  }) async {
+    final customerIdResult = await getCurrentCustomerId();
+    final customerId = customerIdResult.value;
 
-    if (customerId == null) {
+    if (customerIdResult.isError || customerId == null) {
       _logsHelper.w(
         "There is a problem with user customer id; we can't get the current customer "
         "device infos",
       );
-      return null;
+      return ResultWithStatus(status: customerIdResult.status);
     }
 
     final result = await _requestManager.request(
@@ -137,28 +159,27 @@ class TbDevicesService extends AbsWithLifeCycle {
         "A problem occurred when tried to request the customer device infos from the "
         "server",
       );
-      return null;
     }
 
-    return result.value;
+    return result;
   }
 
   /// Get a device by its name, the device has to be attached to the customer of the current user.
   ///
   /// The current user has to be linked to a customer.
   ///
-  /// The first returned element is equal to false, if a problem occurred in the process. The
-  /// second element is the device retrieved.
-  /// You can get the result: (true, null), in the case where the device is unknown for the current
-  /// user
-  Future<({bool success, DeviceInfo? deviceInfo})> getCustomerDeviceByName({
+  /// The status is an error if a problem occurred in the process. Otherwise the status is a
+  /// success, and the value is the device retrieved, or null if the device is unknown for the
+  /// current user.
+  Future<ResultWithBoolStatus<DeviceInfo>> getCustomerDeviceByName({
     required String deviceName,
   }) async {
-    final customerId = await getCurrentCustomerId();
+    final customerIdResult = await getCurrentCustomerId();
+    final customerId = customerIdResult.value;
 
-    if (customerId == null) {
+    if (customerIdResult.isError || customerId == null) {
       _logsHelper.w("There is a problem with user customer id; we can't get the device by name");
-      return const (success: false, deviceInfo: null);
+      return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 
     var pageLink = PageLink(_devicesNumberByPage, 0, deviceName);
@@ -178,7 +199,7 @@ class TbDevicesService extends AbsWithLifeCycle {
           "A problem occurred when tried to request the customer devices from the "
           "server",
         );
-        return const (success: false, deviceInfo: null);
+        return const ResultWithBoolStatus(status: BoolResultStatus.error);
       }
 
       for (final device in pageData.data) {
@@ -194,7 +215,7 @@ class TbDevicesService extends AbsWithLifeCycle {
       }
     }
 
-    return (success: true, deviceInfo: deviceFound);
+    return ResultWithBoolStatus(status: BoolResultStatus.success, value: deviceFound);
   }
 
   /// Forget the values of every device watched so far: their subscriptions are given up, and the

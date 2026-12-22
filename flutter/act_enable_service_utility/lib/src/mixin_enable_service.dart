@@ -98,6 +98,8 @@ mixin MEnableService on AbsWithLifeCycle {
   ///
   /// Add in [manageEnabling], all the service enable asking: the opening of system page and waiting
   /// for the result.
+  /// The status of its `ResultWithBoolStatus` tells whether the enabling succeeded, and its value
+  /// is given as the custom result of the [ViewDisplayResult].
   @protected
   Future<ViewDisplayResult<C>> requestUser<C>({
     EnableServiceViewContext? overrideContext,
@@ -110,11 +112,11 @@ mixin MEnableService on AbsWithLifeCycle {
         return const ViewDisplayResult(status: ViewDisplayStatus.ok);
       }
 
-      final (result, value) = await manageEnabling();
+      final result = await manageEnabling();
 
       return ViewDisplayResult(
-        status: result ? ViewDisplayStatus.ok : ViewDisplayStatus.error,
-        customResult: value,
+        status: result.isSuccess ? ViewDisplayStatus.ok : ViewDisplayStatus.error,
+        customResult: result.value,
       );
     }
 

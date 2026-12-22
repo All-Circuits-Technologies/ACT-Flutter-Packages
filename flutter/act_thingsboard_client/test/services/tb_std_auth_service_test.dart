@@ -201,6 +201,20 @@ void main() {
       verify(noAuthManager.client.logout).called(1);
     });
 
+    test("signs the user out locally when the request to the server failed", () async {
+      final service = await aService();
+      serverAnswers();
+      await service.signInUser(username: "a user", password: "a password");
+      noAuthManager.answers.add(RequestStatus.failedToFetchError);
+
+      final result = await service.signOut();
+
+      expect(result, isTrue);
+      expect(service.authStatus, AuthStatus.signedOut);
+      expect(storage.storedUserIds, isNull);
+      verifyNever(noAuthManager.client.logout);
+    });
+
     test("forgets the identifiers the application kept", () async {
       final service = await aService();
       serverAnswers();

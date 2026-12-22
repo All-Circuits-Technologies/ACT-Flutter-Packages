@@ -47,6 +47,10 @@ dependencies:
   act_contextual_views_manager:
     path: ../act_contextual_views_manager
 
+  # The result of the action the permission views call
+  act_dart_result:
+    path: ../../dart/act_dart_result
+
   # Extend Dart functionalities
   act_dart_utility:
     path: ../../dart/act_dart_utility

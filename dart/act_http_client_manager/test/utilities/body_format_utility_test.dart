@@ -368,6 +368,12 @@ void main() {
       expect(response.status, RequestStatus.loginError);
     });
 
+    test("answers a forbidden error for a server which refused the action to the user", () {
+      final response = formatResponse<String, String>(statusCode: 403);
+
+      expect(response.status, RequestStatus.forbiddenError);
+    });
+
     test("answers an error for a server which answered anything else than a success", () {
       final response = formatResponse<String, String>(statusCode: 404);
 

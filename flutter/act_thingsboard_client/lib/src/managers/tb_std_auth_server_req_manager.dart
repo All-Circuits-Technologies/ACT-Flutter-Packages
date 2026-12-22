@@ -75,17 +75,37 @@ class TbStdAuthServerReqManager extends AbsTbServerReqManager {
       }
 
       // After having get the tokens from the auth service we set it in the Thingsboard client
-      await noAuthManager.tbClient.setUserFromJwtToken(
-        tokens.accessToken?.raw,
-        tokens.refreshToken?.raw,
-        null,
-      );
+      final setStatus = await _setUserFromTokens(tokens);
+      if (setStatus.isError) {
+        return ResultWithStatus(status: setStatus);
+      }
 
       result = await noAuthManager.request(requestToCall);
       triedNb++;
     } while (result.status == RequestStatus.loginError && triedNb <= 1);
 
     return result;
+  }
+
+  /// Set the user of the Thingsboard client from the [tokens], which parses the JWT and writes the
+  /// storage.
+  ///
+  /// Return [RequestStatus.ok], or [RequestStatus.loginError] if the client failed to read the
+  /// tokens, the failure being logged.
+  Future<RequestStatus> _setUserFromTokens(AuthTokens tokens) async {
+    var status = RequestStatus.ok;
+    try {
+      await noAuthManager.tbClient.setUserFromJwtToken(
+        tokens.accessToken?.raw,
+        tokens.refreshToken?.raw,
+        null,
+      );
+    } catch (error) {
+      logsHelper.w("The Thingsboard client failed to set the user from the tokens: $error");
+      status = RequestStatus.loginError;
+    }
+
+    return status;
   }
 
   /// Forget the values of the devices watched so far when the user leaves, so that nothing of an
