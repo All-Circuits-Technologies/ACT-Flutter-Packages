@@ -15,6 +15,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../fakes/fake_consent.dart';
 
+/// Runs [body] and returns the lines it wrote to the console.
+Future<List<String>> _consoleLines(Future<void> Function() body) async {
+  final lines = <String>[];
+
+  await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return lines;
+}
+
 /// What the user agreed to, in the version [version].
 ConsentDataModel<FakeOptions> _agreed({
   String? version = "v2",
@@ -81,7 +93,7 @@ void main() {
   });
 
   /// The service of a consent, which the test drives without a view.
-  FakeConsentService aService({
+  Future<FakeConsentService> aService({
     ConsentLoadStatus versionStatus = ConsentLoadStatus.success,
     String version = "v2",
     ConsentLoadStatus textStatus = ConsentLoadStatus.success,
@@ -89,9 +101,10 @@ void main() {
     ConsentLoadStatus userDataStatus = ConsentLoadStatus.success,
     List<StreamObserver> observers = const [],
     bool disposedByTest = false,
-  }) {
+    bool withParentLogger = true,
+  }) async {
     final service = FakeConsentService(
-      logsHelper: logs.buildHelper(category: "consent"),
+      parentLogsHelper: withParentLogger ? logs.buildHelper(category: "consent") : null,
       versionStatus: versionStatus,
       version: version,
       textStatus: textStatus,
@@ -99,6 +112,7 @@ void main() {
       userDataStatus: userDataStatus,
       observers: observers,
     );
+    await service.initLifeCycle();
     if (!disposedByTest) {
       addTearDown(service.disposeLifeCycle);
     }
@@ -108,21 +122,21 @@ void main() {
 
   /// The widget of the text of a consent, built from a service which loaded it.
   Future<Widget> aText() async {
-    final service = aService(userData: _agreed());
+    final service = await aService(userData: _agreed());
     await service.loadAllConsentInfo();
 
     return (await service.getConsentTextWidget())!;
   }
 
   group("AbstractConsentService.loadAllConsentInfo", () {
-    test("does not know where the consent stands before it loaded anything", () {
-      final service = aService();
+    test("does not know where the consent stands before it loaded anything", () async {
+      final service = await aService();
 
       expect(service.consentState, ConsentStateEnum.unknown);
     });
 
     test("says that the consent is accepted when the user agreed to the version", () async {
-      final service = aService(userData: _agreed());
+      final service = await aService(userData: _agreed());
 
       await service.loadAllConsentInfo();
 
@@ -130,7 +144,7 @@ void main() {
     });
 
     test("says that the consent is not accepted when the user agreed to an older one", () async {
-      final service = aService(userData: _agreed(version: "v1"));
+      final service = await aService(userData: _agreed(version: "v1"));
 
       await service.loadAllConsentInfo();
 
@@ -138,7 +152,7 @@ void main() {
     });
 
     test("says that the consent is not accepted when the user refused what he has to", () async {
-      final service = aService(userData: _agreed(mandatory: ConsentStateEnum.notAccepted));
+      final service = await aService(userData: _agreed(mandatory: ConsentStateEnum.notAccepted));
 
       await service.loadAllConsentInfo();
 
@@ -146,7 +160,7 @@ void main() {
     });
 
     test("says that the consent is accepted when the user only refused what is optional", () async {
-      final service = aService(userData: _agreed(optional: ConsentStateEnum.notAccepted));
+      final service = await aService(userData: _agreed(optional: ConsentStateEnum.notAccepted));
 
       await service.loadAllConsentInfo();
 
@@ -154,7 +168,7 @@ void main() {
     });
 
     test("tells the application where the consent stands", () async {
-      final service = aService(userData: _agreed());
+      final service = await aService(userData: _agreed());
 
       final pushed = expectLater(service.stateStream, emits(ConsentStateEnum.accepted));
       await service.loadAllConsentInfo();
@@ -163,7 +177,7 @@ void main() {
     });
 
     test("starts a user who never agreed to anything from what is refused", () async {
-      final service = aService();
+      final service = await aService();
 
       await service.loadAllConsentInfo();
 
@@ -173,7 +187,7 @@ void main() {
     });
 
     test("loads the text of a consent the user has not agreed to", () async {
-      final service = aService(userData: _agreed(version: "v1"));
+      final service = await aService(userData: _agreed(version: "v1"));
 
       await service.loadAllConsentInfo();
 
@@ -182,7 +196,7 @@ void main() {
     });
 
     test("loads nothing of a consent the user has already agreed to", () async {
-      final service = aService(userData: _agreed());
+      final service = await aService(userData: _agreed());
 
       await service.loadAllConsentInfo();
 
@@ -191,7 +205,7 @@ void main() {
     });
 
     test("loads nothing more once it knows everything", () async {
-      final service = aService(userData: _agreed());
+      final service = await aService(userData: _agreed());
       await service.loadAllConsentInfo();
 
       await service.loadAllConsentInfo();
@@ -201,7 +215,7 @@ void main() {
     });
 
     test("gives up on a version the server will not answer", () async {
-      final service = aService(versionStatus: ConsentLoadStatus.failed);
+      final service = await aService(versionStatus: ConsentLoadStatus.failed);
 
       await service.loadAllConsentInfo();
 
@@ -209,7 +223,7 @@ void main() {
     });
 
     test("gives up on what the user agreed to when it cannot be read at all", () async {
-      final service = aService(userDataStatus: ConsentLoadStatus.failed);
+      final service = await aService(userDataStatus: ConsentLoadStatus.failed);
 
       await service.loadAllConsentInfo();
 
@@ -218,7 +232,7 @@ void main() {
     });
 
     test("waits before trying again when the version can be answered later", () async {
-      final service = aService(versionStatus: ConsentLoadStatus.retryLater);
+      final service = await aService(versionStatus: ConsentLoadStatus.retryLater);
 
       await service.loadAllConsentInfo();
 
@@ -229,7 +243,10 @@ void main() {
     testWidgets("tries again after the delay when the version can be answered later", (
       tester,
     ) async {
-      final service = aService(userData: _agreed(), versionStatus: ConsentLoadStatus.retryLater);
+      final service = await aService(
+        userData: _agreed(),
+        versionStatus: ConsentLoadStatus.retryLater,
+      );
       await service.loadAllConsentInfo();
       service.latestVersionAnswer = const ResultWithRequiredValue(
         status: ConsentLoadStatus.success,
@@ -245,7 +262,7 @@ void main() {
     testWidgets("waits for a single delay when it loads again before the delay is over", (
       tester,
     ) async {
-      final service = aService(
+      final service = await aService(
         userData: _agreed(),
         versionStatus: ConsentLoadStatus.retryLater,
         disposedByTest: true,
@@ -262,7 +279,7 @@ void main() {
     });
 
     testWidgets("does not try again once it is disposed", (tester) async {
-      final service = aService(
+      final service = await aService(
         userData: _agreed(),
         versionStatus: ConsentLoadStatus.retryLater,
         disposedByTest: true,
@@ -278,7 +295,7 @@ void main() {
     testWidgets("does not publish the state of a load which ends after it is disposed", (
       tester,
     ) async {
-      final service = aService(userData: _agreed(), disposedByTest: true);
+      final service = await aService(userData: _agreed(), disposedByTest: true);
       service.latestVersionGate = Completer<void>();
       final load = service.loadAllConsentInfo();
       await tester.pump();
@@ -293,7 +310,7 @@ void main() {
     testWidgets("does not wait to try again when a load which ends after it is disposed asks", (
       tester,
     ) async {
-      final service = aService(
+      final service = await aService(
         userData: _agreed(),
         versionStatus: ConsentLoadStatus.retryLater,
         disposedByTest: true,
@@ -315,7 +332,7 @@ void main() {
       addTearDown(controller.close);
       var isReady = false;
       final observer = FakeObserver(stream: controller.stream, get: () => isReady);
-      final service = aService(userData: _agreed(), observers: [observer]);
+      final service = await aService(userData: _agreed(), observers: [observer]);
 
       await service.loadAllConsentInfo();
 
@@ -333,7 +350,7 @@ void main() {
       final controller = StreamController<bool>.broadcast();
       addTearDown(controller.close);
       final observer = FakeObserver(stream: controller.stream, get: () => true);
-      final service = aService(userData: _agreed(), observers: [observer]);
+      final service = await aService(userData: _agreed(), observers: [observer]);
 
       await service.loadAllConsentInfo();
 
@@ -351,7 +368,7 @@ void main() {
     });
 
     test("builds the text once and gives the same one back", () async {
-      final service = aService(userData: _agreed());
+      final service = await aService(userData: _agreed());
       await service.loadAllConsentInfo();
       final widget = await service.getConsentTextWidget();
 
@@ -360,13 +377,13 @@ void main() {
     });
 
     test("builds nothing before the version of the consent is known", () async {
-      final service = aService();
+      final service = await aService();
 
       expect(await service.getConsentTextWidget(), isNull);
     });
 
     test("builds nothing when the text cannot be loaded", () async {
-      final service = aService(userData: _agreed(), textStatus: ConsentLoadStatus.failed);
+      final service = await aService(userData: _agreed(), textStatus: ConsentLoadStatus.failed);
       await service.loadAllConsentInfo();
 
       expect(await service.getConsentTextWidget(), isNull);
@@ -405,7 +422,7 @@ void main() {
 
   group("AbstractConsentService.consent", () {
     test("keeps what the user agreed to, in the version of the server", () async {
-      final service = aService(userData: _agreed(version: "v1"));
+      final service = await aService(userData: _agreed(version: "v1"));
       await service.loadAllConsentInfo();
 
       expect(await service.consent(_options()), isTrue);
@@ -418,7 +435,7 @@ void main() {
     });
 
     test("keeps the options the page said nothing about", () async {
-      final service = aService(
+      final service = await aService(
         userData: _agreed(version: "v1", optional: ConsentStateEnum.notAccepted),
       );
       await service.loadAllConsentInfo();
@@ -436,7 +453,7 @@ void main() {
     });
 
     test("saves nothing when the user agreed to what he had already agreed to", () async {
-      final service = aService(userData: _agreed());
+      final service = await aService(userData: _agreed());
       await service.loadAllConsentInfo();
 
       expect(await service.consent(_agreed().options), isTrue);
@@ -444,14 +461,14 @@ void main() {
     });
 
     test("refuses to keep anything before it knows where the consent stands", () async {
-      final service = aService();
+      final service = await aService();
 
       expect(await service.consent(_options()), isFalse);
       expect(service.saved, isEmpty);
     });
 
     test("says that it failed when what the user agreed to cannot be saved", () async {
-      final service = aService(userData: _agreed(version: "v1"));
+      final service = await aService(userData: _agreed(version: "v1"));
       await service.loadAllConsentInfo();
       service.saveAnswer = false;
 
@@ -462,7 +479,7 @@ void main() {
 
   group("AbstractConsentService.resetLocalConsentInfo", () {
     test("reads the version and the text of the consent again", () async {
-      final service = aService(userData: _agreed(version: "v1"));
+      final service = await aService(userData: _agreed(version: "v1"));
       await service.loadAllConsentInfo();
 
       await service.resetLocalConsentInfo();
@@ -472,7 +489,7 @@ void main() {
     });
 
     test("reads what the next user agreed to", () async {
-      final service = aService(userData: _agreed());
+      final service = await aService(userData: _agreed());
       await service.loadAllConsentInfo();
 
       service.userDataAnswer = const ResultWithStatus(status: ConsentLoadStatus.success);
@@ -486,7 +503,7 @@ void main() {
       final controller = StreamController<bool>.broadcast();
       addTearDown(controller.close);
       final observer = FakeObserver(stream: controller.stream, get: () => true);
-      final service = aService(userData: _agreed(), observers: [observer]);
+      final service = await aService(userData: _agreed(), observers: [observer]);
       await service.loadAllConsentInfo();
 
       controller.add(false);
@@ -503,6 +520,32 @@ void main() {
 
       expect(service.userDataCalls, 2);
       expect(service.consentState, ConsentStateEnum.accepted);
+    });
+  });
+
+  group("AbstractConsentService.initLifeCycle", () {
+    test("logs under a sub category of the logger of its manager", () async {
+      final service = await aService(userData: _agreed());
+
+      await service.resetLocalConsentInfo();
+
+      expect(logs.records.map((record) => record.categories).toSet(), {
+        ["consent", "service"],
+      });
+    });
+
+    test("logs under a category of its own when it has no parent logger", () async {
+      final service = await aService(
+        userData: _agreed(),
+        textStatus: ConsentLoadStatus.failed,
+        withParentLogger: false,
+      );
+      await service.loadAllConsentInfo();
+
+      final lines = await _consoleLines(service.getConsentTextWidget);
+
+      expect(lines.single, allOf(contains("[warn]"), contains("[service]")));
+      expect(logs.records, isEmpty);
     });
   });
 }

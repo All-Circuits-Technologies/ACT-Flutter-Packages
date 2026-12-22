@@ -3,21 +3,20 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'package:act_ble_manager/src/ble_manager.dart';
-import 'package:act_global_manager/act_global_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 
 /// BLE scanned device model
 class BleScannedDevice {
+  /// The logger category linked to the class, used when the caller gives no logger
+  static const _loggerCategory = "bleScannedDevice";
+
   /// Device id
   final String id;
 
   /// Device name
   String name;
-
-  /// The logs helper linked to the BLE manager
-  final LogsHelper _logsHelper;
 
   /// Timestamp when device is last seen
   DateTime _lastSeenTs;
@@ -30,13 +29,14 @@ class BleScannedDevice {
   BleScannedDevice(DiscoveredDevice discoveredDevice)
     : id = discoveredDevice.id,
       name = discoveredDevice.name,
-      _lastSeenTs = DateTime.now().toUtc(),
-      _logsHelper = globalGetIt().get<BleManager>().logsHelper;
+      _lastSeenTs = DateTime.now().toUtc();
 
   /// Update the current object with the given [DiscoveredDevice]
-  bool updateFromDiscoveredDevice(DiscoveredDevice discoveredDevice) {
+  ///
+  /// The problems are logged with [logger], or with a logger of the class when it's null.
+  bool updateFromDiscoveredDevice(DiscoveredDevice discoveredDevice, {MixinActLogger? logger}) {
     if (discoveredDevice.id != id) {
-      _logsHelper.w(
+      _resolveLogger(logger).w(
         "Can't update the BleScannedDevice: $id, with the "
         'value of the discovered device: ${discoveredDevice.id}',
       );
@@ -48,4 +48,8 @@ class BleScannedDevice {
 
     return true;
   }
+
+  /// Get the logger to log with: the one given by the caller, or a logger of the class
+  static MixinActLogger _resolveLogger(MixinActLogger? logger) =>
+      logger ?? LogsHelper(category: _loggerCategory);
 }

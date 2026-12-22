@@ -130,12 +130,20 @@ class _FakePeriphManager extends AbstractPeriphManager {
   }
 }
 
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
+
 void main() {
   late FakeGlobalManager globalManager;
   late _FakePermissionsPlatform permissions;
   late _FakeAppLifeCycleManager lifeCycle;
 
-  setUp(() {
+  setUp(() async {
     globalManager = FakeGlobalManager.install();
     permissions = _FakePermissionsPlatform();
     PermissionHandlerPlatform.instance = permissions;
@@ -145,7 +153,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(_FakePlatformManager())
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager());
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
   });
 
   tearDown(() async {

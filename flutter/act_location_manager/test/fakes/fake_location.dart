@@ -241,14 +241,23 @@ sealed class FakeAppSettings {
   /// The pages of the settings which were asked for, in the order they were.
   static final List<String> opened = [];
 
+  /// The error the settings answer with, null when they open.
+  static PlatformException? error;
+
   /// Answers on the channel of the settings, and forgets the pages of a previous test.
   static void serve() {
     opened.clear();
+    error = null;
 
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       channel,
       (call) async {
         opened.add(call.method);
+
+        final failure = error;
+        if (failure != null) {
+          throw failure;
+        }
 
         return null;
       },
@@ -262,6 +271,7 @@ sealed class FakeAppSettings {
       null,
     );
     opened.clear();
+    error = null;
   }
 }
 

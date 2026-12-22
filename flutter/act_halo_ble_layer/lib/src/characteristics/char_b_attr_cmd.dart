@@ -14,7 +14,7 @@ class CharBAttrCmd extends AbstractHaloCharacteristic with MixCharNotification {
   static const characteristicName = "attribute_command_and_result";
 
   /// Class constructor
-  CharBAttrCmd({required super.uuid})
+  CharBAttrCmd({required super.uuid, super.parentLogsHelper})
     : super(
         name: characteristicName,
         scope: CharacteristicScope.readWrite,

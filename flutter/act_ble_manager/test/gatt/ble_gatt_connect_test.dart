@@ -29,6 +29,14 @@ const _aStep = Duration(milliseconds: 250);
 /// measured to the millisecond.
 const _aMargin = Duration(milliseconds: 500);
 
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -51,7 +59,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager())
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager())
       ..registerSingleton<FakeBleRouterManager>(FakeBleRouterManager());
 
     final contextualViews = ContextualViewsBuilder<FakeBleRouterManager>(
@@ -267,6 +275,7 @@ void main() {
         bleManager: manager,
         bleMutex: Mutex(),
       );
+      await service.initLifeCycle();
       late BleDevice device;
       final answers = <bool>[];
 

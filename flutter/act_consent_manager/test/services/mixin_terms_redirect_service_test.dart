@@ -27,15 +27,16 @@ void main() {
 
   /// The terms of an application whose version in force is "v2", the user having agreed to
   /// [agreedTo], or to nothing at all.
-  FakeConsentService someTerms({
+  Future<FakeConsentService> someTerms({
     String? agreedTo,
     ConsentLoadStatus versionStatus = ConsentLoadStatus.success,
-  }) {
+  }) async {
     final terms = FakeConsentService(
-      logsHelper: logs.buildHelper(category: "terms"),
+      parentLogsHelper: logs.buildHelper(category: "terms"),
       versionStatus: versionStatus,
       userData: (agreedTo != null) ? _agreedTo(agreedTo) : null,
     );
+    await terms.initLifeCycle();
     addTearDown(terms.disposeLifeCycle);
 
     return terms;
@@ -58,7 +59,7 @@ void main() {
 
   group("MixinTermsRedirectService.onRedirect", () {
     test("lets a page which needs no accepted terms through without loading them", () async {
-      final terms = someTerms();
+      final terms = await someTerms();
       final redirection = await aRedirection(terms);
 
       expect(await redirection.askFor(FakeTermsRoute.about), isNull);
@@ -68,19 +69,19 @@ void main() {
     });
 
     test("imposes the terms page while the user has not accepted the version in force", () async {
-      final redirection = await aRedirection(someTerms(agreedTo: "v1"));
+      final redirection = await aRedirection(await someTerms(agreedTo: "v1"));
 
       expect(await redirection.askFor(FakeTermsRoute.home), FakeTermsRoute.terms);
     });
 
     test("lets a page through once the user accepted the version in force", () async {
-      final redirection = await aRedirection(someTerms(agreedTo: "v2"));
+      final redirection = await aRedirection(await someTerms(agreedTo: "v2"));
 
       expect(await redirection.askFor(FakeTermsRoute.home), isNull);
     });
 
     test("imposes the terms page while it is not known where the terms stand", () async {
-      final terms = someTerms(agreedTo: "v2", versionStatus: ConsentLoadStatus.failed);
+      final terms = await someTerms(agreedTo: "v2", versionStatus: ConsentLoadStatus.failed);
       final redirection = await aRedirection(terms);
 
       expect(await redirection.askFor(FakeTermsRoute.home), FakeTermsRoute.terms);
@@ -90,7 +91,7 @@ void main() {
 
   group("MixinTermsRedirectService, the state which changed", () {
     test("sends the user of a page which needs accepted terms to the terms page", () async {
-      final terms = someTerms(agreedTo: "v1");
+      final terms = await someTerms(agreedTo: "v1");
       final redirection = await aRedirection(terms, topView: FakeTermsRoute.home);
 
       await terms.loadAllConsentInfo();
@@ -100,7 +101,7 @@ void main() {
     });
 
     test("leaves the user where it is once the terms are accepted", () async {
-      final terms = someTerms(agreedTo: "v2");
+      final terms = await someTerms(agreedTo: "v2");
       final redirection = await aRedirection(terms, topView: FakeTermsRoute.home);
 
       await terms.loadAllConsentInfo();
@@ -110,7 +111,7 @@ void main() {
     });
 
     test("leaves the user of a page which needs no accepted terms where it is", () async {
-      final terms = someTerms(agreedTo: "v1");
+      final terms = await someTerms(agreedTo: "v1");
       final redirection = await aRedirection(terms, topView: FakeTermsRoute.about);
 
       await terms.loadAllConsentInfo();
@@ -120,7 +121,7 @@ void main() {
     });
 
     test("sends the user to the terms page once when two changes come together", () async {
-      final terms = someTerms(agreedTo: "v1");
+      final terms = await someTerms(agreedTo: "v1");
       await terms.loadAllConsentInfo();
       final redirection = await aRedirection(terms, topView: FakeTermsRoute.home);
 
@@ -132,7 +133,7 @@ void main() {
     });
 
     test("stops following the terms once the redirection is closed", () async {
-      final terms = someTerms(agreedTo: "v1");
+      final terms = await someTerms(agreedTo: "v1");
       final redirection = await aRedirection(terms, topView: FakeTermsRoute.home);
 
       await redirection.close();

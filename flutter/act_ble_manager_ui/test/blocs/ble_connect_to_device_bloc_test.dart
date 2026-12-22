@@ -16,6 +16,14 @@ import 'package:reactive_ble_platform_interface/reactive_ble_platform_interface.
 
 import '../fakes/fake_ble_ui.dart';
 
+/// Builds the permissions manager of an application, as the application initializes it.
+Future<PermissionsManager> _anInitializedPermissionsManager() async {
+  final manager = PermissionsManager();
+  await manager.initLifeCycle();
+
+  return manager;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -37,7 +45,7 @@ void main() {
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
       ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(PermissionsManager());
+      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
 
     config = await FakeBleConfigManager.withContent(aBleConf);
     manager = FakeBleManagerWithGatt(confGetter: () => config);
@@ -93,6 +101,19 @@ void main() {
       expect(bloc.state.device?.id, aDeviceId);
       expect(bloc.state.connectionCall.loading, isFalse);
       expect(bloc.state.connectionCall.isSuccess, isTrue);
+    });
+
+    test("gives the device it connects to a logger under the one of the BLE manager", () async {
+      final bloc = await aBloc();
+      await chooseDevice(bloc, aScannedDevice());
+      manager.logs.clearRecords();
+
+      await bloc.state.device!.setConnectionStream(
+        Stream.error(Exception("the connection is lost")),
+      );
+      await pumpEventQueue();
+
+      expect(manager.logs.records.single.categories, ["ble", "bleDevice"]);
     });
 
     test("tells the page that the device answered", () async {

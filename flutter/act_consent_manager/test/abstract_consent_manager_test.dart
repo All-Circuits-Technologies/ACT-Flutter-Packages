@@ -47,7 +47,7 @@ void main() {
 
   /// The service of a consent of the application under test.
   FakeConsentService aService() =>
-      FakeConsentService(logsHelper: logs.buildHelper(category: "consent"));
+      FakeConsentService(parentLogsHelper: logs.buildHelper(category: "consent"));
 
   group("AbstractConsentBuilder", () {
     test("depends on the logger and on the locales of the application", () {

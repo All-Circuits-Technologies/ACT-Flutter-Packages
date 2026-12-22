@@ -7,22 +7,32 @@ import 'dart:typed_data';
 
 import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_dart_result/act_dart_result.dart';
-import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_ble_layer/src/characteristics/abstract_halo_characteristic.dart';
 import 'package:act_halo_ble_layer/src/characteristics/mix_char_notification.dart';
 import "package:act_halo_ble_layer/src/data/halo_ble_constants.dart" as halo_ble_constants;
 import 'package:act_halo_ble_layer/src/halo_ble_config.dart';
+import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:mutex/mutex.dart';
 
 /// Companion of the HALO BLE hardware layer,
 /// This contains useful method to write and read in BLE characteristics
 class HaloBleCompanion {
+  /// The logger category linked to the companion
+  static const _loggerCategory = "haloBleCompanion";
+
   /// This contains the BLE config
   final HaloBleConfig haloBleConfig;
 
   /// This is the BLE manager
   final BleManager bleManager;
+
+  /// The logs helper of the companion
+  ///
+  /// It's a sub logger of the parent logger given to the constructor, or a logger on its own when
+  /// there is no parent logger. The hardware layers built on the companion log with sub loggers of
+  /// it.
+  final LogsHelper logsHelper;
 
   /// This is the stream subscription for the BLE device state
   StreamSubscription? _bleDeviceState;
@@ -34,7 +44,18 @@ class HaloBleCompanion {
   final Mutex _bleMutex;
 
   /// Class constructor
-  HaloBleCompanion({required this.haloBleConfig, required this.bleManager}) : _bleMutex = Mutex();
+  ///
+  /// `parentLogsHelper` is the logger the companion creates its own logger from (the one of the
+  /// HALO manager, for instance); when it's null, the companion logs with a logger which hasn't any
+  /// parent.
+  HaloBleCompanion({
+    required this.haloBleConfig,
+    required this.bleManager,
+    LogsHelper? parentLogsHelper,
+  }) : logsHelper =
+           parentLogsHelper?.createSubLogger(subCategory: _loggerCategory) ??
+           LogsHelper(category: _loggerCategory),
+       _bleMutex = Mutex();
 
   /// Called when a new HALO BLE device is connected. This manages the subscription to all the
   /// characteristics.
@@ -53,7 +74,7 @@ class HaloBleCompanion {
 
     final isSubscribed = await _subscribeToNotifs(bleDevice: bleDevice);
     if (!isSubscribed) {
-      appLogger().e(
+      logsHelper.e(
         "The HALO BLE device ${bleDevice.name} is kept but its notifications are not all "
         "subscribed, its answers will not reach the application",
       );
@@ -70,7 +91,7 @@ class HaloBleCompanion {
     required Uint8List dataToWrite,
   }) => _bleMutex.protect(() async {
     if (_bleDevice == null) {
-      appLogger().w("The BLE device isn't connected we can't write data to it");
+      logsHelper.e("The BLE device isn't connected we can't write data to it");
       return HaloErrorType.commError;
     }
 
@@ -86,7 +107,7 @@ class HaloBleCompanion {
     Duration? timeout = halo_ble_constants.maxWaitForResponseDuration,
   }) => _bleMutex.protect(() async {
     if (_bleDevice == null) {
-      appLogger().w("The BLE device isn't connected we can't write data to it");
+      logsHelper.e("The BLE device isn't connected we can't write data to it");
       return const ResultWithRequiredValue(status: HaloErrorType.commError);
     }
 
@@ -148,7 +169,7 @@ class HaloBleCompanion {
       toWriteInto.uuid,
       dataToWrite,
     )).isSuccess) {
-      appLogger().w(
+      logsHelper.e(
         "A problem occurred when tried to write in the HALO characteristic: "
         "${toWriteInto.name} (uuid: ${toWriteInto.uuid})",
       );
@@ -169,7 +190,7 @@ class HaloBleCompanion {
       final stream = result.value;
 
       if (result.isError || stream == null) {
-        appLogger().w(
+        logsHelper.w(
           "A problem occurred when tried to subscribe to the characteristic: "
           "${charToSub.name} (uuid: ${charToSub.uuid}), in the device: ${bleDevice.name}",
         );
