@@ -198,7 +198,7 @@ handler.statusStream.listen(_onPermissionUpdated);
 A handler which is no longer needed has to be closed, otherwise the permission is watched forever:
 
 ```dart
-await handler.close();
+await handler.disposeLifeCycle();
 ```
 
 The status of a permission can also be read once, without watching anything:

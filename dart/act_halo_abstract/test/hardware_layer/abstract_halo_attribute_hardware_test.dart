@@ -46,11 +46,11 @@ void main() {
     });
   });
 
-  group("AbstractHaloAttributeHardware.close", () {
+  group("AbstractHaloAttributeHardware.disposeLifeCycle", () {
     test("closes the stream of the values of the device", () async {
       final done = expectLater(hardware.attrNewValueStream, emitsDone);
 
-      await hardware.close();
+      await hardware.disposeLifeCycle();
 
       await done;
     });

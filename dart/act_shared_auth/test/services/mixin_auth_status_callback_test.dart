@@ -3,13 +3,14 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:test/test.dart';
 
 import '../fakes/fake_auth.dart';
 
 /// A class of an application which follows the status of the user.
-class _Watcher with MixinAuthStatusCallback<FakeAuthManager> {
+class _Watcher with MixinWithLifeCycleDispose, MixinAuthStatusCallback<FakeAuthManager> {
   /// The statuses the class was told about, in the order it was told.
   final List<AuthStatus> statuses;
 
@@ -20,7 +21,7 @@ class _Watcher with MixinAuthStatusCallback<FakeAuthManager> {
   Future<void> start() => initUpdate();
 
   /// Stops following the status of the user.
-  Future<void> stop() => disposeUpdate();
+  Future<void> stop() => disposeLifeCycle();
 
   /// {@macro act_shared_auth.MixinAuthStatusCallback.onAuthStatusUpdated}
   @override
@@ -83,7 +84,7 @@ void main() {
     });
   });
 
-  group("MixinAuthStatusCallback.disposeUpdate", () {
+  group("MixinAuthStatusCallback.disposeLifeCycle", () {
     test("stops following the status of the user", () async {
       await anApplication();
       final watcher = _Watcher();

@@ -128,8 +128,10 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
 
   /// Remembers that the component was closed.
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     isClosed = true;
+
+    await super.disposeLifeCycle();
   }
 }
 

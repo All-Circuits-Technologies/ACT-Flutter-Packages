@@ -217,4 +217,15 @@ void main() {
       expect(answered, isEmpty);
     });
   });
+
+  group("AbsJwtLogin.disposeLifeCycle", () {
+    test("closes the stream of the new tokens", () async {
+      final login = aLogin();
+      final done = expectLater(login.newTokensStream, emitsDone);
+
+      await login.disposeLifeCycle();
+
+      await done;
+    });
+  });
 }

@@ -192,7 +192,7 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
 
   /// Call this method to close the listening of the Permission watcher
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     final futures = <Future<void>>[];
 
     if (_lifeCycleSub != null) {
@@ -204,5 +204,7 @@ class PermissionWatcher extends SharedWatcher<PermissionHandler> {
     await Future.wait(futures);
 
     await _isInsideAppCtrl.close();
+
+    await super.disposeLifeCycle();
   }
 }

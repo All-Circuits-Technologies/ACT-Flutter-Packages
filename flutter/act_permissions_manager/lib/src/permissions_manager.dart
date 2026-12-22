@@ -257,7 +257,7 @@ class PermissionsManager extends AbsWithLifeCycle {
   /// Closes the watchers of the permissions.
   @override
   Future<void> disposeLifeCycle() async {
-    await Future.wait(_watchers.values.map((watcher) => watcher.close()));
+    await Future.wait(_watchers.values.map((watcher) => watcher.disposeLifeCycle()));
 
     await super.disposeLifeCycle();
   }

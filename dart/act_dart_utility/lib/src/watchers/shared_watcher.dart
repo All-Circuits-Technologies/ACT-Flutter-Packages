@@ -7,6 +7,7 @@ import 'dart:collection';
 
 import 'package:act_dart_utility/src/watchers/shared_handler.dart';
 import 'package:act_dart_utility/src/watchers/watcher_state.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:meta/meta.dart';
 import 'package:mutex/mutex.dart';
 
@@ -15,7 +16,7 @@ import 'package:mutex/mutex.dart';
 /// This allow to deactivate features when no one is using it
 ///
 /// This is useful to manage shared resources
-abstract class SharedWatcher<T extends SharedHandler> {
+abstract class SharedWatcher<T extends SharedHandler> with MixinWithLifeCycleDispose {
   /// If not null, when there is no more handler, the method will wait this duration before calling
   /// [whenNoMoreHandler] method.
   final Duration? thresholdDuration;
@@ -111,5 +112,14 @@ abstract class SharedWatcher<T extends SharedHandler> {
   });
 
   /// To call in order to stop properly all running tasks
-  Future<void> close() async {}
+  ///
+  /// The base class cancels the pending threshold timer, so that [whenNoMoreHandler] isn't called
+  /// once the watcher is disposed.
+  @override
+  Future<void> disposeLifeCycle() async {
+    _thresholdTimer?.cancel();
+    _thresholdTimer = null;
+
+    await super.disposeLifeCycle();
+  }
 }

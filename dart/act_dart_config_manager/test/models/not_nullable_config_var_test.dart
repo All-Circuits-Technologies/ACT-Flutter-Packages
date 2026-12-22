@@ -20,7 +20,7 @@ void main() {
     );
   });
 
-  tearDown(() => ConfigStore.instanceOrNull?.dispose());
+  tearDown(() => ConfigStore.instanceOrNull?.disposeLifeCycle());
 
   group("NotNullableConfigVar.load", () {
     test("returns the value stored at its key", () {

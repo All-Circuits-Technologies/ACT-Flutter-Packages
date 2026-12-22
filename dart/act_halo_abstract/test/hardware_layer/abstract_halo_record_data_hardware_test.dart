@@ -48,18 +48,18 @@ void main() {
       final records = expectLater(hardware.recordDataNewValueStream, neverEmits(anything));
 
       hardware.pushNewKey(_recordKey);
-      await hardware.close();
+      await hardware.disposeLifeCycle();
 
       await records;
     });
   });
 
-  group("AbstractHaloRecordDataHardware.close", () {
+  group("AbstractHaloRecordDataHardware.disposeLifeCycle", () {
     test("closes the two streams of the device", () async {
       final records = expectLater(hardware.recordDataNewValueStream, emitsDone);
       final keys = expectLater(hardware.recordKeysNewValueStream, emitsDone);
 
-      await hardware.close();
+      await hardware.disposeLifeCycle();
 
       await records;
       await keys;

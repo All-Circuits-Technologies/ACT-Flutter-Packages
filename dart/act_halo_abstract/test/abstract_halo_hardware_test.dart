@@ -11,11 +11,11 @@ import 'fakes/fake_hardware.dart';
 void main() {
   setUp(FakeGlobalManager.install);
 
-  group("AbstractHaloHardware.close", () {
+  group("AbstractHaloHardware.disposeLifeCycle", () {
     test("closes every component of the layer", () async {
       final hardware = FakeHaloHardware();
 
-      await hardware.close();
+      await hardware.disposeLifeCycle();
 
       expect(hardware.fakeAttributes.isClosed, isTrue);
       expect(hardware.fakeInstantData.isClosed, isTrue);

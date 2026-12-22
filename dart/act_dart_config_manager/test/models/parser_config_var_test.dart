@@ -16,7 +16,7 @@ void main() {
     ),
   );
 
-  tearDown(() => ConfigStore.instanceOrNull?.dispose());
+  tearDown(() => ConfigStore.instanceOrNull?.disposeLifeCycle());
 
   group("ParserConfigVar.load", () {
     test("returns the parsed value stored at its key", () {

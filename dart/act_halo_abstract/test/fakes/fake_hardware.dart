@@ -36,10 +36,10 @@ class FakeAttributeHardware extends AbstractHaloAttributeHardware {
 
   /// Remembers that the component was closed, then closes it.
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     isClosed = true;
 
-    await super.close();
+    await super.disposeLifeCycle();
   }
 }
 
@@ -76,10 +76,10 @@ class FakeInstantDataHardware extends AbstractHaloInstantDataHardware {
 
   /// Remembers that the component was closed, then closes it.
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     isClosed = true;
 
-    await super.close();
+    await super.disposeLifeCycle();
   }
 }
 
@@ -129,10 +129,10 @@ class FakeRecordDataHardware extends AbstractHaloRecordDataHardware {
 
   /// Remembers that the component was closed, then closes it.
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     isClosed = true;
 
-    await super.close();
+    await super.disposeLifeCycle();
   }
 }
 
@@ -146,10 +146,10 @@ class FakeRequestFromDeviceHardware extends AbstractHaloRequestFromDeviceHardwar
 
   /// Remembers that the component was closed, then closes it.
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     isClosed = true;
 
-    await super.close();
+    await super.disposeLifeCycle();
   }
 }
 
@@ -221,8 +221,10 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
 
   /// Remembers that the component was closed.
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     isClosed = true;
+
+    await super.disposeLifeCycle();
   }
 }
 

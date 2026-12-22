@@ -42,15 +42,17 @@ abstract class AbstractHaloHardware extends AbstractHaloComponentHardware {
   /// Manage the close of all the resources at the end of the class
   /// Need to be called by the owner of the class
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     final futures = <Future>[
-      attributeHardware.close(),
-      instantDataHardware.close(),
-      recordDataHardware.close(),
-      requestFromDeviceHardware.close(),
-      requestToDeviceHardware.close(),
+      attributeHardware.disposeLifeCycle(),
+      instantDataHardware.disposeLifeCycle(),
+      recordDataHardware.disposeLifeCycle(),
+      requestFromDeviceHardware.disposeLifeCycle(),
+      requestToDeviceHardware.disposeLifeCycle(),
     ];
 
     await Future.wait(futures);
+
+    await super.disposeLifeCycle();
   }
 }

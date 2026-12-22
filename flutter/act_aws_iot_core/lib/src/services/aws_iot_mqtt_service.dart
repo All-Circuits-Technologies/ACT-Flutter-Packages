@@ -539,7 +539,7 @@ class AwsIotMqttService<
     }
 
     // Dispose the observers created by the service
-    await Future.wait(_ownedObservers.map((observer) => observer.dispose()));
+    await Future.wait(_ownedObservers.map((observer) => observer.disposeLifeCycle()));
 
     // Cancel the reconnect timer
     _reconnectTimer.cancel();

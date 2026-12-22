@@ -108,7 +108,8 @@ start.
 The status of the user is a stream, and there are three ways of following it:
 
 - the manager itself, which overrides `onAuthStatusUpdated`;
-- `MixinAuthStatusCallback`, for a class which starts and stops on its own;
+- `MixinAuthStatusCallback`, for a class which starts with `initUpdate` and stops with
+  `disposeLifeCycle`;
 - `MixinAuthStatusCallbackOnService`, for a class which has a life cycle, which starts and stops
   with it.
 

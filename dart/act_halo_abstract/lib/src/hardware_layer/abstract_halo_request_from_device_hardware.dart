@@ -7,9 +7,4 @@ import 'package:act_halo_abstract/src/hardware_layer/abstract_halo_component_har
 /// This defines an abstract class for the request received from the device and to be executed in
 /// this app.
 // TODO(brolandeau): The method or elements of this class has to be defined
-abstract class AbstractHaloRequestFromDeviceHardware extends AbstractHaloComponentHardware {
-  /// Manage the close of all the resources at the end of the class
-  /// Need to be called by the owner of the class
-  @override
-  Future<void> close() async {}
-}
+abstract class AbstractHaloRequestFromDeviceHardware extends AbstractHaloComponentHardware;

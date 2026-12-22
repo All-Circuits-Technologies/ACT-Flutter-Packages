@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_http_client_manager/src/models/request_param.dart';
 import 'package:act_http_client_manager/src/server_requester.dart';
 import 'package:act_http_client_manager/src/types/login_fail_policy.dart';
@@ -11,7 +12,11 @@ import 'package:meta/meta.dart';
 
 /// This class manages the log in to a specific server and the adding of credentials in the other
 /// requests
-abstract class AbsHttpClientLogin {
+///
+/// The `AbsHttpClientManager` which created the login disposes it when it is disposed itself, with
+/// [disposeLifeCycle]. The [serverRequester] isn't released by the login: it belongs to the
+/// manager.
+abstract class AbsHttpClientLogin with MixinWithLifeCycleDispose {
   /// This is the server requester linked to the class, which allows to request the third server
   final ServerRequester serverRequester;
 

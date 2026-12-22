@@ -12,7 +12,7 @@ void main() {
       final watcher = OnReleaseWatcher(callback: () => calls++);
       final handler = watcher.generateHandler();
 
-      await handler.close();
+      await handler.disposeLifeCycle();
 
       expect(calls, 1);
     });
@@ -24,11 +24,11 @@ void main() {
       final otherHandler = watcher.generateHandler();
       await pumpEventQueue();
 
-      await handler.close();
+      await handler.disposeLifeCycle();
 
       expect(calls, 0);
 
-      await otherHandler.close();
+      await otherHandler.disposeLifeCycle();
 
       expect(calls, 1);
     });
@@ -53,7 +53,7 @@ void main() {
       final watcher = OnReleaseWatcher(callback: () {})..callback = () => calls++;
       final handler = watcher.generateHandler();
 
-      await handler.close();
+      await handler.disposeLifeCycle();
 
       expect(calls, 1);
     });
