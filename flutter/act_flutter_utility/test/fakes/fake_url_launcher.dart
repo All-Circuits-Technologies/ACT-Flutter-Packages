@@ -36,9 +36,11 @@ class FakeUrlLauncher extends UrlLauncherPlatform with MockPlatformInterfaceMixi
     return launcher;
   }
 
+  /// Gives no delegate: the tests open no link.
   @override
   LinkDelegate? get linkDelegate => null;
 
+  /// Records the URL asked for, then answers what the test set.
   @override
   Future<bool> canLaunch(String url) async {
     askedUrls.add(url);
@@ -46,6 +48,7 @@ class FakeUrlLauncher extends UrlLauncherPlatform with MockPlatformInterfaceMixi
     return canLaunchAnswer;
   }
 
+  /// Records the URL, then answers what the test set.
   @override
   Future<bool> launch(
     String url, {

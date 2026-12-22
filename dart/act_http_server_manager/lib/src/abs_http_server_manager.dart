@@ -177,6 +177,7 @@ abstract class AbsHttpServerManager extends AbsWithLifeCycle {
     await server.close(force: true);
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
     await Future.wait(_globalHandlers.map((service) => service.disposeLifeCycle()));

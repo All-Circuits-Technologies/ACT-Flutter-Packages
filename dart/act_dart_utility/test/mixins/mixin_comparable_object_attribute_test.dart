@@ -7,17 +7,27 @@ import 'package:test/test.dart';
 
 /// A model which can be sorted by more than one of its properties.
 class _User {
+  /// The name the users are sorted by.
   final String name;
+
+  /// The age the users are sorted by.
   final int age;
 
+  /// Class constructor
   const _User(this.name, this.age);
 }
 
 /// The properties a list of users can be sorted by.
 enum _UserAttribute with MixinComparableObjectAttribute<_User> {
+  /// Compares the users by name.
   name,
+
+  /// Compares the users by age.
   age;
 
+  /// {@macro act_dart_utility.MixinComparableObjectAttribute.compareTo}
+  ///
+  /// Compares the two users on the attribute the value stands for.
   @override
   int compareTo(_User base, _User toCompareWith) => switch (this) {
     _UserAttribute.name => base.name.compareTo(toCompareWith.name),
@@ -25,7 +35,10 @@ enum _UserAttribute with MixinComparableObjectAttribute<_User> {
   };
 }
 
+/// A user who sorts before [_bob] by name, and after him by age.
 const _alice = _User("alice", 40);
+
+/// A user who sorts after [_alice] by name, and before her by age.
 const _bob = _User("bob", 30);
 
 void main() {

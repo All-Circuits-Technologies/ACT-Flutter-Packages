@@ -14,6 +14,7 @@ class ActTbStorage extends TbStorage<String> {
   /// This is the key used by the Thingsboard library to store the refresh JWT token
   static const _refreshTokenTbKey = "refresh_token";
 
+  /// Give the storage service which holds the tokens, which may be null when there is none.
   final MixinAuthStorageService? Function()? _storageServiceGetter;
 
   /// Class constructor

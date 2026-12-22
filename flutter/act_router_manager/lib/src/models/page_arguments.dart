@@ -21,6 +21,7 @@ class PageArguments<T extends MixinRoute> extends Equatable {
   const PageArguments({required this.screenOrientation, required this.route, this.otherArguments})
     : super();
 
+  /// Class properties
   @override
   List<Object?> get props => [screenOrientation, route, otherArguments];
 }

@@ -18,6 +18,8 @@ class FakeFileSelector extends FileSelectorPlatform {
   /// Class constructor
   FakeFileSelector() : fails = false, acceptedTypeGroups = [];
 
+  /// Fails when the test says so, otherwise records the kinds of file accepted and gives the file
+  /// the user picks.
   @override
   Future<XFile?> openFile({
     List<XTypeGroup>? acceptedTypeGroups,

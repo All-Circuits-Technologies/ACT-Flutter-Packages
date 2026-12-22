@@ -16,9 +16,11 @@ class _MapConfigReader extends AbsConfigReader {
   /// Class constructor
   _MapConfigReader(this.files) : reads = [];
 
+  /// Gives the location of the file, which is its name in the "config" folder.
   @override
   String locate(String fileName) => "config/$fileName";
 
+  /// Records the location read, then gives the content of the file kept under it, if any.
   @override
   Future<String?> readRaw(String location) async {
     reads.add(location);

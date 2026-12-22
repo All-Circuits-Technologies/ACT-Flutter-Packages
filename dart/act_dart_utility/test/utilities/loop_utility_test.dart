@@ -7,11 +7,16 @@ import 'package:test/test.dart';
 
 /// Serves [elements] by pages of at most `limit` elements, and records the calls it received.
 class _PagedSource {
+  /// All the elements the source serves.
   final List<int> elements;
+
+  /// The pages which were requested, in the order they were requested.
   final List<({int offset, int limit})> calls;
 
+  /// Class constructor, with the elements the source serves
   _PagedSource(this.elements) : calls = [];
 
+  /// Gives the page of at most [limit] elements which starts at [offset], and records the call.
   Future<List<int>?> request(int offset, int limit) async {
     calls.add((offset: offset, limit: limit));
     return ListUtility.safeSublistFromLength(elements, offset, limit);

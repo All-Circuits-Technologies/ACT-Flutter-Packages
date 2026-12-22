@@ -163,21 +163,11 @@ class BleGattConnectService extends AbsWithLifeCycle {
       final completer = Completer();
 
       // The received disconnected can be a rest of a previous connection
-      var atLeastOneConnecting = false;
+      final attempt = _ConnectionAttempt();
 
-      final connSub = device.connectionStateStream.listen((connState) {
-        if (connState == DeviceConnectionState.connecting) {
-          _bleManager.logsHelper.d('At least one connected');
-          atLeastOneConnecting = true;
-        } else if (connState == DeviceConnectionState.connected ||
-            (connState == DeviceConnectionState.disconnected && atLeastOneConnecting)) {
-          _bleManager.logsHelper.d(
-            'Can complete: $connState, at least one connecting: '
-            '$atLeastOneConnecting',
-          );
-          completer.complete();
-        }
-      });
+      final connSub = device.connectionStateStream.listen(
+        (connState) => _onConnectionStateDuringAttempt(connState, attempt, completer),
+      );
 
       Stream<ConnectionStateUpdate>? connectionStream;
       _bleManager.logsHelper.d('Try to connect to device: ${device.id}');
@@ -264,6 +254,28 @@ class BleGattConnectService extends AbsWithLifeCycle {
     }
   }
 
+  /// Called when the device [connState] changes while the connection [attempt] is waited for.
+  ///
+  /// The [completer] is completed when the device is connected, or when it is disconnected after
+  /// having been connecting during the [attempt].
+  void _onConnectionStateDuringAttempt(
+    DeviceConnectionState connState,
+    _ConnectionAttempt attempt,
+    Completer<dynamic> completer,
+  ) {
+    if (connState == DeviceConnectionState.connecting) {
+      _bleManager.logsHelper.d('At least one connected');
+      attempt.atLeastOneConnecting = true;
+    } else if (connState == DeviceConnectionState.connected ||
+        (connState == DeviceConnectionState.disconnected && attempt.atLeastOneConnecting)) {
+      _bleManager.logsHelper.d(
+        'Can complete: $connState, at least one connecting: '
+        '${attempt.atLeastOneConnecting}',
+      );
+      completer.complete();
+    }
+  }
+
   /// Called when the device connection changed
   Future<void> _onDeviceConnectionChanged(DeviceConnectionState deviceState) async {
     if (deviceState == DeviceConnectionState.disconnected) {
@@ -310,4 +322,13 @@ class BleGattConnectService extends AbsWithLifeCycle {
 
     return super.disposeLifeCycle();
   }
+}
+
+/// Hold what the connection state events of a connection attempt have shown so far.
+class _ConnectionAttempt {
+  /// Tell whether a connecting state was received during the attempt.
+  bool atLeastOneConnecting;
+
+  /// Class constructor
+  _ConnectionAttempt() : atLeastOneConnecting = false;
 }

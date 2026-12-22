@@ -286,6 +286,7 @@ class BleManager extends AbstractPeriphManager {
     _onBleStatusUpdated(_flutterBle.status);
   }
 
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
     final futuresList = <Future>[

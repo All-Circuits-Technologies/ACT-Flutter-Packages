@@ -10,22 +10,34 @@ import 'package:test/test.dart';
 
 /// A watcher which records when it woke up and when it went back to sleep.
 class _RecordingWatcher extends SharedWatcher<_Handler> {
+  /// The steps the watcher went through, in the order it went through them.
   final List<String> steps;
 
+  /// Class constructor
   _RecordingWatcher({super.thresholdDuration}) : steps = [];
 
+  /// {@macro act_dart_utility.SharedWatcher.generateHandler}
+  ///
+  /// Hands out a handler which belongs to the recording watcher.
   @override
   _Handler generateHandler() => _Handler(this);
 
+  /// {@macro act_dart_utility.SharedWatcher.atFirstHandler}
+  ///
+  /// Records the "awake" step.
   @override
   Future<void> atFirstHandler() async => steps.add("awake");
 
+  /// {@macro act_dart_utility.SharedWatcher.whenNoMoreHandler}
+  ///
+  /// Records the "asleep" step.
   @override
   Future<void> whenNoMoreHandler() async => steps.add("asleep");
 }
 
 /// The handler the recording watcher hands out.
 class _Handler extends SharedHandler {
+  /// Class constructor, with the watcher which handed it out
   _Handler(super.watcher);
 }
 

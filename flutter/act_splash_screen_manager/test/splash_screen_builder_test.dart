@@ -69,27 +69,35 @@ void main() {
 
 /// Platform the tests choose, instead of the one they run on.
 class _APlatform with MixinActPlatforms {
+  /// {@macro act_platform_manager.MixinActPlatforms.isAndroid}
   @override
   final bool isAndroid;
 
+  /// {@macro act_platform_manager.MixinActPlatforms.isFuchsia}
   @override
   final bool isFuchsia;
 
+  /// {@macro act_platform_manager.MixinActPlatforms.isIos}
   @override
   final bool isIos;
 
+  /// {@macro act_platform_manager.MixinActPlatforms.isLinux}
   @override
   final bool isLinux;
 
+  /// {@macro act_platform_manager.MixinActPlatforms.isMacOS}
   @override
   final bool isMacOS;
 
+  /// {@macro act_platform_manager.MixinActPlatforms.isWeb}
   @override
   final bool isWeb;
 
+  /// {@macro act_platform_manager.MixinActPlatforms.isWindows}
   @override
   final bool isWindows;
 
+  /// {@macro act_platform_manager.MixinActPlatforms.environment}
   @override
   Map<String, String> get environment => const {};
 

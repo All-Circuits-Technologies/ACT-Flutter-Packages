@@ -319,7 +319,7 @@ class BleGapService extends AbsWithLifeCycle {
             scanMode: _currentScanMode!,
           )
           .timeout(scanTimeoutWithoutEvent, onTimeout: _onScanTimeout)
-          .listen(_addScanDeviceCallback, onError: _onScanError);
+          .listen(_onDeviceScanned, onError: _onScanError);
     } catch (error) {
       result = false;
       _bleManager.logsHelper.w('An exception occurred when scanning devices: $error');
@@ -338,7 +338,7 @@ class BleGapService extends AbsWithLifeCycle {
   }
 
   /// Add scan device to device list and send event on stream
-  Future<void> _addScanDeviceCallback(DiscoveredDevice discoveredDevice) async =>
+  Future<void> _onDeviceScanned(DiscoveredDevice discoveredDevice) async =>
       _bleAccessMutex.protect(() async {
         String? keyFound;
 
@@ -493,9 +493,13 @@ class BleGapService extends AbsWithLifeCycle {
 
 /// BLE scan handler
 class BleScanHandler {
+  /// The GAP service which does the scan this handler takes part in.
   final BleGapService _bleGapService;
+
+  /// The mutex which makes the start and the stop of the scan wait for each other.
   final Mutex _bleAsking;
 
+  /// The scan mode asked by the last start, given back to the GAP service when the scan stops.
   ScanMode _scanModeAsked;
 
   /// Scan active

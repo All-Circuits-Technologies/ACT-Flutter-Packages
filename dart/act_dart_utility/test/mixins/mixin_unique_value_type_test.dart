@@ -7,12 +7,17 @@ import 'package:test/test.dart';
 
 /// An enum whose values are identified by an integer, as a protocol would encode them.
 enum _Command with MixinUniqueValueType<int> {
+  /// The command which starts, identified by 1.
   start(1),
+
+  /// The command which stops, identified by 2.
   stop(2);
 
+  /// {@macro act_dart_utility.MixinUniqueValueType.uniqueValue}
   @override
   final int uniqueValue;
 
+  /// Class constructor, with the integer which identifies the value
   const _Command(this.uniqueValue);
 }
 

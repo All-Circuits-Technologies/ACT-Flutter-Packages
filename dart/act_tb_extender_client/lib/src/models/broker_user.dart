@@ -145,6 +145,7 @@ class BrokerUser extends Equatable {
     );
   }
 
+  /// Class properties
   @override
   List<Object?> get props => [tbUserId, customerId, email, firstName, lastName];
 }

@@ -16,6 +16,7 @@ class ServerUrls extends Equatable {
   /// Class constructor
   const ServerUrls({required this.defaultUrl, required this.byRelRoute});
 
+  /// Class properties
   @override
   List<Object?> get props => [defaultUrl, byRelRoute];
 }

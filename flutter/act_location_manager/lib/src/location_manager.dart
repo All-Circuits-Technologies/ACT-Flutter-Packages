@@ -147,14 +147,22 @@ class LocationManager extends AbstractPeriphManager {
     return result.customResult!;
   }
 
-  /// Callback on location service enabled
+  /// {@template act_location_manager.LocationManager.onServiceEnabled}
+  /// Called when the location service is enabled or disabled
+  ///
+  /// Can be overridden in the derived class to react to the new service status.
+  /// {@endtemplate}
   @protected
   @mustCallSuper
   Future<void> onServiceEnabled(ServiceStatus status) async {
     setEnabled(status == ServiceStatus.enabled);
   }
 
-  /// Call when an error occurred in the stream of the library location status
+  /// {@template act_location_manager.LocationManager.onLocationError}
+  /// Called when an error occurred in the stream of the library location status
+  ///
+  /// Can be overridden in the derived class to react to the error.
+  /// {@endtemplate}
   @protected
   @mustCallSuper
   Future<void> onLocationError(Object error) async {

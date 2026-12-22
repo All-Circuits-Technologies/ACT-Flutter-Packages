@@ -37,11 +37,13 @@ class FakeExternalLogRecord extends Equatable {
     this.time,
   });
 
+  /// Describes the record with its level, its categories, its message and its error.
   @override
   String toString() =>
       "FakeExternalLogRecord(level: $level, categories: $categories, "
       "message: $message, error: $error)";
 
+  /// Class properties
   @override
   List<Object?> get props => [categories, error, level, message, stackTrace, time];
 }

@@ -130,6 +130,7 @@ class AwsIotShadowStateModel extends Equatable with MixinAwsIotShadowDoc {
     return responseToken == expectedClientToken;
   }
 
+  /// Class properties
   @override
   List<Object?> get props => [version, desiredState, reportedState];
 }

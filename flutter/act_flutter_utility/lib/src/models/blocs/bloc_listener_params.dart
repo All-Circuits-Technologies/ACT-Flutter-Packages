@@ -21,6 +21,7 @@ class BlocListenerParams<B extends StateStreamable<S>, S> extends Equatable {
   /// Class constructor
   const BlocListenerParams({required this.listener, this.bloc, this.listenWhen});
 
+  /// Class properties
   @override
   List<Object?> get props => [listener, bloc, listenWhen];
 }

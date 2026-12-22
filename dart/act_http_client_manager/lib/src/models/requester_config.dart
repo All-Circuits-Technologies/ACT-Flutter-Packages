@@ -45,6 +45,7 @@ class RequesterConfig extends Equatable {
     this.maxParallelRequestsNb,
   });
 
+  /// Class properties
   @override
   List<Object?> get props => [
     loggerEnabled,

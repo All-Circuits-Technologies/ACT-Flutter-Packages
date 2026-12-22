@@ -8,7 +8,19 @@ import 'package:act_halo_abstract/act_halo_abstract.dart';
 import 'package:act_halo_manager/src/features/abstract_halo_feature.dart';
 
 /// Defines the wanted returned type when calling function
-enum _OneReturnType { bool, string, uInt, int }
+enum _OneReturnType {
+  /// The request returns a boolean.
+  bool,
+
+  /// The request returns a string.
+  string,
+
+  /// The request returns an unsigned integer.
+  uInt,
+
+  /// The request returns a signed integer.
+  int,
+}
 
 /// This is the definition of feature when calling the requests
 class HaloRequestToDeviceFeature<HardwareType> extends AbstractHaloFeature<HardwareType> {

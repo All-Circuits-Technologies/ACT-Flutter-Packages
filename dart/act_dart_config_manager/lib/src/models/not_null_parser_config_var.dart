@@ -44,6 +44,7 @@ class NotNullParserConfigVar<ParsedType, StoredType>
     return value;
   }
 
+  /// Class properties
   @override
   List<Object?> get props => [...super.props, defaultValue];
 }

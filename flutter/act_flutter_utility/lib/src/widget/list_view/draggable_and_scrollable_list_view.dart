@@ -47,6 +47,7 @@ class DraggableAndScrollableListView extends StatelessWidget {
     required this.children,
   });
 
+  /// Build a plain list view, or a reorderable one when a reorder callback is given.
   @override
   Widget build(BuildContext context) {
     if (dragReorder == null) {

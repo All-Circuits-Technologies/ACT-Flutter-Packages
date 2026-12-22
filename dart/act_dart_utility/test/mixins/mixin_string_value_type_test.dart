@@ -7,13 +7,20 @@ import 'package:test/test.dart';
 
 /// An enum whose values are named after themselves, except the one which overrides its value.
 enum _Kind with MixinStringValueType {
+  /// A value whose string value is its name.
   first,
+
+  /// A value whose string value is its name.
   second,
+
+  /// A value whose string value is overridden by "third-one".
   thirdOne("third-one");
 
+  /// {@macro act_dart_utility.MixinStringValueType.stringValueOverride}
   @override
   final String? stringValueOverride;
 
+  /// Class constructor, with the string value which replaces the name of the value, if any
   const _Kind([this.stringValueOverride]);
 }
 

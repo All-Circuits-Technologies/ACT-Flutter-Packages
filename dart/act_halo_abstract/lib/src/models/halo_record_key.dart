@@ -29,6 +29,7 @@ class HaloRecordKey<T> extends Equatable {
   /// Defines a [HaloRecordKey] to get them all
   const HaloRecordKey.getAll({required this.dataId}) : uniqueIndex = getAllUniqueIndex;
 
+  /// Class properties
   @override
   List<Object?> get props => [dataId, uniqueIndex];
 }

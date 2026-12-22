@@ -71,6 +71,8 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
   HaloErrorType _errorOf(int callIndex) =>
       errors[callIndex < errors.length ? callIndex : errors.length - 1];
 
+  /// Records the request and its timeout, then answers the next error the test lined up, or the
+  /// values of the device when that error is none.
   @override
   Future<HaloRequestResult> implCallFunction({
     required HaloRequestParamsPacket request,
@@ -87,6 +89,7 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
     return HaloRequestResult(requestId: request.requestId, status: error, value: result);
   }
 
+  /// Records the request and its timeout, then answers the next error the test lined up.
   @override
   Future<HaloErrorType> implCallProcedure({
     required HaloRequestParamsPacket request,
@@ -99,6 +102,7 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
     return error;
   }
 
+  /// Records the request, then answers the next error the test lined up.
   @override
   Future<HaloErrorType> implCallOrder({required HaloRequestParamsPacket request}) async {
     final error = _errorOf(calls.length);
@@ -107,6 +111,7 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
     return error;
   }
 
+  /// Remembers that the component was closed.
   @override
   Future<void> close() async {
     isClosed = true;
@@ -115,35 +120,43 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
 
 /// The attributes of a device an application under test does not read.
 class FakeAttributeHardware extends AbstractHaloAttributeHardware {
+  /// Accepts the packet without sending it anywhere.
   @override
   Future<HaloErrorType> writeAttribute({required HaloPacket packet}) async => HaloErrorType.noError;
 
+  /// Answers a generic error: the fake holds no attribute.
   @override
   Future<ResultWithRequiredValue<HaloErrorType, HaloPacket>> readAttribute({
     required HaloDataId dataId,
   }) async => const ResultWithRequiredValue(status: HaloErrorType.genericError);
 
+  /// Accepts the subscription without doing anything.
   @override
   Future<HaloErrorType> subAttribute({required HaloDataId dataId}) async => HaloErrorType.noError;
 
+  /// Accepts the unsubscription without doing anything.
   @override
   Future<HaloErrorType> unSubAttribute({required HaloDataId dataId}) async => HaloErrorType.noError;
 }
 
 /// The instant data of a device an application under test does not read.
 class FakeInstantDataHardware extends AbstractHaloInstantDataHardware {
+  /// Accepts the packet without sending it anywhere.
   @override
   Future<HaloErrorType> writeInstantData({required HaloPacket packet}) async =>
       HaloErrorType.noError;
 
+  /// Answers a generic error: the fake holds no instant data.
   @override
   Future<ResultWithRequiredValue<HaloErrorType, HaloPacket>> readInstantData({
     required HaloDataId dataId,
   }) async => const ResultWithRequiredValue(status: HaloErrorType.genericError);
 
+  /// Accepts the subscription without doing anything.
   @override
   Future<HaloErrorType> subInstantData({required HaloDataId dataId}) async => HaloErrorType.noError;
 
+  /// Accepts the unsubscription without doing anything.
   @override
   Future<HaloErrorType> unSubInstantData({required HaloDataId dataId}) async =>
       HaloErrorType.noError;
@@ -151,26 +164,31 @@ class FakeInstantDataHardware extends AbstractHaloInstantDataHardware {
 
 /// The records of a device an application under test does not read.
 class FakeRecordDataHardware extends AbstractHaloRecordDataHardware {
+  /// Accepts the subscription without doing anything.
   @override
   Future<HaloErrorType> subRecordData({
     required HaloDataId dataId,
     bool onlyNotifyKey = false,
   }) async => HaloErrorType.noError;
 
+  /// Accepts the unsubscription without doing anything.
   @override
   Future<HaloErrorType> unSubRecordData({required HaloDataId dataId}) async =>
       HaloErrorType.noError;
 
+  /// Answers a generic error: the fake holds no record.
   @override
   Future<ResultWithRequiredValue<HaloErrorType, HaloRecordPacket>> readRecordData({
     required HaloRecordKey recordKey,
   }) async => const ResultWithRequiredValue(status: HaloErrorType.genericError);
 
+  /// Answers a generic error: the fake holds no record.
   @override
   Future<ResultWithRequiredValue<HaloErrorType, List<HaloRecordKey>>> getAllRecordDataKeys({
     required HaloDataId dataId,
   }) async => const ResultWithRequiredValue(status: HaloErrorType.genericError);
 
+  /// Accepts the acknowledgement without doing anything.
   @override
   Future<HaloErrorType> ackRecordData({required HaloRecordKey recordKey}) async =>
       HaloErrorType.noError;
@@ -229,9 +247,12 @@ class FakeHaloManager extends AbstractHaloManager<FakeHwType> {
   /// Class constructor
   FakeHaloManager({this.config, this.ownFeature});
 
+  /// Gives the configuration the manager was built with.
   @override
   Future<HaloManagerConfig<FakeHwType>?> initHaloManagerConfig() async => config;
 
+  /// Gives the feature the application built its manager with, or the default feature when there is
+  /// none.
   @override
   Future<HaloRequestToDeviceFeature<FakeHwType>> createRequestToDeviceFeature({
     required HaloManagerConfig<FakeHwType> haloManagerConfig,

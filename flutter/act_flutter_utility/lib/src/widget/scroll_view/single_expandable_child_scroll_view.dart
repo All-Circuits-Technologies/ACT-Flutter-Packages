@@ -31,6 +31,7 @@ class SingleExpandableChildScrollView extends StatelessWidget {
     required this.child,
   });
 
+  /// Build the scroll view whose child fills the viewport when it is smaller than it.
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) => SingleChildScrollView(

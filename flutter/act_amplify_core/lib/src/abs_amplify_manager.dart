@@ -19,6 +19,7 @@ abstract class AbsAmplifyBuilder<T extends AbsAmplifyManager, C extends Abstract
   /// Class constructor
   AbsAmplifyBuilder(super.factory);
 
+  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
   @override
   Iterable<Type> dependsOn() => [LoggerManager, C];
 }

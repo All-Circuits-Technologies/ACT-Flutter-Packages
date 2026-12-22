@@ -23,6 +23,7 @@ class RequestResponse<Body> extends Equatable {
   /// Export the class members to a pattern
   (RequestStatus, Response?, Body?) toPatterns() => (status, response, castedBody);
 
+  /// Class properties
   @override
   List<Object?> get props => [status, response, castedBody];
 }

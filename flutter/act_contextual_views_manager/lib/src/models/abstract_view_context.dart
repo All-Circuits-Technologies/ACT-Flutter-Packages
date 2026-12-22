@@ -15,6 +15,7 @@ abstract class AbstractViewContext extends Equatable {
   /// Class constructor
   const AbstractViewContext({required this.uniqueKey});
 
+  /// Class properties
   @override
   @mustCallSuper
   List<Object?> get props => [uniqueKey];

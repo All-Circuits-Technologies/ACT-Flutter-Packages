@@ -33,6 +33,7 @@ class FirebaseManagerConfig extends Equatable {
     this.firebaseServices = const [],
   });
 
+  /// Class properties
   @override
   List<Object?> get props => [
     loggerEnabled,

@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 /// Helper class which contains Color utility methods
 class ColorsUtility {
+  /// The highest value of a channel of a color.
   static const int _thresholdRgb = 0xFF;
 
   /// This method allows to lighting colors.
