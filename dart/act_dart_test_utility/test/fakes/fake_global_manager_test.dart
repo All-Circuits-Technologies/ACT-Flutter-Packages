@@ -64,6 +64,16 @@ void main() {
   });
 }
 
+/// The builder of the manager the test registers.
+class _CounterBuilder extends AbsLifeCycleFactory<_Counter> {
+  /// Class constructor.
+  _CounterBuilder() : super(_Counter.new);
+
+  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
+  @override
+  Iterable<Type> dependsOn() => const [];
+}
+
 /// A manager which counts the times it has been initialized.
 class _Counter extends AbsWithLifeCycle {
   /// The number of times the manager has been initialized.
@@ -80,14 +90,4 @@ class _Counter extends AbsWithLifeCycle {
     await super.initLifeCycle();
     initCount++;
   }
-}
-
-/// The builder of the manager the test registers.
-class _CounterBuilder extends AbsLifeCycleFactory<_Counter> {
-  /// Class constructor.
-  _CounterBuilder() : super(_Counter.new);
-
-  /// {@macro act_life_cycle.AbsLifeCycleFactory.dependsOn}
-  @override
-  Iterable<Type> dependsOn() => const [];
 }

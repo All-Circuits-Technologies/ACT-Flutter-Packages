@@ -24,7 +24,7 @@ class AppLifeCycleManager extends AbsWithLifeCycle {
   /// The observer which gets the life cycle states from the Flutter binding.
   ///
   /// It is created by [initLifeCycle].
-  late _WidgetsObserver _widgetsObserver;
+  late final _WidgetsObserver _widgetsObserver;
 
   /// Get current life cycle state
   AppLifecycleState? get lifeCycleState => _widgetsObserver.lifeCycleState;

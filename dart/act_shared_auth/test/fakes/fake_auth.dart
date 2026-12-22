@@ -367,6 +367,12 @@ class FakeMultiAuthService extends SimpleMultiAuthService<FakeProviders> {
   Future<void> forgetProviders() => clearProviders();
 }
 
+/// The builder of the authentication manager of an application under test.
+class FakeAuthBuilder extends AbsAuthBuilder<FakeAuthManager> {
+  /// Class constructor
+  const FakeAuthBuilder(super.factory);
+}
+
 /// The authentication manager of an application under test.
 class FakeAuthManager extends AbsAuthManager {
   /// The service the manager signs the user in through.
@@ -396,10 +402,4 @@ class FakeAuthManager extends AbsAuthManager {
 
     statuses.add(status);
   }
-}
-
-/// The builder of the authentication manager of an application under test.
-class FakeAuthBuilder extends AbsAuthBuilder<FakeAuthManager> {
-  /// Class constructor
-  const FakeAuthBuilder(super.factory);
 }

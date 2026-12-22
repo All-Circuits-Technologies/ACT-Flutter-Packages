@@ -6,12 +6,15 @@
 sealed class IterableUtility {
   /// Return first item of a [collection] matching a given [predicate], null otherwise
   static T? firstWhereOrNull<T>(Iterable<T>? collection, bool Function(T element) predicate) {
+    T? item;
     try {
-      return collection?.firstWhere(predicate);
+      item = collection?.firstWhere(predicate);
     } catch (_) {
       // firstWhere throw a StateError when no items matches predicate
-      return null;
+      item = null;
     }
+
+    return item;
   }
 
   /// Return a copy of [collection], with all occurrences of [value] removed

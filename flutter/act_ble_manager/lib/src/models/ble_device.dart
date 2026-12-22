@@ -175,7 +175,8 @@ class BleDevice {
 
     if (stateUpdate.failure != null) {
       _logsHelper.w(
-        "An error occurred in the process: ${stateUpdate.failure}, state: ${stateUpdate.connectionState}",
+        "An error occurred in the process: ${stateUpdate.failure}, "
+        "state: ${stateUpdate.connectionState}",
       );
       _setConnectionState(DeviceConnectionState.disconnected);
       return;

@@ -97,6 +97,18 @@ class FakeStorage extends AbsRemoteStorageManager<FakeStorageConfig> {
       throw UnimplementedError("The storage of a test answers the files itself");
 }
 
+/// The builder of the manager of an application which reads files from its remote storage.
+class FakeDirBuilder
+    extends
+        AbsRemoteLocalVersFileBuilder<
+          FakeDirType,
+          MixinRemoteLocalVersFileConfig<FakeDirType>,
+          FakeDirManager
+        > {
+  /// Class constructor
+  FakeDirBuilder(super.factory);
+}
+
 /// The manager of an application which reads files from its remote storage.
 class FakeDirManager extends AbsRemoteLocalVersFileManager<FakeDirType> {
   /// The storage the application reads its files from.
@@ -135,16 +147,4 @@ class FakeDirManager extends AbsRemoteLocalVersFileManager<FakeDirType> {
   /// {@macro act_remote_local_vers_file_manager.AbsRemoteLocalVersFileManager.getOptionsOverrides}
   @override
   Future<Map<FakeDirType, RemoteLocalDirOptions>> getOptionsOverrides() async => overrides;
-}
-
-/// The builder of the manager of an application which reads files from its remote storage.
-class FakeDirBuilder
-    extends
-        AbsRemoteLocalVersFileBuilder<
-          FakeDirType,
-          MixinRemoteLocalVersFileConfig<FakeDirType>,
-          FakeDirManager
-        > {
-  /// Class constructor
-  FakeDirBuilder(super.factory);
 }

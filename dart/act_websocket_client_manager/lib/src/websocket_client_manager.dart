@@ -18,8 +18,8 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 
 /// Builder to use with derived class in order to create a WebSocketManager with the right type.
 ///
-/// This is useful if you want to create another [WebsocketClientManager] to contact another WebSocket
-/// server.
+/// This is useful if you want to create another [WebsocketClientManager] to contact another
+/// WebSocket server.
 abstract class AbstractWebsocketClientDerivedBuilder<T extends WebsocketClientManager>
     extends AbsLifeCycleFactory<T> {
   /// Class constructor with the class construction

@@ -54,8 +54,8 @@ class SecretsSingleton extends AbsWithLifeCycle
   ///
   /// The iOS keychain only deletes the items which match every attribute of the query, and the
   /// default options name the `unlocked` accessibility while the secrets are written with
-  /// `first_unlock` or `first_unlock_this_device`: nothing matched, and nothing was deleted. Without
-  /// an accessibility, the query matches the item whatever it was written with.
+  /// `first_unlock` or `first_unlock_this_device`: nothing matched, and nothing was deleted.
+  /// Without an accessibility, the query matches the item whatever it was written with.
   @visibleForTesting
   static const deleteIOSOptions = IOSOptions(accessibility: null);
 

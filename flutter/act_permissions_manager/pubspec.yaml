@@ -40,9 +40,9 @@ dependencies:
   # Extend the capabilities of Dart Streams and StreamControllers
   rxdart: ^0.28.0
 
-  # Easily create managers
-  act_life_cycle:
-    path: ../act_life_cycle
+  # Life cycle manager
+  act_app_life_cycle_manager:
+    path: ../act_app_life_cycle_manager
 
   act_contextual_views_manager:
     path: ../act_contextual_views_manager
@@ -55,9 +55,9 @@ dependencies:
   act_global_manager:
     path: ../act_global_manager
 
-  # Life cycle manager
-  act_app_life_cycle_manager:
-    path: ../act_app_life_cycle_manager
+  # Easily create managers
+  act_life_cycle:
+    path: ../act_life_cycle
 
   # Logger manager
   act_logger_manager:

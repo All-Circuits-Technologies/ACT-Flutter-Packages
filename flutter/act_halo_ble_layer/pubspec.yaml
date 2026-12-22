@@ -65,14 +65,14 @@ dev_dependencies:
   # Recommended lints for Flutter apps
   flutter_lints: ^6.0.0
 
-  # The Bluetooth of the device the tests answer in place of
-  reactive_ble_platform_interface: ^5.4.0
+  # The Bluetooth of the device the tests read through
+  flutter_reactive_ble: ^5.4.0
 
   # The permissions of the device the tests answer in place of
   permission_handler_platform_interface: ^4.3.0
 
-  # The Bluetooth of the device the tests read through
-  flutter_reactive_ble: ^5.4.0
+  # The Bluetooth of the device the tests answer in place of
+  reactive_ble_platform_interface: ^5.4.0
 
   # The life cycle of an application under test
   act_app_life_cycle_manager:

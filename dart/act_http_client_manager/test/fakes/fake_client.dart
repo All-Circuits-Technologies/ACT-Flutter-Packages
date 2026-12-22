@@ -55,6 +55,12 @@ class FakeClientLogin extends AbsHttpClientLogin {
   Future<void> clearLogins() async => clearCount++;
 }
 
+/// The builder of the manager of an application which requests a server.
+class FakeClientBuilder extends AbsHttpClientBuilder<FakeClientManager> {
+  /// Class constructor
+  const FakeClientBuilder(super.factory);
+}
+
 /// The manager of an application which requests a server, over the configuration of the test.
 class FakeClientManager extends AbsHttpClientManager<FakeClientLogin?> {
   /// The configuration the manager is initialized with.
@@ -83,10 +89,4 @@ class FakeClientManager extends AbsHttpClientManager<FakeClientLogin?> {
 
     return builtLogin;
   }
-}
-
-/// The builder of the manager of an application which requests a server.
-class FakeClientBuilder extends AbsHttpClientBuilder<FakeClientManager> {
-  /// Class constructor
-  const FakeClientBuilder(super.factory);
 }

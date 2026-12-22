@@ -13,9 +13,10 @@ import 'package:flutter/widgets.dart';
 /// A route guard which imposes the terms page while the user has not accepted the terms in force.
 ///
 /// It reads the state of the consent from the service of the terms the application hands over:
-/// anything else than [ConsentStateEnum.accepted] imposes the terms page, [ConsentStateEnum.unknown]
-/// included: as long as the service could not read the version in force or what the user agreed
-/// to, a page which needs accepted terms is not shown; this is not configurable.
+/// anything else than [ConsentStateEnum.accepted] imposes the terms page,
+/// [ConsentStateEnum.unknown] included: as long as the service could not read the version in force
+/// or what the user agreed to, a page which needs accepted terms is not shown; this is not
+/// configurable.
 ///
 /// Stack it after the authentication guard: the mixin order is the redirection priority.
 ///

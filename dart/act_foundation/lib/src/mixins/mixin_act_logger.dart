@@ -85,14 +85,16 @@ mixin MixinActLogger {
   /// with an extra sub category.
   /// This call can be chained.
   ///
-  /// If [minLevel] is provided, the created logger will only log messages with a level higher or equal to
-  /// [minLevel]. If not provided, the created logger will use the parent logger's log level.
+  /// If [minLevel] is provided, the created logger will only log messages with a level higher or
+  /// equal to [minLevel]. If not provided, the created logger will use the parent logger's log
+  /// level.
   /// {@endtemplate}
   MixinActLogger createAbsSubLoggerMinLevel({required String subCategory, LogsLevel? minLevel});
 
   /// {@template act_foundation.MixinActLogger.wouldBeLogged}
   /// This method allows to know if a message with a given level would be logged by the logger.
-  /// This is useful to avoid doing expensive operations to generate the log message if it won't be logged.
+  /// This is useful to avoid doing expensive operations to generate the log message if it won't be
+  /// logged.
   /// {@endtemplate}
   bool wouldBeLogged(LogsLevel level);
 }

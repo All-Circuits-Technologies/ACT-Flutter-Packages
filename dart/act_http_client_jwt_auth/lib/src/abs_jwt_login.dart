@@ -166,8 +166,8 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
     return RequestStatus.success;
   }
 
-  /// This manages the logIn into the server via the [getLoginRequestFromMemory] executed. By calling
-  /// [manageLogInToServer]
+  /// This manages the logIn into the server via the [getLoginRequestFromMemory] executed. By
+  /// calling [manageLogInToServer]
   Future<RequestStatus> _manageLogInToServerFromMemory() async {
     final loginRequest = await getLoginRequestFromMemory();
 
