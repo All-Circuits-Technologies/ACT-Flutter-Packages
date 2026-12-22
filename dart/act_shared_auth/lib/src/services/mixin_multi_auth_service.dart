@@ -420,6 +420,7 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   Future<void> disposeLifeCycle() async {
     await Future.wait(_subs.map((sub) => sub.cancel()));
     await clearProviders();
+    await _serviceStatusCtrl.close();
 
     return super.disposeLifeCycle();
   }

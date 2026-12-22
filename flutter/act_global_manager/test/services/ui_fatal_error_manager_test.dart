@@ -125,4 +125,15 @@ void main() {
       expect(find.textContaining("boom"), findsOneWidget);
     });
   });
+
+  group("UiFatalErrorManager.disposeLifeCycle", () {
+    test("disposes the notifier which tells the application about the fatal error", () async {
+      final manager = buildManager();
+
+      await manager.disposeLifeCycle();
+
+      // A disposed notifier refuses to notify anymore
+      expect(() => manager.displayFatalErrorPage(StateError("boom")), throwsFlutterError);
+    });
+  });
 }

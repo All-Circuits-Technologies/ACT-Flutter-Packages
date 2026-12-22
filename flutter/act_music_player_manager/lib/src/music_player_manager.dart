@@ -301,7 +301,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
   /// to reuse the class.
   @override
   Future<void> disposeLifeCycle() async {
-    final futures = <Future>[super.disposeLifeCycle()];
+    final futures = <Future>[];
 
     for (final player in _audioPlayers.entries) {
       final help = player.value;
@@ -329,5 +329,7 @@ class MusicPlayerManager<T> extends AbsWithLifeCycle {
     await Future.wait(futures);
     _audioPlayers.clear();
     await _clearAudioCache();
+
+    await super.disposeLifeCycle();
   }
 }

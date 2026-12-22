@@ -60,4 +60,14 @@ class TicManager extends AbsWithLifeCycle {
   TicManager() : _ticGen500ms = TicGenerator(const Duration(milliseconds: 500)), super() {
     _ticGen1s = TicModulo(tic500ms, 2);
   }
+
+  /// Stop the generators: the tic streams are closed and no timer stays running.
+  @override
+  Future<void> disposeLifeCycle() async {
+    // The modulo listens to the main generator: it stops first
+    await _ticGen1s.disposeLifeCycle();
+    await _ticGen500ms.disposeLifeCycle();
+
+    await super.disposeLifeCycle();
+  }
 }

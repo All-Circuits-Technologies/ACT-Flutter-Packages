@@ -77,6 +77,9 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   /// flutter_connectivity
   final Connectivity _connectivity;
 
+  /// The subscription to the connectivity changes, cancelled when the manager is disposed
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
+
   /// This is the getter of the config manager
   final MixinInternetTestConfig Function() _configGetter;
 
@@ -97,6 +100,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
       _connectivity = Connectivity(),
       _lockUtility = LockUtility(),
       _restartableTimer = null,
+      _connectivitySub = null,
       super();
 
   /// Init manager
@@ -107,7 +111,7 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
 
     _serverTestUri = await getTheServerUriToTest();
 
-    _connectivity.onConnectivityChanged.listen(
+    _connectivitySub = _connectivity.onConnectivityChanged.listen(
       _onConnectivityChanged,
       onError: _onConnectivityError,
     );
@@ -259,6 +263,8 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
   Future<void> disposeLifeCycle() async {
+    await _connectivitySub?.cancel();
+    _connectivitySub = null;
     await _connectionCtrl.close();
     _restartableTimer?.cancel();
     _restartableTimer = null;

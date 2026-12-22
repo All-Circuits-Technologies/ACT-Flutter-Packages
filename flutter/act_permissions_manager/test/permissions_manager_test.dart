@@ -332,6 +332,18 @@ void main() {
     });
   });
 
+  group("PermissionsManager.disposeLifeCycle", () {
+    test("closes the watchers the handlers listen to", () async {
+      final manager = await aManager();
+      final handler = manager.getAHandler(PermissionElement.ble);
+      final isDone = expectLater(handler.statusStream, emitsDone);
+
+      await manager.disposeLifeCycle();
+
+      await isDone;
+    });
+  });
+
   group("PermissionsManager.logsHelper", () {
     test("logs under the category of the permissions", () async {
       expect((await aManager()).logsHelper.categories, ["permissions"]);
