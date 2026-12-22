@@ -8,6 +8,7 @@ import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_ble_manager/src/data/constants.dart' as ble_constants;
 import 'package:act_ble_manager/src/data/scan_constants.dart' as ble_scan_constants;
+import 'package:act_ble_manager/src/gatt/ble_gatt_connect_service.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_permissions_manager/act_permissions_manager.dart';
@@ -17,6 +18,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mutex/mutex.dart';
 
 import '../fakes/fake_ble.dart';
 
@@ -255,6 +257,51 @@ void main() {
 
       expect(answers, [true]);
       expect(device.connectionState, DeviceConnectionState.connected);
+    });
+
+    test("waits between two attempts when the plugin refuses to start a connection", () async {
+      final fake = FakeAsync();
+      final plugin = FakeRefusingBle(refusals: 200);
+      final service = BleGattConnectService(
+        flutterReactiveBle: plugin,
+        bleManager: manager,
+        bleMutex: Mutex(),
+      );
+      late BleDevice device;
+      final answers = <bool>[];
+
+      fake.run((_) {
+        device = aDevice();
+        unawaited(service.connect(device).then(answers.add));
+      });
+      addTearDown(() => endTheConnection(fake, device));
+      await letTimePass(fake, ble_scan_constants.waitAfterStoppingScan + _aMargin);
+
+      await letTimePass(fake, ble_constants.connectTimeout);
+
+      // One attempt each time the pause is over, the last one being at the end of the time.
+      expect(
+        plugin.connectionRequests,
+        lessThanOrEqualTo(
+          ble_constants.connectTimeout.inSeconds ~/
+                  ble_constants.lowLevelConnectRetryDelay.inSeconds +
+              1,
+        ),
+      );
+    });
+
+    test("tries again when the device is disconnected right after it connected", () async {
+      final fake = FakeAsync();
+      await startConnecting(fake);
+
+      fake.run((_) {
+        unawaited(ble.tellConnection(DeviceConnectionState.connecting));
+        unawaited(ble.tellConnection(DeviceConnectionState.connected));
+        unawaited(ble.tellConnection(DeviceConnectionState.disconnected));
+      });
+      await letTimePass(fake, ble_constants.lowLevelConnectRetryDelay + _aMargin);
+
+      expect(ble.connected, [aDeviceId, aDeviceId]);
     });
 
     test("gives up once the whole time of a connection was spent", () async {

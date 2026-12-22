@@ -84,7 +84,14 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   @override
   Future<bool> signOut() => _mutex.protect(() async {
     await _noAuthReqManager.tbClient.logout();
-    await _storageService?.clearUserIds();
+
+    final storageService = _storageService;
+    if (storageService != null) {
+      final isUserIdsStorageSupported = await storageService.isUserIdsStorageSupported();
+      if (isUserIdsStorageSupported) {
+        await storageService.clearUserIds();
+      }
+    }
 
     _setAuthStatus(AuthStatus.signedOut);
 

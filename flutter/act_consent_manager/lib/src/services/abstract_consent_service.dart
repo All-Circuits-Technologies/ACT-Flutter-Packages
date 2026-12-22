@@ -53,6 +53,9 @@ abstract class AbstractConsentService<T extends MixinConsentOptions> extends Abs
   /// to retrieve it from the server.
   String? _latestVersion;
 
+  /// Timer which loads the consent information again later, after a load asked to retry later
+  Timer? _retryLoadTimer;
+
   /// Get the global state of the consent
   ConsentStateEnum get consentState =>
       _guessStatus(latestVersion: _latestVersion, consentData: _consentData);
@@ -237,7 +240,11 @@ abstract class AbstractConsentService<T extends MixinConsentOptions> extends Abs
     }
 
     if (state == ConsentLoadStatus.retryLater) {
-      Timer(_retryLoadLaterDelay, loadAllConsentInfo);
+      // A disposed service has no one to publish to, so it plans no new try
+      if (!_stateController.isClosed) {
+        _retryLoadTimer?.cancel();
+        _retryLoadTimer = Timer(_retryLoadLaterDelay, loadAllConsentInfo);
+      }
       return;
     }
 
@@ -369,7 +376,7 @@ abstract class AbstractConsentService<T extends MixinConsentOptions> extends Abs
   void _emitIfNecessary({required ConsentStateEnum previous}) {
     final tmpState = consentState;
 
-    if (tmpState != previous) {
+    if (tmpState != previous && !_stateController.isClosed) {
       _stateController.add(tmpState);
     }
   }
@@ -390,12 +397,16 @@ abstract class AbstractConsentService<T extends MixinConsentOptions> extends Abs
     return ConsentStateEnum.notAccepted;
   }
 
-  /// Cancel the stream subscription of the [StreamObserver] and stop publishing the state of the
-  /// consent
+  /// Cancel the stream subscription of the [StreamObserver] and the planned new try to load the
+  /// consent information, and stop publishing the state of the consent
   @override
   Future<void> disposeLifeCycle() async {
+    // The controller is marked as closed as soon as it is asked to close, so a load which ends
+    // after this point plans no new try
+    final closing = _stateController.close();
+    _retryLoadTimer?.cancel();
     await _cancelSubs();
-    await _stateController.close();
+    await closing;
     await super.disposeLifeCycle();
   }
 }

@@ -210,6 +210,19 @@ void main() {
 
       expect(storage.storedUserIds, isNull);
     });
+
+    test("signs the user out when the application cannot keep the identifiers", () async {
+      storage = FakeTbAuthStorageService(userIdsSupported: false);
+      final service = await aService();
+      serverAnswers();
+      await service.signInUser(username: "a user", password: "a password");
+
+      final result = await service.signOut();
+
+      expect(result, isTrue);
+      expect(service.authStatus, AuthStatus.signedOut);
+      expect(storage.calls, isNot(contains("clearUserIds()")));
+    });
   });
 
   group("TbStdAuthService.isUserSigned", () {

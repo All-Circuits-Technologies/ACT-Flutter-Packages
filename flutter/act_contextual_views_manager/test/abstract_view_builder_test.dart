@@ -188,6 +188,21 @@ void main() {
       expect(router.popCount, 0);
     });
 
+    test("keeps the first status when the page answers twice", () async {
+      final builder = await aBuilder(
+        (builder) => builder.onContextualPage(context: _aContext, route: FakeRoute.terms),
+      );
+
+      final display = builder.display<void>(context: _aContext);
+      await pumpEventQueue();
+      final extra = router.extraOf<FakeViewContext>();
+
+      await extra.callWhenEnded(ViewDisplayStatus.yes);
+      await extra.callWhenEnded(ViewDisplayStatus.no);
+
+      expect((await display).status, ViewDisplayStatus.yes);
+    });
+
     test("hands the page the action of the caller, and keeps what it answered", () async {
       final builder = await aBuilder(
         (builder) => builder.onContextualPage(context: _aContext, route: FakeRoute.terms),
@@ -226,6 +241,24 @@ void main() {
 
       expect((await display).status, ViewDisplayStatus.no);
       expect(router.pushed, isEmpty);
+    });
+
+    test("keeps the first status when the dialog answers twice", () async {
+      ExtraContextualViewConfig<FakeViewContext>? given;
+      final builder = await aBuilder(
+        (builder) => builder.onContextualDialog<FakeViewContext>(
+          context: _aContext,
+          displayDialog: (extra) async => given = extra,
+        ),
+      );
+
+      final display = builder.display<void>(context: _aContext);
+      await pumpEventQueue();
+
+      await given!.callWhenEnded(ViewDisplayStatus.yes);
+      await given!.callWhenEnded(ViewDisplayStatus.no);
+
+      expect((await display).status, ViewDisplayStatus.yes);
     });
 
     test("hands the dialog the action of the caller, and keeps what it answered", () async {

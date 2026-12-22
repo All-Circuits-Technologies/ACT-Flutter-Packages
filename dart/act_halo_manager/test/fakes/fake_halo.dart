@@ -49,6 +49,9 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
   /// The values the device answers a function with, if it answers any.
   final HaloPayloadPacket? result;
 
+  /// The exception the device throws instead of answering its first call, if it throws any.
+  final Exception? firstCallFailure;
+
   /// The requests the device received, in the order it received them.
   final List<MixinHaloRequestId> calls;
 
@@ -62,6 +65,7 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
   FakeRequestToDeviceHardware({
     List<HaloErrorType> errors = const [HaloErrorType.noError],
     this.result,
+    this.firstCallFailure,
   }) : calls = [],
        timeouts = [],
        isClosed = false,
@@ -76,6 +80,7 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
   }) async {
     final error = _errorOf(calls.length);
     calls.add(request.requestId);
+    _throwFirstCallFailure();
     timeouts.add(executionTimeout);
 
     if (error != HaloErrorType.noError) {
@@ -93,6 +98,7 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
   }) async {
     final error = _errorOf(calls.length);
     calls.add(request.requestId);
+    _throwFirstCallFailure();
     timeouts.add(executionTimeout);
 
     return error;
@@ -103,8 +109,17 @@ class FakeRequestToDeviceHardware extends AbstractHaloRequestToDeviceHardware {
   Future<HaloErrorType> implCallOrder({required HaloRequestParamsPacket request}) async {
     final error = _errorOf(calls.length);
     calls.add(request.requestId);
+    _throwFirstCallFailure();
 
     return error;
+  }
+
+  /// Throw [firstCallFailure] once the device has recorded its first call.
+  void _throwFirstCallFailure() {
+    final failure = firstCallFailure;
+    if (failure != null && calls.length == 1) {
+      throw failure;
+    }
   }
 
   /// The error the device answers the call which is running with.
