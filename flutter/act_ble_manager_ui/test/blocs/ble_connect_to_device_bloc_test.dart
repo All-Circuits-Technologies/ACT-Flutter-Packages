@@ -5,6 +5,7 @@
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_ble_manager_ui/act_ble_manager_ui.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_permissions_manager/act_permissions_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
@@ -80,7 +81,7 @@ void main() {
       expect(bloc.state.device, isNull);
       expect(bloc.state.connectionState, DeviceConnectionState.disconnected);
       expect(bloc.state.bondState, BondState.unknown);
-      expect(bloc.state.isConnectionFailed, isFalse);
+      expect(bloc.state.connectionCall.isError, isFalse);
     });
 
     test("connects to the device the page asked for", () async {
@@ -90,7 +91,8 @@ void main() {
 
       expect(manager.gatt.connected, [aDeviceId]);
       expect(bloc.state.device?.id, aDeviceId);
-      expect(bloc.state.loading, isFalse);
+      expect(bloc.state.connectionCall.loading, isFalse);
+      expect(bloc.state.connectionCall.isSuccess, isTrue);
     });
 
     test("tells the page that the device answered", () async {
@@ -108,8 +110,8 @@ void main() {
 
       await chooseDevice(bloc, aScannedDevice());
 
-      expect(bloc.state.isConnectionFailed, isTrue);
-      expect(bloc.state.loading, isFalse);
+      expect(bloc.state.connectionCall.isError, isTrue);
+      expect(bloc.state.connectionCall.loading, isFalse);
     });
 
     test("connects nothing again to the device it is already connected to", () async {
@@ -140,6 +142,15 @@ void main() {
       expect(bloc.state.connectionState, DeviceConnectionState.connected);
     });
 
+    test("tells the page when the bond state of the device is updated by an event", () async {
+      final bloc = await aBloc();
+
+      bloc.add(const DeviceBondStateUpdatedEvent(bondState: BondState.bonding));
+      await pumpEventQueue();
+
+      expect(bloc.state.bondState, BondState.bonding);
+    });
+
     test("tells the page when the device is paired", () async {
       final bloc = await aBloc();
       await chooseDevice(bloc, aScannedDevice());
@@ -154,7 +165,9 @@ void main() {
       final bloc = await aBloc();
       await chooseDevice(bloc, aScannedDevice());
 
-      bloc.add(const NewDeviceStateEvent(connectionState: DeviceConnectionState.connecting));
+      bloc.add(
+        const DeviceConnectionStateUpdatedEvent(connectionState: DeviceConnectionState.connecting),
+      );
       await pumpEventQueue();
 
       expect(bloc.state.isLoadingOrConnecting, isTrue);
@@ -183,6 +196,106 @@ void main() {
       await pumpEventQueue();
 
       expect(bloc.state.bondState, BondState.unknown);
+    });
+  });
+
+  group("BleConnectToDeviceState", () {
+    test("starts with no device, no call and nothing connected", () {
+      const state = BleConnectToDeviceState.init();
+
+      expect(state.connectionCall, const AsyncCallStatus<BoolResultStatus>.init());
+      expect(state.device, isNull);
+      expect(state.bondState, BondState.unknown);
+      expect(state.connectionState, DeviceConnectionState.disconnected);
+      expect(state.isLoadingOrConnecting, isFalse);
+    });
+
+    test("is loading while the connection call is loading", () {
+      final state = const BleConnectToDeviceState.init().copyWithConnectionLoading();
+
+      expect(state.connectionCall.loading, isTrue);
+      expect(state.isLoadingOrConnecting, isTrue);
+    });
+
+    test("is loading while the device is connecting", () {
+      final state = const BleConnectToDeviceState.init().copyWithConnectionState(
+        connectionState: DeviceConnectionState.connecting,
+      );
+
+      expect(state.connectionCall.loading, isFalse);
+      expect(state.isLoadingOrConnecting, isTrue);
+    });
+
+    test("copies the connection call of the failed connection", () {
+      final state = const BleConnectToDeviceState.init()
+          .copyWithConnectionLoading()
+          .copyWithConnectionResult(result: BoolResultStatus.error);
+
+      expect(state.connectionCall.loading, isFalse);
+      expect(state.connectionCall.isError, isTrue);
+    });
+
+    test("copies the connection call of the succeeded connection", () {
+      final state = const BleConnectToDeviceState.init()
+          .copyWithConnectionLoading()
+          .copyWithConnectionResult(result: BoolResultStatus.success);
+
+      expect(state.connectionCall.loading, isFalse);
+      expect(state.connectionCall.isSuccess, isTrue);
+    });
+
+    test("copies the bond state only", () {
+      final state = const BleConnectToDeviceState.init().copyWithBondState(
+        bondState: BondState.bonded,
+      );
+
+      expect(state.bondState, BondState.bonded);
+      expect(state.connectionState, DeviceConnectionState.disconnected);
+    });
+
+    test("copies the connection state only", () {
+      final state = const BleConnectToDeviceState.init().copyWithConnectionState(
+        connectionState: DeviceConnectionState.connected,
+      );
+
+      expect(state.connectionState, DeviceConnectionState.connected);
+      expect(state.bondState, BondState.unknown);
+    });
+
+    test("copies the new device with its states and forgets the previous result", () {
+      final device = BleDevice(aScannedDevice());
+      final failed = const BleConnectToDeviceState.init().copyWithConnectionResult(
+        result: BoolResultStatus.error,
+      );
+
+      final state = failed.copyWithNewDevice(device: device);
+
+      expect(state.device, same(device));
+      expect(state.connectionState, device.connectionState);
+      expect(state.bondState, device.bondState);
+      expect(state.connectionCall.isError, isFalse);
+    });
+
+    test("keeps the loading of the call when it copies the new device", () {
+      final device = BleDevice(aScannedDevice());
+      final state = const BleConnectToDeviceState.init()
+          .copyWithConnectionLoading()
+          .copyWithNewDevice(device: device);
+
+      expect(state.connectionCall.loading, isTrue);
+    });
+
+    test("forgets the device and its states when it copies to the disconnected state", () {
+      final device = BleDevice(aScannedDevice());
+      final state = const BleConnectToDeviceState.init()
+          .copyWithNewDevice(device: device)
+          .copyWithBondState(bondState: BondState.bonded)
+          .copyWithConnectionState(connectionState: DeviceConnectionState.connected)
+          .copyToDisconnectedState();
+
+      expect(state.device, isNull);
+      expect(state.bondState, BondState.unknown);
+      expect(state.connectionState, DeviceConnectionState.disconnected);
     });
   });
 }

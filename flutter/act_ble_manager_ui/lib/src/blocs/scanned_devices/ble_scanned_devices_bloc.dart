@@ -8,6 +8,7 @@ import 'package:act_ble_manager/act_ble_manager.dart';
 import 'package:act_ble_manager_ui/src/blocs/scanned_devices/ble_scanned_devices_events.dart';
 import 'package:act_ble_manager_ui/src/blocs/scanned_devices/ble_scanned_devices_state.dart';
 import 'package:act_ble_manager_ui/src/mixins/mixin_ble_connection_redirect_service.dart';
+import 'package:act_flutter_utility/act_flutter_utility.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mutex/mutex.dart';
@@ -17,6 +18,9 @@ import 'package:mutex/mutex.dart';
 typedef FilterDevice = bool Function(BleScannedDevice device);
 
 /// This bloc is useful to display BLE scanned devices
+///
+/// At start, the bloc requests the permissions and service enabling to the user and, if the user
+/// has agreed, it starts the scan.
 ///
 /// In your view, you may emit the events:
 /// - [StartBleScanEvent] to start the scan of devices (if the scan is already active, this does
@@ -29,7 +33,8 @@ typedef FilterDevice = bool Function(BleScannedDevice device);
 ///
 /// This bloc doesn't manage the redirection to a page in case of a device disconnection, if you
 /// want to do that, see the mixin: [MixinBleConnectionRedirectService]
-class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevicesState> {
+class BleScannedDevicesBloc extends BlocForMixin<BleScannedDevicesState>
+    with MixinAsyncInitBloc<BleScannedDevicesState> {
   /// This is the mode to use for scanning
   final ScanMode scanMode;
 
@@ -43,10 +48,10 @@ class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevic
   final BleScanHandler _scanHandler;
 
   /// This is the subscription to scanned devices
-  late final StreamSubscription _scannedDevicesSub;
+  late final StreamSubscription<BleScanUpdateStatus> _scannedDevicesSub;
 
   /// This is the subscription to bluetooth service enabling update
-  late final StreamSubscription _bluetoothEnableSub;
+  late final StreamSubscription<bool> _bluetoothEnableSub;
 
   /// This mutex is used to prevent incoherent parallel calls
   final Mutex _manageDeviceMutex;
@@ -59,11 +64,14 @@ class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevic
   }) : _scanHandler = globalGetIt().get<BleManager>().bleGapService.toGenerateScanHandler(),
        _manageDeviceMutex = Mutex(),
        super(
-         InitBleScannedDevicesState(isBluetoothActive: globalGetIt().get<BleManager>().isEnabled),
-       ) {
-    final bleManager = globalGetIt().get<BleManager>();
-    _scannedDevicesSub = _scanHandler.scannedDevices.listen(_onScannedDevicesReceived);
-    _bluetoothEnableSub = bleManager.enabledStream.listen(_onBluetoothEnableUpdated);
+         BleScannedDevicesState.init(isBluetoothActive: globalGetIt().get<BleManager>().isEnabled),
+       );
+
+  /// {@macro act_flutter_utility.BlocForMixin.registerMixinEvents}
+  @override
+  void registerMixinEvents() {
+    super.registerMixinEvents();
+
     on<StartBleScanEvent>(_onStartBleScanEvent);
     on<StopBleScanEvent>(_onStopBleScanEvent);
     on<ClearScannedDevicesListEvent>(_onClearScannedDevicesListEvent);
@@ -71,10 +79,24 @@ class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevic
     on<RequestPermsAndServiceEnablingEvent>(_onRequestPermsAndServiceEnablingEvent);
     on<BluetoothEnableStatusEvent>(_onBluetoothEnableStatusEvent);
 
-    add(const RequestPermsAndServiceEnablingEvent());
+    _scannedDevicesSub = _scanHandler.scannedDevices.listen(_onScannedDevicesReceived);
+    _bluetoothEnableSub = globalGetIt().get<BleManager>().enabledStream.listen(
+      _onBluetoothEnableUpdated,
+    );
   }
 
-  /// Called when a [BleScanUpdateStatus] event is received
+  /// {@macro act_flutter_utility.MixinAsyncInitBloc.initAsyncBloc}
+  ///
+  /// It requests the permissions and service enabling to the user and starts the scan if the user
+  /// has agreed.
+  @override
+  Future<void> initAsyncBloc({required Emitter<BleScannedDevicesState> emit}) async {
+    await super.initAsyncBloc(emit: emit);
+
+    await _requestPermsAndStartScan();
+  }
+
+  /// Called when a [BleScanUpdateStatus] is received from the scan handler
   void _onScannedDevicesReceived(BleScanUpdateStatus device) {
     add(BleScanUpdateStatusEvent(scanUpdateStatus: device));
   }
@@ -89,7 +111,7 @@ class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevic
     // Start scan
     final success = await _scanHandler.startScan(scanMode: scanMode);
 
-    emitter.call(BleScanState(previousState: state, isScanActive: success));
+    emitter.call(state.copyWithScanActive(isScanActive: success));
   }
 
   /// Called when the [StopBleScanEvent] event is received
@@ -101,7 +123,7 @@ class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevic
   ) async {
     await _scanHandler.stopScan();
 
-    emitter.call(BleScanState(previousState: state, isScanActive: false));
+    emitter.call(state.copyWithScanActive(isScanActive: false));
   }
 
   /// Called when the [ClearScannedDevicesListEvent] event is received
@@ -111,7 +133,7 @@ class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevic
     ClearScannedDevicesListEvent event,
     Emitter<BleScannedDevicesState> emitter,
   ) => _manageDeviceMutex.protect(() async {
-    emitter(BleUpdateDevicesState(previousState: state, devices: const []));
+    emitter(state.copyWithDevices(devices: const []));
   });
 
   /// Called when the [BleScanUpdateStatusEvent] event is received
@@ -138,7 +160,7 @@ class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevic
       return;
     }
 
-    emitter(BleUpdateDevicesState(previousState: state, devices: newDeviceList));
+    emitter(state.copyWithDevices(devices: newDeviceList));
   });
 
   /// Return a new list to use with the added or updated device
@@ -195,7 +217,11 @@ class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevic
   Future<void> _onRequestPermsAndServiceEnablingEvent(
     RequestPermsAndServiceEnablingEvent event,
     Emitter<BleScannedDevicesState> emitter,
-  ) async {
+  ) => _requestPermsAndStartScan();
+
+  /// Request the permissions and service enabling to the user. If the user has agreed, the scan
+  /// is started (if the scan is already started, this will be managed by the scan handler).
+  Future<void> _requestPermsAndStartScan() async {
     final status = await globalGetIt().get<BleManager>().checkAndAskForPermissionsAndServices(
       isAcceptanceCompulsory: isAcceptanceCompulsoryForPermRequest,
     );
@@ -231,14 +257,12 @@ class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevic
     BluetoothEnableStatusEvent event,
     Emitter<BleScannedDevicesState> emitter,
   ) async {
-    emitter(
-      BluetoothEnableNewState(previousState: state, isBluetoothActive: event.isBluetoothActive),
-    );
+    emitter(state.copyWithBluetoothActive(isBluetoothActive: event.isBluetoothActive));
   }
 
-  /// Call when the BLoC has be to be closed
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   @override
-  Future<void> close() async {
+  Future<void> disposeLifeCycle() async {
     await Future.wait([_scannedDevicesSub.cancel(), _bluetoothEnableSub.cancel()]);
 
     await _scanHandler.dispose();
@@ -248,6 +272,6 @@ class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevic
       _manageDeviceMutex.release();
     }
 
-    await super.close();
+    await super.disposeLifeCycle();
   }
 }
