@@ -9,6 +9,7 @@ import 'package:act_ble_manager/src/data/error_messages.dart' as error_messages;
 import 'package:act_ble_manager/src/models/ble_device.dart';
 import 'package:act_ble_manager/src/types/bond_state.dart';
 import 'package:act_ble_manager/src/types/characteristics_error.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
@@ -42,13 +43,12 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
     List<int> values, {
     bool withoutResponse = false,
   }) async => _bleMutex.protect(() async {
-    final (result, tmpChar) = await _verifyDeviceAndGetWantedChar(device: device, uuid: uuid);
+    final charResult = await _verifyDeviceAndGetWantedChar(device: device, uuid: uuid);
 
-    if (result != CharacteristicsError.success) {
-      return result;
+    final characteristic = charResult.value;
+    if (charResult.isError || characteristic == null) {
+      return charResult.status;
     }
-
-    final characteristic = tmpChar!;
 
     var success = CharacteristicsError.genericError;
     _bleManager.logsHelper.d(
@@ -64,7 +64,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
         await _flutterBle.writeCharacteristicWithResponse(characteristic, value: values);
       }
 
-      success = CharacteristicsError.success;
+      success = CharacteristicsError.ok;
     } catch (e) {
       success = await _manageDeviceInteractionError(
         error: e,
@@ -73,7 +73,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
       );
     }
 
-    if (success != CharacteristicsError.success) {
+    if (success != CharacteristicsError.ok) {
       if (globalGetIt().get<PlatformManager>().isAndroid) {
         // When an exception occurred, this block the next connection of the app
         // on Android that's why we force the reinitialization of the ble lib
@@ -86,19 +86,20 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
 
   /// {@template act_ble_manager.BleGattCharacteristicService.readBleCharacteristic}
   /// Read characteristic from [uuid]
-  /// Return value read
+  ///
+  /// Returns the value read with a [CharacteristicsError.ok] status, or the error status without
+  /// value if the reading failed
   /// {@endtemplate}
-  Future<(CharacteristicsError, List<int>?)> readBleCharacteristic(
+  Future<ResultWithStatus<CharacteristicsError, List<int>>> readBleCharacteristic(
     BleDevice device,
     String uuid,
   ) async => _bleMutex.protect(() async {
-    final (result, tmpChar) = await _verifyDeviceAndGetWantedChar(device: device, uuid: uuid);
+    final charResult = await _verifyDeviceAndGetWantedChar(device: device, uuid: uuid);
 
-    if (result != CharacteristicsError.success) {
-      return (result, null);
+    final characteristic = charResult.value;
+    if (charResult.isError || characteristic == null) {
+      return ResultWithStatus(status: charResult.status);
     }
-
-    final characteristic = tmpChar!;
 
     var success = CharacteristicsError.genericError;
     List<int>? values;
@@ -106,7 +107,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
       values = await _flutterBle
           .readCharacteristic(characteristic)
           .timeout(ble_constants.simpleCommunicationDuration);
-      success = CharacteristicsError.success;
+      success = CharacteristicsError.ok;
     } catch (e) {
       success = await _manageDeviceInteractionError(
         error: e,
@@ -121,30 +122,31 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
       '${device.id}',
     );
 
-    return (success, values);
+    return ResultWithStatus(status: success, value: values);
   });
 
   /// {@template act_ble_manager.BleGattCharacteristicService.subscribeBleNotification}
   /// Set notification on characteristic from [uuid]
-  /// Return success
+  ///
+  /// Returns the notifications stream with a [CharacteristicsError.ok] status, or the error status
+  /// without stream if the subscription failed
   /// {@endtemplate}
-  Future<(CharacteristicsError, Stream<List<int>>?)> subscribeBleNotification(
+  Future<ResultWithStatus<CharacteristicsError, Stream<List<int>>>> subscribeBleNotification(
     BleDevice device,
     String uuid,
   ) async => _bleMutex.protect(() async {
-    final (result, tmpChar) = await _verifyDeviceAndGetWantedChar(device: device, uuid: uuid);
+    final charResult = await _verifyDeviceAndGetWantedChar(device: device, uuid: uuid);
 
-    if (result != CharacteristicsError.success) {
-      return (result, null);
+    final characteristic = charResult.value;
+    if (charResult.isError || characteristic == null) {
+      return ResultWithStatus(status: charResult.status);
     }
-
-    final characteristic = tmpChar!;
 
     Stream<List<int>>? notifStream;
     var success = CharacteristicsError.genericError;
     try {
       notifStream = _flutterBle.subscribeToCharacteristic(characteristic);
-      success = CharacteristicsError.success;
+      success = CharacteristicsError.ok;
     } catch (e) {
       success = await _manageDeviceInteractionError(
         error: e,
@@ -153,23 +155,20 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
       );
     }
 
-    return (success, notifStream?.handleError(_onSubscribeErrors));
+    return ResultWithStatus(status: success, value: notifStream?.handleError(_onSubscribeErrors));
   });
 
   /// Verify the device and get the wanted characteristic known by its [uuid]
   ///
-  /// If [CharacteristicsError] is equals to [CharacteristicsError.success] the second item isn't
-  /// null
-  Future<(CharacteristicsError, QualifiedCharacteristic?)> _verifyDeviceAndGetWantedChar({
-    required BleDevice device,
-    required String uuid,
-  }) async {
+  /// If the status is equals to [CharacteristicsError.ok] the value isn't null
+  Future<ResultWithStatus<CharacteristicsError, QualifiedCharacteristic>>
+  _verifyDeviceAndGetWantedChar({required BleDevice device, required String uuid}) async {
     if (device.connectionState != DeviceConnectionState.connected) {
       _bleManager.logsHelper.w(
         "The device you want to interact with, isn't connected: "
         "${device.id}",
       );
-      return const (CharacteristicsError.genericError, null);
+      return const ResultWithStatus(status: CharacteristicsError.genericError);
     }
 
     if (!(await _bleManager.checkAndAskForPermissionsAndServices())) {
@@ -179,7 +178,7 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
         "The user don't have accepted the BLE permission or started the BLE "
         "service; therefore we can't write characteristic",
       );
-      return const (CharacteristicsError.genericError, null);
+      return const ResultWithStatus(status: CharacteristicsError.genericError);
     }
 
     final characteristic = device.findCharacteristic(uuid);
@@ -189,10 +188,10 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
         "The characteristic: $uuid, hasn't been found in the "
         "device: ${device.id}, can't manage writing",
       );
-      return const (CharacteristicsError.genericError, null);
+      return const ResultWithStatus(status: CharacteristicsError.genericError);
     }
 
-    return (CharacteristicsError.success, characteristic);
+    return ResultWithStatus(status: CharacteristicsError.ok, value: characteristic);
   }
 
   /// Call to manage errors created by the characteristic interactions

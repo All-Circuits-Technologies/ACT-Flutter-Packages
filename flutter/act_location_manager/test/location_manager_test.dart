@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_app_life_cycle_manager/act_app_life_cycle_manager.dart';
 import 'package:act_contextual_views_manager/act_contextual_views_manager.dart';
 import 'package:act_global_manager/act_global_manager.dart';
@@ -218,6 +220,17 @@ void main() {
       expect(views.displayed, isEmpty);
     });
 
+    test("considers the location as disabled when the device raises", () async {
+      final manager = await aManager();
+      device.serviceError = Exception("the device is confused");
+      lifeCycle.waitCount = 0;
+
+      final enabled = await manager.checkAndAskForEnabling();
+
+      expect(enabled, isFalse);
+      expect(views.displayed.single.uniqueKey, contains("enable_service"));
+    });
+
     test("sends the user to the settings of the device", () async {
       device.serviceEnabled = false;
       final manager = await aManager();
@@ -258,9 +271,10 @@ void main() {
       final manager = await aManager();
       device.position = aPosition(latitude: 48.5);
 
-      final position = await manager.getCurrentPosition();
+      final result = await manager.getCurrentPosition();
 
-      expect(position?.latitude, 48.5);
+      expect(result.status, LocationRequestStatus.ok);
+      expect(result.value?.latitude, 48.5);
     });
 
     test("asks the device at the accuracy of the configuration", () async {
@@ -292,20 +306,54 @@ void main() {
       expect(device.asked.single?.timeLimit, const Duration(seconds: 1));
     });
 
-    test("answers nothing when the permissions are refused", () async {
+    test("says that the permissions are refused", () async {
       permissions.answerToRequest = PermissionStatus.denied;
       final manager = await aManager();
 
-      expect(await manager.getCurrentPosition(), isNull);
+      final result = await manager.getCurrentPosition();
+
+      expect(result.status, LocationRequestStatus.permissionDenied);
+      expect(result.value, isNull);
       expect(device.asked, isEmpty);
     });
 
-    test("answers nothing when the device raises", () async {
+    test("says that the location is off when the user refuses to switch it on", () async {
+      permissions.grantEverything();
+      device.serviceEnabled = false;
+      final manager = await aManager();
+      views.userAgrees = false;
+
+      final result = await manager.getCurrentPosition();
+
+      expect(result.status, LocationRequestStatus.serviceDisabled);
+      expect(result.value, isNull);
+    });
+
+    test("says that something went wrong when the device raises", () async {
       permissions.grantEverything();
       final manager = await aManager();
       device.error = Exception("no satellite in sight");
 
-      expect(await manager.getCurrentPosition(), isNull);
+      final result = await manager.getCurrentPosition();
+
+      expect(result.status, LocationRequestStatus.genericError);
+      expect(result.value, isNull);
+    });
+
+    test("says that the time is out when the device takes too long", () async {
+      permissions.grantEverything();
+      final manager = await aManager();
+      device.error = TimeoutException("no satellite in sight");
+
+      expect((await manager.getCurrentPosition()).status, LocationRequestStatus.timeout);
+    });
+
+    test("says that the permissions are refused when the device says so", () async {
+      permissions.grantEverything();
+      final manager = await aManager();
+      device.error = const PermissionDeniedException("denied");
+
+      expect((await manager.getCurrentPosition()).status, LocationRequestStatus.permissionDenied);
     });
 
     test("says that the location is off when the device says it is disabled", () async {
@@ -313,14 +361,18 @@ void main() {
       final manager = await aManager();
       device.error = const LocationServiceDisabledException();
 
-      expect(await manager.getCurrentPosition(), isNull);
+      final result = await manager.getCurrentPosition();
+
+      expect(result.status, LocationRequestStatus.serviceDisabled);
       expect(manager.isEnabled, isFalse);
     });
 
     test("asks the user for nothing when it is told not to", () async {
       final manager = await aManager();
 
-      expect(await manager.getCurrentPosition(askPermissionToUser: false), isNull);
+      final result = await manager.getCurrentPosition(askPermissionToUser: false);
+
+      expect(result.status.isError, isTrue);
       expect(views.displayed, isEmpty);
     });
   });
@@ -331,24 +383,39 @@ void main() {
       final manager = await aManager();
       device.position = aPosition(longitude: -1.2);
 
-      final position = await manager.getLastKnownPosition();
+      final result = await manager.getLastKnownPosition();
 
-      expect(position?.longitude, -1.2);
+      expect(result.status, LocationRequestStatus.ok);
+      expect(result.value?.longitude, -1.2);
     });
 
-    test("answers nothing when the device remembers no position", () async {
+    test("answers a success without position when the device remembers none", () async {
       permissions.grantEverything();
       final manager = await aManager();
 
-      expect(await manager.getLastKnownPosition(), isNull);
+      final result = await manager.getLastKnownPosition();
+
+      expect(result.status, LocationRequestStatus.ok);
+      expect(result.value, isNull);
     });
 
-    test("answers nothing when the permissions are refused", () async {
+    test("says that the permissions are refused", () async {
       permissions.answerToRequest = PermissionStatus.denied;
       final manager = await aManager();
       device.position = aPosition();
 
-      expect(await manager.getLastKnownPosition(), isNull);
+      final result = await manager.getLastKnownPosition();
+
+      expect(result.status, LocationRequestStatus.permissionDenied);
+      expect(result.value, isNull);
+    });
+
+    test("says that something went wrong when the device raises", () async {
+      permissions.grantEverything();
+      final manager = await aManager();
+      device.error = Exception("no satellite in sight");
+
+      expect((await manager.getLastKnownPosition()).status, LocationRequestStatus.genericError);
     });
 
     test("says that the location is off when the device says it is disabled", () async {
@@ -356,7 +423,7 @@ void main() {
       final manager = await aManager();
       device.error = const LocationServiceDisabledException();
 
-      expect(await manager.getLastKnownPosition(), isNull);
+      expect((await manager.getLastKnownPosition()).status, LocationRequestStatus.serviceDisabled);
       expect(manager.isEnabled, isFalse);
     });
   });

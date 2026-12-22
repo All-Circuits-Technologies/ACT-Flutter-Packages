@@ -11,6 +11,7 @@ import 'package:act_ble_manager/src/gatt/ble_gatt_connect_service.dart';
 import 'package:act_ble_manager/src/gatt/ble_gatt_find_device_service.dart';
 import 'package:act_ble_manager/src/models/ble_device.dart';
 import 'package:act_ble_manager/src/types/characteristics_error.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
@@ -94,11 +95,13 @@ class BleGattService extends AbsWithLifeCycle {
   );
 
   /// {@macro act_ble_manager.BleGattCharacteristicService.readBleCharacteristic}
-  Future<(CharacteristicsError, List<int>?)> readBleCharacteristic(BleDevice device, String uuid) =>
-      _characteristicService.readBleCharacteristic(device, uuid);
+  Future<ResultWithStatus<CharacteristicsError, List<int>>> readBleCharacteristic(
+    BleDevice device,
+    String uuid,
+  ) => _characteristicService.readBleCharacteristic(device, uuid);
 
   /// {@macro act_ble_manager.BleGattCharacteristicService.subscribeBleNotification}
-  Future<(CharacteristicsError, Stream<List<int>>?)> subscribeBleNotification(
+  Future<ResultWithStatus<CharacteristicsError, Stream<List<int>>>> subscribeBleNotification(
     BleDevice device,
     String uuid,
   ) => _characteristicService.subscribeBleNotification(device, uuid);

@@ -71,11 +71,11 @@ void main() {
 
     if (subscribed) {
       final bleDevice = device ?? await aHaloDevice();
-      final (_, stream) = await manager.bleGattService.subscribeBleNotification(
+      final result = await manager.bleGattService.subscribeBleNotification(
         bleDevice,
         characteristic.uuid,
       );
-      await characteristic.onStreamUpdate(stream!, bleDevice.connectionStateStream);
+      await characteristic.onStreamUpdate(result.value!, bleDevice.connectionStateStream);
       await pumpHalo();
     }
 
@@ -225,11 +225,11 @@ void main() {
       final waiter = await characteristic.prepareWaitResponse();
 
       final answer = waiter!.waitResponse();
-      final (_, stream) = await manager.bleGattService.subscribeBleNotification(
+      final result = await manager.bleGattService.subscribeBleNotification(
         device,
         characteristic.uuid,
       );
-      await characteristic.onStreamUpdate(stream!, device.connectionStateStream);
+      await characteristic.onStreamUpdate(result.value!, device.connectionStateStream);
 
       expect(await answer, isNull);
     });

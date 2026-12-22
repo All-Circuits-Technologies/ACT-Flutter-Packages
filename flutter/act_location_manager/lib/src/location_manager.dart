@@ -9,6 +9,7 @@ import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_enable_service_utility/act_enable_service_utility.dart';
 import 'package:act_global_manager/act_global_manager.dart';
 import 'package:act_location_manager/src/models/location_init_config.dart';
+import 'package:act_location_manager/src/types/location_request_status.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_permissions_manager/act_permissions_manager.dart';
 import 'package:act_platform_manager/act_platform_manager.dart';
@@ -106,7 +107,7 @@ class LocationManager extends AbstractPeriphManager {
     bool isAcceptanceCompulsory = false,
     bool displayContextualIfNeeded = true,
   }) async {
-    if (await Geolocator.isLocationServiceEnabled()) {
+    if (await _isLocationServiceEnabled()) {
       // Nothing to do more
       // We set to true, in case the status hasn't been received correctly
       setEnabled(true);
@@ -120,7 +121,7 @@ class LocationManager extends AbstractPeriphManager {
         final locationStatus = await MEnableService.openAppSettingAndWaitForUpdate<ServiceStatus>(
           isExpectedStatus: (status) => status == ServiceStatus.enabled,
           valueGetter: () async {
-            final enabled = await Geolocator.isLocationServiceEnabled();
+            final enabled = await _isLocationServiceEnabled();
 
             return enabled ? ServiceStatus.enabled : ServiceStatus.disabled;
           },
@@ -146,7 +147,14 @@ class LocationManager extends AbstractPeriphManager {
   }
 
   /// Get the current position of the phone
-  Future<Position?> getCurrentPosition({
+  ///
+  /// Returns the position with a [LocationRequestStatus.ok] status. If it fails, the status gives
+  /// the cause and there is no position:
+  /// - [LocationRequestStatus.permissionDenied] if the permissions aren't granted
+  /// - [LocationRequestStatus.serviceDisabled] if the location service is disabled
+  /// - [LocationRequestStatus.timeout] if the position hasn't been got in the expected time
+  /// - [LocationRequestStatus.genericError] for any other error
+  Future<ResultWithStatus<LocationRequestStatus, Position>> getCurrentPosition({
     LocationAccuracy? overrideDefaultAccuracy,
     Duration? overrideDefaultTimeLimit,
     bool askPermissionToUser = true,
@@ -156,53 +164,57 @@ class LocationManager extends AbstractPeriphManager {
         "We can't get the current location: the permissions and services aren't "
         "activated",
       );
-      return null;
+      return ResultWithStatus(status: _getUnavailableStatus());
     }
 
-    Position? position;
-
+    ResultWithStatus<LocationRequestStatus, Position> result;
     try {
-      position = await Geolocator.getCurrentPosition(
+      final position = await Geolocator.getCurrentPosition(
         locationSettings: LocationSettings(
           accuracy: overrideDefaultAccuracy ?? _initConfig.accuracy,
           timeLimit: overrideDefaultTimeLimit ?? _initConfig.timeLimitWhenGettingPosition,
         ),
       );
+
+      result = ResultWithStatus(status: LocationRequestStatus.ok, value: position);
     } catch (error) {
       _logsHelper.e('We failed to get the current position: $error');
-      if (error is LocationServiceDisabledException) {
-        setEnabled(false);
-      }
+      result = ResultWithStatus(status: _getStatusFromError(error));
     }
 
-    return position;
+    return result;
   }
 
   /// Get the last known position of the phone
   ///
-  /// If the location is disabled in the phone, this will return null (even if you retrieved
-  /// positions before)
-  Future<Position?> getLastKnownPosition({bool askPermissionToUser = true}) async {
+  /// Returns the position with a [LocationRequestStatus.ok] status. If the status is
+  /// [LocationRequestStatus.ok] and the value is null, there is no known position. If it fails, the
+  /// status gives the cause, like in [getCurrentPosition].
+  ///
+  /// If the location is disabled in the phone, this will fail (even if you retrieved positions
+  /// before)
+  Future<ResultWithStatus<LocationRequestStatus, Position>> getLastKnownPosition({
+    bool askPermissionToUser = true,
+  }) async {
     if (!(await checkAndAskForPermissionsAndServices(askActionsToUser: askPermissionToUser))) {
       _logsHelper.w(
         "We can't get the last known location: the permissions and services aren't "
         "activated",
       );
-      return null;
+      return ResultWithStatus(status: _getUnavailableStatus());
     }
 
-    Position? position;
-
+    ResultWithStatus<LocationRequestStatus, Position> result;
     try {
-      position = await Geolocator.getLastKnownPosition();
+      final position = await Geolocator.getLastKnownPosition();
+
+      result = ResultWithStatus(status: LocationRequestStatus.ok, value: position);
     } catch (error) {
       _logsHelper.e('We failed to get the last known position: $error');
-      if (error is LocationServiceDisabledException) {
-        setEnabled(false);
-      }
+      result = ResultWithStatus(status: _getStatusFromError(error));
     }
 
-    return position;
+    return result;
   }
 
   /// Allows to get the init config
@@ -231,6 +243,46 @@ class LocationManager extends AbstractPeriphManager {
   @mustCallSuper
   Future<void> onLocationError(Object error) async {
     _logsHelper.e("An error occurred in the location library: $error");
+  }
+
+  /// Tell if the location service is enabled
+  ///
+  /// If the library fails to answer, the service is considered as disabled
+  Future<bool> _isLocationServiceEnabled() async {
+    var isEnabled = false;
+    try {
+      isEnabled = await Geolocator.isLocationServiceEnabled();
+    } catch (error) {
+      _logsHelper.e('We failed to know if the location service is enabled: $error');
+      isEnabled = false;
+    }
+
+    return isEnabled;
+  }
+
+  /// Get the status to answer when the permissions and services aren't all activated
+  LocationRequestStatus _getUnavailableStatus() => hasPermissions
+      ? LocationRequestStatus.serviceDisabled
+      : LocationRequestStatus.permissionDenied;
+
+  /// Get the status linked to the [error] thrown by the library when getting a position
+  ///
+  /// If the error says the service is disabled, the manager is set as disabled
+  LocationRequestStatus _getStatusFromError(Object error) {
+    if (error is LocationServiceDisabledException) {
+      setEnabled(false);
+      return LocationRequestStatus.serviceDisabled;
+    }
+
+    if (error is PermissionDeniedException) {
+      return LocationRequestStatus.permissionDenied;
+    }
+
+    if (error is TimeoutException) {
+      return LocationRequestStatus.timeout;
+    }
+
+    return LocationRequestStatus.genericError;
   }
 
   /// Dispose method of the manager

@@ -112,7 +112,8 @@ the plugin cannot be used afterwards otherwise.
 ### The Bluetooth which is taken again
 
 `reInitFlutterBle` gives the Bluetooth up and takes it again. It is what a device which raised is
-answered with, and it is told on a stream so that the scanning starts again by itself.
+answered with, and it is told on a stream so that the scanning starts again by itself. It answers
+`false` when the Bluetooth could not be taken again.
 
 ## How to use
 
@@ -176,11 +177,17 @@ final gatt = globalGetIt().get<BleManager>().bleGattService;
 
 final device = await gatt.findDeviceByMac(aMacAddress);
 if (device != null && await gatt.connect(device)) {
-  final (error, value) = await gatt.readBleCharacteristic(device, aCharacteristicUuid);
-  await gatt.writeBleCharacteristic(device, anotherCharacteristicUuid, [1, 2, 3]);
+  final read = await gatt.readBleCharacteristic(device, aCharacteristicUuid);
+  if (read.status.isSuccess) {
+    _onValueRead(read.value!);
+  }
 
-  final (subError, stream) = await gatt.subscribeBleNotification(device, aCharacteristicUuid);
-  stream?.listen(_onNotification);
+  final writeStatus = await gatt.writeBleCharacteristic(device, anotherUuid, [1, 2, 3]);
+
+  final subscription = await gatt.subscribeBleNotification(device, aCharacteristicUuid);
+  if (subscription.status.isSuccess) {
+    subscription.value!.listen(_onNotification);
+  }
 }
 ```
 

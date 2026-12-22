@@ -319,6 +319,27 @@ void main() {
       expect(device.connectionState, DeviceConnectionState.disconnected);
     });
 
+    test("considers the device as disconnected when its connection stream raises", () async {
+      final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
+      addTearDown(device.dispose);
+      final connection = StreamController<ConnectionStateUpdate>();
+      addTearDown(connection.close);
+      await device.setConnectionStream(connection.stream);
+      connection.add(
+        const ConnectionStateUpdate(
+          deviceId: aDeviceId,
+          connectionState: DeviceConnectionState.connected,
+          failure: null,
+        ),
+      );
+      await pumpEventQueue();
+
+      connection.addError(Exception("the connection is confused"));
+      await pumpEventQueue();
+
+      expect(device.connectionState, DeviceConnectionState.disconnected);
+    });
+
     test("does nothing when it is asked to disconnect twice", () async {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
       addTearDown(device.dispose);
@@ -370,9 +391,15 @@ void main() {
 
   group("CharacteristicsError", () {
     test("says which of its values are a success", () {
-      expect(CharacteristicsError.success.isSuccess, isTrue);
+      expect(CharacteristicsError.ok.isSuccess, isTrue);
       expect(CharacteristicsError.genericError.isSuccess, isFalse);
       expect(CharacteristicsError.missAuthorization.isSuccess, isFalse);
+    });
+
+    test("says which of its values can be tried again", () {
+      expect(CharacteristicsError.ok.canBeRetried, isTrue);
+      expect(CharacteristicsError.genericError.canBeRetried, isTrue);
+      expect(CharacteristicsError.missAuthorization.canBeRetried, isFalse);
     });
   });
 }
