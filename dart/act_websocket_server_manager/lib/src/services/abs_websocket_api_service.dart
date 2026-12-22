@@ -25,6 +25,17 @@ abstract class AbsWebsocketApiService<ChService extends AbsWebsocketChannelServi
   /// Each service is linked to a connected client.
   Map<String, ChService> get channelServices => _channelServices;
 
+  /// Get the WebSocket route from [serviceBasePath]
+  String get _wsRoute {
+    final tmpRoute = serviceBasePath;
+    final length = tmpRoute.length;
+    if (length <= 1) {
+      return tmpRoute;
+    }
+
+    return tmpRoute.substring(0, length - 1);
+  }
+
   /// Class constructor
   ///
   /// The [serviceRelativePath] is the path of the WebSocket servers
@@ -42,6 +53,22 @@ abstract class AbsWebsocketApiService<ChService extends AbsWebsocketChannelServi
   Future<bool> sendRawMessageToAll(dynamic message) async => FutureUtility.waitGlobalBooleanSuccess(
     _channelServices.values.map((service) => service.sendRawMessage(message)),
   );
+
+  /// {@macro act_http_server_manager.abs_api_service.initRoutes}
+  @override
+  Future<void> initRoutes(Router app) async {
+    wsConfig = await getWsConfig();
+
+    app.get(
+      _wsRoute,
+      webSocketHandler(
+        _onNewWebSocketConnection,
+        protocols: wsConfig.protocols,
+        allowedOrigins: wsConfig.allowedOrigins,
+        pingInterval: wsConfig.pingInterval,
+      ),
+    );
+  }
 
   /// {@template act_websocket_server_manager.AbsWebsocketService.getWsConfig}
   /// Get the WebSocket server config
@@ -61,33 +88,6 @@ abstract class AbsWebsocketApiService<ChService extends AbsWebsocketChannelServi
     required String? subProtocol,
     required void Function(String clientUuid) onClose,
   });
-
-  /// {@macro act_http_server_manager.abs_api_service.initRoutes}
-  @override
-  Future<void> initRoutes(Router app) async {
-    wsConfig = await getWsConfig();
-
-    app.get(
-      _wsRoute,
-      webSocketHandler(
-        _onNewWebSocketConnection,
-        protocols: wsConfig.protocols,
-        allowedOrigins: wsConfig.allowedOrigins,
-        pingInterval: wsConfig.pingInterval,
-      ),
-    );
-  }
-
-  /// Get the WebSocket route from [serviceBasePath]
-  String get _wsRoute {
-    final tmpRoute = serviceBasePath;
-    final length = tmpRoute.length;
-    if (length <= 1) {
-      return tmpRoute;
-    }
-
-    return tmpRoute.substring(0, length - 1);
-  }
 
   /// Called when a new WebSocket connection is established
   ///

@@ -257,16 +257,6 @@ class FakeBrokerClient extends TbExtenderBrokerClient {
       disposeCallCount = 0,
       super(baseUrlGetter: () => baseUrl);
 
-  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
-  ///
-  /// Counts the disposals.
-  @override
-  Future<void> disposeLifeCycle() async {
-    disposeCallCount++;
-
-    return super.disposeLifeCycle();
-  }
-
   /// Counts the call and records the token, then answers what the test set, or an unknown error.
   @override
   Future<ResultWithRequiredValue<BrokerAuthError, BrokerLoginResponse>> login(
@@ -297,6 +287,16 @@ class FakeBrokerClient extends TbExtenderBrokerClient {
     lastAcceptedVersion = version;
 
     return acceptTermsStatus;
+  }
+
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Counts the disposals.
+  @override
+  Future<void> disposeLifeCycle() async {
+    disposeCallCount++;
+
+    return super.disposeLifeCycle();
   }
 }
 

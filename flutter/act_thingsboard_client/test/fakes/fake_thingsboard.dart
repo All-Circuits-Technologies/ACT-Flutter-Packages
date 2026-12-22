@@ -154,16 +154,16 @@ class FakeTelemetryService implements TelemetryService {
   /// The list is empty when nothing is listening.
   List<String> get currentKeys => keysOf(current);
 
+  /// The subscriber which is currently listening the time series, if there is one.
+  TelemetrySubscriber? get timeSeries =>
+      _lastListening((command) => command is TimeseriesSubscriptionCmd);
+
   /// Class constructor
   FakeTelemetryService() : subscribed = [], unsubscribed = [];
 
   /// The subscriber which is currently listening the attributes of [scope], if there is one.
   TelemetrySubscriber? attributesOf(AttributeScope scope) =>
       _lastListening((command) => command is AttributesSubscriptionCmd && command.scope == scope);
-
-  /// The subscriber which is currently listening the time series, if there is one.
-  TelemetrySubscriber? get timeSeries =>
-      _lastListening((command) => command is TimeseriesSubscriptionCmd);
 
   /// The keys [subscriber] asked the server for.
   ///
@@ -175,17 +175,6 @@ class FakeTelemetryService implements TelemetryService {
       final TelemetryPluginCmd command => command.keys?.split(",") ?? [],
       _ => [],
     };
-  }
-
-  /// The last subscriber which is still listening and whose command answers [test].
-  TelemetrySubscriber? _lastListening(bool Function(WebsocketCmd command) test) {
-    for (final subscriber in live.reversed) {
-      if (test(subscriber.subscriptionCommands.single)) {
-        return subscriber;
-      }
-    }
-
-    return null;
   }
 
   /// Records the subscriber.
@@ -203,6 +192,17 @@ class FakeTelemetryService implements TelemetryService {
   /// Does nothing.
   @override
   void reset(bool close) {}
+
+  /// The last subscriber which is still listening and whose command answers [test].
+  TelemetrySubscriber? _lastListening(bool Function(WebsocketCmd command) test) {
+    for (final subscriber in live.reversed) {
+      if (test(subscriber.subscriptionCommands.single)) {
+        return subscriber;
+      }
+    }
+
+    return null;
+  }
 }
 
 /// The client of the server, which answers what the test decided.
@@ -241,16 +241,16 @@ class FakeTbRequestManager extends AbsTbServerReqManager {
   /// The number of requests the manager received.
   int requestCount;
 
+  /// The client every request of the package is handed.
+  @override
+  ThingsboardClient get tbClient => client;
+
   /// Class constructor
   FakeTbRequestManager({FakeTbClient? client})
     : answers = [],
       requestCount = 0,
       client = client ?? FakeTbClient(),
       super(logCategory: "fake");
-
-  /// The client every request of the package is handed.
-  @override
-  ThingsboardClient get tbClient => client;
 
   /// {@macro act_thingsboard_client.AbsTbServerReqManager.request}
   @override
@@ -268,19 +268,14 @@ class FakeTbRequestManager extends AbsTbServerReqManager {
 
 /// An authentication which answers the tokens the test decided.
 class FakeTokensAuthService with MixinAuthService {
-  /// The stream the service tells the application about its status through.
-  final StreamController<AuthStatus> _statusCtrl;
-
   /// The tokens the service answers, if it has any.
   AuthTokens? tokens;
 
   /// The number of times the tokens were asked for.
   int tokensCalls;
 
-  /// Class constructor
-  FakeTokensAuthService({this.tokens})
-    : _statusCtrl = StreamController<AuthStatus>.broadcast(),
-      tokensCalls = 0;
+  /// The stream the service tells the application about its status through.
+  final StreamController<AuthStatus> _statusCtrl;
 
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
@@ -289,6 +284,11 @@ class FakeTokensAuthService with MixinAuthService {
   /// {@macro act_shared_auth.MixinAuthService.authStatusStream}
   @override
   Stream<AuthStatus> get authStatusStream => _statusCtrl.stream;
+
+  /// Class constructor
+  FakeTokensAuthService({this.tokens})
+    : _statusCtrl = StreamController<AuthStatus>.broadcast(),
+      tokensCalls = 0;
 
   /// {@macro act_shared_auth.MixinAuthService.getTokens}
   @override
@@ -356,16 +356,16 @@ class FakeNoAuthReqManager extends TbNoAuthServerReqManager {
   /// The number of requests the manager received.
   int requestCount;
 
+  /// The client every request of the package is handed.
+  @override
+  ThingsboardClient get tbClient => client;
+
   /// Class constructor
   FakeNoAuthReqManager({FakeTbClient? client})
     : answers = [],
       requestCount = 0,
       client = client ?? FakeTbClient(),
       super(storageServiceGetter: null, confGetter: _confIsNeverRead);
-
-  /// The client every request of the package is handed.
-  @override
-  ThingsboardClient get tbClient => client;
 
   /// Counts the request, then answers the next status the test lined up, and runs the request only
   /// when it is a success.

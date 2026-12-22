@@ -18,12 +18,6 @@ class ConfigStore {
   /// The instance of this singleton
   static ConfigStore? _instance;
 
-  /// The logger used to log messages in this package.
-  final MixinActLogger logger;
-
-  /// The final config values
-  final Map<String, dynamic> _configs;
-
   /// Getter to this instance
   ///
   /// This class has to be created by calling [create] before calling this getter
@@ -38,20 +32,11 @@ class ConfigStore {
   /// Getter to this instance, which returns null when the store hasn't been created yet.
   static ConfigStore? get instanceOrNull => _instance;
 
-  /// Create the store instance.
-  ///
-  /// This method has to be called only once or an exception will be raised.
-  static ConfigStore create({
-    required MixinActLogger logger,
-    required Map<String, dynamic> configs,
-  }) {
-    if (_instance != null) {
-      throw ActSingletonAlreadyCreatedError<ConfigStore>();
-    }
+  /// The logger used to log messages in this package.
+  final MixinActLogger logger;
 
-    _instance = ConfigStore._(logger: logger, configs: configs);
-    return _instance!;
-  }
+  /// The final config values
+  final Map<String, dynamic> _configs;
 
   /// Private class constructor
   ConfigStore._({required this.logger, required this._configs});
@@ -89,15 +74,6 @@ class ConfigStore {
     return list;
   }
 
-  /// Release the store.
-  ///
-  /// The instance is released, so that [create] can be called again afterwards.
-  void dispose() {
-    if (_instance == this) {
-      _instance = null;
-    }
-  }
-
   /// Find, thanks to the given key, the expected object
   ///
   /// If the object isn't found or if a problem occurred, the method returns null.
@@ -132,5 +108,29 @@ class ConfigStore {
 
     // Nothing has been found
     return null;
+  }
+
+  /// Create the store instance.
+  ///
+  /// This method has to be called only once or an exception will be raised.
+  static ConfigStore create({
+    required MixinActLogger logger,
+    required Map<String, dynamic> configs,
+  }) {
+    if (_instance != null) {
+      throw ActSingletonAlreadyCreatedError<ConfigStore>();
+    }
+
+    _instance = ConfigStore._(logger: logger, configs: configs);
+    return _instance!;
+  }
+
+  /// Release the store.
+  ///
+  /// The instance is released, so that [create] can be called again afterwards.
+  void dispose() {
+    if (_instance == this) {
+      _instance = null;
+    }
   }
 }

@@ -11,18 +11,6 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 ///
 /// It starts without any camera, draws an empty view and sends the captures the test gives it.
 class FakeMobileScannerPlatform extends MobileScannerPlatform {
-  /// Send the captures to the listeners.
-  // ignore: close_sinks, the platform lives as long as the test
-  final StreamController<BarcodeCapture?> _barcodesCtrl;
-
-  /// Send the torch states to the listeners.
-  // ignore: close_sinks, the platform lives as long as the test
-  final StreamController<TorchState> _torchCtrl;
-
-  /// Send the zoom scales to the listeners.
-  // ignore: close_sinks, the platform lives as long as the test
-  final StreamController<double> _zoomCtrl;
-
   /// Set the error the camera fails to start with, if the test wants one.
   MobileScannerException? startError;
 
@@ -37,6 +25,18 @@ class FakeMobileScannerPlatform extends MobileScannerPlatform {
 
   /// Count the times the platform was disposed.
   int disposeCount;
+
+  /// Send the captures to the listeners.
+  // ignore: close_sinks, the platform lives as long as the test
+  final StreamController<BarcodeCapture?> _barcodesCtrl;
+
+  /// Send the torch states to the listeners.
+  // ignore: close_sinks, the platform lives as long as the test
+  final StreamController<TorchState> _torchCtrl;
+
+  /// Send the zoom scales to the listeners.
+  // ignore: close_sinks, the platform lives as long as the test
+  final StreamController<double> _zoomCtrl;
 
   /// Give the captures sent by [emit].
   @override
@@ -95,10 +95,6 @@ class FakeMobileScannerPlatform extends MobileScannerPlatform {
   @override
   Future<void> pause() async => pauseCount++;
 
-  /// Dispose the platform, which is counted.
-  @override
-  Future<void> dispose() async => disposeCount++;
-
   /// Install a new fake as the platform of the scanner, and give it back.
   static FakeMobileScannerPlatform install() {
     final platform = FakeMobileScannerPlatform();
@@ -106,4 +102,8 @@ class FakeMobileScannerPlatform extends MobileScannerPlatform {
 
     return platform;
   }
+
+  /// Dispose the platform, which is counted.
+  @override
+  Future<void> dispose() async => disposeCount++;
 }

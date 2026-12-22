@@ -62,20 +62,6 @@ sealed class BodyFormatUtility {
     return request;
   }
 
-  /// Returns the content type contained in the [headers] given, whatever the case it is written
-  /// with, or null if there is none
-  static String? _findContentType(Map<String, String> headers) {
-    final contentTypeKey = HeaderConstants.contentTypeHeaderKey.toLowerCase();
-
-    for (final header in headers.entries) {
-      if (header.key.toLowerCase() == contentTypeKey) {
-        return header.value;
-      }
-    }
-
-    return null;
-  }
-
   /// Tries to guess the body type based on its runtime type
   /// Returns null if the body type is not recognized
   // The body is of unknown type that's why is of dynamic type
@@ -125,6 +111,91 @@ sealed class BodyFormatUtility {
             return HttpBodyTypes.files;
           }
           break;
+      }
+    }
+
+    return null;
+  }
+
+  /// Format a response [RequestResponse] from a [Response] received and the request [RequestParam]
+  /// info
+  static RequestResponse<ParsedBody> formatResponse<ParsedBody, RespBody>({
+    required RequestParam requestParam,
+    required Response responseReceived,
+    required Uri urlToRequest,
+    required ParsedBody? Function(RespBody body)? parseRespBody,
+    required LogsHelper logsHelper,
+  }) {
+    if (responseReceived.statusCode < ServerResponseStatus.ok.httpStatus! ||
+        responseReceived.statusCode >= ServerResponseStatus.multipleChoices.httpStatus!) {
+      logsHelper.t(
+        "The response received isn't ok, http status: ${responseReceived.statusCode}, "
+        "reason phrase: ${responseReceived.reasonPhrase}",
+      );
+
+      if (requestParam.httpMethod != HttpMethods.head) {
+        try {
+          logsHelper.d("The response received: ${responseReceived.body}");
+        } catch (error) {
+          // Nothing to do
+        }
+      }
+
+      var result = RequestStatus.globalError;
+
+      if (responseReceived.statusCode == ServerResponseStatus.unauthorized.httpStatus!) {
+        result = RequestStatus.loginError;
+      }
+
+      return RequestResponse<ParsedBody>(status: result, response: responseReceived);
+    }
+
+    final result = _parseResponseBody<RespBody>(
+      requestParam: requestParam,
+      responseReceived: responseReceived,
+      logsHelper: logsHelper,
+    );
+
+    var finalResult = RequestStatus.success;
+
+    if (!result.isOk) {
+      logsHelper.w(
+        "An error occurred when trying to parse body from response of request: "
+        "$urlToRequest",
+      );
+      finalResult = RequestStatus.globalError;
+    }
+
+    ParsedBody? parsedBody;
+    if (result.body != null) {
+      if (parseRespBody != null) {
+        parsedBody = parseRespBody(result.body as RespBody);
+      } else if (result.body is ParsedBody) {
+        parsedBody = result.body as ParsedBody;
+      } else {
+        logsHelper.w(
+          "The received body type: $RespBody, hasn't the same type as the parsed body: "
+          "$ParsedBody, but you haven't set a parse method (and the body isn't null)",
+        );
+        finalResult = RequestStatus.globalError;
+      }
+    }
+
+    return RequestResponse<ParsedBody>(
+      status: finalResult,
+      response: responseReceived,
+      castedBody: parsedBody,
+    );
+  }
+
+  /// Returns the content type contained in the [headers] given, whatever the case it is written
+  /// with, or null if there is none
+  static String? _findContentType(Map<String, String> headers) {
+    final contentTypeKey = HeaderConstants.contentTypeHeaderKey.toLowerCase();
+
+    for (final header in headers.entries) {
+      if (header.key.toLowerCase() == contentTypeKey) {
+        return header.value;
       }
     }
 
@@ -279,77 +350,6 @@ sealed class BodyFormatUtility {
     }
 
     return ConvertedBody(body: requestBody, contentType: requestMimeType);
-  }
-
-  /// Format a response [RequestResponse] from a [Response] received and the request [RequestParam]
-  /// info
-  static RequestResponse<ParsedBody> formatResponse<ParsedBody, RespBody>({
-    required RequestParam requestParam,
-    required Response responseReceived,
-    required Uri urlToRequest,
-    required ParsedBody? Function(RespBody body)? parseRespBody,
-    required LogsHelper logsHelper,
-  }) {
-    if (responseReceived.statusCode < ServerResponseStatus.ok.httpStatus! ||
-        responseReceived.statusCode >= ServerResponseStatus.multipleChoices.httpStatus!) {
-      logsHelper.t(
-        "The response received isn't ok, http status: ${responseReceived.statusCode}, "
-        "reason phrase: ${responseReceived.reasonPhrase}",
-      );
-
-      if (requestParam.httpMethod != HttpMethods.head) {
-        try {
-          logsHelper.d("The response received: ${responseReceived.body}");
-        } catch (error) {
-          // Nothing to do
-        }
-      }
-
-      var result = RequestStatus.globalError;
-
-      if (responseReceived.statusCode == ServerResponseStatus.unauthorized.httpStatus!) {
-        result = RequestStatus.loginError;
-      }
-
-      return RequestResponse<ParsedBody>(status: result, response: responseReceived);
-    }
-
-    final result = _parseResponseBody<RespBody>(
-      requestParam: requestParam,
-      responseReceived: responseReceived,
-      logsHelper: logsHelper,
-    );
-
-    var finalResult = RequestStatus.success;
-
-    if (!result.isOk) {
-      logsHelper.w(
-        "An error occurred when trying to parse body from response of request: "
-        "$urlToRequest",
-      );
-      finalResult = RequestStatus.globalError;
-    }
-
-    ParsedBody? parsedBody;
-    if (result.body != null) {
-      if (parseRespBody != null) {
-        parsedBody = parseRespBody(result.body as RespBody);
-      } else if (result.body is ParsedBody) {
-        parsedBody = result.body as ParsedBody;
-      } else {
-        logsHelper.w(
-          "The received body type: $RespBody, hasn't the same type as the parsed body: "
-          "$ParsedBody, but you haven't set a parse method (and the body isn't null)",
-        );
-        finalResult = RequestStatus.globalError;
-      }
-    }
-
-    return RequestResponse<ParsedBody>(
-      status: finalResult,
-      response: responseReceived,
-      castedBody: parsedBody,
-    );
   }
 
   /// Parse and cast the response body of [Response] to the expected body type

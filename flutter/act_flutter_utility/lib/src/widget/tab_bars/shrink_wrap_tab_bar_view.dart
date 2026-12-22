@@ -38,6 +38,31 @@ class _ShrinkWrapTabBarViewState extends State<ShrinkWrapTabBarView> {
   /// Class constructor
   _ShrinkWrapTabBarViewState() : _heights = <int, double>{};
 
+  /// Build the view
+  @override
+  Widget build(BuildContext context) {
+    final controller = DefaultTabController.of(context);
+    final animation = controller.animation!;
+
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) =>
+          SizedBox(height: _heightAt(controller, animation.value), child: child),
+      child: TabBarView(
+        children: [
+          for (final (index, tab) in widget.children.indexed)
+            // The tab takes the height it needs, whatever the height of the view
+            OverflowBox(
+              alignment: Alignment.topCenter,
+              minHeight: 0,
+              maxHeight: double.infinity,
+              child: _HeightProbe(onHeight: (height) => _onTabHeight(index, height), child: tab),
+            ),
+        ],
+      ),
+    );
+  }
+
   /// Called when the tab at [index] is laid out with the given [height]
   ///
   /// The layout is not the time to rebuild: the view is rebuilt once the frame is done.
@@ -69,31 +94,6 @@ class _ShrinkWrapTabBarViewState extends State<ShrinkWrapTabBarView> {
     final toHeight = _heights[toIndex] ?? fromHeight;
 
     return fromHeight * (1 - progress) + toHeight * progress;
-  }
-
-  /// Build the view
-  @override
-  Widget build(BuildContext context) {
-    final controller = DefaultTabController.of(context);
-    final animation = controller.animation!;
-
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) =>
-          SizedBox(height: _heightAt(controller, animation.value), child: child),
-      child: TabBarView(
-        children: [
-          for (final (index, tab) in widget.children.indexed)
-            // The tab takes the height it needs, whatever the height of the view
-            OverflowBox(
-              alignment: Alignment.topCenter,
-              minHeight: 0,
-              maxHeight: double.infinity,
-              child: _HeightProbe(onHeight: (height) => _onTabHeight(index, height), child: tab),
-            ),
-        ],
-      ),
-    );
   }
 }
 

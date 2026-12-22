@@ -70,12 +70,6 @@ class LocationManager extends AbstractPeriphManager {
     setEnabled(await Geolocator.isLocationServiceEnabled());
   }
 
-  /// Allows to get the init config
-  ///
-  /// If needed to change the default config, just override this method in the derived class
-  @protected
-  Future<LocationInitConfig> getInitConfig() async => const LocationInitConfig.defaultConfig();
-
   /// Get the permissions configuration linked to this mixin permissions service
   @override
   @mustCallSuper
@@ -147,28 +141,6 @@ class LocationManager extends AbstractPeriphManager {
     return result.customResult!;
   }
 
-  /// {@template act_location_manager.LocationManager.onServiceEnabled}
-  /// Called when the location service is enabled or disabled
-  ///
-  /// Can be overridden in the derived class to react to the new service status.
-  /// {@endtemplate}
-  @protected
-  @mustCallSuper
-  Future<void> onServiceEnabled(ServiceStatus status) async {
-    setEnabled(status == ServiceStatus.enabled);
-  }
-
-  /// {@template act_location_manager.LocationManager.onLocationError}
-  /// Called when an error occurred in the stream of the library location status
-  ///
-  /// Can be overridden in the derived class to react to the error.
-  /// {@endtemplate}
-  @protected
-  @mustCallSuper
-  Future<void> onLocationError(Object error) async {
-    _logsHelper.e("An error occurred in the location library: $error");
-  }
-
   /// Get the current position of the phone
   Future<Position?> getCurrentPosition({
     LocationAccuracy? overrideDefaultAccuracy,
@@ -227,6 +199,34 @@ class LocationManager extends AbstractPeriphManager {
     }
 
     return position;
+  }
+
+  /// Allows to get the init config
+  ///
+  /// If needed to change the default config, just override this method in the derived class
+  @protected
+  Future<LocationInitConfig> getInitConfig() async => const LocationInitConfig.defaultConfig();
+
+  /// {@template act_location_manager.LocationManager.onServiceEnabled}
+  /// Called when the location service is enabled or disabled
+  ///
+  /// Can be overridden in the derived class to react to the new service status.
+  /// {@endtemplate}
+  @protected
+  @mustCallSuper
+  Future<void> onServiceEnabled(ServiceStatus status) async {
+    setEnabled(status == ServiceStatus.enabled);
+  }
+
+  /// {@template act_location_manager.LocationManager.onLocationError}
+  /// Called when an error occurred in the stream of the library location status
+  ///
+  /// Can be overridden in the derived class to react to the error.
+  /// {@endtemplate}
+  @protected
+  @mustCallSuper
+  Future<void> onLocationError(Object error) async {
+    _logsHelper.e("An error occurred in the location library: $error");
   }
 
   /// Dispose method of the manager

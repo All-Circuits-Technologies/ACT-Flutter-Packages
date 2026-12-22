@@ -14,12 +14,12 @@ class _User extends Equatable with MixinUniqueModel {
   /// The name of the user, which is no part of its identity.
   final String name;
 
-  /// Class constructor
-  const _User({required this.id, required this.name});
-
   /// {@macro MixinUniqueModel.uniqueId}
   @override
   String get uniqueId => id;
+
+  /// Class constructor
+  const _User({required this.id, required this.name});
 
   /// Class properties
   @override

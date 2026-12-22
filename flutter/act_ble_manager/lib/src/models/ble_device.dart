@@ -38,6 +38,10 @@ class BleDevice {
   /// Device bond state
   BondState _bondState;
 
+  /// This is the connection subscription linked to the listening of the [ConnectionStateUpdate]
+  /// state
+  StreamSubscription<ConnectionStateUpdate>? _connectionSub;
+
   /// Getter of the [_bondState] property
   BondState get bondState => _bondState;
 
@@ -63,10 +67,6 @@ class BleDevice {
 
   /// Sent event when the device connection state changes
   Stream<DeviceConnectionState> get connectionStateStream => _connectionStateCtrl.stream;
-
-  /// This is the connection subscription linked to the listening of the [ConnectionStateUpdate]
-  /// state
-  StreamSubscription<ConnectionStateUpdate>? _connectionSub;
 
   /// Abstract BLE device constructor
   /// Device state defaults to disconnected
@@ -131,15 +131,6 @@ class BleDevice {
     _connectionSub = connectedStream.listen(_onConnectionStateUpdated);
   }
 
-  /// Setter of the connection state, to emit event when the value is updated
-  void _setConnectionState(DeviceConnectionState connectionState) {
-    if (_connectionState != connectionState) {
-      _logsHelper.d('Connection state: $connectionState of device: $id');
-      _connectionState = connectionState;
-      _connectionStateCtrl.add(connectionState);
-    }
-  }
-
   /// Call to disconnect the device from the smartphone
   Future<void> disconnect() async {
     if (_connectionSub == null) {
@@ -164,6 +155,15 @@ class BleDevice {
         failure: null,
       ),
     );
+  }
+
+  /// Setter of the connection state, to emit event when the value is updated
+  void _setConnectionState(DeviceConnectionState connectionState) {
+    if (_connectionState != connectionState) {
+      _logsHelper.d('Connection state: $connectionState of device: $id');
+      _connectionState = connectionState;
+      _connectionStateCtrl.add(connectionState);
+    }
   }
 
   /// Called when the connection state to the BLE device is updated

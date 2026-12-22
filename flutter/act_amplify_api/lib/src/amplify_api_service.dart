@@ -16,17 +16,17 @@ class AmplifyApiService<C extends MixinAmplifyApiConfig> extends AbsAmplifyServi
   /// Logs category for the amplify api service
   static const _logsCategory = "api";
 
-  /// The service logs helper
-  late final LogsHelper _logsHelper;
-
-  /// This contains the list of all the subscriptions done in the service
-  final List<StreamSubscription> _apiStreamSubs;
-
   /// This optional set contains types of all known exceptions which should trigger an event
   /// in [authFailuresStream] stream.
   ///
   /// If null, [authFailuresStream] will not receive any events.
   final Set<Type>? nonTransientAuthFailureTypes;
+
+  /// The service logs helper
+  late final LogsHelper _logsHelper;
+
+  /// This contains the list of all the subscriptions done in the service
+  final List<StreamSubscription> _apiStreamSubs;
 
   /// This is the controller by which authentication failures events are announced.
   ///

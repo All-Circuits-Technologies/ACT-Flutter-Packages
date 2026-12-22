@@ -66,17 +66,17 @@ class InternetConnectivityManager extends AbsWithLifeCycle {
   /// verification has been enabled
   ProgressingRestartableTimer? _restartableTimer;
 
-  /// Consent values getter
-  bool get hasConnection => _connectionValue;
-
-  /// Consent streams getter
-  Stream<bool> get hasInternetStream => _connectionCtrl.stream;
-
   /// flutter_connectivity
   final Connectivity _connectivity;
 
   /// This is the getter of the config manager
   final MixinInternetTestConfig Function() _configGetter;
+
+  /// Consent values getter
+  bool get hasConnection => _connectionValue;
+
+  /// Consent streams getter
+  Stream<bool> get hasInternetStream => _connectionCtrl.stream;
 
   /// Class constructor
   InternetConnectivityManager({required this._configGetter})

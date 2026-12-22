@@ -27,9 +27,6 @@ mixin MixinStorageConfig on AbstractConfigManager {
     parser: _parseDuration,
   );
 
-  /// This is the parse method for the cache duration
-  static Duration _parseDuration(int days) => Duration(days: days);
-
   /// Allows to override the storage manager cache key
   final storageCacheKeyConf = const NotNullableConfigVar<String>(
     'storage.cache.key',
@@ -41,4 +38,7 @@ mixin MixinStorageConfig on AbstractConfigManager {
     'storage.cache.use',
     defaultValue: false,
   );
+
+  /// This is the parse method for the cache duration
+  static Duration _parseDuration(int days) => Duration(days: days);
 }

@@ -15,18 +15,6 @@ import 'package:meta/meta.dart';
 /// provider such as the app native provider or OAuth like Google, Facebook, etc. This class allows
 /// to know different provider and let the user chooses the one he wants.
 mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycle {
-  /// {@template act_shared_auth.MixinMultiAuthService.providers}
-  /// This is the list of the known [providers] which can be used to log user.
-  /// {@endtemplate}
-  @protected
-  Map<P, MixinAuthService> get providers;
-
-  /// {@template act_shared_auth.MixinMultiAuthService.logsHelper}
-  /// This is the [logsHelper] used to logs errors
-  /// {@endtemplate}
-  @protected
-  LogsHelper get logsHelper;
-
   /// This controller is used to emit the auth status event of the selected provider
   final _serviceStatusCtrl = StreamController<AuthStatus>.broadcast();
 
@@ -38,12 +26,6 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
 
   /// This is the key of the current provider
   P? _currentProviderKey;
-
-  /// {@template act_shared_auth.MixinMultiAuthService.currentProviderKey}
-  /// Get the current provider key
-  /// {@endtemplate}
-  @protected
-  P? get currentProviderKey => _currentProviderKey;
 
   /// {@macro act_shared_auth.MixinAuthService.authStatusStream}
   @override
@@ -61,6 +43,24 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
     return provider.authStatus;
   }
 
+  /// {@template act_shared_auth.MixinMultiAuthService.providers}
+  /// This is the list of the known [providers] which can be used to log user.
+  /// {@endtemplate}
+  @protected
+  Map<P, MixinAuthService> get providers;
+
+  /// {@template act_shared_auth.MixinMultiAuthService.logsHelper}
+  /// This is the [logsHelper] used to logs errors
+  /// {@endtemplate}
+  @protected
+  LogsHelper get logsHelper;
+
+  /// {@template act_shared_auth.MixinMultiAuthService.currentProviderKey}
+  /// Get the current provider key
+  /// {@endtemplate}
+  @protected
+  P? get currentProviderKey => _currentProviderKey;
+
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override
   Future<void> initLifeCycle() async {
@@ -74,51 +74,6 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
         );
       }),
     );
-  }
-
-  /// {@template act_shared_auth.MixinMultiAuthService.setCurrentProviderKey}
-  /// Set the current provider key
-  ///
-  /// The method moves the storage service from the old provider to the new one. And clear the ids
-  /// and tokens from memory.
-  ///
-  /// We only the storage service to one provider to be sure that the providers don't access or
-  /// remove elements not linked with their processes.
-  /// {@endtemplate}
-  @protected
-  Future<void> setCurrentProviderKey(P? value) async {
-    if (_currentProviderKey == value) {
-      // Nothing to do
-      return;
-    }
-
-    final oldKey = _currentProviderKey;
-    _currentProviderKey = value;
-
-    if (_storageService == null) {
-      // Nothing more to do
-      return;
-    }
-
-    if (_currentProviderKey != null) {
-      final provider = providers[oldKey];
-      if (provider != null) {
-        await provider.setStorageService(null);
-      }
-
-      // Clear storage values
-      await _storageService!.clearTokens();
-      if (await _storageService!.isUserIdsStorageSupported()) {
-        await _storageService!.clearUserIds();
-      }
-    }
-
-    if (value != null) {
-      final provider = providers[value];
-      if (provider != null) {
-        await provider.setStorageService(_storageService);
-      }
-    }
   }
 
   /// {@macro act_shared_auth.MixinAuthService.setStorageService}
@@ -373,6 +328,51 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
     }
 
     return provider.deleteAccount();
+  }
+
+  /// {@template act_shared_auth.MixinMultiAuthService.setCurrentProviderKey}
+  /// Set the current provider key
+  ///
+  /// The method moves the storage service from the old provider to the new one. And clear the ids
+  /// and tokens from memory.
+  ///
+  /// We only the storage service to one provider to be sure that the providers don't access or
+  /// remove elements not linked with their processes.
+  /// {@endtemplate}
+  @protected
+  Future<void> setCurrentProviderKey(P? value) async {
+    if (_currentProviderKey == value) {
+      // Nothing to do
+      return;
+    }
+
+    final oldKey = _currentProviderKey;
+    _currentProviderKey = value;
+
+    if (_storageService == null) {
+      // Nothing more to do
+      return;
+    }
+
+    if (_currentProviderKey != null) {
+      final provider = providers[oldKey];
+      if (provider != null) {
+        await provider.setStorageService(null);
+      }
+
+      // Clear storage values
+      await _storageService!.clearTokens();
+      if (await _storageService!.isUserIdsStorageSupported()) {
+        await _storageService!.clearUserIds();
+      }
+    }
+
+    if (value != null) {
+      final provider = providers[value];
+      if (provider != null) {
+        await provider.setStorageService(_storageService);
+      }
+    }
   }
 
   /// {@template act_shared_auth.MixinMultiAuthService.clearProviders}

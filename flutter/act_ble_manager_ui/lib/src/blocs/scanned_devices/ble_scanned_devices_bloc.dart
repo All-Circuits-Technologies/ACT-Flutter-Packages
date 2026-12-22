@@ -30,6 +30,15 @@ typedef FilterDevice = bool Function(BleScannedDevice device);
 /// This bloc doesn't manage the redirection to a page in case of a device disconnection, if you
 /// want to do that, see the mixin: [MixinBleConnectionRedirectService]
 class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevicesState> {
+  /// This is the mode to use for scanning
+  final ScanMode scanMode;
+
+  /// If not null, this is the filter to use to only display the wanted devices
+  final FilterDevice? isDeviceHasToBeDisplayed;
+
+  /// If true, we consider that the BLE permissions and enabling acceptance are compulsory
+  final bool isAcceptanceCompulsoryForPermRequest;
+
   /// This is the BLE scan handler
   final BleScanHandler _scanHandler;
 
@@ -39,17 +48,8 @@ class BleScannedDevicesBloc extends Bloc<BleScannedDevicesEvent, BleScannedDevic
   /// This is the subscription to bluetooth service enabling update
   late final StreamSubscription _bluetoothEnableSub;
 
-  /// This is the mode to use for scanning
-  final ScanMode scanMode;
-
-  /// If not null, this is the filter to use to only display the wanted devices
-  final FilterDevice? isDeviceHasToBeDisplayed;
-
   /// This mutex is used to prevent incoherent parallel calls
   final Mutex _manageDeviceMutex;
-
-  /// If true, we consider that the BLE permissions and enabling acceptance are compulsory
-  final bool isAcceptanceCompulsoryForPermRequest;
 
   /// Class constructor
   BleScannedDevicesBloc({

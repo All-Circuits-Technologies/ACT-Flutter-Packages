@@ -36,10 +36,6 @@ class ColorsUtility {
     alpha: _toRgbRange(baseColor.a),
   );
 
-  /// A channel of a color is a ratio between 0 and 1, whereas the redistribution below works on
-  /// the 0 to [_thresholdRgb] range a color is built from.
-  static double _toRgbRange(double channel) => channel * _thresholdRgb;
-
   /// This method picks a color from a gradient thanks to the [gradientPercent] given.
   ///
   /// The argument [colorsAndStops] contains the description of the gradient, the first element is
@@ -73,6 +69,10 @@ class ColorsUtility {
 
     return colorsAndStops.last.$1;
   }
+
+  /// A channel of a color is a ratio between 0 and 1, whereas the redistribution below works on
+  /// the 0 to [_thresholdRgb] range a color is built from.
+  static double _toRgbRange(double channel) => channel * _thresholdRgb;
 
   /// This method retry to manage the bounds in order to keep a tone shade until
   /// the last color: black or white

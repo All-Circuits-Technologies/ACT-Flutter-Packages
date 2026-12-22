@@ -151,6 +151,21 @@ class ProgressingRestartableTimer extends RestartableTimer {
     _nth = 1;
   }
 
+  /// Get the duration to apply to the timer. This is calculated with the
+  /// factor method given.
+  Duration _getDuration(int occurrence) {
+    final duration = initDuration * factorCallback(occurrence);
+
+    if (maxDuration != null) {
+      if (duration > maxDuration!) {
+        // We overflow the max duration, returns maxDuration
+        return maxDuration!;
+      }
+    }
+
+    return duration;
+  }
+
   /// Defines an exponential factor:
   /// factor = exp([occurrence] -1)
   static double getExponentialFactor(int occurrence) => exp(occurrence - 1);
@@ -168,19 +183,4 @@ class ProgressingRestartableTimer extends RestartableTimer {
   ///
   /// [occurrence] is not used
   static double getNoneFactor(int occurrence) => 1;
-
-  /// Get the duration to apply to the timer. This is calculated with the
-  /// factor method given.
-  Duration _getDuration(int occurrence) {
-    final duration = initDuration * factorCallback(occurrence);
-
-    if (maxDuration != null) {
-      if (duration > maxDuration!) {
-        // We overflow the max duration, returns maxDuration
-        return maxDuration!;
-      }
-    }
-
-    return duration;
-  }
 }

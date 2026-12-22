@@ -76,16 +76,6 @@ class FakeServerHandler extends AbsServerHandler {
     );
   }
 
-  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
-  ///
-  /// Records the disposal of the handler under its name.
-  @override
-  Future<void> disposeLifeCycle() async {
-    calls.add("$name.dispose");
-
-    return super.disposeLifeCycle();
-  }
-
   /// {@macro act_http_server_manager.AbsServerHandler.afterHandler}
   @override
   Future<Response> afterHandler({required Request request, required Response response}) async {
@@ -94,6 +84,16 @@ class FakeServerHandler extends AbsServerHandler {
     return addedResponseHeader == null
         ? response
         : response.change(headers: {addedResponseHeader!.key: addedResponseHeader!.value});
+  }
+
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Records the disposal of the handler under its name.
+  @override
+  Future<void> disposeLifeCycle() async {
+    calls.add("$name.dispose");
+
+    return super.disposeLifeCycle();
   }
 }
 
@@ -137,16 +137,6 @@ class FakeApiService extends AbsApiService {
     initCount++;
   }
 
-  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
-  ///
-  /// Counts the disposal.
-  @override
-  Future<void> disposeLifeCycle() async {
-    disposeCount++;
-
-    return super.disposeLifeCycle();
-  }
-
   /// {@macro act_http_server_manager.abs_api_service.initRoutes}
   @override
   Future<void> initRoutes(Router app) async {
@@ -172,22 +162,6 @@ class FakeApiService extends AbsApiService {
     onTrace(app: app, relativeRoute: "trace", innerHandler: (request) => Response.ok(null));
   }
 
-  /// Reads the body of the request as one json object.
-  Future<Response> _readObject(Request request) async {
-    final body = await getJsonObjectBody(requestId: "a request", request: request);
-    readBodies.add(body);
-
-    return body == null ? Response.badRequest() : Response.ok(null);
-  }
-
-  /// Reads the body of the request as a list of json objects.
-  Future<Response> _readArray(Request request) async {
-    final body = await getJsonArrayBody(requestId: "a request", request: request);
-    readBodies.add(body);
-
-    return body == null ? Response.badRequest() : Response.ok(null);
-  }
-
   /// Reads the body of [request] as one json object.
   Future<Map<String, dynamic>?> readObjectBody(Request request) =>
       getJsonObjectBody(requestId: "a request", request: request);
@@ -211,6 +185,32 @@ class FakeApiService extends AbsApiService {
   /// Wraps [innerHandler] in [extraMiddlewares], the way a route of a service does.
   Handler wrapInMiddlewares(Handler innerHandler, List<Middleware> extraMiddlewares) =>
       manageMiddlewares(innerHandler, extraMiddlewares: extraMiddlewares);
+
+  /// Reads the body of the request as one json object.
+  Future<Response> _readObject(Request request) async {
+    final body = await getJsonObjectBody(requestId: "a request", request: request);
+    readBodies.add(body);
+
+    return body == null ? Response.badRequest() : Response.ok(null);
+  }
+
+  /// Reads the body of the request as a list of json objects.
+  Future<Response> _readArray(Request request) async {
+    final body = await getJsonArrayBody(requestId: "a request", request: request);
+    readBodies.add(body);
+
+    return body == null ? Response.badRequest() : Response.ok(null);
+  }
+
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Counts the disposal.
+  @override
+  Future<void> disposeLifeCycle() async {
+    disposeCount++;
+
+    return super.disposeLifeCycle();
+  }
 }
 
 /// The configuration of an application which runs a server.
@@ -222,6 +222,11 @@ class FakeServerConfig extends AbsCoreConfigManager with MixinHttpServerConfig {
   FakeServerConfig({this._configs = const {}})
     : super(logger: const SilentLogger(), env: Environment.development);
 
+  /// Give the configuration given at construction.
+  @override
+  @protected
+  Future<Map<String, dynamic>> loadConfigs() async => _configs;
+
   /// Parses [content] as the configuration of the application and returns the manager which serves
   /// it, once initialized.
   ///
@@ -232,11 +237,6 @@ class FakeServerConfig extends AbsCoreConfigManager with MixinHttpServerConfig {
 
     return config;
   }
-
-  /// Give the configuration given at construction.
-  @override
-  @protected
-  Future<Map<String, dynamic>> loadConfigs() async => _configs;
 }
 
 /// The builder of the server manager of an application under test.
@@ -272,20 +272,6 @@ class FakeHttpServerManager extends AbsHttpServerManager {
     this.globalHandlers,
   }) : disposed = false;
 
-  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
-  ///
-  /// Does nothing when the server has already been disposed, and remembers the disposal otherwise.
-  @override
-  Future<void> disposeLifeCycle() async {
-    if (disposed) {
-      return;
-    }
-
-    disposed = true;
-
-    return super.disposeLifeCycle();
-  }
-
   /// {@macro act_http_server_manager.HttpServerManager.getLoggingManager}
   @override
   Future<HttpLoggingManager> getLoggingManager() async => logging;
@@ -316,6 +302,20 @@ class FakeHttpServerManager extends AbsHttpServerManager {
         httpLoggingManager: httpLoggingManager,
         apiServices: apiServices,
       );
+
+  /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
+  ///
+  /// Does nothing when the server has already been disposed, and remembers the disposal otherwise.
+  @override
+  Future<void> disposeLifeCycle() async {
+    if (disposed) {
+      return;
+    }
+
+    disposed = true;
+
+    return super.disposeLifeCycle();
+  }
 }
 
 /// The server manager of an application which reads its configuration from its configuration
@@ -325,13 +325,13 @@ class FakeConfiguredServerManager extends AbsHttpServerManager
   /// The configuration manager of the application.
   final FakeServerConfig configManager;
 
-  /// Class constructor
-  FakeConfiguredServerManager({required this.configManager});
-
   /// {@macro act_http_server_manager.MixinFromConfigHttpServerManager.configGetter}
   @override
   MixinHttpServerConfig Function() get configGetter =>
       () => configManager;
+
+  /// Class constructor
+  FakeConfiguredServerManager({required this.configManager});
 
   /// The configuration of the server, as the mixin reads it from the configuration manager.
   Future<HttpServerConfig> readServerConfig(HttpLoggingManager logging) =>

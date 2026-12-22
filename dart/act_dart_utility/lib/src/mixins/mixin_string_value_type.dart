@@ -8,6 +8,11 @@ import 'package:meta/meta.dart' show protected;
 ///
 /// Because the value can be used to parse the enum, it must be unique for the enum.
 mixin MixinStringValueType on Enum {
+  /// Get enum unique string value
+  ///
+  /// Returns [name], except if subclass overrides [stringValueOverride] with a non-null value.
+  String get stringValue => stringValueOverride ?? name;
+
   /// {@template act_dart_utility.MixinStringValueType.stringValueOverride}
   /// Optional unique string value override
   ///
@@ -15,11 +20,6 @@ mixin MixinStringValueType on Enum {
   /// {@endtemplate}
   @protected
   String? get stringValueOverride => null;
-
-  /// Get enum unique string value
-  ///
-  /// Returns [name], except if subclass overrides [stringValueOverride] with a non-null value.
-  String get stringValue => stringValueOverride ?? name;
 
   /// Try to find an enum value among [values], given its String [value].
   ///

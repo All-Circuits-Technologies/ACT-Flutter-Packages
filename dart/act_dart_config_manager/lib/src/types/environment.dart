@@ -23,6 +23,9 @@ enum Environment {
   /// This represents the production environment
   production(fileName: "production", parsedString: "PROD");
 
+  /// Constants linked to Environment
+  static const envType = "ENV";
+
   /// The env file name
   final String fileName;
 
@@ -33,9 +36,6 @@ enum Environment {
 
   /// Enum constructor
   const Environment({required this.fileName, this.parsedString});
-
-  /// Constants linked to Environment
-  static const envType = "ENV";
 
   /// Get [Environment] from [env] string
   ///

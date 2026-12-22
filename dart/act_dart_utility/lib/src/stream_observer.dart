@@ -31,6 +31,13 @@ abstract class StreamObserver<T> {
     _isValid = isNewValueValid(get());
   }
 
+  /// {@template StreamObserver.isNewValueValid}
+  /// Implement this method in the derived class to check if the value received on the stream is
+  /// valid or not.
+  /// {@endtemplate}
+  @protected
+  bool isNewValueValid(T value);
+
   /// Method called when a new value is received on the stream we listen to.
   Future<void> _onData(T value) async {
     final previousIsValid = _isValid;
@@ -44,13 +51,6 @@ abstract class StreamObserver<T> {
 
     _streamController.add(_isValid);
   }
-
-  /// {@template StreamObserver.isNewValueValid}
-  /// Implement this method in the derived class to check if the value received on the stream is
-  /// valid or not.
-  /// {@endtemplate}
-  @protected
-  bool isNewValueValid(T value);
 
   /// Cancel the subscription to the stream and close the stream controller.
   Future<void> dispose() async {

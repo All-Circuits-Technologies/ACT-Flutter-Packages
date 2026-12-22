@@ -18,11 +18,11 @@ import 'package:go_router/go_router.dart';
 ///
 /// This contains all the logical methods to process the routes
 class RoutesHelperCompanion<T extends MixinRoute> {
-  /// This is the routes list created
-  List<GoRoute>? _routesList;
-
   /// The helper class
   final AbstractRoutesHelper<T> helper;
+
+  /// This is the routes list created
+  List<GoRoute>? _routesList;
 
   /// This is the GoRoute list
   List<GoRoute> get routesList {

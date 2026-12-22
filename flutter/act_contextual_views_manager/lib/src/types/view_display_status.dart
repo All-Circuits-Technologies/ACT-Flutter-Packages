@@ -25,9 +25,9 @@ enum ViewDisplayStatus {
   /// This status can be interpreted, but it's not seen as a positive result.
   custom(isPositiveResult: false);
 
-  /// Class constructor
-  const ViewDisplayStatus({required this.isPositiveResult});
-
   /// Equals to true, if we can say, it's a positive answer
   final bool isPositiveResult;
+
+  /// Class constructor
+  const ViewDisplayStatus({required this.isPositiveResult});
 }

@@ -38,11 +38,11 @@ class PermissionMonitorService {
   /// The permission controller
   final StreamController<bool> _permissionCtrl;
 
-  /// Inform if we have the permission (or not)
-  Stream<bool> get hasPermissionStream => _permissionCtrl.stream;
-
   /// Subscription of the permission status
   late final StreamSubscription<PermissionStatus> _hasPermissionSub;
+
+  /// Inform if we have the permission (or not)
+  Stream<bool> get hasPermissionStream => _permissionCtrl.stream;
 
   /// Class constructor
   PermissionMonitorService._({
@@ -55,15 +55,6 @@ class PermissionMonitorService {
        _permissionCtrl = StreamController<bool>.broadcast() {
     _hasPermissionSub = _permissionHandler.statusStream.listen(_onPermission);
   }
-
-  /// Useful to create a [PermissionMonitorService] which allows to watch a particular permission
-  static PermissionMonitorService monitorService({
-    required PermissionsManager permissionsManager,
-    required PermissionElement permissionElement,
-  }) => PermissionMonitorService._(
-    permissionElement: permissionElement,
-    permissionsManager: permissionsManager,
-  );
 
   /// Verify the permission without requesting it to the user
   /// This method has to be called before doing actions which request specific permissions
@@ -286,6 +277,15 @@ class PermissionMonitorService {
       return true;
     },
     timeout: openAppSettingGetStatusTimeout,
+  );
+
+  /// Useful to create a [PermissionMonitorService] which allows to watch a particular permission
+  static PermissionMonitorService monitorService({
+    required PermissionsManager permissionsManager,
+    required PermissionElement permissionElement,
+  }) => PermissionMonitorService._(
+    permissionElement: permissionElement,
+    permissionsManager: permissionsManager,
   );
 
   /// Called to close the permission monitor service

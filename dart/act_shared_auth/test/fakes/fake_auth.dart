@@ -23,15 +23,6 @@ class FakeAuthService with MixinAuthService {
   /// The calls the service received, in the order it received them.
   final List<String> calls;
 
-  /// The stream the service tells the application about its status through.
-  final StreamController<AuthStatus> _statusCtrl;
-
-  /// The status the service answers with.
-  AuthStatus _authStatus;
-
-  /// The storage the service was handed, if it was handed one.
-  MixinAuthStorageService? _storageService;
-
   /// The tokens the service answers with.
   AuthTokens? tokens;
 
@@ -47,16 +38,14 @@ class FakeAuthService with MixinAuthService {
   /// Whether the service says a user is signed in.
   bool isUserSignedAnswer;
 
-  /// Class constructor
-  FakeAuthService({
-    this._authStatus = AuthStatus.signedOut,
-    this.tokens,
-    this.userId,
-    this.emailAddress,
-    this.signOutAnswer = true,
-    this.isUserSignedAnswer = false,
-  }) : calls = [],
-       _statusCtrl = StreamController<AuthStatus>.broadcast();
+  /// The stream the service tells the application about its status through.
+  final StreamController<AuthStatus> _statusCtrl;
+
+  /// The status the service answers with.
+  AuthStatus _authStatus;
+
+  /// The storage the service was handed, if it was handed one.
+  MixinAuthStorageService? _storageService;
 
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
@@ -70,14 +59,22 @@ class FakeAuthService with MixinAuthService {
   @override
   MixinAuthStorageService? get storageService => _storageService;
 
+  /// Class constructor
+  FakeAuthService({
+    this._authStatus = AuthStatus.signedOut,
+    this.tokens,
+    this.userId,
+    this.emailAddress,
+    this.signOutAnswer = true,
+    this.isUserSignedAnswer = false,
+  }) : calls = [],
+       _statusCtrl = StreamController<AuthStatus>.broadcast();
+
   /// Tells the application that the user is now [status].
   void updateStatus(AuthStatus status) {
     _authStatus = status;
     _statusCtrl.add(status);
   }
-
-  /// Stops telling the application about the status of the user.
-  Future<void> close() => _statusCtrl.close();
 
   /// {@macro act_shared_auth.MixinAuthService.setStorageService}
   @override
@@ -232,6 +229,9 @@ class FakeAuthService with MixinAuthService {
 
     return const AuthDeleteResult(status: AuthDeleteStatus.done);
   }
+
+  /// Stops telling the application about the status of the user.
+  Future<void> close() => _statusCtrl.close();
 }
 
 /// An authentication service which implements no more than the mixin requires.
@@ -354,11 +354,11 @@ class BareAuthStorageService with MixinAuthStorageService {
 /// Choosing a provider and reading which one is chosen are what an application does from inside
 /// its own service; this one opens them to the test.
 class FakeMultiAuthService extends SimpleMultiAuthService<FakeProviders> {
-  /// Class constructor
-  FakeMultiAuthService({required super.providers, super.currentProvider});
-
   /// The provider the user signs in through.
   FakeProviders? get chosenProvider => currentProviderKey;
+
+  /// Class constructor
+  FakeMultiAuthService({required super.providers, super.currentProvider});
 
   /// Signs the user in through [key] from now on.
   Future<void> chooseProvider(FakeProviders? key) => setCurrentProviderKey(key);

@@ -14,11 +14,6 @@ import 'package:meta/meta.dart';
 ///
 /// The token is added to the request headers.
 abstract class AbsJwtLogin extends AbsHttpClientLogin {
-  /// This is the controller used to emit a new [AuthTokens] got from server and valid.
-  ///
-  /// Emits null, if no more valid tokens are available
-  final StreamController<AuthTokens?> _newTokensCtrl;
-
   /// This is the header key where to set the token
   final String headerAuthKey;
 
@@ -29,6 +24,11 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
   /// If true, the expiration date of the token is verified each time a request is made to the
   /// server. If false, the expiration date isn't verified and the token may fails at any time.
   final bool verifyTokenExpirationDate;
+
+  /// This is the controller used to emit a new [AuthTokens] got from server and valid.
+  ///
+  /// Emits null, if no more valid tokens are available
+  final StreamController<AuthTokens?> _newTokensCtrl;
 
   /// The tokens to use in order to request the server
   AuthTokens? _tokensInfo;

@@ -40,15 +40,6 @@ abstract class AbstractHaloRequestToDeviceHardware extends AbstractHaloComponent
     return result;
   }
 
-  /// This is the method to override in order to define the implementation of the calling function
-  /// feature.
-  /// When this method is called, we have verified if the request id given is a function
-  @protected
-  Future<HaloRequestResult> implCallFunction({
-    required HaloRequestParamsPacket request,
-    required Duration executionTimeout,
-  });
-
   /// This method allows to call a procedure in the device, a procedure doesn't return a value but
   /// the device says if everything goes right or not
   Future<HaloErrorType> callProcedure({
@@ -63,15 +54,6 @@ abstract class AbstractHaloRequestToDeviceHardware extends AbstractHaloComponent
     return implCallProcedure(request: request, executionTimeout: executionTimeout);
   }
 
-  /// This is the method to override in order to define the implementation of the calling procedure
-  /// feature.
-  /// When this method is called, we have verified if the request id given is a procedure
-  @protected
-  Future<HaloErrorType> implCallProcedure({
-    required HaloRequestParamsPacket request,
-    required Duration executionTimeout,
-  });
-
   /// This method allows to call an order in the device, an order doesn't return a value and the
   /// device doesn't say if everything goes right or not (this can be used for rebooting a device,
   /// for instance).
@@ -83,6 +65,24 @@ abstract class AbstractHaloRequestToDeviceHardware extends AbstractHaloComponent
 
     return implCallOrder(request: request);
   }
+
+  /// This is the method to override in order to define the implementation of the calling function
+  /// feature.
+  /// When this method is called, we have verified if the request id given is a function
+  @protected
+  Future<HaloRequestResult> implCallFunction({
+    required HaloRequestParamsPacket request,
+    required Duration executionTimeout,
+  });
+
+  /// This is the method to override in order to define the implementation of the calling procedure
+  /// feature.
+  /// When this method is called, we have verified if the request id given is a procedure
+  @protected
+  Future<HaloErrorType> implCallProcedure({
+    required HaloRequestParamsPacket request,
+    required Duration executionTimeout,
+  });
 
   /// This is the method to override in order to define the implementation of the calling order
   /// feature.

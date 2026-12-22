@@ -27,18 +27,6 @@ mixin MixinAuthRedirectService<T extends MixinAuthRoute> on MixinRedirectService
   /// This is the current auth status
   AuthStatus _authStatus = AuthStatus.signedOut;
 
-  /// {@template act_shared_auth.MixinAuthRedirectService.getAuthenticationManagerFromGlobal}
-  /// Get the authentication manager used on the project
-  /// {@endtemplate}
-  @protected
-  AbsAuthManager getAuthenticationManagerFromGlobal();
-
-  /// {@template act_shared_auth.MixinAuthRedirectService.getSignInPage}
-  /// Get the route of the sign in page used in the application
-  /// {@endtemplate}
-  @protected
-  T getSignInPage();
-
   /// {@macro act_router_manager.MixinRedirectService.initRedirectService}
   @override
   Future<bool> initRedirectService() async {
@@ -54,31 +42,6 @@ mixin MixinAuthRedirectService<T extends MixinAuthRoute> on MixinRedirectService
     _authStatus = _authManager.authService.authStatus;
 
     return true;
-  }
-
-  /// Called when a new authentication status is detected.
-  ///
-  /// If no user is connected to the app and the current view needs an authentication, this
-  /// redirects to the authentication page.
-  Future<void> _onNewAuthStatus(AuthStatus status) async {
-    if (status == _authStatus) {
-      // Nothing to do
-      return;
-    }
-
-    _authStatus = status;
-
-    if (status.isSignedIn) {
-      // Nothing to do
-      return;
-    }
-
-    if (!(routerManager.getCurrentTopView()?.isAuthNeeded ?? false)) {
-      // No need of authentication on this page
-      return;
-    }
-
-    unawaited(routerManager.pushAndRemoveUntilFirstRoute(_signInRoute));
   }
 
   /// {@macro act_router_manager.MixinRedirectService.onRedirect}
@@ -112,5 +75,42 @@ mixin MixinAuthRedirectService<T extends MixinAuthRoute> on MixinRedirectService
     await super.closeRedirectService();
 
     await _authSub?.cancel();
+  }
+
+  /// {@template act_shared_auth.MixinAuthRedirectService.getAuthenticationManagerFromGlobal}
+  /// Get the authentication manager used on the project
+  /// {@endtemplate}
+  @protected
+  AbsAuthManager getAuthenticationManagerFromGlobal();
+
+  /// {@template act_shared_auth.MixinAuthRedirectService.getSignInPage}
+  /// Get the route of the sign in page used in the application
+  /// {@endtemplate}
+  @protected
+  T getSignInPage();
+
+  /// Called when a new authentication status is detected.
+  ///
+  /// If no user is connected to the app and the current view needs an authentication, this
+  /// redirects to the authentication page.
+  Future<void> _onNewAuthStatus(AuthStatus status) async {
+    if (status == _authStatus) {
+      // Nothing to do
+      return;
+    }
+
+    _authStatus = status;
+
+    if (status.isSignedIn) {
+      // Nothing to do
+      return;
+    }
+
+    if (!(routerManager.getCurrentTopView()?.isAuthNeeded ?? false)) {
+      // No need of authentication on this page
+      return;
+    }
+
+    unawaited(routerManager.pushAndRemoveUntilFirstRoute(_signInRoute));
   }
 }

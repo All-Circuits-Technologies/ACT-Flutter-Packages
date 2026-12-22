@@ -45,6 +45,13 @@ class ConsoleExternalLogger
   /// {@macro act_logger_manager.DefaultLogFilter.printLogInRelease}
   set printLogInRelease(bool value) => _logFilter.printLogInRelease = value;
 
+  /// Class constructor
+  ConsoleExternalLogger._({required LogsLevel minLevel, required this._configGetter})
+    : _logFilter = DefaultLogFilter(minLevel: minLevel),
+      _logPrinter = DefaultLogPrinter() {
+    _logger = Logger(filter: _logFilter, printer: _logPrinter, output: ConsoleOutput());
+  }
+
   /// Factory constructor to create a ConsoleExternalLogger with a config getter.
   ///
   /// Because we get the log level from the config, we set the minimum log level to [LogsLevel.off]
@@ -56,13 +63,6 @@ class ConsoleExternalLogger
   /// Factory constructor to create a ConsoleExternalLogger with a minimum log level.
   factory ConsoleExternalLogger.withMinLevel({LogsLevel minLevel = LogsLevel.all}) =>
       ConsoleExternalLogger._(minLevel: minLevel, configGetter: null);
-
-  /// Class constructor
-  ConsoleExternalLogger._({required LogsLevel minLevel, required this._configGetter})
-    : _logFilter = DefaultLogFilter(minLevel: minLevel),
-      _logPrinter = DefaultLogPrinter() {
-    _logger = Logger(filter: _logFilter, printer: _logPrinter, output: ConsoleOutput());
-  }
 
   /// {@macro act_life_cycle.MixinWithLifeCycle.initLifeCycle}
   @override

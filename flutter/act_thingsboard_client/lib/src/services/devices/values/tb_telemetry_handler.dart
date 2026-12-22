@@ -17,12 +17,6 @@ import 'package:thingsboard_client/thingsboard_client.dart';
 /// Useful class to use by bloc or manager, to observe particular telemetry values linked to a
 /// particular device
 class TbTelemetryHandler {
-  /// Protect the adding, removing of elements observation
-  final Mutex _mutex;
-
-  /// The [TbDeviceValues] parent attached to this handler
-  final TbDeviceValues _deviceValues;
-
   /// The list of client attributes listened by this handler
   final List<String> clientAttrKeys;
 
@@ -35,26 +29,19 @@ class TbTelemetryHandler {
   /// The list of time series listened by this handler
   final List<String> timeSeriesKeys;
 
-  /// Returns true if this handler is currently listening telemetries
-  bool get areWeListeningTelemetries =>
-      clientAttrKeys.isNotEmpty ||
-      sharedAttrKeys.isNotEmpty ||
-      serverAttrKeys.isNotEmpty ||
-      timeSeriesKeys.isNotEmpty;
+  /// Protect the adding, removing of elements observation
+  final Mutex _mutex;
+
+  /// The [TbDeviceValues] parent attached to this handler
+  final TbDeviceValues _deviceValues;
 
   /// The attribute controller used to emit messages when scrutinise attributes are updated on
   /// thingsboard
   final StreamController<Map<String, TbExtAttributeData>> _attrCtrl;
 
-  /// Stream linked to the [_attrCtrl] attribute controller
-  Stream<Map<String, TbExtAttributeData>> get attributesStream => _attrCtrl.stream;
-
   /// The attribute controller used to emit messages when scrutinise time series are updated on
   /// thingsboard
   final StreamController<Map<String, TbTsValue>> _tsCtrl;
-
-  /// Stream linked to the [_tsCtrl] time series controller
-  Stream<Map<String, TbTsValue>> get timeSeriesStream => _tsCtrl.stream;
 
   /// Subscription to the client attributes
   late final StreamSubscription _clientAttrSub;
@@ -67,6 +54,19 @@ class TbTelemetryHandler {
 
   /// Subscription to the time series
   late final StreamSubscription _timeSeriesSub;
+
+  /// Returns true if this handler is currently listening telemetries
+  bool get areWeListeningTelemetries =>
+      clientAttrKeys.isNotEmpty ||
+      sharedAttrKeys.isNotEmpty ||
+      serverAttrKeys.isNotEmpty ||
+      timeSeriesKeys.isNotEmpty;
+
+  /// Stream linked to the [_attrCtrl] attribute controller
+  Stream<Map<String, TbExtAttributeData>> get attributesStream => _attrCtrl.stream;
+
+  /// Stream linked to the [_tsCtrl] time series controller
+  Stream<Map<String, TbTsValue>> get timeSeriesStream => _tsCtrl.stream;
 
   /// Class constructor
   TbTelemetryHandler({required this._deviceValues})

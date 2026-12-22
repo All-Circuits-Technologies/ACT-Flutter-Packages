@@ -262,6 +262,14 @@ class _PermissionContainer {
   /// The permissions list, this permission depends on
   final List<_PermissionContainer> whenAskingDependsOn;
 
+  /// The callback to call when the permission has to be updated
+  // There is no doubt here of what the boolean positional parameter does; therefore we keep it
+  // ignore: avoid_positional_boolean_parameters
+  final void Function(PermissionElement, bool) updatePermission;
+
+  /// State of the linked permission
+  bool hasPermission;
+
   /// The permission subscription linked to the permission manager listener
   late final StreamSubscription _permissionSub;
 
@@ -270,14 +278,6 @@ class _PermissionContainer {
 
   /// The permission monitor service linked to this permission
   late final PermissionMonitorService _permissionMonitorService;
-
-  /// The callback to call when the permission has to be updated
-  // There is no doubt here of what the boolean positional parameter does; therefore we keep it
-  // ignore: avoid_positional_boolean_parameters
-  final void Function(PermissionElement, bool) updatePermission;
-
-  /// State of the linked permission
-  bool hasPermission;
 
   /// Class constructor
   _PermissionContainer({

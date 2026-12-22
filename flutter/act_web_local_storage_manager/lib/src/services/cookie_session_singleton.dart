@@ -40,12 +40,6 @@ class CookieSessionSingleton extends AbsWithLifeCycle
     return _instance!;
   }
 
-  /// Create the [CookieSessionSingleton] singleton.
-  static CookieSessionSingleton createInstance() {
-    _instance ??= CookieSessionSingleton._();
-    return _instance!;
-  }
-
   /// Class constructor
   CookieSessionSingleton._();
 
@@ -119,5 +113,11 @@ class CookieSessionSingleton extends AbsWithLifeCycle
   /// If we set an empty value, it means that the cookie doesn't exist.
   void _setCookieValue({required String name, required String value}) {
     document.cookie = "$name$_cookieValueSeparator$value";
+  }
+
+  /// Create the [CookieSessionSingleton] singleton.
+  static CookieSessionSingleton createInstance() {
+    _instance ??= CookieSessionSingleton._();
+    return _instance!;
   }
 }

@@ -19,6 +19,9 @@ abstract class ATbTelemetry<T> {
   /// in case he subscribes again to it just after
   static const _thresholdTimeout = Duration(seconds: 10);
 
+  /// The id of the device currently listened
+  final String deviceId;
+
   /// The logs helper linked to the telemetry
   final LogsHelper _logsHelper;
 
@@ -37,12 +40,6 @@ abstract class ATbTelemetry<T> {
   /// Mutex used to protect the update of subscriptions
   final Mutex _updateMutex;
 
-  /// The id of the device currently listened
-  final String deviceId;
-
-  /// When telemetry elements are updated, this stream emits the list of their keys
-  Stream<Map<String, T>> get telemetryStream => _updatedTelemetry.stream;
-
   /// The current subscriber to the list of listened telemetries
   TelemetrySubscriber? _subscriber;
 
@@ -51,6 +48,9 @@ abstract class ATbTelemetry<T> {
 
   /// The timer used to test if some telemetry elements have to be unsubscribed
   Timer? _testTimer;
+
+  /// When telemetry elements are updated, this stream emits the list of their keys
+  Stream<Map<String, T>> get telemetryStream => _updatedTelemetry.stream;
 
   /// Class constructor
   ATbTelemetry({
@@ -110,6 +110,20 @@ abstract class ATbTelemetry<T> {
 
     return true;
   });
+
+  /// Get the timestamp linked to the given value
+  ///
+  /// Returns null if the value is null or if the timestamp isn't known
+  @protected
+  int? getTimestamp(T? value);
+
+  /// This allows to create the right sub command linked to the telemetries we want to listen
+  @protected
+  SubscriptionCmd createSubCmd(String keys);
+
+  /// Called to parse the [SubscriptionUpdate] received to key, value map
+  @protected
+  Future<Map<String, T>> onUpdateValuesImpl(SubscriptionUpdate subUpdate);
 
   /// Manage the elements subscription and unSubscription by protecting them with the [_updateMutex]
   /// It also manages the [_testTimer]
@@ -197,20 +211,6 @@ abstract class ATbTelemetry<T> {
 
     return true;
   }
-
-  /// Get the timestamp linked to the given value
-  ///
-  /// Returns null if the value is null or if the timestamp isn't known
-  @protected
-  int? getTimestamp(T? value);
-
-  /// This allows to create the right sub command linked to the telemetries we want to listen
-  @protected
-  SubscriptionCmd createSubCmd(String keys);
-
-  /// Called to parse the [SubscriptionUpdate] received to key, value map
-  @protected
-  Future<Map<String, T>> onUpdateValuesImpl(SubscriptionUpdate subUpdate);
 
   /// Called when new values linked to the subscribed telemetry elements are received
   Future<void> _onUpdateValues(SubscriptionUpdate subUpdate) async {

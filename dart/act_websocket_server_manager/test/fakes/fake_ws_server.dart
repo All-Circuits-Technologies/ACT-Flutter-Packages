@@ -50,11 +50,14 @@ class FakeChannelService extends AbsWebsocketChannelService {
   /// The messages the client sent, in the order they were received.
   final List<dynamic> received;
 
+  /// The sub protocol the client and the server agreed on.
+  final String? subProtocol;
+
   /// The messages the client sent, as they are received.
   final StreamController<dynamic> _receivedCtrl;
 
-  /// The sub protocol the client and the server agreed on.
-  final String? subProtocol;
+  /// The stream a test waits on to know that a message reached the server.
+  Stream<dynamic> get receivedStream => _receivedCtrl.stream;
 
   /// Class constructor
   FakeChannelService({
@@ -64,9 +67,6 @@ class FakeChannelService extends AbsWebsocketChannelService {
     this.subProtocol,
   }) : received = [],
        _receivedCtrl = StreamController<dynamic>.broadcast();
-
-  /// The stream a test waits on to know that a message reached the server.
-  Stream<dynamic> get receivedStream => _receivedCtrl.stream;
 
   /// {@macro act_websocket_core.MixinWsMsgParserService.onRawMessageReceived}
   @override
@@ -98,6 +98,9 @@ class FakeEventChannelService extends AbsWsEventChannelService<FakeEvents> {
   /// The data of the events the client sent, as they are received.
   final StreamController<FakeEvents> _receivedCtrl;
 
+  /// The stream a test waits on to know that an event reached the server.
+  Stream<FakeEvents> get receivedStream => _receivedCtrl.stream;
+
   /// Class constructor
   FakeEventChannelService({
     required super.webSocket,
@@ -108,9 +111,6 @@ class FakeEventChannelService extends AbsWsEventChannelService<FakeEvents> {
        super(eventsList: FakeEvents.values) {
     registerEventCallback(FakeEvents.hello, (data) => _onEvent(FakeEvents.hello, data));
   }
-
-  /// The stream a test waits on to know that an event reached the server.
-  Stream<FakeEvents> get receivedStream => _receivedCtrl.stream;
 
   /// Records the data of [event], the way a service of an application would read it.
   // The data of an event can be anything the two sides agreed on
@@ -212,6 +212,11 @@ class FakeWsServerConfig extends AbsCoreConfigManager with MixinWebsocketServerC
   FakeWsServerConfig({this._configs = const {}})
     : super(logger: const SilentLogger(), env: Environment.development);
 
+  /// Give the configuration given at construction.
+  @override
+  @protected
+  Future<Map<String, dynamic>> loadConfigs() async => _configs;
+
   /// Parses [content] as the configuration of the application and returns the manager which serves
   /// it, once initialized.
   ///
@@ -222,11 +227,6 @@ class FakeWsServerConfig extends AbsCoreConfigManager with MixinWebsocketServerC
 
     return config;
   }
-
-  /// Give the configuration given at construction.
-  @override
-  @protected
-  Future<Map<String, dynamic>> loadConfigs() async => _configs;
 }
 
 /// The builder of the WebSocket server manager of an application under test.
@@ -290,13 +290,13 @@ class FakeConfiguredWsServerManager extends AbsWebsocketServerManager
   /// The configuration manager of the application.
   final FakeWsServerConfig configManager;
 
-  /// Class constructor
-  FakeConfiguredWsServerManager({required this.configManager});
-
   /// {@macro act_websocket_server_manager.MixinFromConfigWsServerManager.configGetter}
   @override
   MixinWebsocketServerConfig Function() get configGetter =>
       () => configManager;
+
+  /// Class constructor
+  FakeConfiguredWsServerManager({required this.configManager});
 
   /// The configuration of the server, as the mixin reads it from the configuration manager.
   Future<HttpServerConfig> readServerConfig(HttpLoggingManager logging) =>

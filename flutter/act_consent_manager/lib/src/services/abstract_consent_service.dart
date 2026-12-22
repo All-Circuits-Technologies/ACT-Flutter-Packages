@@ -88,16 +88,6 @@ abstract class AbstractConsentService<T extends MixinConsentOptions> extends Abs
     await loadAllConsentInfo();
   }
 
-  /// Try to load the consent data of the user when an observer emits a new value. You might
-  /// want to override this method to add some logic when the observer emits a new value.
-  @protected
-  Future<void> _onObserverData(bool newValue) async {
-    if (!newValue) {
-      return;
-    }
-    await loadAllConsentInfo();
-  }
-
   /// Get the text of the consent and convert it to a [Widget].
   /// We might fail to load the text of the consent, in this case the method
   /// will return null.
@@ -162,67 +152,6 @@ abstract class AbstractConsentService<T extends MixinConsentOptions> extends Abs
 
     return true;
   });
-
-  /// Cancel the stream subscription of the [StreamObserver]. This method checks if the
-  /// subscriptions are already canceled before trying to cancel them.
-  Future<void> _cancelSubs() async {
-    if (_observersSubs.isEmpty) {
-      return;
-    }
-
-    for (final sub in _observersSubs) {
-      await sub.cancel();
-    }
-
-    _observersSubs.clear();
-  }
-
-  /// {@template act_consent_manager.AbstractConsentService.loadLatestVersion}
-  /// Fetch the latest available version of the consent.
-  /// {@endtemplate}
-  @protected
-  Future<ResultWithRequiredValue<ConsentLoadStatus, String>> loadLatestVersion();
-
-  /// {@template act_consent_manager.AbstractConsentService.loadConsentText}
-  /// Fetch the text of the consent.
-  /// {@endtemplate}
-  @protected
-  Future<ResultWithRequiredValue<ConsentLoadStatus, String>> loadConsentText(String version);
-
-  /// {@template act_consent_manager.AbstractConsentService.loadUserConsentData}
-  /// Get (from a server or a local storage) the [ConsentDataModel] of the user.
-  /// {@endtemplate}
-  @protected
-  Future<ResultWithStatus<ConsentLoadStatus, ConsentDataModel<T>>> loadUserConsentData();
-
-  /// {@template act_consent_manager.AbstractConsentService.saveConsentData}
-  /// Save the [ConsentDataModel] of the user in a server or a local storage.
-  /// Return true if the data is saved successfully, false otherwise.
-  /// {@endtemplate}
-  @protected
-  Future<bool> saveConsentData(ConsentDataModel<T> consentData);
-
-  /// {@template act_consent_manager.AbstractConsentService.widgetFromConsentText}
-  /// This method creates a [Widget] from the text of the consent. The default supported text format
-  /// is markdown, override this method to support other formats.
-  /// {@endtemplate}
-  @protected
-  Future<Widget> widgetFromConsentText(String text) async =>
-      // TODO(brolandeau): remove the bridge and the context menu builder when flutter_markdown_plus
-      // imports material_ui, https://github.com/foresightmobile/flutter_markdown_plus/issues/144.
-      //
-      // flutter_markdown_plus imports Material from the SDK: the bridge gives it the theme of the
-      // application. The bridge is deprecated because it is a temporary migration utility.
-      // ignore: deprecated_member_use
-      MaterialUiCompatibilityBridge(
-        child: MarkdownBody(
-          data: text,
-          selectable: true,
-          // The selection toolbar is built in the root overlay, above the bridge
-          contextMenuBuilder: (context, editableTextState) =>
-              AdaptiveTextSelectionToolbar.editableText(editableTextState: editableTextState),
-        ),
-      );
 
   /// Load all the consent information required to determine the state of the consent.
   Future<void> loadAllConsentInfo() async => _stateMutex.protect(() async {
@@ -341,6 +270,77 @@ abstract class AbstractConsentService<T extends MixinConsentOptions> extends Abs
 
     // Then we retry to get the info
     await loadAllConsentInfo();
+  }
+
+  /// {@template act_consent_manager.AbstractConsentService.loadLatestVersion}
+  /// Fetch the latest available version of the consent.
+  /// {@endtemplate}
+  @protected
+  Future<ResultWithRequiredValue<ConsentLoadStatus, String>> loadLatestVersion();
+
+  /// {@template act_consent_manager.AbstractConsentService.loadConsentText}
+  /// Fetch the text of the consent.
+  /// {@endtemplate}
+  @protected
+  Future<ResultWithRequiredValue<ConsentLoadStatus, String>> loadConsentText(String version);
+
+  /// {@template act_consent_manager.AbstractConsentService.loadUserConsentData}
+  /// Get (from a server or a local storage) the [ConsentDataModel] of the user.
+  /// {@endtemplate}
+  @protected
+  Future<ResultWithStatus<ConsentLoadStatus, ConsentDataModel<T>>> loadUserConsentData();
+
+  /// {@template act_consent_manager.AbstractConsentService.saveConsentData}
+  /// Save the [ConsentDataModel] of the user in a server or a local storage.
+  /// Return true if the data is saved successfully, false otherwise.
+  /// {@endtemplate}
+  @protected
+  Future<bool> saveConsentData(ConsentDataModel<T> consentData);
+
+  /// {@template act_consent_manager.AbstractConsentService.widgetFromConsentText}
+  /// This method creates a [Widget] from the text of the consent. The default supported text format
+  /// is markdown, override this method to support other formats.
+  /// {@endtemplate}
+  @protected
+  Future<Widget> widgetFromConsentText(String text) async =>
+      // TODO(brolandeau): remove the bridge and the context menu builder when flutter_markdown_plus
+      // imports material_ui, https://github.com/foresightmobile/flutter_markdown_plus/issues/144.
+      //
+      // flutter_markdown_plus imports Material from the SDK: the bridge gives it the theme of the
+      // application. The bridge is deprecated because it is a temporary migration utility.
+      // ignore: deprecated_member_use
+      MaterialUiCompatibilityBridge(
+        child: MarkdownBody(
+          data: text,
+          selectable: true,
+          // The selection toolbar is built in the root overlay, above the bridge
+          contextMenuBuilder: (context, editableTextState) =>
+              AdaptiveTextSelectionToolbar.editableText(editableTextState: editableTextState),
+        ),
+      );
+
+  /// Try to load the consent data of the user when an observer emits a new value. You might
+  /// want to override this method to add some logic when the observer emits a new value.
+  @protected
+  Future<void> _onObserverData(bool newValue) async {
+    if (!newValue) {
+      return;
+    }
+    await loadAllConsentInfo();
+  }
+
+  /// Cancel the stream subscription of the [StreamObserver]. This method checks if the
+  /// subscriptions are already canceled before trying to cancel them.
+  Future<void> _cancelSubs() async {
+    if (_observersSubs.isEmpty) {
+      return;
+    }
+
+    for (final sub in _observersSubs) {
+      await sub.cancel();
+    }
+
+    _observersSubs.clear();
   }
 
   /// Change the latest version of the consent, publish the new global state if needed

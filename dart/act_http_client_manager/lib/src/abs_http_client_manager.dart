@@ -43,11 +43,6 @@ abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWi
   /// {@endtemplate}
   late final ServerUrls _serverUrls;
 
-  /// Getter of the [_serverUrls]
-  ///
-  /// {@macro act_http_client_manager.AbsServerReqManager.serverUrls}
-  ServerUrls get serverUrls => _serverUrls;
-
   /// This is the logs helper linked to the request manager
   late final LogsHelper _logsHelper;
 
@@ -57,11 +52,16 @@ abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWi
   /// {@endtemplate}
   late final T _absServerLogin;
 
-  /// {@macro act_http_client_manager.AbsServerReqManager.absServerLogin}
-  T get absServerLogin => _absServerLogin;
-
   /// This is the server request linked to requester manager, it allows to request the third server
   late final ServerRequester _serverRequester;
+
+  /// Getter of the [_serverUrls]
+  ///
+  /// {@macro act_http_client_manager.AbsServerReqManager.serverUrls}
+  ServerUrls get serverUrls => _serverUrls;
+
+  /// {@macro act_http_client_manager.AbsServerReqManager.absServerLogin}
+  T get absServerLogin => _absServerLogin;
 
   /// Call this method to initialize the manager
   @override

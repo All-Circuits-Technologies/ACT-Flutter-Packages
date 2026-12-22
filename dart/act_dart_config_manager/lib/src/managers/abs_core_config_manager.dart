@@ -44,6 +44,10 @@ abstract class AbsCoreConfigManager extends AbsWithLifeCycle {
   /// The logger used to log messages in this manager.
   final MixinActLogger _logger;
 
+  /// The logger used to log messages in this manager.
+  @protected
+  MixinActLogger get logger => _logger;
+
   /// Builds an instance of [AbsCoreConfigManager].
   ///
   /// The [env] is the environment the configuration is loaded for. The manager logs through a
@@ -53,10 +57,6 @@ abstract class AbsCoreConfigManager extends AbsWithLifeCycle {
   AbsCoreConfigManager({required MixinActLogger logger, required this.env})
     : _logger = logger.createAbsSubLogger(subCategory: _loggerCategory),
       super();
-
-  /// The logger used to log messages in this manager.
-  @protected
-  MixinActLogger get logger => _logger;
 
   /// Init the manager
   ///

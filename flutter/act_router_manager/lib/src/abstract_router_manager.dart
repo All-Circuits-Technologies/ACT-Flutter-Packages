@@ -55,17 +55,17 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
   /// The GoRouter used with manager
   late final GoRouter _router;
 
-  /// Getter of the GoRouter router for [MaterialApp.router]
-  GoRouter get router => _router;
-
-  /// Getter of the initial Route
-  T get initialRoute => _helperCompanion.helper.initialRoute;
-
   /// When a new page is asked, this function is called to verify if a redirection is needed or not
   ///
   /// Use the [registerRedirect] method to register a new router redirect. If one already exist,
   /// use [unregisterRedirect] before
   RouterRedirect<T>? _routerRedirect;
+
+  /// Getter of the GoRouter router for [MaterialApp.router]
+  GoRouter get router => _router;
+
+  /// Getter of the initial Route
+  T get initialRoute => _helperCompanion.helper.initialRoute;
 
   /// Test if a router redirection is already set, or not.
   bool get hasARouterRedirection => _routerRedirect != null;
@@ -103,15 +103,6 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
       redirect: _onRedirect,
     );
   }
-
-  /// {@template act_router_manager.AbstractRouterManager.createRoutesHelper}
-  /// Create the [AbstractRoutesHelper] used by the manager
-  ///
-  /// This method is called after the initialization of all the other managers. Therefore, it's safe
-  /// to call any of them here.
-  /// {@endtemplate}
-  @protected
-  Future<AbstractRoutesHelper<T>> createRoutesHelper(LogsHelper logsHelper);
 
   /// Pop some pages and optionally push a new one.
   ///
@@ -609,6 +600,15 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
 
     return true;
   }
+
+  /// {@template act_router_manager.AbstractRouterManager.createRoutesHelper}
+  /// Create the [AbstractRoutesHelper] used by the manager
+  ///
+  /// This method is called after the initialization of all the other managers. Therefore, it's safe
+  /// to call any of them here.
+  /// {@endtemplate}
+  @protected
+  Future<AbstractRoutesHelper<T>> createRoutesHelper(LogsHelper logsHelper);
 
   /// Get current location
   String _getCurrentLocation() {

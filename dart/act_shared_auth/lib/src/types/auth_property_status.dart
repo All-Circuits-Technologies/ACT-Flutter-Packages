@@ -51,14 +51,14 @@ enum AuthPropertyStatus {
   /// The status represents a success
   final bool isSuccess;
 
-  /// The status represents an error
-  bool get isError => !isSuccess;
-
   /// An action is needed on user-side
   ///
   /// This can be either a subsequent required action after succeed action (ex: confirm code),
   /// or an error clearly related to the user for which the user can try again (ex: wrong code).
   final bool userNeedsToAct;
+
+  /// The status represents an error
+  bool get isError => !isSuccess;
 
   /// Class constructor
   const AuthPropertyStatus({this.isSuccess = false, this.userNeedsToAct = false});

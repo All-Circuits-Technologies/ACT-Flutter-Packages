@@ -62,24 +62,6 @@ sealed class YamlToStandardObj {
     return newList;
   }
 
-  /// Convert a [YamlNode] object to a JSON object. The method returns the same kind of
-  /// objects, the `jsonDecode` method returns.
-  ///
-  /// This loses specific YAML elements like comments.
-  ///
-  /// This method is recursive with [fromYamlList], [fromYamlMap] and [fromYamlValue] methods.
-  static dynamic _fromYamlNode(YamlNode node) {
-    if (node is YamlMap) {
-      return fromYamlMap(node);
-    }
-
-    if (node is YamlList) {
-      return fromYamlList(node);
-    }
-
-    return node.value;
-  }
-
   /// Convert a yaml dynamic object to a JSON object. The method returns the same kind of
   /// objects, the `jsonDecode` method returns.
   ///
@@ -103,5 +85,23 @@ sealed class YamlToStandardObj {
     }
 
     return value;
+  }
+
+  /// Convert a [YamlNode] object to a JSON object. The method returns the same kind of
+  /// objects, the `jsonDecode` method returns.
+  ///
+  /// This loses specific YAML elements like comments.
+  ///
+  /// This method is recursive with [fromYamlList], [fromYamlMap] and [fromYamlValue] methods.
+  static dynamic _fromYamlNode(YamlNode node) {
+    if (node is YamlMap) {
+      return fromYamlMap(node);
+    }
+
+    if (node is YamlList) {
+      return fromYamlList(node);
+    }
+
+    return node.value;
   }
 }

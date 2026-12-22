@@ -52,15 +52,15 @@ abstract class AwsIotManager<
   /// Class logger category
   static const String _awsIotManagerLogCategory = 'aws_iot';
 
-  /// Logs helper
-  @protected
-  late final LogsHelper logsHelper;
-
   /// Mqtt client iot service.
   late final AwsIotMqttService mqttService;
 
   /// Shadows service
   late final AwsIotShadowsService shadowsService;
+
+  /// Logs helper
+  @protected
+  late final LogsHelper logsHelper;
 
   /// Return the [AmplifyCognitoService] to use for the aws iot services.
   /// Must be impleted in the concrete class.

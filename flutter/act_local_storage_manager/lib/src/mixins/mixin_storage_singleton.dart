@@ -104,6 +104,13 @@ mixin MixinStorageSingleton on AbsWithLifeCycle {
   @protected
   Future<bool> deleteAllImpl({Object? extra});
 
+  /// Emit [event] on [eventStream], unless the stream is closed
+  void _emit(StorageWriteEvent event) {
+    if (!_eventCtrl.isClosed) {
+      _eventCtrl.add(event);
+    }
+  }
+
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
   ///
   /// Closes [eventStream].
@@ -111,12 +118,5 @@ mixin MixinStorageSingleton on AbsWithLifeCycle {
   Future<void> disposeLifeCycle() async {
     await _eventCtrl.close();
     return super.disposeLifeCycle();
-  }
-
-  /// Emit [event] on [eventStream], unless the stream is closed
-  void _emit(StorageWriteEvent event) {
-    if (!_eventCtrl.isClosed) {
-      _eventCtrl.add(event);
-    }
   }
 }
