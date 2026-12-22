@@ -86,7 +86,7 @@ void main() {
         fileName: "terms.md",
       );
 
-      expect(result.result, StorageRequestResult.success);
+      expect(result.result, StorageRequestResult.ok);
       expect(result.data?.locale, const Locale("fr", "FR"));
     });
 
@@ -200,7 +200,7 @@ void main() {
 
       final result = await manager.getFileCurrentVersion(dirType: FakeDirType.terms);
 
-      expect(result.requestResult, StorageRequestResult.success);
+      expect(result.requestResult, StorageRequestResult.ok);
       expect(result.version, "v2");
     });
 

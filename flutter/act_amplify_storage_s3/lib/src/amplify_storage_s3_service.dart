@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:act_amplify_core/act_amplify_core.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
@@ -38,8 +39,11 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
   }
 
   /// List all files in a given path
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the page of files. Otherwise, the
+  /// status gives the cause of the failure and there is no value.
   @override
-  Future<({StorageRequestResult result, StoragePage? page})> listFiles(
+  Future<ResultWithStatus<StorageRequestResult, StoragePage>> listFiles(
     String searchPath, {
     int? pageSize,
     String? nextToken,
@@ -65,7 +69,7 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
     }
 
     if (listResult == null) {
-      return (result: errorResult!, page: null);
+      return ResultWithStatus(status: errorResult!);
     }
 
     // Create a list of StorageFile from the list of StorageItem
@@ -86,14 +90,17 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
       hasNextPage: listResult.hasNextPage,
     );
 
-    return (result: StorageRequestResult.success, page: storagePage);
+    return ResultWithStatus(status: StorageRequestResult.ok, value: storagePage);
   }
 
   /// Download a file from a given path and save it in the specified directory.
   /// The [path] of the file must be given from the root of the bucket and the [onProgress] callback
   /// can be passed to track the download progress.
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the downloaded file. Otherwise, the
+  /// status gives the cause of the failure and there is no value.
   @override
-  Future<({StorageRequestResult result, File? file})> getFile(
+  Future<ResultWithStatus<StorageRequestResult, File>> getFile(
     String path, {
     Directory? directory,
     void Function(TransferProgress)? onProgress,
@@ -140,18 +147,21 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
     }
 
     if (dlResult == null) {
-      return (result: errorResult!, file: null);
+      return ResultWithStatus(status: errorResult!);
     }
 
     _logsHelper.d('Download file $path to directory $directory: $dlResult');
 
-    return (result: StorageRequestResult.success, file: File(dlResult.localFile.path!));
+    return ResultWithStatus(status: StorageRequestResult.ok, value: File(dlResult.localFile.path!));
   }
 
   /// Get a download URL for a file. The path of the file must be given from the root
   /// of the bucket.
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the download url. Otherwise, the
+  /// status gives the cause of the failure and there is no value.
   @override
-  Future<({StorageRequestResult result, String? downloadUrl})> getDownloadUrl(String fileId) async {
+  Future<ResultWithStatus<StorageRequestResult, String>> getDownloadUrl(String fileId) async {
     StorageGetUrlResult? urlResult;
     StorageRequestResult? errorResult;
 
@@ -171,14 +181,14 @@ class AmplifyStorageS3Service extends AbsAmplifyService with MixinStorageService
     }
 
     if (urlResult == null) {
-      return (result: errorResult!, downloadUrl: null);
+      return ResultWithStatus(status: errorResult!);
     }
 
     _logsHelper.d('Get a download URL for file $fileId: $urlResult');
 
     final downloadUrl = urlResult.url.toString();
 
-    return (result: StorageRequestResult.success, downloadUrl: downloadUrl);
+    return ResultWithStatus(status: StorageRequestResult.ok, value: downloadUrl);
   }
 
   /// Most of the time, we don't need to pass particular configuration to the plugin (all is done on

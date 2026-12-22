@@ -59,6 +59,10 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
 
+  # The result the storage fake of the tests answers with
+  act_dart_result:
+    path: ../../dart/act_dart_result
+
   # The levels the tests read the logs of the package at
   act_foundation:
     path: ../../dart/act_foundation

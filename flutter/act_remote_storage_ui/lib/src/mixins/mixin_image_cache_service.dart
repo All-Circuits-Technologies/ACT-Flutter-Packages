@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:flutter/widgets.dart';
 
@@ -25,14 +26,15 @@ mixin MixinImageCacheService<C extends MixinStorageConfig> on AbsRemoteStorageMa
 
   /// {@macro act_remote_storage_ui.MixinImageCacheService._getImageFileProcess}
   ///
-  /// If no problem occurred, the image file key is stored in [_paintingImagesKeys].
+  /// If no problem occurred (the status is [StorageRequestResult.ok]), the image file key is stored
+  /// in [_paintingImagesKeys].
   ///
   /// If [flutterPaintingImageKey] is not null, it will be used as key to fill
   /// [_paintingImagesKeys].
   /// If [flutterPaintingImageKey] is null, the method [createKey] is used to generate the key.
   ///
   /// {@macro act_remote_storage_manager.CacheService.getImageFile.size}
-  Future<({File? file, StorageRequestResult result})> getImageFile(
+  Future<ResultWithStatus<StorageRequestResult, File>> getImageFile(
     String fileId, {
     int? maxWidth,
     int? maxHeight,
@@ -46,7 +48,7 @@ mixin MixinImageCacheService<C extends MixinStorageConfig> on AbsRemoteStorageMa
       useCache: useCache,
     );
 
-    if (imageResult.result != StorageRequestResult.success) {
+    if (imageResult.isError) {
       return imageResult;
     }
 
@@ -97,11 +99,12 @@ mixin MixinImageCacheService<C extends MixinStorageConfig> on AbsRemoteStorageMa
 
   /// {@template act_remote_storage_ui.MixinImageCacheService._getImageFileProcess}
   /// Get an image file based on a [fileId]. Set [useCache] to true to use the cache if available.
-  /// If the `result` is [StorageRequestResult.success], the `file` will be the downloaded file.
+  /// If the status is [StorageRequestResult.ok], the value is the downloaded file. Otherwise, the
+  /// status gives the cause of the failure and there is no value.
   /// {@endtemplate}
   ///
   /// {@macro act_remote_storage_manager.CacheService.getImageFile.size}
-  Future<({StorageRequestResult result, File? file})> _getImageFileProcess(
+  Future<ResultWithStatus<StorageRequestResult, File>> _getImageFileProcess(
     String fileId, {
     int? maxWidth,
     int? maxHeight,

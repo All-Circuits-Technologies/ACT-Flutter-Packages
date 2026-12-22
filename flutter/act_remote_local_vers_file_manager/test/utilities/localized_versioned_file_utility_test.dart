@@ -46,7 +46,7 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.result, StorageRequestResult.success);
+      expect(result.result, StorageRequestResult.ok);
       expect(result.data?.locale, const Locale("fr", "FR"));
       expect(result.data?.version, "v2");
     });
@@ -99,7 +99,7 @@ void main() {
         logsHelper: logs.buildHelper(),
       );
 
-      expect(result.result, StorageRequestResult.success);
+      expect(result.result, StorageRequestResult.ok);
       expect(result.data?.locale, const Locale("fr", "FR"));
       expect(result.data?.version, "v2");
       expect(result.data?.filePath, "terms/fr_fr/v2.md");

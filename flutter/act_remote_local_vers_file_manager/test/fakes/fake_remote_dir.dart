@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:act_config_manager/act_config_manager.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_remote_local_vers_file_manager/act_remote_local_vers_file_manager.dart';
 import 'package:act_remote_storage_manager/act_remote_storage_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
@@ -74,7 +75,7 @@ class FakeStorage extends AbsRemoteStorageManager<FakeStorageConfig> {
 
   /// {@macro act_remote_storage_manager.AbsRemoteStorageManager.getFile}
   @override
-  Future<({StorageRequestResult result, File? file})> getFile(
+  Future<ResultWithStatus<StorageRequestResult, File>> getFile(
     String fileId, {
     bool useCache = true,
   }) async {
@@ -82,13 +83,13 @@ class FakeStorage extends AbsRemoteStorageManager<FakeStorageConfig> {
 
     final content = files[fileId];
     if (content == null) {
-      return (result: missingFileResult, file: null);
+      return ResultWithStatus(status: missingFileResult);
     }
 
     final file = File("${root.path}/${fileId.replaceAll("/", "_")}");
     await file.writeAsString(content);
 
-    return (result: StorageRequestResult.success, file: file);
+    return ResultWithStatus(status: StorageRequestResult.ok, value: file);
   }
 
   /// {@macro act_remote_storage_manager.AbsRemoteStorageManager.getStorageService}

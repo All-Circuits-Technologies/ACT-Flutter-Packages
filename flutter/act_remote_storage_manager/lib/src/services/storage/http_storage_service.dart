@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_remote_storage_manager/src/models/storage_page.dart';
@@ -63,23 +64,27 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
 
   /// Get the download url of a file based on a [fileId].
   @override
-  Future<({StorageRequestResult result, String? downloadUrl})> getDownloadUrl(String fileId) async {
+  Future<ResultWithStatus<StorageRequestResult, String>> getDownloadUrl(String fileId) async {
     final fileUri = _getDownloadUri(fileId: fileId);
 
     if (fileUri == null) {
-      return (result: StorageRequestResult.genericError, downloadUrl: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
-    return (result: StorageRequestResult.success, downloadUrl: fileUri.toString());
+    return ResultWithStatus(status: StorageRequestResult.ok, value: fileUri.toString());
   }
 
   /// Download [fileId] file, in a local [directory] or in a default download directory.
   /// [onProgress] callback is not supported and ignored.
+  ///
+  /// If the status is [StorageRequestResult.ok], the value is the downloaded file. Otherwise, the
+  /// status gives the cause of the failure (for example [StorageRequestResult.ioError] if the
+  /// connection dropped while downloading) and there is no value.
   // TODO(aloiseau): handle credentials and custom headers
   // Note(aloiseau): This method is not called when caching is enabled, which sounds weird
   //                 and may duplicate credentials/custom headers support code if any.
   @override
-  Future<({StorageRequestResult result, File? file})> getFile(
+  Future<ResultWithStatus<StorageRequestResult, File>> getFile(
     String fileId, {
     Directory? directory,
     OnProgressCallback? onProgress,
@@ -89,7 +94,7 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
     if (fileUri == null) {
       _logsHelper.e('Failed to compute download URL for $fileId');
       _handleEarlyFailureProgression(onProgress);
-      return (result: StorageRequestResult.genericError, file: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
     // Prepare download destination
@@ -104,7 +109,7 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
     }
 
     if (directory == null) {
-      return (result: errorResult!, file: null);
+      return ResultWithStatus(status: errorResult!);
     }
 
     // TODO(aloiseau): Avoid file collision in local download area
@@ -124,7 +129,7 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
     }
 
     if (errorResult != null) {
-      return (result: errorResult, file: null);
+      return ResultWithStatus(status: errorResult);
     }
 
     // Forge HTTP request
@@ -147,13 +152,13 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
     }
 
     if (closeResp == null) {
-      return (result: errorResult!, file: null);
+      return ResultWithStatus(status: errorResult!);
     }
 
     final downloadResult = _parseHttpResponseCode(closeResp.statusCode);
-    if (downloadResult != StorageRequestResult.success) {
+    if (downloadResult != StorageRequestResult.ok) {
       _handleEarlyFailureProgression(onProgress);
-      return (result: StorageRequestResult.genericError, file: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
     // Download locally, by explicit chunks to handle optional progress feedback
@@ -162,26 +167,27 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
 
     final contentLength = closeResp.contentLength;
     var downloadedBytes = 0;
-    await for (final chunk in closeResp) {
-      dlFileWriteStream.add(chunk);
-
-      downloadedBytes += chunk.length;
-      onProgress?.call(
-        TransferProgress(
-          bytesTransferred: downloadedBytes,
-          totalBytes: contentLength, // Note: (-1) if unknown
-          transferStatus: TransferStatus.inProgress,
-        ),
-      );
-    }
-
-    // Free resources
     try {
-      // If an error occurred while opening or writing the file,
-      // then closing may throw an error
+      await for (final chunk in closeResp) {
+        dlFileWriteStream.add(chunk);
+
+        downloadedBytes += chunk.length;
+        onProgress?.call(
+          TransferProgress(
+            bytesTransferred: downloadedBytes,
+            totalBytes: contentLength, // Note: (-1) if unknown
+            transferStatus: TransferStatus.inProgress,
+          ),
+        );
+      }
+
+      // If an error occurred while opening or writing the file, then closing throws it
       await dlFileWriteStream.close();
       _logsHelper.d('File $fileId downloaded as $dlFilepath');
     } on Exception catch (e) {
+      // Free the file even if the connection dropped while downloading. The error of the close, if
+      // any, is ignored: the error logged below is the cause of the failure.
+      dlFileWriteStream.close().ignore();
       _logsHelper.e('Error while downloading file $fileId: $e');
 
       onProgress?.call(
@@ -196,14 +202,14 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
     }
 
     if (errorResult != null) {
-      return (result: errorResult, file: null);
+      return ResultWithStatus(status: errorResult);
     }
 
     // Epilogue
     if (!dlFile.existsSync()) {
       _logsHelper.e("Downloaded file '${dlFile.path}' vanished");
       assert(false, "Should never fire");
-      return (result: StorageRequestResult.genericError, file: null);
+      return const ResultWithStatus(status: StorageRequestResult.genericError);
     }
 
     onProgress?.call(
@@ -214,14 +220,15 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
       ),
     );
 
-    return (result: StorageRequestResult.success, file: dlFile);
+    return ResultWithStatus(status: StorageRequestResult.ok, value: dlFile);
   }
 
-  /// HTTP have no standard listing feature. Always throw an UnsupportedError.
+  /// HTTP have no standard listing feature. Always throw an UnsupportedError: calling it is a
+  /// development error, because this backend does not implement the operation.
   // If needed one day, a http-server-specific listFiles may be implemented in a subclass
   // such as Nginx JSON file listing support, but this is out of scope here.
   @override
-  Future<({StorageRequestResult result, StoragePage? page})> listFiles(
+  Future<ResultWithStatus<StorageRequestResult, StoragePage>> listFiles(
     String searchPath, {
     int? pageSize,
     String? nextToken,
@@ -279,7 +286,7 @@ class HttpStorageService extends AbsWithLifeCycle with MixinStorageService {
   /// Convert a full download HTTP response code to a StorageRequestResult
   static StorageRequestResult _parseHttpResponseCode(int code) => switch (code) {
     // We may want we use http_status or http_status_code package one day
-    200 => StorageRequestResult.success,
+    200 => StorageRequestResult.ok,
     401 => StorageRequestResult.accessDenied,
     403 => StorageRequestResult.accessDenied,
     _ => StorageRequestResult.genericError,
