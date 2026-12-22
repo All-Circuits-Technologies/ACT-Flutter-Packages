@@ -488,7 +488,7 @@ class FakeHaloCompanion extends HaloBleCompanion {
   Future<ResultWithRequiredValue<HaloErrorType, Uint8List>> writeAndWaitNotifResult({
     required AbstractHaloCharacteristic toWriteInto,
     required Uint8List dataToWrite,
-    required MixCharNotification toWaitNotifyFrom,
+    required MixCharInfoNotification toWaitNotifyFrom,
     Duration? timeout,
   }) async {
     writes.add((characteristic: toWriteInto.uuid, data: dataToWrite, waited: true));

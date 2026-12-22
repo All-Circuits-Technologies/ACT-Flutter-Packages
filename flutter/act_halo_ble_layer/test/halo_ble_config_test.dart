@@ -52,6 +52,15 @@ void main() {
       ]);
     });
 
+    test("makes notifiable the characteristics which wait for the notifications of the device", () {
+      final config = aHaloConfig();
+
+      expect(
+        config.allHaloCharacteristics.whereType<MixCharInfoNotification>(),
+        orderedEquals(config.notifiableHaloCharacteristics),
+      );
+    });
+
     test("says that the exchange zones of the attributes and of the data notify nothing", () {
       final config = aHaloConfig();
 
