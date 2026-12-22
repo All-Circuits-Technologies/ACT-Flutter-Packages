@@ -70,8 +70,27 @@ void main() {
   });
 
   group("SharedPreferencesItem", () {
-    test("returns null before anything has been stored", () async {
-      expect(await const SharedPreferencesItem<int>("aKey").load(), isNull);
+    test("succeeds with a null value before anything has been stored", () async {
+      final result = await const SharedPreferencesItem<int>("aKey").load();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("fails when the value stored has another type than the item", () async {
+      await const SharedPreferencesItem<String>("aKey").store("a value");
+
+      final result = await const SharedPreferencesItem<int>("aKey").load();
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("tells that the value is deleted", () async {
+      const item = SharedPreferencesItem<int>("aKey");
+      await item.store(42);
+
+      expect(await item.delete(), isTrue);
     });
 
     test("returns the value which has been stored", () async {
@@ -79,13 +98,13 @@ void main() {
 
       await item.store(42);
 
-      expect(await item.load(), 42);
+      expect((await item.load()).value, 42);
     });
 
     test("returns the value another item stored under the same key", () async {
       await const SharedPreferencesItem<int>("aKey").store(42);
 
-      expect(await const SharedPreferencesItem<int>("aKey").load(), 42);
+      expect((await const SharedPreferencesItem<int>("aKey").load()).value, 42);
     });
 
     test("forgets the value when it is deleted", () async {
@@ -94,7 +113,7 @@ void main() {
 
       await item.delete();
 
-      expect(await item.load(), isNull);
+      expect((await item.load()).value, isNull);
     });
 
     test("forgets the value when it is stored as null", () async {
@@ -103,7 +122,7 @@ void main() {
 
       await item.store(null);
 
-      expect(await item.load(), isNull);
+      expect((await item.load()).value, isNull);
     });
 
     test("pushes the value it stores, with the type of the item", () async {
@@ -213,23 +232,29 @@ void main() {
 
       await item.store(_Theme.dark);
 
-      expect(await item.load(), _Theme.dark);
+      expect((await item.load()).value, _Theme.dark);
     });
 
     test("stores the value the way the caller casts it", () async {
       await anItem().store(_Theme.dark);
 
-      expect(await const SharedPreferencesItem<String>("theme").load(), "dark");
+      expect((await const SharedPreferencesItem<String>("theme").load()).value, "dark");
     });
 
-    test("returns null before anything has been stored", () async {
-      expect(await anItem().load(), isNull);
+    test("succeeds with a null value before anything has been stored", () async {
+      final result = await anItem().load();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
 
-    test("returns null when what was stored cannot be parsed", () async {
+    test("fails when what was stored cannot be parsed", () async {
       await const SharedPreferencesItem<String>("theme").store("purple");
 
-      expect(await anItem().load(), isNull);
+      final result = await anItem().load();
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
     });
 
     test("forgets the value when it is stored as null", () async {
@@ -238,7 +263,7 @@ void main() {
 
       await item.store(null);
 
-      expect(await item.load(), isNull);
+      expect((await item.load()).value, isNull);
     });
 
     test("refuses to store a value which cannot be cast", () async {
@@ -318,8 +343,18 @@ void main() {
   });
 
   group("SecretItem", () {
-    test("returns null before anything has been stored", () async {
-      expect(await const SecretItem<String>("aKey").load(), isNull);
+    test("succeeds with a null value before anything has been stored", () async {
+      final result = await const SecretItem<String>("aKey").load();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("tells that the secret is deleted", () async {
+      const item = SecretItem<String>("aKey");
+      await item.store("a value");
+
+      expect(await item.delete(), isTrue);
     });
 
     test("returns the secret which has been stored", () async {
@@ -327,7 +362,7 @@ void main() {
 
       await item.store("a value");
 
-      expect(await item.load(), "a value");
+      expect((await item.load()).value, "a value");
     });
 
     test("keeps a boolean as a secret", () async {
@@ -335,7 +370,7 @@ void main() {
 
       await item.store(true);
 
-      expect(await item.load(), isTrue);
+      expect((await item.load()).value, isTrue);
     });
 
     test("forgets the secret when it is deleted", () async {
@@ -344,7 +379,7 @@ void main() {
 
       await item.delete();
 
-      expect(await item.load(), isNull);
+      expect((await item.load()).value, isNull);
     });
 
     test("forgets the secret when it is stored as null", () async {
@@ -353,7 +388,7 @@ void main() {
 
       await item.store(null);
 
-      expect(await item.load(), isNull);
+      expect((await item.load()).value, isNull);
     });
   });
 
@@ -410,19 +445,22 @@ void main() {
 
       await item.store(_Theme.dark);
 
-      expect(await item.load(), _Theme.dark);
+      expect((await item.load()).value, _Theme.dark);
     });
 
     test("stores the value the way the caller casts it", () async {
       await anItem().store(_Theme.dark);
 
-      expect(await const SecretItem<String>("theme").load(), "dark");
+      expect((await const SecretItem<String>("theme").load()).value, "dark");
     });
 
-    test("returns null when what was stored cannot be parsed", () async {
+    test("fails when what was stored cannot be parsed", () async {
       await const SecretItem<String>("theme").store("purple");
 
-      expect(await anItem().load(), isNull);
+      final result = await anItem().load();
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
     });
 
     test("pushes the value it stores once, with its type", () async {

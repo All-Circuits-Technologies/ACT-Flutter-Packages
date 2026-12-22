@@ -28,13 +28,13 @@ void main() {
 
   group("MixinLocaleProperties.wantedLocale", () {
     test("remembers nothing before the user chose a locale", () async {
-      expect(await properties.wantedLocale.load(), isNull);
+      expect((await properties.wantedLocale.load()).value, isNull);
     });
 
     test("remembers the locale the user chose", () async {
       await properties.wantedLocale.store("fr-FR");
 
-      expect(await properties.wantedLocale.load(), "fr-FR");
+      expect((await properties.wantedLocale.load()).value, "fr-FR");
     });
 
     test("forgets the locale the user chose once the properties are cleared", () async {
@@ -42,7 +42,7 @@ void main() {
 
       await properties.deleteAll();
 
-      expect(await properties.wantedLocale.load(), isNull);
+      expect((await properties.wantedLocale.load()).value, isNull);
     });
   });
 }

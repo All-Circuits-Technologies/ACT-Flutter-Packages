@@ -5,7 +5,10 @@
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:act_shared_auth_local_storage/act_shared_auth_local_storage.dart';
 import 'package:act_test_utility/act_test_utility.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -21,6 +24,20 @@ final _tokens = AuthTokens(
 
 /// The tokens the same user holds on the second identity provider of the application.
 const _idpTokens = AuthTokens(accessToken: AuthToken(raw: "an idp token"));
+
+/// The in memory secure storage, whose writes fail, as the keystore of a device can.
+class _FailingWriteSecureStoragePlatform extends TestFlutterSecureStoragePlatform {
+  /// Creates the platform, with no secret
+  _FailingWriteSecureStoragePlatform() : super({});
+
+  /// Always fails
+  @override
+  Future<void> write({
+    required String key,
+    required String value,
+    required Map<String, String> options,
+  }) async => throw PlatformException(code: "failure");
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -83,7 +100,7 @@ void main() {
 
       await storage.storeTokens(tokens: _tokens);
 
-      expect(await secrets.authTokens.load(), _tokens);
+      expect((await secrets.authTokens.load()).value, _tokens);
     });
 
     test("replaces the tokens which were kept", () async {
@@ -94,6 +111,13 @@ void main() {
       await storage.storeTokens(tokens: newTokens);
 
       expect(await storage.loadTokens(), newTokens);
+    });
+
+    test("fails when the keystore can't keep the tokens", () async {
+      final storage = await aStorage();
+      FlutterSecureStoragePlatform.instance = _FailingWriteSecureStoragePlatform();
+
+      expect(await storage.storeTokens(tokens: _tokens), isFalse);
     });
   });
 
@@ -171,7 +195,14 @@ void main() {
       final storage = await aStorage(saveUserIds: false);
 
       expect(await storage.storeUserIds(username: "a user", password: "a password"), isFalse);
-      expect(await secrets.authIds.load(), isNull);
+      expect((await secrets.authIds.load()).value, isNull);
+    });
+
+    test("fails when the keystore can't keep the credentials", () async {
+      final storage = await aStorage();
+      FlutterSecureStoragePlatform.instance = _FailingWriteSecureStoragePlatform();
+
+      expect(await storage.storeUserIds(username: "a user", password: "a password"), isFalse);
     });
   });
 
@@ -206,7 +237,7 @@ void main() {
 
       await storage.clearUserIds();
 
-      expect(await secrets.authIds.load(), isNotNull);
+      expect((await secrets.authIds.load()).value, isNotNull);
     });
   });
 }

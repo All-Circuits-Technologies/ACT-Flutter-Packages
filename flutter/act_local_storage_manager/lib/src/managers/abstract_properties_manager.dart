@@ -52,17 +52,21 @@ abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
     await super.initLifeCycle();
     PropertiesSingleton.createInstance();
 
-    try {
-      isFirstStart = (await _isFirstStart.load()) ?? isFirstStart;
-    } catch (error) {
-      appLogger().e("An error occurred when trying to get isFirstStart properties : $error");
-    }
+    // If the read failed, the singleton logged it and we keep the first start
+    final isFirstStartResult = await _isFirstStart.load();
+    isFirstStart = isFirstStartResult.value ?? isFirstStart;
 
     // Check if app has already been run
     if (isFirstStart) {
       // Next app start will no more be first one.
       // We keep isFirstStart true so app can say we are currently in the first start
-      await _isFirstStart.store(false);
+      final isStored = await _isFirstStart.store(false);
+      if (!isStored) {
+        appLogger().w(
+          "The first start couldn't be stored, the next start of the application will be "
+          "considered as a first start too",
+        );
+      }
     }
   }
 

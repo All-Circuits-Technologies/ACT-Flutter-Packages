@@ -21,7 +21,7 @@ void main() {
 
       await item.store("a value");
 
-      expect(await item.load(), "a value");
+      expect((await item.load()).value, "a value");
     });
 
     test("keeps a number as well as a text", () async {
@@ -29,11 +29,11 @@ void main() {
 
       await item.store(42);
 
-      expect(await item.load(), 42);
+      expect((await item.load()).value, 42);
     });
 
     test("reads nothing before anything was written under its key", () async {
-      expect(await const CookieSessionItem<String>("nothingHere").load(), isNull);
+      expect((await const CookieSessionItem<String>("nothingHere").load()).value, isNull);
     });
 
     test("reads nothing once it was deleted", () async {
@@ -42,7 +42,7 @@ void main() {
 
       await item.delete();
 
-      expect(await item.load(), isNull);
+      expect((await item.load()).value, isNull);
     });
 
     test("reads what another item of the same key wrote", () async {
@@ -50,7 +50,7 @@ void main() {
       const read = CookieSessionItem<String>("aSharedKey");
       await written.store("a value");
 
-      expect(await read.load(), "a value");
+      expect((await read.load()).value, "a value");
     });
 
     test("pushes the value it writes, with the type of the item", () async {

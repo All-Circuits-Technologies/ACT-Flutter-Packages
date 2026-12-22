@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 import 'package:act_config_manager/act_config_manager.dart';
+import 'package:act_foundation/act_foundation.dart';
 import 'package:act_local_storage_manager/act_local_storage_manager.dart';
 import 'package:act_local_storage_manager/src/constants/storage_constants.dart'
     as storage_constants;
@@ -10,10 +11,12 @@ import 'package:act_local_storage_manager/src/services/properties_singleton.dart
 import 'package:act_local_storage_manager/src/services/secrets_singleton.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_test_utility/act_test_utility.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
 
 /// The folder the configuration of the application is read from.
 const _configPath = "assets/config/";
@@ -46,13 +49,43 @@ class _SecretsManager extends AbstractSecretsManager {
   const _SecretsManager({required super.propertiesGetter, required super.confGetter});
 }
 
+/// The in memory preferences, which refuse to write on demand
+///
+/// The singleton keeps the platform it found when it was created, so the test cannot replace it:
+/// it makes it fail instead.
+base class _FailingPrefsPlatform extends InMemorySharedPreferencesAsync {
+  /// When true, the booleans cannot be written
+  bool isFailing;
+
+  /// Creates the platform, with no preference and which does not fail
+  _FailingPrefsPlatform() : isFailing = false, super.empty();
+
+  /// Fails when [isFailing] is true, writes the boolean otherwise
+  @override
+  Future<bool> setBool(String key, bool value, SharedPreferencesOptions options) {
+    if (isFailing) {
+      throw PlatformException(code: "failure");
+    }
+
+    return super.setBool(key, value, options);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() => SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty());
+  late _FailingPrefsPlatform platform;
+  late FakeLogger logger;
+
+  setUpAll(() {
+    platform = _FailingPrefsPlatform();
+    SharedPreferencesAsyncPlatform.instance = platform;
+  });
 
   setUp(() async {
-    FakeGlobalManager.install();
+    platform.isFailing = false;
+    logger = FakeLogger();
+    FakeGlobalManager.install(logger: logger);
     FlutterSecureStorage.setMockInitialValues({});
     await PropertiesSingleton.createInstance().deleteAll();
     SecretsSingleton.createInstance();
@@ -108,6 +141,22 @@ void main() {
       expect(reinstalled.isFirstStart, isTrue);
     });
 
+    test("warns when the first start cannot be stored", () async {
+      platform.isFailing = true;
+
+      final manager = _PropertiesManager();
+      await manager.initLifeCycle();
+
+      expect(manager.isFirstStart, isTrue);
+      expect(logger.recordsAtLevel(LogsLevel.warn), hasLength(1));
+    });
+
+    test("does not warn when the first start is stored", () async {
+      await _PropertiesManager().initLifeCycle();
+
+      expect(logger.recordsAtLevel(LogsLevel.warn), isEmpty);
+    });
+
     test("makes the properties reachable by the items", () async {
       await _PropertiesManager().initLifeCycle();
 
@@ -137,7 +186,7 @@ void main() {
         confGetter: () => config,
       ).initLifeCycle();
 
-      expect(await const SecretItem<String>("aKey").load(), isNull);
+      expect((await const SecretItem<String>("aKey").load()).value, isNull);
     });
 
     test("keeps the secrets when the application has already been started", () async {
@@ -152,7 +201,7 @@ void main() {
         confGetter: () => config,
       ).initLifeCycle();
 
-      expect(await const SecretItem<String>("aKey").load(), "a value");
+      expect((await const SecretItem<String>("aKey").load()).value, "a value");
     });
 
     test("keeps the secrets when the configuration asks it to", () async {
@@ -166,7 +215,7 @@ void main() {
         confGetter: () => config,
       ).initLifeCycle();
 
-      expect(await const SecretItem<String>("aKey").load(), "a value");
+      expect((await const SecretItem<String>("aKey").load()).value, "a value");
     });
 
     test("forgets every secret when it is asked to", () async {
@@ -179,7 +228,7 @@ void main() {
 
       await manager.deleteAll();
 
-      expect(await const SecretItem<String>("aKey").load(), isNull);
+      expect((await const SecretItem<String>("aKey").load()).value, isNull);
     });
   });
 

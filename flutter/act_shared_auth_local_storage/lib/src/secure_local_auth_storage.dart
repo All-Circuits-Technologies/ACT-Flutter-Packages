@@ -39,18 +39,22 @@ class SecureLocalAuthStorage<C extends MixinAuthLocalStorageConf, S extends Mixi
 
   /// {@macro act_shared_auth.MixinAuthStorageService.storeTokens}
   @override
-  Future<bool> storeTokens({required AuthTokens tokens}) async {
-    await _tokensItem.store(tokens);
-    return true;
-  }
+  Future<bool> storeTokens({required AuthTokens tokens}) => _tokensItem.store(tokens);
 
   /// {@macro act_shared_auth.MixinAuthStorageService.loadTokens}
   @override
-  Future<AuthTokens?> loadTokens() async => _tokensItem.load();
+  Future<AuthTokens?> loadTokens() async {
+    // If the read failed, the storage logged it and we have no tokens
+    final tokensResult = await _tokensItem.load();
+    return tokensResult.value;
+  }
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearTokens}
   @override
-  Future<void> clearTokens() async => _tokensItem.delete();
+  Future<void> clearTokens() async {
+    // If the delete failed, the storage logged it
+    await _tokensItem.delete();
+  }
 
   /// {@macro act_shared_auth.MixinAuthStorageService.storeTokens}
   @override
@@ -61,8 +65,7 @@ class SecureLocalAuthStorage<C extends MixinAuthLocalStorageConf, S extends Mixi
       return false;
     }
 
-    await _secretsManager.authIds.store(AuthUserIds(username: username, password: password));
-    return true;
+    return _secretsManager.authIds.store(AuthUserIds(username: username, password: password));
   }
 
   /// {@macro act_shared_auth.MixinAuthStorageService.loadUserIds}
@@ -74,7 +77,9 @@ class SecureLocalAuthStorage<C extends MixinAuthLocalStorageConf, S extends Mixi
       return null;
     }
 
-    final userIds = await _secretsManager.authIds.load();
+    // If the read failed, the storage logged it and we have no ids
+    final userIdsResult = await _secretsManager.authIds.load();
+    final userIds = userIdsResult.value;
     if (userIds == null) {
       // No auth ids stored in memory
       return null;

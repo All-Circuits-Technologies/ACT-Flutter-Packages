@@ -6,19 +6,58 @@ import 'package:act_foundation/act_foundation.dart';
 import 'package:act_local_storage_manager/act_local_storage_manager.dart';
 import 'package:act_local_storage_manager/src/services/secrets_singleton.dart';
 import 'package:act_test_utility/act_test_utility.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// The in memory secure storage, which fails on demand, as the keystore of a device does
+class _FailingSecureStoragePlatform extends TestFlutterSecureStoragePlatform {
+  /// Creates the platform, with no secret
+  _FailingSecureStoragePlatform() : super({});
+
+  /// Always fails
+  @override
+  Future<void> delete({required String key, required Map<String, String> options}) async =>
+      throw PlatformException(code: "failure");
+
+  /// Always fails
+  @override
+  Future<void> deleteAll({required Map<String, String> options}) async =>
+      throw PlatformException(code: "failure");
+
+  /// Always fails
+  @override
+  Future<String?> read({required String key, required Map<String, String> options}) async =>
+      throw PlatformException(code: "failure");
+
+  /// Always fails
+  @override
+  Future<void> write({
+    required String key,
+    required String value,
+    required Map<String, String> options,
+  }) async => throw PlatformException(code: "failure");
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late SecretsSingleton secrets;
+  late FakeLogger logger;
 
   setUp(() {
-    FakeGlobalManager.install();
+    logger = FakeLogger();
+    FakeGlobalManager.install(logger: logger);
     FlutterSecureStorage.setMockInitialValues({});
     secrets = SecretsSingleton.createInstance();
   });
+
+  /// Make the keystore fail from now on
+  void failTheKeystore() {
+    FlutterSecureStoragePlatform.instance = _FailingSecureStoragePlatform();
+  }
 
   group("SecretsSingleton.createInstance", () {
     test("returns the same instance every time", () {
@@ -34,25 +73,25 @@ void main() {
     test("keeps a boolean", () async {
       await secrets.store<bool>(key: "aKey", value: true);
 
-      expect(await secrets.load<bool>(key: "aKey"), isTrue);
+      expect((await secrets.load<bool>(key: "aKey")).value, isTrue);
     });
 
     test("keeps an integer", () async {
       await secrets.store<int>(key: "aKey", value: 42);
 
-      expect(await secrets.load<int>(key: "aKey"), 42);
+      expect((await secrets.load<int>(key: "aKey")).value, 42);
     });
 
     test("keeps a double", () async {
       await secrets.store<double>(key: "aKey", value: 4.2);
 
-      expect(await secrets.load<double>(key: "aKey"), 4.2);
+      expect((await secrets.load<double>(key: "aKey")).value, 4.2);
     });
 
     test("keeps a string", () async {
       await secrets.store<String>(key: "aKey", value: "a value");
 
-      expect(await secrets.load<String>(key: "aKey"), "a value");
+      expect((await secrets.load<String>(key: "aKey")).value, "a value");
     });
 
     test("returns true once the secret is kept", () async {
@@ -64,7 +103,7 @@ void main() {
 
       await secrets.store<String>(key: "aKey", value: null);
 
-      expect(await secrets.load<String>(key: "aKey"), isNull);
+      expect((await secrets.load<String>(key: "aKey")).value, isNull);
     });
 
     test("replaces the secret which was kept under the same key", () async {
@@ -72,7 +111,14 @@ void main() {
 
       await secrets.store<String>(key: "aKey", value: "another value");
 
-      expect(await secrets.load<String>(key: "aKey"), "another value");
+      expect((await secrets.load<String>(key: "aKey")).value, "another value");
+    });
+
+    test("returns false and logs the error when the keystore refuses the write", () async {
+      failTheKeystore();
+
+      expect(await secrets.store<String>(key: "aKey", value: "a value"), isFalse);
+      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
     });
 
     test("refuses a type it cannot keep", () async {
@@ -84,14 +130,29 @@ void main() {
   });
 
   group("SecretsSingleton.load", () {
-    test("returns null for a key which was never stored", () async {
-      expect(await secrets.load<String>(key: "aKey"), isNull);
+    test("succeeds with a null value for a key which was never stored", () async {
+      final result = await secrets.load<String>(key: "aKey");
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value, isNull);
     });
 
-    test("returns null when the secret cannot be read as the type asked for", () async {
+    test("fails when the secret cannot be read as the type asked for", () async {
       await secrets.store<String>(key: "aKey", value: "a value");
 
-      expect(await secrets.load<int>(key: "aKey"), isNull);
+      final result = await secrets.load<int>(key: "aKey");
+
+      expect(result.isError, isTrue);
+      expect(result.value, isNull);
+    });
+
+    test("fails and logs the error when the keystore refuses the read", () async {
+      failTheKeystore();
+
+      final result = await secrets.load<String>(key: "aKey");
+
+      expect(result.isError, isTrue);
+      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
     });
   });
 
@@ -101,7 +162,29 @@ void main() {
 
       await secrets.delete(key: "aKey");
 
-      expect(await secrets.load<String>(key: "aKey"), isNull);
+      expect((await secrets.load<String>(key: "aKey")).value, isNull);
+    });
+
+    test("returns true once the secret is forgotten", () async {
+      expect(await secrets.delete(key: "aKey"), isTrue);
+    });
+
+    test("returns false and logs the error when the keystore refuses the delete", () async {
+      failTheKeystore();
+
+      expect(await secrets.delete(key: "aKey"), isFalse);
+      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+    });
+
+    test("emits nothing when the secret could not be deleted", () async {
+      final events = <StorageWriteEvent>[];
+      secrets.eventStream.listen(events.add);
+      failTheKeystore();
+
+      await secrets.delete(key: "aKey");
+      await pumpEventQueue();
+
+      expect(events, isEmpty);
     });
   });
 
@@ -112,14 +195,26 @@ void main() {
   });
 
   group("SecretsSingleton.deleteAll", () {
+    test("logs the error and emits nothing when the keystore refuses to clear", () async {
+      final events = <StorageWriteEvent>[];
+      secrets.eventStream.listen(events.add);
+      failTheKeystore();
+
+      await secrets.deleteAll();
+      await pumpEventQueue();
+
+      expect(events, isEmpty);
+      expect(logger.recordsAtLevel(LogsLevel.error), isNotEmpty);
+    });
+
     test("forgets every secret which was kept", () async {
       await secrets.store<String>(key: "aKey", value: "a value");
       await secrets.store<int>(key: "anotherKey", value: 42);
 
       await secrets.deleteAll();
 
-      expect(await secrets.load<String>(key: "aKey"), isNull);
-      expect(await secrets.load<int>(key: "anotherKey"), isNull);
+      expect((await secrets.load<String>(key: "aKey")).value, isNull);
+      expect((await secrets.load<int>(key: "anotherKey")).value, isNull);
     });
   });
 
