@@ -16,15 +16,6 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 /// This is the abstract class to manage a specific WebSocket channel
 abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
     with MixinWsMsgParserService, MixinWsMsgSenderService {
-  /// Label used in HTTP logs for received messages
-  static const _receivedMessageLabel = "RECEIVED";
-
-  /// Label used in HTTP logs for sent messages
-  static const _sentMessageLabel = "SENT";
-
-  /// Label used in HTTP logs for error messages
-  static const _errorMessageLabel = "ERROR";
-
   /// Default message displayed in HTTP logs when the message isn't a string
   static const _defaultDisplayedMessage = "data";
 
@@ -88,7 +79,7 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
       HttpLog.now(
         requestId: clientUuid,
         route: "/",
-        method: _sentMessageLabel,
+        method: _MessageLabel.sent.label,
         logLevel: LogsLevel.trace,
         message: (message is String) ? message : _defaultDisplayedMessage,
       ),
@@ -102,7 +93,7 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
         HttpLog.now(
           requestId: clientUuid,
           route: "/",
-          method: _errorMessageLabel,
+          method: _MessageLabel.error.label,
           logLevel: LogsLevel.error,
           message:
               "An error occurred when tried to send a message to the WebSocket client: "
@@ -129,7 +120,7 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
       HttpLog.now(
         requestId: clientUuid,
         route: "/",
-        method: _receivedMessageLabel,
+        method: _MessageLabel.received.label,
         logLevel: LogsLevel.trace,
         message: (message is String) ? message : _defaultDisplayedMessage,
       ),
@@ -145,7 +136,7 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
       HttpLog.now(
         requestId: clientUuid,
         route: "/",
-        method: _errorMessageLabel,
+        method: _MessageLabel.error.label,
         logLevel: LogsLevel.warn,
         message: "WebSocket client: $clientUuid an error occurred $error",
       ),
@@ -169,7 +160,7 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
         HttpLog.now(
           requestId: clientUuid,
           route: "/",
-          method: _errorMessageLabel,
+          method: _MessageLabel.error.label,
           logLevel: LogsLevel.warn,
           message: "Failed to close the WebSocket of the client: $clientUuid, $error",
         ),
@@ -196,4 +187,22 @@ abstract class AbsWebsocketChannelService extends AbsWithLifeCycle
 
     return super.disposeLifeCycle();
   }
+}
+
+/// The label which tells in the HTTP logs what happened to a message of a WebSocket channel.
+enum _MessageLabel {
+  /// A message received from the WebSocket client
+  received("RECEIVED"),
+
+  /// A message sent to the WebSocket client
+  sent("SENT"),
+
+  /// A problem occurred on the WebSocket channel
+  error("ERROR");
+
+  /// The text written in the HTTP logs
+  final String label;
+
+  /// Enum constructor
+  const _MessageLabel(this.label);
 }

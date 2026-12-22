@@ -2,10 +2,14 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'package:equatable/equatable.dart';
+
 /// This class is used to represent an interval of a string, with a start index and an end index.
 /// It also contains a key that can be used to link the interval to a specific word or part of the
 /// string.
-class StringInterval {
+///
+/// The interval is immutable and compared by value.
+class StringInterval extends Equatable {
   /// This is the linked key to the interval.
   ///
   /// This can be null if the interval is not linked to any key, for example if the interval is for
@@ -13,17 +17,21 @@ class StringInterval {
   final String? key;
 
   /// This is the start index of the text interval.
-  int startIdx;
+  final int startIdx;
 
   /// This is the end index of the text interval.
-  int endIdx;
+  final int endIdx;
 
   /// Default class constructor with a given length.
-  StringInterval({required this.key, required this.startIdx, required int length})
+  const StringInterval({required this.key, required this.startIdx, required int length})
     : endIdx = (startIdx + (length - 1));
 
   /// Class constructor with the end index.
-  StringInterval.withEndIdx({required this.key, required this.startIdx, required this.endIdx});
+  const StringInterval.withEndIdx({
+    required this.key,
+    required this.startIdx,
+    required this.endIdx,
+  });
 
   /// Compare the [index] with the interval.
   ///
@@ -46,4 +54,8 @@ class StringInterval {
   ///
   /// Be careful to give to this method the same [str] as the one you build the interval with.
   String getIntervalString(String str) => str.substring(startIdx, endIdx + 1);
+
+  /// Class properties
+  @override
+  List<Object?> get props => [key, startIdx, endIdx];
 }

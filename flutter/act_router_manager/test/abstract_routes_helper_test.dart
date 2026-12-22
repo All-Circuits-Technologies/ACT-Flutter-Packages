@@ -33,6 +33,24 @@ void main() {
     });
   });
 
+  group("AbstractRoutesHelper equality", () {
+    test("is only equal to itself", () {
+      final other = FakeRoutesHelper(logsHelper: logs.buildHelper(category: "router"));
+
+      expect(helper, equals(helper));
+      expect(helper, isNot(other));
+    });
+
+    test("keeps its hash code when a callback or an observer is added", () {
+      final before = helper.hashCode;
+
+      helper.onObserver(NavigatorObserver());
+      helper.onPage(FakeRoute.home, (context, state) => const RoutePageDetails(widget: SizedBox()));
+
+      expect(helper.hashCode, before);
+    });
+  });
+
   group("AbstractRoutesHelper.onPage", () {
     test("keeps a callback per page", () {
       expect(helper.createPageCallback.keys, containsAll(FakeRoute.values));

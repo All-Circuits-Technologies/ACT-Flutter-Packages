@@ -38,9 +38,12 @@ void main() {
       expect(_fullRequest(), isNot(_fullRequest().copyWith(relativeRoute: "tags")));
     });
 
-    test("is the same request as one which only differs by its timeout", () {
-      // The timeout is not part of what makes a request, it says how long we wait for its answer
-      expect(_fullRequest(), _fullRequest().copyWith(timeout: const Duration(minutes: 1)));
+    test("is another request when only its timeout differs", () {
+      expect(_fullRequest(), isNot(_fullRequest().copyWith(timeout: const Duration(minutes: 1))));
+    });
+
+    test("has the same hash code as another request which carries the same parameters", () {
+      expect(_fullRequest().hashCode, _fullRequest().hashCode);
     });
   });
 

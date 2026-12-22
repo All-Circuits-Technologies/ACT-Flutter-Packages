@@ -25,18 +25,24 @@ class _SoundHelper extends AbstractMusicSoundHelper<_Sound> {
 
 void main() {
   group("MusicSound", () {
-    test("equals another sound of the same value", () {
+    test("equals another sound of the same value and file", () {
       expect(
         const MusicSound(value: _Sound.click, filePath: "click.mp3"),
         const MusicSound(value: _Sound.click, filePath: "click.mp3"),
       );
     });
 
-    test("equals a sound of the same value which comes from another file", () {
-      // A sound is named by its value, which is what an application asks to play
+    test("has the same hash code as another sound of the same value and file", () {
+      expect(
+        const MusicSound(value: _Sound.click, filePath: "click.mp3").hashCode,
+        const MusicSound(value: _Sound.click, filePath: "click.mp3").hashCode,
+      );
+    });
+
+    test("differs from a sound of the same value which comes from another file", () {
       expect(
         const MusicSound(value: _Sound.click, filePath: "click.mp3"),
-        const MusicSound(value: _Sound.click, filePath: "another.mp3"),
+        isNot(const MusicSound(value: _Sound.click, filePath: "another.mp3")),
       );
     });
 

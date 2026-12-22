@@ -395,7 +395,10 @@ void main() {
       expect(isSent, isFalse);
       expect(
         logging.logs.where(
-          (log) => log.logLevel == LogsLevel.error && log.message.contains("send a message"),
+          (log) =>
+              log.logLevel == LogsLevel.error &&
+              log.method == "ERROR" &&
+              log.message.contains("send a message"),
         ),
         hasLength(1),
       );

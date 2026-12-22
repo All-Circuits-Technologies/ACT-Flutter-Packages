@@ -40,9 +40,10 @@ void main() {
     test("is a copy the changes of which do not reach the options it was built from", () {
       final options = _options();
 
-      ConsentOptionsModel<FakeOptions>.copy(options)
-          .setOptionState(FakeOptions.mandatory, ConsentStateEnum.notAccepted);
+      final changed = ConsentOptionsModel<FakeOptions>.copy(options)
+          .copyWithOptionState(FakeOptions.mandatory, ConsentStateEnum.notAccepted);
 
+      expect(changed.getOptionState(FakeOptions.mandatory), ConsentStateEnum.notAccepted);
       expect(options.getOptionState(FakeOptions.mandatory), ConsentStateEnum.accepted);
     });
   });
@@ -55,19 +56,39 @@ void main() {
     });
 
     test("knows nothing of an option the consent does not carry", () {
-      const options = ConsentOptionsModel<FakeOptions>(options: {});
+      final options = const ConsentOptionsModel<FakeOptions>(options: {});
 
       expect(options.getOptionState(FakeOptions.mandatory), ConsentStateEnum.unknown);
     });
   });
 
-  group("ConsentOptionsModel.setOptionState", () {
-    test("keeps what the user answered on an option", () {
+  group("ConsentOptionsModel.copyWithOptionState", () {
+    test("returns options holding what the user answered on an option", () {
       final options = _options();
 
-      options.setOptionState(FakeOptions.optional, ConsentStateEnum.notAccepted);
+      final changed = options.copyWithOptionState(
+        FakeOptions.optional,
+        ConsentStateEnum.notAccepted,
+      );
 
-      expect(options.getOptionState(FakeOptions.optional), ConsentStateEnum.notAccepted);
+      expect(changed.getOptionState(FakeOptions.optional), ConsentStateEnum.notAccepted);
+      expect(changed.getOptionState(FakeOptions.mandatory), ConsentStateEnum.accepted);
+    });
+
+    test("leaves the options it is called on unchanged", () {
+      final options = _options();
+
+      options.copyWithOptionState(FakeOptions.optional, ConsentStateEnum.notAccepted);
+
+      expect(options.getOptionState(FakeOptions.optional), ConsentStateEnum.accepted);
+    });
+
+    test("adds an option the options did not hold", () {
+      final options = const ConsentOptionsModel<FakeOptions>(options: {});
+
+      final changed = options.copyWithOptionState(FakeOptions.optional, ConsentStateEnum.accepted);
+
+      expect(changed.optionMap, {FakeOptions.optional: ConsentStateEnum.accepted});
     });
   });
 
@@ -93,7 +114,7 @@ void main() {
     });
 
     test("drops an option it does not carry itself", () {
-      const options = ConsentOptionsModel<FakeOptions>(
+      final options = const ConsentOptionsModel<FakeOptions>(
         options: {FakeOptions.mandatory: ConsentStateEnum.notAccepted},
       );
 
@@ -127,6 +148,36 @@ void main() {
   });
 
   group("ConsentOptionsModel", () {
+    test("can be built as a constant", () {
+      const options = ConsentOptionsModel<FakeOptions>(
+        options: {FakeOptions.mandatory: ConsentStateEnum.accepted},
+      );
+
+      expect(options.getOptionState(FakeOptions.mandatory), ConsentStateEnum.accepted);
+    });
+
+    test("exposes an option map which cannot be changed when it builds the map itself", () {
+      final options = ConsentOptionsModel<FakeOptions>.fromKeys(
+        FakeOptions.values,
+        ConsentStateEnum.accepted,
+      );
+
+      expect(
+        () => options.optionMap[FakeOptions.mandatory] = ConsentStateEnum.notAccepted,
+        throwsUnsupportedError,
+      );
+    });
+
+    test("gives the same option map each time it is asked", () {
+      final options = _options();
+
+      expect(identical(options.optionMap, options.optionMap), isTrue);
+    });
+
+    test("is found in a set through an equal options", () {
+      expect({_options()}, contains(_options()));
+    });
+
     test("is the same options as another one which holds the same answers", () {
       expect(_options(), _options());
       expect(_options().hashCode, _options().hashCode);
