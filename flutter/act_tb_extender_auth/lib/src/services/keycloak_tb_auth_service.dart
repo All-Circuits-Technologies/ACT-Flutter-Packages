@@ -2,9 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
-import 'dart:async';
-
 import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_life_cycle/act_life_cycle.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_oauth2_core/act_oauth2_core.dart';
@@ -89,8 +88,8 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// The function which tells the application that a session ended, if it asked to be told
   final OnSignOut? _onSignOut;
 
-  /// The controller of the authentication status stream
-  final StreamController<AuthStatus> _authStatusCtrl;
+  /// The current authentication status, and the stream of its changes
+  final ValueKeeperWithStream<AuthStatus> _authStatusKeeper;
 
   /// The mutex which guards the public entry points against the concurrent calls
   final Mutex _mutex;
@@ -102,9 +101,6 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   /// [setStorageService] logs the status of the user, and an application may call it before the
   /// service is initialized.
   final LogsHelper _logsHelper;
-
-  /// The current authentication status
-  AuthStatus _authStatus;
 
   /// The ThingsBoard tokens held in memory, which [_storageService] mirrors
   AuthTokens? _tbTokens;
@@ -124,11 +120,11 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
 
   /// {@macro act_shared_auth.MixinAuthService.authStatus}
   @override
-  AuthStatus get authStatus => _authStatus;
+  AuthStatus get authStatus => _authStatusKeeper.value;
 
   /// {@macro act_shared_auth.MixinAuthService.authStatusStream}
   @override
-  Stream<AuthStatus> get authStatusStream => _authStatusCtrl.stream;
+  Stream<AuthStatus> get authStatusStream => _authStatusKeeper.valueStream;
 
   /// Class constructor
   ///
@@ -153,8 +149,7 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
     LogsHelper? parentLogsHelper,
   }) : _provider = keycloakProvider,
        _appAuth = appAuth ?? const FlutterAppAuth(),
-       _authStatus = AuthStatus.signedOut,
-       _authStatusCtrl = StreamController<AuthStatus>.broadcast(),
+       _authStatusKeeper = ValueKeeperWithStream(value: AuthStatus.signedOut),
        _mutex = Mutex(),
        _brokerClientInitialized = false,
        _logsHelper =
@@ -654,14 +649,13 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
 
   /// Set the [AuthStatus] and tell the stream when it changed.
   void _setAuthStatus(AuthStatus value) {
-    if (value == _authStatus) {
+    if (value == authStatus) {
       // Nothing to do
       return;
     }
 
     _logsHelper.d("New auth value: $value");
-    _authStatus = value;
-    _authStatusCtrl.add(value);
+    _authStatusKeeper.value = value;
   }
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
@@ -671,7 +665,7 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
     if (_brokerClientInitialized) {
       await _brokerClient.disposeLifeCycle();
     }
-    await _authStatusCtrl.close();
+    await _authStatusKeeper.disposeLifeCycle();
 
     return super.disposeLifeCycle();
   }

@@ -11,6 +11,7 @@ import 'package:act_amplify_cognito/src/cognito_sign_up_service.dart';
 import 'package:act_amplify_cognito/src/cognito_user_service.dart';
 import 'package:act_amplify_core/act_amplify_core.dart';
 import 'package:act_dart_result/act_dart_result.dart';
+import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_shared_auth/act_shared_auth.dart';
 import 'package:amplify_auth_cognito/amplify_auth_cognito.dart';
@@ -42,27 +43,23 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
   /// This service manages account deletion
   late final CognitoDeleteService _deleteService;
 
-  /// This stream controller sends event when the [AuthStatus] change
-  final StreamController<AuthStatus> _authStatusCtrl;
-
   /// This contains the list of all the subscriptions done in the service
   final List<StreamSubscription> _cognitoStreamSubs;
 
-  /// The current [AuthStatus]
-  AuthStatus _authStatus;
+  /// The current [AuthStatus], and the stream of its changes
+  final ValueKeeperWithStream<AuthStatus> _authStatusKeeper;
 
   /// Get the stream linked to the [AuthStatus] current value
   @override
-  Stream<AuthStatus> get authStatusStream => _authStatusCtrl.stream;
+  Stream<AuthStatus> get authStatusStream => _authStatusKeeper.valueStream;
 
   /// Get the current [AuthStatus] value
   @override
-  AuthStatus get authStatus => _authStatus;
+  AuthStatus get authStatus => _authStatusKeeper.value;
 
   /// Class constructor
   AmplifyCognitoService()
-    : _authStatus = AuthStatus.signedOut,
-      _authStatusCtrl = StreamController.broadcast(),
+    : _authStatusKeeper = ValueKeeperWithStream(value: AuthStatus.signedOut),
       _cognitoStreamSubs = [],
       super();
 
@@ -96,9 +93,9 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
       _deleteService.initLifeCycle(),
     ]);
 
-    // If the user is currently signed in we set the status in [_authStatus]
+    // If the user is currently signed in we set the status in the keeper
     if (await _userService.isUserSigned()) {
-      _authStatus = AuthStatus.signedIn;
+      _authStatusKeeper.value = AuthStatus.signedIn;
     }
   }
 
@@ -332,14 +329,13 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
 
   /// To call in order to the set the [AuthStatus] and send an event to the [AuthStatus] stream
   void _setAuthStatus(AuthStatus value) {
-    if (value == _authStatus) {
+    if (value == authStatus) {
       // Nothing to do
       return;
     }
 
     _logsHelper.d("New auth value: $value");
-    _authStatus = value;
-    _authStatusCtrl.add(value);
+    _authStatusKeeper.value = value;
   }
 
   /// {@macro act_foundation.MixinWithLifeCycleDispose.disposeLifeCycle}
@@ -360,7 +356,7 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
 
     await Future.wait(subsFuture);
 
-    await _authStatusCtrl.close();
+    await _authStatusKeeper.disposeLifeCycle();
     await super.disposeLifeCycle();
   }
 }
