@@ -13,13 +13,13 @@ class FakeClientLogin extends AbsHttpClientLogin {
   /// What the login answers to the requests, one per request, in order.
   ///
   /// Once the list is empty, every request is answered with [defaultResult].
-  final List<RequestStatus> results = [];
+  final List<RequestStatus> results;
 
   /// The requests the login was asked to sign, in the order it was asked.
-  final List<RequestParam> signed = [];
+  final List<RequestParam> signed;
 
   /// The number of times the logins were cleared.
-  int clearCount = 0;
+  int clearCount;
 
   /// What the login answers once the lined up answers have all been given.
   RequestStatus defaultResult;
@@ -31,7 +31,9 @@ class FakeClientLogin extends AbsHttpClientLogin {
     super.loginFailPolicy,
     this.initResult = true,
     this.defaultResult = RequestStatus.success,
-  });
+  }) : results = [],
+       signed = [],
+       clearCount = 0;
 
   /// {@macro act_http_client_manager.AbsServerLogin.initLogin}
   @override

@@ -12,13 +12,15 @@ import 'package:test/test.dart';
 /// A file config manager which declares the variables the tests read.
 class _TestFileConfigManager extends AbsFileConfigManager {
   /// The level of the logs, which has a default value.
-  final logLevel = const NotNullableConfigVar<String>("logs.level", defaultValue: "info");
+  final NotNullableConfigVar<String> logLevel;
 
   /// The number of log files to keep.
-  final logsNb = const ConfigVar<int>("logs.logsNb");
+  final ConfigVar<int> logsNb;
 
   /// Class constructor
-  _TestFileConfigManager({required super.logger, super.configDir, super.env});
+  _TestFileConfigManager({required super.logger, super.configDir, super.env})
+    : logLevel = const NotNullableConfigVar<String>("logs.level", defaultValue: "info"),
+      logsNb = const ConfigVar<int>("logs.logsNb");
 }
 
 void main() {

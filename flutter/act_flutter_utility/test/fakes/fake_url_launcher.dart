@@ -18,13 +18,15 @@ class FakeUrlLauncher extends UrlLauncherPlatform with MockPlatformInterfaceMixi
   final bool launchAnswer;
 
   /// The urls the platform was asked about.
-  final List<String> askedUrls = [];
+  final List<String> askedUrls;
 
   /// The urls the platform was asked to open.
-  final List<String> launchedUrls = [];
+  final List<String> launchedUrls;
 
   /// Class constructor
-  FakeUrlLauncher({this.canLaunchAnswer = true, this.launchAnswer = true});
+  FakeUrlLauncher({this.canLaunchAnswer = true, this.launchAnswer = true})
+    : askedUrls = [],
+      launchedUrls = [];
 
   /// Installs the fake as the platform the url launcher talks to.
   static FakeUrlLauncher install({bool canLaunchAnswer = true, bool launchAnswer = true}) {

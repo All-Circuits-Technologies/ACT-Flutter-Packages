@@ -11,11 +11,14 @@ class _PlainManager extends AbsWithLifeCycle with MixinUiLifeCycle;
 
 /// A manager which records the order of the steps of its whole life cycle.
 class _RecordingManager extends AbsWithLifeCycle with MixinUiLifeCycle {
-  final List<String> steps = [];
+  final List<String> steps;
 
   BuildContext? seenContext;
 
   Object? seenError;
+
+  /// Class constructor
+  _RecordingManager() : steps = [];
 
   @override
   Future<void> initLifeCycle() async {

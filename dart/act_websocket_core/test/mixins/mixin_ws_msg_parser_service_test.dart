@@ -36,7 +36,10 @@ void main() {
 /// A service which only records the raw messages it is given.
 class _RecordingParser extends AbsWithLifeCycle with MixinWsMsgParserService {
   /// The messages the service has been given.
-  final List<Object?> received = [];
+  final List<Object?> received;
+
+  /// Class constructor
+  _RecordingParser() : received = [];
 
   /// {@macro act_websocket_core.MixinWsMsgParserService.onRawMessageReceived}
   @override

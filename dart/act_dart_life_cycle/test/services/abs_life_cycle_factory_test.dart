@@ -8,7 +8,10 @@ import 'package:test/test.dart';
 
 /// A manager which says whether it has been initialised.
 class _Manager extends AbsWithLifeCycle {
-  bool initialised = false;
+  bool initialised;
+
+  /// Class constructor
+  _Manager() : initialised = false;
 
   @override
   Future<void> initLifeCycle() async {

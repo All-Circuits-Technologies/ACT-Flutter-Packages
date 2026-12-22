@@ -12,23 +12,25 @@ import 'package:test/test.dart';
 /// A config manager which gets its configuration from a map given at construction.
 class _FakeConfigManager extends AbsCoreConfigManager {
   /// The level of the logs, which has a default value.
-  final logLevel = const NotNullableConfigVar<String>("logs.level", defaultValue: "info");
+  final NotNullableConfigVar<String> logLevel;
 
   /// The number of log files to keep.
-  final logsNb = const ConfigVar<int>("logs.logsNb");
+  final ConfigVar<int> logsNb;
 
   /// The configuration [loadConfigs] returns.
   final Map<String, dynamic> configs;
 
   /// The number of times [loadConfigs] has been called.
-  int loadCount = 0;
+  int loadCount;
 
   /// Class constructor
   _FakeConfigManager({
     required super.logger,
     this.configs = const {},
     super.env = Environment.production,
-  });
+  }) : logLevel = const NotNullableConfigVar<String>("logs.level", defaultValue: "info"),
+       logsNb = const ConfigVar<int>("logs.logsNb"),
+       loadCount = 0;
 
   /// Give the configuration of the manager and count the call.
   @override

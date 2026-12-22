@@ -57,15 +57,19 @@ class FakePlatformManager extends PlatformManager {
 
 /// The life cycle of an application under test.
 class FakeAppLifeCycleManager extends AppLifeCycleManager {
-  final StreamController<AppLifecycleState?> _ctrl =
-      StreamController<AppLifecycleState?>.broadcast();
+  final StreamController<AppLifecycleState?> _ctrl;
 
   /// The number of times the application was asked to wait for its own return.
-  int waitCount = 0;
+  int waitCount;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.lifeCycleStream}
   @override
   Stream<AppLifecycleState?> get lifeCycleStream => _ctrl.stream;
+
+  /// Class constructor
+  FakeAppLifeCycleManager()
+    : _ctrl = StreamController<AppLifecycleState?>.broadcast(),
+      waitCount = 0;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.waitForegroundApp}
   @override
@@ -83,10 +87,13 @@ class FakeAppLifeCycleManager extends AppLifeCycleManager {
 /// The permissions of the device, answered by the test.
 class FakePermissionsPlatform extends PermissionHandlerPlatform {
   /// The status of each permission, the ones which are absent being denied.
-  final Map<Permission, PermissionStatus> statuses = {};
+  final Map<Permission, PermissionStatus> statuses;
 
   /// The status a permission takes once it has been requested.
-  PermissionStatus answerToRequest = PermissionStatus.granted;
+  PermissionStatus answerToRequest;
+
+  /// Class constructor
+  FakePermissionsPlatform() : statuses = {}, answerToRequest = PermissionStatus.granted;
 
   /// Installs this platform as the one the plugin of the permissions reads.
   static FakePermissionsPlatform install() {
@@ -128,10 +135,10 @@ class FakePermissionsPlatform extends PermissionHandlerPlatform {
 /// and which position the device answers.
 class FakeGeolocatorPlatform extends GeolocatorPlatform {
   /// The stream the service of the location is told over.
-  final StreamController<ServiceStatus> _statusCtrl = StreamController<ServiceStatus>.broadcast();
+  final StreamController<ServiceStatus> _statusCtrl;
 
   /// Whether the service of the location is switched on.
-  bool serviceEnabled = true;
+  bool serviceEnabled;
 
   /// The position the device answers, if it answers any.
   Position? position;
@@ -140,7 +147,13 @@ class FakeGeolocatorPlatform extends GeolocatorPlatform {
   Exception? error;
 
   /// The settings the device was asked for a position with, in the order they were.
-  final List<LocationSettings?> asked = [];
+  final List<LocationSettings?> asked;
+
+  /// Class constructor
+  FakeGeolocatorPlatform()
+    : _statusCtrl = StreamController<ServiceStatus>.broadcast(),
+      serviceEnabled = true,
+      asked = [];
 
   /// Installs this platform as the one the plugin of the location reads.
   static FakeGeolocatorPlatform install() {
@@ -266,10 +279,10 @@ class FakeLocationViewBuilder extends AbstractViewBuilder {
   bool userAgrees;
 
   /// The reasons the views of which were displayed, in the order they were.
-  final List<AbstractViewContext> displayed = [];
+  final List<AbstractViewContext> displayed;
 
   /// Class constructor
-  FakeLocationViewBuilder({this.userAgrees = true});
+  FakeLocationViewBuilder({this.userAgrees = true}) : displayed = [];
 
   /// {@macro act_contextual_views_manager.AbstractViewBuilder.initProcess}
   @override
@@ -323,10 +336,10 @@ class FakeLocationManager extends LocationManager {
   final LocationInitConfig config;
 
   /// The errors the service of the location raised, in the order they were raised.
-  final List<Object> errors = [];
+  final List<Object> errors;
 
   /// Class constructor
-  FakeLocationManager({this.config = const LocationInitConfig.defaultConfig()});
+  FakeLocationManager({this.config = const LocationInitConfig.defaultConfig()}) : errors = [];
 
   /// The permissions the manager needs, which is what it declares to the permissions service.
   List<PermissionConfig> permissions() => getPermissionsConfig();

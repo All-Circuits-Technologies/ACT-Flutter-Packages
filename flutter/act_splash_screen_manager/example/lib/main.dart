@@ -30,7 +30,10 @@ class _ExampleApp extends StatefulWidget {
 
 class _ExampleAppState extends State<_ExampleApp> {
   /// Whether the application is ready to show its own view.
-  bool _ready = false;
+  bool _ready;
+
+  /// Class constructor
+  _ExampleAppState() : _ready = false;
 
   @override
   void initState() {

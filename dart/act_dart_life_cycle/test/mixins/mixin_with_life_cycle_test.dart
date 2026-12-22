@@ -11,7 +11,10 @@ class _PlainService with MixinWithLifeCycleDispose, MixinWithLifeCycle;
 
 /// A class which records the order of the steps it and the mixin run.
 class _RecordingService with MixinWithLifeCycleDispose, MixinWithLifeCycle {
-  final List<String> steps = [];
+  final List<String> steps;
+
+  /// Class constructor
+  _RecordingService() : steps = [];
 
   @override
   Future<void> initLifeCycle() async {

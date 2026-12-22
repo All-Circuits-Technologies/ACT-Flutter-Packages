@@ -30,11 +30,13 @@ class _FakePlatformManager extends PlatformManager {
 
 /// The life cycle of an application under test, which is never left.
 class _FakeAppLifeCycleManager extends AppLifeCycleManager {
-  final StreamController<AppLifecycleState?> _ctrl =
-      StreamController<AppLifecycleState?>.broadcast();
+  final StreamController<AppLifecycleState?> _ctrl;
 
   @override
   Stream<AppLifecycleState?> get lifeCycleStream => _ctrl.stream;
+
+  /// Class constructor
+  _FakeAppLifeCycleManager() : _ctrl = StreamController<AppLifecycleState?>.broadcast();
 
   Future<void> close() => _ctrl.close();
 }
@@ -42,10 +44,13 @@ class _FakeAppLifeCycleManager extends AppLifeCycleManager {
 /// The permissions of the device, answered by the test.
 class _FakePermissionsPlatform extends PermissionHandlerPlatform {
   /// The status of each permission, the ones which are absent being denied.
-  final Map<Permission, PermissionStatus> statuses = {};
+  final Map<Permission, PermissionStatus> statuses;
 
   /// The status a permission takes once it has been requested.
-  PermissionStatus answerToRequest = PermissionStatus.granted;
+  PermissionStatus answerToRequest;
+
+  /// Class constructor
+  _FakePermissionsPlatform() : statuses = {}, answerToRequest = PermissionStatus.granted;
 
   @override
   Future<PermissionStatus> checkPermissionStatus(Permission permission) async =>
@@ -73,13 +78,13 @@ class _FakePeriphManager extends AbstractPeriphManager {
   bool enablingWorks;
 
   /// The number of times the service was asked to switch itself on.
-  int askedEnabling = 0;
+  int askedEnabling;
 
   /// What the enabling was told about the page which has to stay up.
   bool? enablingWasCompulsory;
 
   /// Class constructor
-  _FakePeriphManager({this.enablingWorks = true});
+  _FakePeriphManager({this.enablingWorks = true}) : askedEnabling = 0;
 
   /// Tells the application that the service of the peripheral is now switched on.
   void tellEnabled({required bool isEnabled}) => setEnabled(isEnabled);

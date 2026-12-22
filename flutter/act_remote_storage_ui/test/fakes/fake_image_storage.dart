@@ -39,13 +39,16 @@ class FakeImageStorageConfig extends AbstractConfigManager with MixinStorageConf
 /// A remote storage which answers what the test asks it to.
 class FakeImageStorageService extends AbsWithLifeCycle with MixinStorageService {
   /// The identifiers a file was asked for, in the order they were asked.
-  final List<String> askedFiles = [];
+  final List<String> askedFiles;
 
   /// The file the storage answers with.
   File? file;
 
   /// The result the storage answers a request for a file with.
-  StorageRequestResult fileResult = StorageRequestResult.success;
+  StorageRequestResult fileResult;
+
+  /// Class constructor
+  FakeImageStorageService() : askedFiles = [], fileResult = StorageRequestResult.success;
 
   @override
   Future<({StorageRequestResult result, String? downloadUrl})> getDownloadUrl(

@@ -12,16 +12,16 @@ class FakeFirebaseService extends AbsFirebaseService {
   final String logCategory;
 
   /// The number of times the service has been initialized.
-  int initCount = 0;
+  int initCount;
 
   /// The number of times the service has been disposed.
-  int disposeCount = 0;
+  int disposeCount;
 
   /// The helper the service builds from the one the manager gives it.
   LogsHelper? logsHelper;
 
   /// Class constructor
-  FakeFirebaseService({this.logCategory = "aService"});
+  FakeFirebaseService({this.logCategory = "aService"}) : initCount = 0, disposeCount = 0;
 
   /// {@macro act_firebase_core.AbsFirebaseService.initLifeCycle}
   @override

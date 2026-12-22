@@ -48,7 +48,7 @@ enum FakeRoute with MixinRoute {
 /// The routes of the application under test.
 class FakeRoutesHelper extends AbstractRoutesHelper<FakeRoute> {
   /// The pages the helper was asked to create, in the order it created them.
-  final List<FakeRoute> createdPages = [];
+  final List<FakeRoute> createdPages;
 
   /// The details the helper answers with for a page, when the test asks for something else than
   /// what the route says.
@@ -63,7 +63,8 @@ class FakeRoutesHelper extends AbstractRoutesHelper<FakeRoute> {
     super.defaultOrientation,
     this.overriddenDetails = const {},
     List<FakeRoute>? configuredPages,
-  }) : super(values: FakeRoute.values) {
+  }) : createdPages = [],
+       super(values: FakeRoute.values) {
     for (final page in configuredPages ?? FakeRoute.values) {
       onPage(page, (context, state) {
         createdPages.add(page);

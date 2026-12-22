@@ -8,9 +8,9 @@ import 'package:test/test.dart';
 /// Serves [elements] by pages of at most `limit` elements, and records the calls it received.
 class _PagedSource {
   final List<int> elements;
-  final List<({int offset, int limit})> calls = [];
+  final List<({int offset, int limit})> calls;
 
-  _PagedSource(this.elements);
+  _PagedSource(this.elements) : calls = [];
 
   Future<List<int>?> request(int offset, int limit) async {
     calls.add((offset: offset, limit: limit));

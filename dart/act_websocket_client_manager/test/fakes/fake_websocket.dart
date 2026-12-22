@@ -33,22 +33,26 @@ class FakeWsServer {
   final HttpServer _server;
 
   /// The sockets which are open, in the order they were opened.
-  final List<WebSocket> sockets = [];
+  final List<WebSocket> sockets;
 
   /// The messages the sockets received, in the order they were received.
-  final List<dynamic> received = [];
+  final List<dynamic> received;
 
   /// The messages the sockets receive, as they are received.
-  final StreamController<dynamic> _receivedCtrl = StreamController<dynamic>.broadcast();
+  final StreamController<dynamic> _receivedCtrl;
 
   /// The stream a test waits on to know that a message reached the server.
   Stream<dynamic> get receivedStream => _receivedCtrl.stream;
 
   /// The number of sockets the server accepted.
-  int connectionCount = 0;
+  int connectionCount;
 
   /// Class constructor
-  FakeWsServer._(this._server);
+  FakeWsServer._(this._server)
+    : sockets = [],
+      received = [],
+      _receivedCtrl = StreamController<dynamic>.broadcast(),
+      connectionCount = 0;
 
   /// The address a client reaches the server at.
   Uri get uri => Uri.parse("ws://${_server.address.host}:${_server.port}");
@@ -102,13 +106,16 @@ class FakeWsServer {
 /// A parser of the messages the WebSocket receives, which records them.
 class FakeWsParser extends AbsWithLifeCycle with MixinWsMsgParserService {
   /// The messages the parser was handed, in the order it was handed them.
-  final List<dynamic> messages = [];
+  final List<dynamic> messages;
 
   /// The number of times the parser was initialized.
-  int initCount = 0;
+  int initCount;
 
   /// The number of times the parser was disposed.
-  int disposeCount = 0;
+  int disposeCount;
+
+  /// Class constructor
+  FakeWsParser() : messages = [], initCount = 0, disposeCount = 0;
 
   @override
   Future<void> initLifeCycle() async {
@@ -138,11 +145,12 @@ class FakeWsParser extends AbsWithLifeCycle with MixinWsMsgParserService {
 /// A parser of the events an application under test listens for.
 class FakeEventParser extends AbsWsEventMsgParser<FakeEvents> {
   /// The data the parser was handed for each event it was told about.
-  final List<dynamic> data = [];
+  final List<dynamic> data;
 
   /// Class constructor
   FakeEventParser({super.parentLogger, super.eventJsonKey, super.dataJsonKey})
-    : super(eventsList: FakeEvents.values, logsCategory: "aParser");
+    : data = [],
+      super(eventsList: FakeEvents.values, logsCategory: "aParser");
 
   /// Listens for [event] and records the data which comes with it.
   void listenFor(FakeEvents event) => registerEventCallback(event, data.add);

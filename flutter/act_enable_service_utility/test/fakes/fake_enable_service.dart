@@ -23,15 +23,19 @@ const anElement = EnableServiceElement.ble;
 /// application that it was left and that it came back as soon as it is asked to wait for it.
 class FakeAppLifeCycleManager extends AppLifeCycleManager {
   /// The stream the life cycle of the application is told over.
-  final StreamController<AppLifecycleState?> _ctrl =
-      StreamController<AppLifecycleState?>.broadcast();
+  final StreamController<AppLifecycleState?> _ctrl;
 
   /// The number of times the application was asked to wait for its own return.
-  int waitCount = 0;
+  int waitCount;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.lifeCycleStream}
   @override
   Stream<AppLifecycleState?> get lifeCycleStream => _ctrl.stream;
+
+  /// Class constructor
+  FakeAppLifeCycleManager()
+    : _ctrl = StreamController<AppLifecycleState?>.broadcast(),
+      waitCount = 0;
 
   /// {@macro act_app_life_cycle_manager.AppLifeCycleManager.waitForegroundApp}
   @override
@@ -120,10 +124,10 @@ class FakeServiceViewBuilder extends AbstractViewBuilder {
   bool userAgrees;
 
   /// The reasons the views of which were displayed, in the order they were.
-  final List<AbstractViewContext> displayed = [];
+  final List<AbstractViewContext> displayed;
 
   /// Class constructor
-  FakeServiceViewBuilder({this.userAgrees = true});
+  FakeServiceViewBuilder({this.userAgrees = true}) : displayed = [];
 
   /// {@macro act_contextual_views_manager.AbstractViewBuilder.initProcess}
   @override
@@ -163,10 +167,10 @@ class FakeEnableService extends AbsWithLifeCycle with MEnableService {
   bool enablingWorks;
 
   /// The number of times the service was asked to enable itself.
-  int askCount = 0;
+  int askCount;
 
   /// Class constructor
-  FakeEnableService({this.element = anElement, this.enablingWorks = true});
+  FakeEnableService({this.element = anElement, this.enablingWorks = true}) : askCount = 0;
 
   /// Tells the application that the system service is now enabled or not.
   void tellEnabled({required bool isEnabled}) => setEnabled(isEnabled);
