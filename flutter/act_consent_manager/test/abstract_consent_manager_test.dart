@@ -122,8 +122,8 @@ void main() {
       addTearDown(controller.close);
       final observer = FakeObserver(stream: controller.stream, get: () => true);
       final service = aService();
-      final manager = await aManager({FakeConsentType.terms: service})
-        ..register(observer);
+      final manager = await aManager({FakeConsentType.terms: service});
+      manager.register(observer);
 
       await manager.disposeLifeCycle();
 

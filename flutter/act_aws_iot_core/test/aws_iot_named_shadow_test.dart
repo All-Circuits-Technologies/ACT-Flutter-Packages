@@ -138,7 +138,8 @@ void main() {
       await pumpAwsIot();
       await theServerAnswers(ShadowTopicsEnum.getAccepted, aShadowDoc(version: 2));
 
-      expect(await request, isTrue);
+      final isSuccess = await request;
+      expect(isSuccess, isTrue);
     });
 
     test("answers that the request failed when the server turned it down", () async {
@@ -148,14 +149,16 @@ void main() {
       await pumpAwsIot();
       await theServerAnswers(ShadowTopicsEnum.getRejected, aRejectionDoc());
 
-      expect(await request, isFalse);
+      final isSuccess = await request;
+      expect(isSuccess, isFalse);
     });
 
     test("answers that the request failed when it cannot be published", () async {
       final shadow = await aSyncedShadow();
       mqtt.canPublish = false;
 
-      expect(await shadow.requestGet(), isFalse);
+      final isSuccess = await shadow.requestGet();
+      expect(isSuccess, isFalse);
     });
 
     test("keeps what it knows of a shadow whose answer it cannot read", () async {
@@ -242,7 +245,8 @@ void main() {
         aShadowDoc(version: 2, clientToken: tokenOfLastUpdate()),
       );
 
-      expect(await request, isTrue);
+      final isSuccess = await request;
+      expect(isSuccess, isTrue);
     });
 
     test("waits for the answer which carries the token of its own request", () async {
@@ -264,7 +268,8 @@ void main() {
         aShadowDoc(version: 3, clientToken: tokenOfLastUpdate()),
       );
 
-      expect(await request, isTrue);
+      final isSuccess = await request;
+      expect(isSuccess, isTrue);
     });
 
     test("answers that the update failed when the server turned it down", () async {
@@ -274,21 +279,24 @@ void main() {
       await pumpAwsIot();
       await theServerAnswers(ShadowTopicsEnum.updateRejected, aRejectionDoc(code: 409));
 
-      expect(await request, isFalse);
+      final isSuccess = await request;
+      expect(isSuccess, isFalse);
     });
 
     test("asks the server for nothing when the state it is asked for is the one it asked "
         "for", () async {
       final shadow = await aSyncedShadow(version: 2, desired: {"led": true});
 
-      expect(await shadow.requestUpdate({"led": true}), isFalse);
+      final isSuccess = await shadow.requestUpdate({"led": true});
+      expect(isSuccess, isFalse);
       expect(mqtt.published, isEmpty);
     });
 
     test("answers that the update failed when the state cannot be encoded", () async {
       final shadow = await aSyncedShadow();
 
-      expect(await shadow.requestUpdate({"led": Object()}), isFalse);
+      final isSuccess = await shadow.requestUpdate({"led": Object()});
+      expect(isSuccess, isFalse);
       expect(mqtt.published, isEmpty);
     });
 
@@ -308,14 +316,16 @@ void main() {
       );
       await theServerAnswers(ShadowTopicsEnum.updateRejected, aRejectionDoc(code: 409));
 
-      expect(await request, isTrue);
+      final isSuccess = await request;
+      expect(isSuccess, isTrue);
     });
 
     test("answers that the update failed when it cannot be published", () async {
       final shadow = await aSyncedShadow();
       mqtt.canPublish = false;
 
-      expect(await shadow.requestUpdate({"led": true}), isFalse);
+      final isSuccess = await shadow.requestUpdate({"led": true});
+      expect(isSuccess, isFalse);
     });
 
     test("reads the state the server answers to an update", () async {

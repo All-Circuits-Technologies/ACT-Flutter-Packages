@@ -139,11 +139,11 @@ class FakeNoAuthReqManager extends TbNoAuthServerReqManager {
 
   /// Runs the request and answers its result as a success.
   @override
-  Future<ResultWithStatus<RequestStatus, T>> request<T>(TbRequestToCall<T> requestToCall) async =>
-      ResultWithStatus<RequestStatus, T>(
-        status: RequestStatus.ok,
-        value: await requestToCall(client),
-      );
+  Future<ResultWithStatus<RequestStatus, T>> request<T>(TbRequestToCall<T> requestToCall) async {
+    final value = await requestToCall(client);
+
+    return ResultWithStatus<RequestStatus, T>(status: RequestStatus.ok, value: value);
+  }
 
   /// The configuration a manager which is never initialized never reads.
   static MixinThingsboardConf _confIsNeverRead() =>
@@ -171,7 +171,9 @@ class FakeTbReqManager extends AbsTbServerReqManager {
       return ResultWithStatus<RequestStatus, T>(status: answer);
     }
 
-    return ResultWithStatus<RequestStatus, T>(status: answer, value: await requestToCall(tbClient));
+    final value = await requestToCall(tbClient);
+
+    return ResultWithStatus<RequestStatus, T>(status: answer, value: value);
   }
 }
 

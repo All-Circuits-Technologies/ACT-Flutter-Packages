@@ -67,7 +67,8 @@ void main() {
     test("completes nothing unless the service says otherwise", () async {
       final config = AmplifyConfig.fromJson(const {});
 
-      expect(await _PlainService().updateAmplifyConfig(config), same(config));
+      final updatedConfig = await _PlainService().updateAmplifyConfig(config);
+      expect(updatedConfig, same(config));
     });
   });
 

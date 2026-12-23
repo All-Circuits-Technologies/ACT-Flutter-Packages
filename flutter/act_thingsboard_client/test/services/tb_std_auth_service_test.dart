@@ -257,13 +257,15 @@ void main() {
       serverAnswers();
       await service.signInUser(username: "a user", password: "a password");
 
-      expect(await service.isUserSigned(), isTrue);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isTrue);
     });
 
     test("says that a user who never signed in is not signed in", () async {
       final service = await aService(withoutStorage: true);
 
-      expect(await service.isUserSigned(), isFalse);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isFalse);
     });
   });
 

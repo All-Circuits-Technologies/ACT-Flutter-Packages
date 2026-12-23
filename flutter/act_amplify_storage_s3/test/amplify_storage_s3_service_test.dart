@@ -49,7 +49,8 @@ void main() {
     test("brings the S3 plugin of Amplify along", () async {
       final service = await aService();
 
-      expect(await service.getLinkedPluginsList(), [isA<AmplifyStorageS3>()]);
+      final plugins = await service.getLinkedPluginsList();
+      expect(plugins, [isA<AmplifyStorageS3>()]);
     });
   });
 
@@ -73,7 +74,8 @@ void main() {
         ),
       ];
 
-      final page = (await service.listFiles("aFolder/")).value;
+      final listResult = await service.listFiles("aFolder/");
+      final page = listResult.value;
 
       expect(page?.items, [
         StorageFile(
@@ -90,7 +92,8 @@ void main() {
       bucket.nextToken = "aToken";
       bucket.hasNextPage = true;
 
-      final page = (await service.listFiles("aFolder/")).value;
+      final listResult = await service.listFiles("aFolder/");
+      final page = listResult.value;
 
       expect(page?.nextPageToken, "aToken");
       expect(page?.hasNextPage, isTrue);
@@ -141,14 +144,16 @@ void main() {
     test("says the request went through when the bucket answered", () async {
       final service = await aService();
 
-      expect((await service.listFiles("aFolder/")).status, StorageRequestResult.ok);
+      final listResult = await service.listFiles("aFolder/");
+      expect(listResult.status, StorageRequestResult.ok);
     });
 
     test("hands back no page when the bucket refused the request", () async {
       final service = await aService();
       bucket.error = _AFailure();
 
-      expect((await service.listFiles("aFolder/")).value, isNull);
+      final listResult = await service.listFiles("aFolder/");
+      expect(listResult.value, isNull);
     });
 
     test("logs the listing which failed under the logs of the manager", () async {
@@ -173,7 +178,8 @@ void main() {
     test("keeps the object under the directory it is given", () async {
       final service = await aService();
 
-      final file = (await service.getFile("aFolder/anObject", directory: directory)).value;
+      final fileResult = await service.getFile("aFolder/anObject", directory: directory);
+      final file = fileResult.value;
 
       expect(file?.path, "${directory.path}/aFolder/anObject");
     });
@@ -189,7 +195,8 @@ void main() {
     test("says the request went through when the bucket answered", () async {
       final service = await aService();
 
-      final result = (await service.getFile("aFolder/anObject", directory: directory)).status;
+      final fileResult = await service.getFile("aFolder/anObject", directory: directory);
+      final result = fileResult.status;
 
       expect(result, StorageRequestResult.ok);
     });
@@ -238,7 +245,8 @@ void main() {
       final service = await aService();
       bucket.error = _AFailure();
 
-      final file = (await service.getFile("aFolder/anObject", directory: directory)).value;
+      final fileResult = await service.getFile("aFolder/anObject", directory: directory);
+      final file = fileResult.value;
 
       expect(file, isNull);
     });
@@ -248,7 +256,8 @@ void main() {
       () async {
         final service = await aService();
 
-        final file = (await service.getFile("aFolder/anObject")).value;
+        final fileResult = await service.getFile("aFolder/anObject");
+        final file = fileResult.value;
 
         expect(file?.path, "${directory.path}/aFolder/anObject");
       },
@@ -258,7 +267,8 @@ void main() {
       final service = await aService();
       FakeDirectories.install();
 
-      final result = (await service.getFile("aFolder/anObject")).status;
+      final fileResult = await service.getFile("aFolder/anObject");
+      final result = fileResult.status;
 
       expect(result, StorageRequestResult.ioError);
     });
@@ -295,7 +305,8 @@ void main() {
       final service = await aService();
       bucket.url = Uri.parse("https://a.bucket/aFolder/anObject?signature=aSignature");
 
-      final url = (await service.getDownloadUrl("aFolder/anObject")).value;
+      final urlResult = await service.getDownloadUrl("aFolder/anObject");
+      final url = urlResult.value;
 
       expect(url, "https://a.bucket/aFolder/anObject?signature=aSignature");
     });
@@ -303,14 +314,16 @@ void main() {
     test("says the request went through when the bucket answered", () async {
       final service = await aService();
 
-      expect((await service.getDownloadUrl("aFolder/anObject")).status, StorageRequestResult.ok);
+      final urlResult = await service.getDownloadUrl("aFolder/anObject");
+      expect(urlResult.status, StorageRequestResult.ok);
     });
 
     test("hands back no link when the bucket refused the request", () async {
       final service = await aService();
       bucket.error = _AFailure();
 
-      expect((await service.getDownloadUrl("aFolder/anObject")).value, isNull);
+      final urlResult = await service.getDownloadUrl("aFolder/anObject");
+      expect(urlResult.value, isNull);
     });
   });
 
@@ -319,21 +332,24 @@ void main() {
       final service = await aService();
       bucket.error = const StorageAccessDeniedException("the access was refused");
 
-      expect((await service.getDownloadUrl("anObject")).status, StorageRequestResult.accessDenied);
+      final urlResult = await service.getDownloadUrl("anObject");
+      expect(urlResult.status, StorageRequestResult.accessDenied);
     });
 
     test("blames the credentials when the session of the user is over", () async {
       final service = await aService();
       bucket.error = const SessionExpiredException("the session is over");
 
-      expect((await service.getDownloadUrl("anObject")).status, StorageRequestResult.accessDenied);
+      final urlResult = await service.getDownloadUrl("anObject");
+      expect(urlResult.status, StorageRequestResult.accessDenied);
     });
 
     test("blames nothing in particular for a failure it does not tell apart", () async {
       final service = await aService();
       bucket.error = _AFailure();
 
-      expect((await service.getDownloadUrl("anObject")).status, StorageRequestResult.genericError);
+      final urlResult = await service.getDownloadUrl("anObject");
+      expect(urlResult.status, StorageRequestResult.genericError);
     });
   });
 }

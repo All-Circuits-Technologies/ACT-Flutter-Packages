@@ -181,7 +181,8 @@ void main() {
 
       await manager.setCurrentTheme(newTheme: FakeThemes.green);
 
-      expect((await properties.currentTheme.load()).value, FakeThemes.green.stringValue);
+      final loadResult = await properties.currentTheme.load();
+      expect(loadResult.value, FakeThemes.green.stringValue);
     });
 
     test("refuses a theme the application does not know", () async {
@@ -190,7 +191,8 @@ void main() {
       await manager.setCurrentTheme(newTheme: FakeThemes.green);
 
       expect(manager.currentTheme, FakeThemes.blue);
-      expect((await properties.currentTheme.load()).value, isNull);
+      final loadResult = await properties.currentTheme.load();
+      expect(loadResult.value, isNull);
     });
   });
 
@@ -210,7 +212,8 @@ void main() {
 
       await manager.setBrightness(newBrightness: Brightness.light);
 
-      expect((await properties.currentThemeLightMode.load()).value, isTrue);
+      final loadResult = await properties.currentThemeLightMode.load();
+      expect(loadResult.value, isTrue);
     });
 
     test("forgets the brightness when the application follows the device again", () async {
@@ -219,7 +222,8 @@ void main() {
       await manager.setBrightness(newBrightness: null);
 
       expect(manager.brightness, isNull);
-      expect((await properties.currentThemeLightMode.load()).value, isNull);
+      final loadResult = await properties.currentThemeLightMode.load();
+      expect(loadResult.value, isNull);
     });
   });
 }

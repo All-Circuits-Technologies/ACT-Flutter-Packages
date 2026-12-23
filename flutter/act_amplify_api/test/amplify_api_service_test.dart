@@ -65,7 +65,8 @@ void main() {
     test("brings the API plugin of Amplify along", () async {
       final service = await aService();
 
-      expect(await service.getLinkedPluginsList(), [isA<AmplifyAPI>()]);
+      final plugins = await service.getLinkedPluginsList();
+      expect(plugins, [isA<AmplifyAPI>()]);
     });
   });
 
@@ -74,7 +75,8 @@ void main() {
       final service = await aService();
       final amplifyConfig = AmplifyConfig.fromJson(const {});
 
-      expect(await service.updateAmplifyConfig(amplifyConfig), same(amplifyConfig));
+      final updatedConfig = await service.updateAmplifyConfig(amplifyConfig);
+      expect(updatedConfig, same(amplifyConfig));
     });
 
     test("completes the configuration with the endpoints the application declared", () async {
@@ -260,13 +262,12 @@ void main() {
       final service = await aService();
       cloud.error = const NetworkException("no network");
 
-      final results = [
-        await service.get("items"),
-        await service.head("items"),
-        await service.put("items"),
-        await service.post("items"),
-        await service.delete("items"),
-      ];
+      final getResult = await service.get("items");
+      final headResult = await service.head("items");
+      final putResult = await service.put("items");
+      final postResult = await service.post("items");
+      final deleteResult = await service.delete("items");
+      final results = [getResult, headResult, putResult, postResult, deleteResult];
 
       expect(results.map((result) => result.status), everyElement(AmplifyApiStatus.networkError));
     });

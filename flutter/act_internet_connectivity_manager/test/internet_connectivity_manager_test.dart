@@ -120,7 +120,8 @@ void main() {
 
       final manager = _TimeoutProbe(configGetter: () => config);
 
-      expect(await manager.requestTimeout, const Duration(seconds: 3));
+      final requestTimeout = await manager.requestTimeout;
+      expect(requestTimeout, const Duration(seconds: 3));
     });
 
     test("logs the failure of the lookup of the server and says there is no connection", () async {

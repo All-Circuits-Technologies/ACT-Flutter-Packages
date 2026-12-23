@@ -27,8 +27,9 @@ void main() {
     test("builds the url of a file under the root of the server", () async {
       final service = await aService("https://files.example/root");
 
+      final urlResult = await service.getDownloadUrl("a/file.txt");
       expect(
-        await service.getDownloadUrl("a/file.txt"),
+        urlResult,
         const ResultWithStatus<StorageRequestResult, String>(
           status: StorageRequestResult.ok,
           value: "https://files.example/root/a/file.txt",
@@ -39,26 +40,23 @@ void main() {
     test("builds the url of a file whose identifier starts with a separator", () async {
       final service = await aService("https://files.example/root");
 
-      expect(
-        (await service.getDownloadUrl("/a/file.txt")).value,
-        "https://files.example/root/a/file.txt",
-      );
+      final urlResult = await service.getDownloadUrl("/a/file.txt");
+      expect(urlResult.value, "https://files.example/root/a/file.txt");
     });
 
     test("accepts a root which already ends with a separator", () async {
       final service = await aService("https://files.example/root/");
 
-      expect(
-        (await service.getDownloadUrl("a/file.txt")).value,
-        "https://files.example/root/a/file.txt",
-      );
+      final urlResult = await service.getDownloadUrl("a/file.txt");
+      expect(urlResult.value, "https://files.example/root/a/file.txt");
     });
 
     test("refuses a file which would climb out of the root of the server", () async {
       final service = await aService("https://files.example/root");
 
+      final urlResult = await service.getDownloadUrl("../elsewhere/file.txt");
       expect(
-        await service.getDownloadUrl("../elsewhere/file.txt"),
+        urlResult,
         const ResultWithStatus<StorageRequestResult, String>(
           status: StorageRequestResult.genericError,
         ),
@@ -68,7 +66,8 @@ void main() {
     test("refuses a file which is the root itself", () async {
       final service = await aService("https://files.example/root");
 
-      expect((await service.getDownloadUrl("")).value, isNull);
+      final urlResult = await service.getDownloadUrl("");
+      expect(urlResult.value, isNull);
     });
   });
 
@@ -153,7 +152,8 @@ void main() {
 
   group("HttpStorageService.headers", () {
     test("sends no header unless the application gives some", () async {
-      expect((await aService("https://files.example/root")).headers, isNull);
+      final service = await aService("https://files.example/root");
+      expect(service.headers, isNull);
     });
 
     test("sends the headers the application gives", () async {

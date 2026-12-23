@@ -26,7 +26,8 @@ void main() {
 
   group("MixinInternetTestConfig", () {
     test("tests a public server unless the application names another one", () async {
-      expect((await aConfig()).serverUriToTest.load().host, "www.google.com");
+      final config = await aConfig();
+      expect(config.serverUriToTest.load().host, "www.google.com");
     });
 
     test("reads the server to test from the configuration", () async {
@@ -36,7 +37,8 @@ void main() {
     });
 
     test("gives the server fifteen seconds to answer by default", () async {
-      expect((await aConfig()).requestTimeout.load(), const Duration(seconds: 15));
+      final config = await aConfig();
+      expect(config.requestTimeout.load(), const Duration(seconds: 15));
     });
 
     test("reads the time the server has to answer from the configuration", () async {
@@ -46,7 +48,8 @@ void main() {
     });
 
     test("waits three hundred milliseconds between two answers by default", () async {
-      expect((await aConfig()).testPeriod.load(), const Duration(milliseconds: 300));
+      final config = await aConfig();
+      expect(config.testPeriod.load(), const Duration(milliseconds: 300));
     });
 
     test("reads the wait between two answers from the configuration", () async {
@@ -56,11 +59,13 @@ void main() {
     });
 
     test("waits for three answers which agree by default", () async {
-      expect((await aConfig()).constantValueNb.load(), 3);
+      final config = await aConfig();
+      expect(config.constantValueNb.load(), 3);
     });
 
     test("tests nothing periodically unless the application asks for it", () async {
-      expect((await aConfig()).periodicVerificationEnable.load(), isFalse);
+      final config = await aConfig();
+      expect(config.periodicVerificationEnable.load(), isFalse);
     });
 
     test("reads the periodic test from the configuration", () async {

@@ -85,7 +85,8 @@ licenses:
     test("adds nothing when the application declares no element", () async {
       await aManager("logs:\n  level: warning");
 
-      expect(await displayedLicenses(), isEmpty);
+      final licenses = await displayedLicenses();
+      expect(licenses, isEmpty);
     });
 
     test("waits for the licenses to be read before it hands any of them over", () async {
@@ -100,7 +101,8 @@ licenses:
     MIT: the text of the MIT license
 ''');
 
-      expect(await displayedLicenses(), hasLength(1));
+      final licenses = await displayedLicenses();
+      expect(licenses, hasLength(1));
     });
   });
 }

@@ -26,11 +26,13 @@ void main() {
 
   group("MixinStorageConfig", () {
     test("uses no cache unless the application asks for one", () async {
-      expect((await aConfig()).storageCacheUseConf.load(), isFalse);
+      final config = await aConfig();
+      expect(config.storageCacheUseConf.load(), isFalse);
     });
 
     test("keeps the files of the cache for two weeks by default", () async {
-      expect((await aConfig()).storageCacheStalePeriodConf.load(), const Duration(days: 14));
+      final config = await aConfig();
+      expect(config.storageCacheStalePeriodConf.load(), const Duration(days: 14));
     });
 
     test("reads the days the files are kept for from the configuration", () async {
@@ -40,7 +42,8 @@ void main() {
     });
 
     test("keeps a hundred files in the cache by default", () async {
-      expect((await aConfig()).storageCacheNumberOfObjectsCached.load(), 100);
+      final config = await aConfig();
+      expect(config.storageCacheNumberOfObjectsCached.load(), 100);
     });
 
     test("reads the name of the cache from the configuration", () async {

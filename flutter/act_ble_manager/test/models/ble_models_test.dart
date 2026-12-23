@@ -86,8 +86,10 @@ void main() {
 
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
-      ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
+      ..registerSingleton<AppLifeCycleManager>(lifeCycle);
+
+    final permissionsManager = await _anInitializedPermissionsManager();
+    globalGetIt().registerSingleton<PermissionsManager>(permissionsManager);
 
     config = await FakeBleConfigManager.withContent(aBleConf);
     manager = BleManager(confGetter: () => config);
@@ -264,7 +266,8 @@ void main() {
       addTearDown(device.disposeLifeCycle);
       ble.services = [aDiscoveredService()];
 
-      device.updateServicesAndChar(await FlutterReactiveBle().getDiscoveredServices(aDeviceId));
+      final services = await FlutterReactiveBle().getDiscoveredServices(aDeviceId);
+      device.updateServicesAndChar(services);
 
       expect(device.characteristics.length, 1);
       expect(device.findCharacteristic(aCharacteristicUuid.toString()), isNotNull);
@@ -281,7 +284,8 @@ void main() {
       final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
       addTearDown(device.disposeLifeCycle);
       ble.services = [aDiscoveredService()];
-      device.updateServicesAndChar(await FlutterReactiveBle().getDiscoveredServices(aDeviceId));
+      final services = await FlutterReactiveBle().getDiscoveredServices(aDeviceId);
+      device.updateServicesAndChar(services);
 
       device.updateServicesAndChar(const []);
 
@@ -564,7 +568,8 @@ void main() {
 
       await characteristic.cleanStream();
 
-      expect(await characteristic.prepareWaitResponse(), isNull);
+      final waiter = await characteristic.prepareWaitResponse();
+      expect(waiter, isNull);
     });
 
     test("answers the value the device notified", () async {
@@ -574,7 +579,8 @@ void main() {
       final answer = waiter!.waitResponse();
       notifications.add(const [1, 2, 3]);
 
-      expect(await answer, _received(const [1, 2, 3]));
+      final response = await answer;
+      expect(response, _received(const [1, 2, 3]));
     });
 
     test("answers every waiter of the characteristic with the same value", () async {
@@ -585,7 +591,8 @@ void main() {
       final answers = Future.wait([first!.waitResponse(), second!.waitResponse()]);
       notifications.add(const [1]);
 
-      expect(await answers, [
+      final responses = await answers;
+      expect(responses, [
         _received(const [1]),
         _received(const [1]),
       ]);
@@ -597,14 +604,16 @@ void main() {
       await pumpEventQueue();
       final waiter = await characteristic.prepareWaitResponse();
 
-      expect(await waiter!.waitResponse(timeout: aShortTimeout), _timedOut);
+      final response = await waiter!.waitResponse(timeout: aShortTimeout);
+      expect(response, _timedOut);
     });
 
     test("gives up on a device which answers nothing, and logs an error", () async {
       await subscribe();
       final waiter = await characteristic.prepareWaitResponse();
 
-      expect(await waiter!.waitResponse(timeout: aShortTimeout), _timedOut);
+      final response = await waiter!.waitResponse(timeout: aShortTimeout);
+      expect(response, _timedOut);
       expect(external.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
 
@@ -621,7 +630,8 @@ void main() {
 
       notifications.add(const [1]);
 
-      expect(await answer, _received(const [1]));
+      final response = await answer;
+      expect(response, _received(const [1]));
     });
 
     test("gives up on a device which is disconnecting", () async {
@@ -631,7 +641,8 @@ void main() {
       final answer = waiter!.waitResponse();
       deviceStates.add(DeviceConnectionState.disconnecting);
 
-      expect(await answer, _cancelled);
+      final response = await answer;
+      expect(response, _cancelled);
     });
 
     test("gives up on a device which is disconnected", () async {
@@ -641,7 +652,8 @@ void main() {
       final answer = waiter!.waitResponse();
       deviceStates.add(DeviceConnectionState.disconnected);
 
-      expect(await answer, _cancelled);
+      final response = await answer;
+      expect(response, _cancelled);
     });
 
     test("keeps waiting when the device connects", () async {
@@ -652,7 +664,8 @@ void main() {
       deviceStates.add(DeviceConnectionState.connected);
       notifications.add(const [1]);
 
-      expect(await answer, _received(const [1]));
+      final response = await answer;
+      expect(response, _received(const [1]));
     });
 
     test("gives up when the application stops listening to the characteristic", () async {
@@ -662,7 +675,8 @@ void main() {
       final answer = waiter!.waitResponse();
       await characteristic.cleanStream();
 
-      expect(await answer, _cancelled);
+      final response = await answer;
+      expect(response, _cancelled);
     });
 
     test("gives up when the application listens to the characteristic again", () async {
@@ -672,7 +686,8 @@ void main() {
       final answer = waiter!.waitResponse();
       await characteristic.onStreamUpdate(notifications.stream, deviceStates.stream);
 
-      expect(await answer, _cancelled);
+      final response = await answer;
+      expect(response, _cancelled);
     });
 
     test("answers nothing to a waiting which was given up", () async {
@@ -682,7 +697,8 @@ void main() {
       final answer = waiter!.waitResponse();
       await waiter.cancel();
 
-      expect(await answer, _cancelled);
+      final response = await answer;
+      expect(response, _cancelled);
     });
 
     test("says nothing to the other waiters when one of them is given up", () async {
@@ -694,7 +710,8 @@ void main() {
       await given!.cancel();
       notifications.add(const [1]);
 
-      expect(await answer, _received(const [1]));
+      final response = await answer;
+      expect(response, _received(const [1]));
     });
   });
 
@@ -713,7 +730,8 @@ void main() {
       );
       notifications.add(const [4, 5]);
 
-      expect(await waiter.waitResponse(), _received(const [4, 5]));
+      final response = await waiter.waitResponse();
+      expect(response, _received(const [4, 5]));
     });
   });
 }

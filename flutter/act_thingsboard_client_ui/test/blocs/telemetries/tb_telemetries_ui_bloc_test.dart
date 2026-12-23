@@ -220,7 +220,8 @@ void main() {
 
       requestManager.answers.add(RequestStatus.globalError);
 
-      expect((await callback()).isError, isTrue);
+      final deviceResult = await callback();
+      expect(deviceResult.isError, isTrue);
     });
   });
 

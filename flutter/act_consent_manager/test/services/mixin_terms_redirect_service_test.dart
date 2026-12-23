@@ -62,29 +62,36 @@ void main() {
       final terms = await someTerms();
       final redirection = await aRedirection(terms);
 
-      expect(await redirection.askFor(FakeTermsRoute.about), isNull);
-      expect(await redirection.askFor(FakeTermsRoute.terms), isNull);
+      final aboutRedirectedTo = await redirection.askFor(FakeTermsRoute.about);
+      expect(aboutRedirectedTo, isNull);
+      final termsRedirectedTo = await redirection.askFor(FakeTermsRoute.terms);
+      expect(termsRedirectedTo, isNull);
       expect(terms.userDataCalls, 0);
       expect(terms.latestVersionCalls, 0);
     });
 
     test("imposes the terms page while the user has not accepted the version in force", () async {
-      final redirection = await aRedirection(await someTerms(agreedTo: "v1"));
+      final terms = await someTerms(agreedTo: "v1");
+      final redirection = await aRedirection(terms);
 
-      expect(await redirection.askFor(FakeTermsRoute.home), FakeTermsRoute.terms);
+      final redirectedTo = await redirection.askFor(FakeTermsRoute.home);
+      expect(redirectedTo, FakeTermsRoute.terms);
     });
 
     test("lets a page through once the user accepted the version in force", () async {
-      final redirection = await aRedirection(await someTerms(agreedTo: "v2"));
+      final terms = await someTerms(agreedTo: "v2");
+      final redirection = await aRedirection(terms);
 
-      expect(await redirection.askFor(FakeTermsRoute.home), isNull);
+      final redirectedTo = await redirection.askFor(FakeTermsRoute.home);
+      expect(redirectedTo, isNull);
     });
 
     test("imposes the terms page while it is not known where the terms stand", () async {
       final terms = await someTerms(agreedTo: "v2", versionStatus: ConsentLoadStatus.failed);
       final redirection = await aRedirection(terms);
 
-      expect(await redirection.askFor(FakeTermsRoute.home), FakeTermsRoute.terms);
+      final redirectedTo = await redirection.askFor(FakeTermsRoute.home);
+      expect(redirectedTo, FakeTermsRoute.terms);
       expect(terms.consentState, ConsentStateEnum.unknown);
     });
   });

@@ -76,7 +76,8 @@ void main() {
       await aReaderOf(watcher);
 
       expect(mqtt.subscribed, [aTopic]);
-      expect(await watcher.isSubscribed(), isTrue);
+      final isSubscribed = await watcher.isSubscribed();
+      expect(isSubscribed, isTrue);
     });
 
     test("subscribes once however many readers need its topic", () async {
@@ -95,7 +96,8 @@ void main() {
       await aReaderOf(watcher);
 
       expect(mqtt.subscribed, isEmpty);
-      expect(await watcher.isSubscribed(defaultValue: false), isFalse);
+      final isSubscribed = await watcher.isSubscribed(defaultValue: false);
+      expect(isSubscribed, isFalse);
     });
 
     test("says that it is not subscribed while the server has not answered", () async {
@@ -104,7 +106,8 @@ void main() {
 
       await aReaderOf(watcher);
 
-      expect(await watcher.isSubscribed(defaultValue: false), isFalse);
+      final isSubscribed = await watcher.isSubscribed(defaultValue: false);
+      expect(isSubscribed, isFalse);
     });
 
     test("says that it is not subscribed when the server turned the subscription down", () async {
@@ -114,7 +117,8 @@ void main() {
 
       watcher.onSubEvent(AwsIotMqttSubEvent.subscriptionFailed);
 
-      expect(await watcher.isSubscribed(), isFalse);
+      final isSubscribed = await watcher.isSubscribed();
+      expect(isSubscribed, isFalse);
     });
 
     test("tells its readers the messages which are received on its topic", () async {
@@ -162,7 +166,8 @@ void main() {
       await pumpAwsIot();
 
       expect(mqtt.unsubscribed, [aTopic]);
-      expect(await watcher.isUnsubscribed(), isTrue);
+      final isUnsubscribed = await watcher.isUnsubscribed();
+      expect(isUnsubscribed, isTrue);
     });
 
     test("keeps its subscription while one of its readers is still there", () async {
@@ -214,7 +219,8 @@ void main() {
 
       watcher.onDisconnected();
 
-      expect(await watcher.isSubscribed(defaultValue: false), isFalse);
+      final isSubscribed = await watcher.isSubscribed(defaultValue: false);
+      expect(isSubscribed, isFalse);
     });
 
     test("asks for a subscription the server turned down only once", () async {
@@ -235,11 +241,13 @@ void main() {
       watcher.onSubEvent(AwsIotMqttSubEvent.subscribed);
       watcher.onSubEvent(AwsIotMqttSubEvent.unsubscribed);
 
-      expect(await watcher.isSubscribed(defaultValue: false), isFalse);
+      final isSubscribedOnceUnsubscribed = await watcher.isSubscribed(defaultValue: false);
+      expect(isSubscribedOnceUnsubscribed, isFalse);
 
       watcher.onSubEvent(AwsIotMqttSubEvent.subscribed);
 
-      expect(await watcher.isSubscribed(), isTrue);
+      final isSubscribedAgain = await watcher.isSubscribed();
+      expect(isSubscribedAgain, isTrue);
     });
 
     test("keeps its state when the server tells twice that the subscription is done", () async {
@@ -250,7 +258,8 @@ void main() {
       watcher.onSubEvent(AwsIotMqttSubEvent.subscribed);
       watcher.onSubEvent(AwsIotMqttSubEvent.subscribed);
 
-      expect(await watcher.isSubscribed(), isTrue);
+      final isSubscribed = await watcher.isSubscribed();
+      expect(isSubscribed, isTrue);
     });
 
     test("keeps its state when the server turns down a subscription which is done", () async {
@@ -261,7 +270,8 @@ void main() {
       watcher.onSubEvent(AwsIotMqttSubEvent.subscribed);
       watcher.onSubEvent(AwsIotMqttSubEvent.subscriptionFailed);
 
-      expect(await watcher.isSubscribed(), isTrue);
+      final isSubscribed = await watcher.isSubscribed();
+      expect(isSubscribed, isTrue);
     });
 
     test("keeps its state when the server tells twice that the unsubscription is done", () async {
@@ -273,7 +283,8 @@ void main() {
       watcher.onSubEvent(AwsIotMqttSubEvent.unsubscribed);
       watcher.onSubEvent(AwsIotMqttSubEvent.unsubscribed);
 
-      expect(await watcher.isUnsubscribed(), isTrue);
+      final isUnsubscribed = await watcher.isUnsubscribed();
+      expect(isUnsubscribed, isTrue);
     });
 
     test("stops telling the application about its topic once it is closed", () async {

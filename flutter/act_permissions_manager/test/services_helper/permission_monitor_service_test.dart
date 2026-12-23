@@ -91,13 +91,15 @@ void main() {
     test("says that a permission which is granted is granted", () async {
       permissions.statuses[_aPermission] = PermissionStatus.granted;
 
-      expect(await aMonitor().verifyBeforeAction(), isTrue);
+      final isGranted = await aMonitor().verifyBeforeAction();
+      expect(isGranted, isTrue);
     });
 
     test("says that a permission which is refused is not granted", () async {
       permissions.statuses[_aPermission] = PermissionStatus.denied;
 
-      expect(await aMonitor().verifyBeforeAction(), isFalse);
+      final isGranted = await aMonitor().verifyBeforeAction();
+      expect(isGranted, isFalse);
     });
 
     test("asks the user for nothing", () async {
@@ -114,7 +116,8 @@ void main() {
     test("asks the user for nothing when the permission is already granted", () async {
       permissions.statuses[_aPermission] = PermissionStatus.granted;
 
-      expect(await aMonitor().verifyAndAskBeforeAction(), isTrue);
+      final isGranted = await aMonitor().verifyAndAskBeforeAction();
+      expect(isGranted, isTrue);
       expect(views.displayed, isEmpty);
     });
 

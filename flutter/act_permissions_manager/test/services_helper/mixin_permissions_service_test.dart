@@ -42,8 +42,10 @@ void main() {
 
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager.android(version: 34))
-      ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
+      ..registerSingleton<AppLifeCycleManager>(lifeCycle);
+
+    final permissionsManager = await _anInitializedPermissionsManager();
+    globalGetIt().registerSingleton<PermissionsManager>(permissionsManager);
   });
 
   tearDown(() async {
@@ -137,7 +139,8 @@ void main() {
       ]);
       await service.checkPermissions(displayContextualIfNeeded: false);
 
-      expect(await service.checkPermissions(askActionToUser: false), isTrue);
+      final isGranted = await service.checkPermissions(askActionToUser: false);
+      expect(isGranted, isTrue);
     });
   });
 

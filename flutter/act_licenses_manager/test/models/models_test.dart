@@ -181,7 +181,8 @@ void main() {
         licensePath: "LICENSES/MIT.txt",
       );
 
-      expect(await packages.paragraphsLoader(), isNull);
+      final paragraphs = await packages.paragraphsLoader();
+      expect(paragraphs, isNull);
     });
 
     test("warns about the file it cannot read", () async {

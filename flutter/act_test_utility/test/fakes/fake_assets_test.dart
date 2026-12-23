@@ -32,7 +32,8 @@ void main() {
 
       FakeAssets.serve({"assets/second.yaml": "b: 2"});
 
-      expect(await rootBundle.loadString("assets/second.yaml"), "b: 2");
+      final content = await rootBundle.loadString("assets/second.yaml");
+      expect(content, "b: 2");
       expect(() => rootBundle.loadString("assets/first.yaml"), throwsA(isA<FlutterError>()));
     });
 
@@ -42,7 +43,8 @@ void main() {
 
       FakeAssets.serve({"assets/config.yaml": "a: 2"});
 
-      expect(await rootBundle.loadString("assets/config.yaml"), "a: 2");
+      final content = await rootBundle.loadString("assets/config.yaml");
+      expect(content, "a: 2");
     });
   });
 

@@ -114,7 +114,8 @@ void main() {
       await tester.pump(_snackBarDuration);
       await tester.pumpAndSettle();
 
-      expect(await closed, SnackBarClosedReason.timeout);
+      final closedReason = await closed;
+      expect(closedReason, SnackBarClosedReason.timeout);
     });
 
     testWidgets("runs the extra action once the snack bar is gone", (tester) async {

@@ -28,18 +28,22 @@ void main() {
     test("keeps the theme the user chose between two runs", () async {
       await properties.currentTheme.store("blue");
 
-      expect((await properties.currentTheme.load()).value, "blue");
+      final loadResult = await properties.currentTheme.load();
+      expect(loadResult.value, "blue");
     });
 
     test("keeps the brightness the user chose between two runs", () async {
       await properties.currentThemeLightMode.store(false);
 
-      expect((await properties.currentThemeLightMode.load()).value, isFalse);
+      final loadResult = await properties.currentThemeLightMode.load();
+      expect(loadResult.value, isFalse);
     });
 
     test("remembers nothing for a user who chose nothing", () async {
-      expect((await properties.currentTheme.load()).value, isNull);
-      expect((await properties.currentThemeLightMode.load()).value, isNull);
+      final themeResult = await properties.currentTheme.load();
+      expect(themeResult.value, isNull);
+      final lightModeResult = await properties.currentThemeLightMode.load();
+      expect(lightModeResult.value, isNull);
     });
   });
 }

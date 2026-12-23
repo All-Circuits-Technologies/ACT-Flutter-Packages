@@ -36,7 +36,8 @@ void main() {
 
   group("LicensesUtility.parseLicensePackages", () {
     test("returns nothing when the application declares no element", () async {
-      expect(await parse("logs:\n  level: warning"), isEmpty);
+      final packages = await parse("logs:\n  level: warning");
+      expect(packages, isEmpty);
     });
 
     test("returns a license whose text is written in the configuration", () async {
@@ -172,15 +173,13 @@ licenses:
     });
 
     test("skips a license whose text is nowhere to be found", () async {
-      expect(
-        await parse('''
+      final packages = await parse('''
 licenses:
   extraElements:
     MyApp:
       - MIT
-'''),
-        isEmpty,
-      );
+''');
+      expect(packages, isEmpty);
     });
 
     test("warns about the licenses it skips", () async {

@@ -167,7 +167,8 @@ void main() {
       expect(extra.requestExtraAction, isNull);
 
       await extra.callWhenEnded(ViewDisplayStatus.yes);
-      expect((await display).status, ViewDisplayStatus.yes);
+      final displayResult = await display;
+      expect(displayResult.status, ViewDisplayStatus.yes);
     });
 
     test("pops the page of the view once it answered", () async {
@@ -209,7 +210,8 @@ void main() {
       await extra.callWhenEnded(ViewDisplayStatus.yes);
       await extra.callWhenEnded(ViewDisplayStatus.no);
 
-      expect((await display).status, ViewDisplayStatus.yes);
+      final displayResult = await display;
+      expect(displayResult.status, ViewDisplayStatus.yes);
     });
 
     test("hands the page the action of the caller, and keeps what it answered", () async {
@@ -225,7 +227,8 @@ void main() {
       await pumpEventQueue();
       final extra = router.extraOf<FakeViewContext>();
 
-      expect(await extra.requestExtraAction!(), isTrue);
+      final isActionSuccess = await extra.requestExtraAction!();
+      expect(isActionSuccess, isTrue);
       await extra.callWhenEnded(ViewDisplayStatus.ok);
 
       final result = await display;
@@ -249,7 +252,8 @@ void main() {
       expect(given?.context, _aContext);
       await given!.callWhenEnded(ViewDisplayStatus.no);
 
-      expect((await display).status, ViewDisplayStatus.no);
+      final displayResult = await display;
+      expect(displayResult.status, ViewDisplayStatus.no);
       expect(router.pushed, isEmpty);
     });
 
@@ -268,7 +272,8 @@ void main() {
       await given!.callWhenEnded(ViewDisplayStatus.yes);
       await given!.callWhenEnded(ViewDisplayStatus.no);
 
-      expect((await display).status, ViewDisplayStatus.yes);
+      final displayResult = await display;
+      expect(displayResult.status, ViewDisplayStatus.yes);
     });
 
     test("hands the dialog the action of the caller, and keeps what it answered", () async {
@@ -287,7 +292,8 @@ void main() {
       );
       await pumpEventQueue();
 
-      expect(await given!.requestExtraAction!(), isFalse);
+      final isActionSuccess = await given!.requestExtraAction!();
+      expect(isActionSuccess, isFalse);
       await given!.callWhenEnded(ViewDisplayStatus.custom);
 
       final result = await display;

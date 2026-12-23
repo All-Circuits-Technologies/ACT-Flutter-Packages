@@ -36,30 +36,33 @@ void main() {
     test("answers the token of the user", () async {
       storage.storedTokens = _tokens;
 
-      expect(await aStorage().getItem(_tokenKey), "a token");
+      final item = await aStorage().getItem(_tokenKey);
+      expect(item, "a token");
     });
 
     test("answers the token which refreshes the other one", () async {
       storage.storedTokens = _tokens;
 
-      expect(await aStorage().getItem(_refreshTokenKey), "a refresh token");
+      final item = await aStorage().getItem(_refreshTokenKey);
+      expect(item, "a refresh token");
     });
 
     test("answers the default value of a key it knows nothing about", () async {
       storage.storedTokens = _tokens;
 
-      expect(await aStorage().getItem("another key", defaultValue: "a default"), "a default");
+      final item = await aStorage().getItem("another key", defaultValue: "a default");
+      expect(item, "a default");
     });
 
     test("answers the default value when no user is signed in", () async {
-      expect(await aStorage().getItem(_tokenKey, defaultValue: "a default"), "a default");
+      final item = await aStorage().getItem(_tokenKey, defaultValue: "a default");
+      expect(item, "a default");
     });
 
     test("answers the default value when the application keeps no token", () async {
-      expect(
-        await aStorage(withoutService: true).getItem(_tokenKey, defaultValue: "a default"),
-        "a default",
-      );
+      final item = await aStorage(withoutService: true)
+          .getItem(_tokenKey, defaultValue: "a default");
+      expect(item, "a default");
     });
   });
 
@@ -67,17 +70,20 @@ void main() {
     test("says that the token of a signed in user is there", () async {
       storage.storedTokens = _tokens;
 
-      expect(await aStorage().containsKey(_tokenKey), isTrue);
+      final isFound = await aStorage().containsKey(_tokenKey);
+      expect(isFound, isTrue);
     });
 
     test("says that the token of a user who is not signed in is not there", () async {
-      expect(await aStorage().containsKey(_tokenKey), isFalse);
+      final isFound = await aStorage().containsKey(_tokenKey);
+      expect(isFound, isFalse);
     });
 
     test("says that a key it knows nothing about is not there", () async {
       storage.storedTokens = _tokens;
 
-      expect(await aStorage().containsKey("another key"), isFalse);
+      final isFound = await aStorage().containsKey("another key");
+      expect(isFound, isFalse);
     });
   });
 

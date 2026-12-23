@@ -425,7 +425,8 @@ DiscoveredService aDiscoveredService() {
 /// The device is left disconnected when [connected] says so.
 Future<BleDevice> aHaloDevice({bool connected = true}) async {
   final device = BleDevice(BleScannedDevice(aDiscoveredDevice()));
-  device.updateServicesAndChar(await FlutterReactiveBle().getDiscoveredServices(aDeviceId));
+  final services = await FlutterReactiveBle().getDiscoveredServices(aDeviceId);
+  device.updateServicesAndChar(services);
 
   if (connected) {
     await device.setConnectionStream(

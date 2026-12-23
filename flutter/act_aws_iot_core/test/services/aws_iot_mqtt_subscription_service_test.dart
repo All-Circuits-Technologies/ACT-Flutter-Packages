@@ -104,7 +104,8 @@ void main() {
 
       await mqtt.tellSubEvent(aTopic, AwsIotMqttSubEvent.subscribed);
 
-      expect(await watcher.isSubscribed(), isTrue);
+      final isSubscribed = await watcher.isSubscribed();
+      expect(isSubscribed, isTrue);
     });
 
     test("says nothing to the watcher of another topic", () async {
@@ -114,7 +115,8 @@ void main() {
 
       await mqtt.tellSubEvent(anotherTopic, AwsIotMqttSubEvent.subscribed);
 
-      expect(await watcher.isSubscribed(defaultValue: false), isFalse);
+      final isSubscribed = await watcher.isSubscribed(defaultValue: false);
+      expect(isSubscribed, isFalse);
     });
 
     test("subscribes again to the topics which are read once the server is reached", () async {
@@ -143,14 +145,16 @@ void main() {
 
       await mqtt.tellConnection(isConnected: false);
 
-      expect(await watcher.isSubscribed(defaultValue: false), isFalse);
+      final isSubscribed = await watcher.isSubscribed(defaultValue: false);
+      expect(isSubscribed, isFalse);
     });
 
     test("says that every topic which is read is subscribed", () async {
       await aReaderOf(aTopic);
       await aReaderOf(anotherTopic);
 
-      expect(await service.isAllSubscribed(), isTrue);
+      final isAllSubscribed = await service.isAllSubscribed();
+      expect(isAllSubscribed, isTrue);
     });
 
     test("says that a topic the server did not answer for is not subscribed", () async {
@@ -158,11 +162,13 @@ void main() {
       mqtt.answersSubscriptions = false;
       await aReaderOf(anotherTopic);
 
-      expect(await service.isAllSubscribed(), isFalse);
+      final isAllSubscribed = await service.isAllSubscribed();
+      expect(isAllSubscribed, isFalse);
     });
 
     test("says that everything is subscribed while it follows no topic", () async {
-      expect(await service.isAllSubscribed(), isTrue);
+      final isAllSubscribed = await service.isAllSubscribed();
+      expect(isAllSubscribed, isTrue);
     });
 
     test("stops telling the application about the topics it followed", () async {
