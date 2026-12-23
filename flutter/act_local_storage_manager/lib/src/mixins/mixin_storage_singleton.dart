@@ -79,13 +79,17 @@ mixin MixinStorageSingleton on AbsWithLifeCycle {
   /// {@template act_local_storage_manager.MixinStorageSingleton.deleteAll}
   /// Remove all the value from storage, then emit a [StorageClearedEvent] on [eventStream] if the
   /// storage has been cleared.
+  ///
+  /// Returns false if the storage has not been cleared.
   /// {@endtemplate}
   @nonVirtual
-  Future<void> deleteAll({Object? extra}) async {
+  Future<bool> deleteAll({Object? extra}) async {
     final cleared = await deleteAllImpl(extra: extra);
     if (cleared) {
       _emit(const StorageClearedEvent());
     }
+
+    return cleared;
   }
 
   /// {@template act_local_storage_manager.MixinStorageSingleton.storeImpl}

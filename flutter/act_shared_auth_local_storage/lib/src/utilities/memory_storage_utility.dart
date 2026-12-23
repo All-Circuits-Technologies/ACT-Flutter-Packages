@@ -88,8 +88,10 @@ sealed class MemoryStorageUtility {
         );
       }
     } catch (error) {
+      // The error quotes an extract of the value, which is a secret: only its type is logged
       conversionLogger.w(
-        "The $elementName stored in the secured storage is not a JSON, we can't convert it: $error",
+        "The $elementName stored in the secured storage is not a JSON, we can't convert it: "
+        "${error.runtimeType}",
       );
     }
 

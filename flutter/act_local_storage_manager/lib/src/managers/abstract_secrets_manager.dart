@@ -37,6 +37,11 @@ abstract class AbstractSecretsBuilder<
 ///
 /// {@macro act_local_storage_manager.SecretsSingleton.exceptions}
 abstract class AbstractSecretsManager extends AbsWithLifeCycle {
+  /// Tell if the cleanup of the secrets of a previous install has failed and has to be tried again
+  ///
+  /// It is a property, because the secure storage is what couldn't be reached.
+  static const _isCleanupPending = SharedPreferencesItem<bool>("secretsCleanupPending");
+
   /// This is the getter used to access the [AbstractPropertiesManager] of the project
   final AbstractPropertiesManager Function() propertiesGetter;
 
@@ -58,20 +63,40 @@ abstract class AbstractSecretsManager extends AbsWithLifeCycle {
 
     SecretsSingleton.createInstance();
 
-    final isFirstStart = propertiesGetter().isFirstStart;
-
     final isNeededToDeleteAll = confGetter().cleanSecretStorageWhenReinstall.load();
-
-    // Check if app has already been run
-    if (isFirstStart && isNeededToDeleteAll) {
-      // Delete all keys associated with app,
-      // this is required because of iOS keychain behaviour
-      await deleteAll();
+    if (isNeededToDeleteAll) {
+      await _cleanPreviousInstall();
     }
   }
 
   /// Delete all stored secrets.
   ///
-  /// Can throw a `PlatformException`.
-  Future<void> deleteAll() async => SecretsSingleton.instance.deleteAll();
+  /// Returns false if the secure storage cannot be cleared: the failure is logged and the secrets
+  /// are kept.
+  Future<bool> deleteAll() async => SecretsSingleton.instance.deleteAll();
+
+  /// Delete the secrets of a previous install, on the first start of the application.
+  ///
+  /// This is required because of iOS keychain behaviour, which keeps the secrets of an application
+  /// which is uninstalled.
+  ///
+  /// If the secrets can't be deleted, the next starts try again until they are.
+  Future<void> _cleanPreviousInstall() async {
+    // If the read failed, the value is null and we keep the secrets: they may be the ones of the
+    // current install
+    final isPendingResult = await _isCleanupPending.load();
+    final isPending = isPendingResult.value ?? false;
+
+    if (!propertiesGetter().isFirstStart && !isPending) {
+      // The app has already been run, and the secrets of the previous install have been deleted
+      return;
+    }
+
+    final isCleaned = await deleteAll();
+    if (!isCleaned && !isPending) {
+      await _isCleanupPending.store(true);
+    } else if (isCleaned && isPending) {
+      await _isCleanupPending.delete();
+    }
+  }
 }

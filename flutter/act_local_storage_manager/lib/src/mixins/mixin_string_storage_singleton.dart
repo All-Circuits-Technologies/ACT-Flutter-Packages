@@ -41,7 +41,8 @@ mixin MixinStringStorageSingleton on MixinStorageSingleton {
 
     final parsedValue = StringUtility.parseStrValue<T>(value);
     if (parsedValue == null) {
-      logsHelper.e("Key $key loaded as $value, which cannot be parsed as type $T");
+      // The value may be a secret: it is never logged
+      logsHelper.e("The value of key $key cannot be parsed as type $T");
       return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 

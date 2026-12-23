@@ -222,7 +222,8 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
 
     if (castMethod == null) {
       if (result is! ResultType) {
-        _logsHelper.e("Key $key loaded as $result instead of type $ResultType");
+        // An application may keep tokens in the properties: the value is never logged
+        _logsHelper.e("The value of key $key is not of type $ResultType");
         return const ResultWithBoolStatus(status: BoolResultStatus.error);
       }
 
@@ -243,9 +244,11 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
       await prefsSetter(key, value);
       result = true;
     } catch (error) {
+      // An application may keep tokens in the properties: the value is never logged, and only the
+      // type of the error is, because the error may quote the value
       _logsHelper.e(
-        "An error occurred when tried to store the value: $value, of key: $key, into "
-        "the properties",
+        "An error occurred when tried to store the key: $key, into the properties: "
+        "${error.runtimeType}",
       );
     }
     return result;

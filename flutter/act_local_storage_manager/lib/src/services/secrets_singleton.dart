@@ -21,8 +21,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 ///
 /// {@template act_local_storage_manager.SecretsSingleton.exceptions}
 /// iOS: Those secrets are not accessible after a restart of the device,
-/// until device is unlocked once. A `PlatformException` will be thrown
-/// if an access is attempted in this case.
+/// until device is unlocked once.
+///
+/// Linux: Those secrets are not accessible when no keyring (a Secret Service, such as
+/// `gnome-keyring`) is running, or when it stays locked.
+///
+/// In those cases the failure is logged, a load returns an error, and a store or a delete returns
+/// false.
 /// {@endtemplate}
 ///
 /// {@macro act_local_storage_manager.MixinStringStorageSingleton.supportedTypes}

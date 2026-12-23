@@ -89,6 +89,17 @@ void main() {
       expect(logs.recordsAtLevel(LogsLevel.warn), hasLength(1));
     });
 
+    test("logs the type of the error, not the credentials, of a value which is truncated", () {
+      MemoryStorageUtility.convertAuthUserIdsFromStorage(
+        '{"username": "a user", "password": "a password"',
+        logger: logs,
+      );
+
+      final message = logs.recordsAtLevel(LogsLevel.warn).single.message.toString();
+      expect(message, contains("FormatException"));
+      expect(message, isNot(anyOf(contains("a user"), contains("a password"))));
+    });
+
     test("logs the missing user name with the logger it is given", () {
       MemoryStorageUtility.convertAuthUserIdsFromStorage('{"password": "a"}', logger: logs);
 

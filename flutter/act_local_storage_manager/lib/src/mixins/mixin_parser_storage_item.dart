@@ -49,7 +49,8 @@ mixin MixinParserStorageItem<ParsedType, StoredType> on AbsStorageItem<ParsedTyp
 
     final parsedValue = parser(storedValue);
     if (parsedValue == null) {
-      _logsHelper.e("The value of key $key cannot be parsed from $storedValue");
+      // The value may be a secret: it is never logged
+      _logsHelper.e("The value of key $key cannot be parsed as type $ParsedType");
       return const ResultWithBoolStatus(status: BoolResultStatus.error);
     }
 

@@ -19,6 +19,7 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
   - [Declare the values of an application](#declare-the-values-of-an-application)
   - [Register the managers](#register-the-managers)
   - [Read and write a value](#read-and-write-a-value)
+  - [Handle an unreachable secure storage](#handle-an-unreachable-secure-storage)
 - [Configuration](#configuration)
 - [Testing](#testing)
 
@@ -51,8 +52,14 @@ makes the difference between the two.
 The secrets are written as strings, which is why they support fewer types than the properties: a
 value is cast to a string on the way in and parsed on the way out.
 
-On iOS, the secrets are unreachable between a restart of the device and the first time it is
-unlocked; reading one before that raises a `PlatformException`.
+The secrets may be unreachable:
+
+- on iOS, between a restart of the device and the first time it is unlocked,
+- on Linux, when no keyring (a Secret Service, such as `gnome-keyring`) is running, as in a minimal
+  desktop, a WSL distribution or a container, or when it stays locked.
+
+The application still starts, and [each access tells that it
+failed](#handle-an-unreachable-secure-storage).
 
 ### The items
 
@@ -96,10 +103,12 @@ the running process, are seen.
 member per value. Beyond holding those members, each does one thing when it is initialized:
 
 - the properties manager reads whether the application has already been started, and remembers that
-  it now has. `isFirstStart` stays true for the whole run which discovered it,
+  it now has. `isFirstStart` stays true for the whole run which discovered it. It is false when the
+  properties cannot be read, and the next start reads them again,
 - the secrets manager reads that answer and, on a first start, clears the secrets. This is needed
   on iOS, where the keychain outlives the application: without it, an application which is
-  reinstalled would find the secrets of its previous install.
+  reinstalled would find the secrets of its previous install. If the secrets cannot be cleared, the
+  next starts try again until they are.
 
 The secrets manager therefore depends on the properties manager and on the configuration of the
 application, which is what the `dependsOn` of its builder declares.
@@ -197,6 +206,27 @@ A value which is written elsewhere in the application can be followed:
 properties.theme.updateStream.listen(_onThemeChanged);
 ```
 
+### Handle an unreachable secure storage
+
+When the secure storage cannot be reached, `load` returns an error, `store` and `delete` return
+false, and the failure is logged. Load the secret a feature needs to know whether the feature can be
+offered:
+
+```dart
+final secrets = globalGetIt().get<AppSecretsManager>();
+
+final tokenResult = await secrets.refreshToken.load();
+if (tokenResult.isError) {
+  // The secret cannot be read: tell the user that the feature is unavailable
+} else if (tokenResult.value == null) {
+  // The storage answers, and no secret is stored yet
+}
+```
+
+If the secrets of a previous install cannot be cleared on the first start, each next start tries
+again until it succeeds. The secrets stored in the meantime are cleared too, so the user may have to
+sign in again once.
+
 ## Configuration
 
 | Key                                 | Default | What it does                                    |
@@ -221,7 +251,9 @@ and the value its type or its parser cannot read.
 
 The managers are driven through their initialization: the first start which is announced once and
 not the next time, the secrets which are cleared on that first start, and the ones which are kept
-because the application has already been started or because the configuration says so.
+because the application has already been started or because the configuration says so. A first start
+is also driven with a secure storage which cannot be reached, and the next ones with a cleanup to try
+again.
 
 ```console
 > flutter test

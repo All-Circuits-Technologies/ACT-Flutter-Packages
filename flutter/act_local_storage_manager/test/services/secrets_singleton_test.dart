@@ -168,6 +168,14 @@ void main() {
       expect(result.value, isNull);
     });
 
+    test("does not log the secret which cannot be read as the type asked for", () async {
+      await secrets.store<String>(key: "aKey", value: "a value");
+
+      final (_, lines) = await _withConsoleLines(() => secrets.load<int>(key: "aKey"));
+
+      expect(lines.single, allOf(contains("aKey"), isNot(contains("a value"))));
+    });
+
     test("fails and logs the error when the keystore refuses the read", () async {
       failTheKeystore();
 
@@ -226,11 +234,14 @@ void main() {
       secrets.eventStream.listen(events.add);
       failTheKeystore();
 
-      final (_, lines) = await _withConsoleLines(() async {
-        await secrets.deleteAll();
+      final (isDeleted, lines) = await _withConsoleLines(() async {
+        final isDeleted = await secrets.deleteAll();
         await pumpEventQueue();
+
+        return isDeleted;
       });
 
+      expect(isDeleted, isFalse);
       expect(events, isEmpty);
       expect(lines.single, contains("[error]"));
     });
@@ -239,7 +250,9 @@ void main() {
       await secrets.store<String>(key: "aKey", value: "a value");
       await secrets.store<int>(key: "anotherKey", value: 42);
 
-      await secrets.deleteAll();
+      final isDeleted = await secrets.deleteAll();
+
+      expect(isDeleted, isTrue);
 
       final stringLoadResult = await secrets.load<String>(key: "aKey");
       expect(stringLoadResult.value, isNull);

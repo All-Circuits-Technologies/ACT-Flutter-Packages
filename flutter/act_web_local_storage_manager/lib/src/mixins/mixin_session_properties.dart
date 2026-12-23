@@ -15,8 +15,10 @@ mixin MixinSessionProperties on AbstractPropertiesManager {
   }
 
   /// {@macro act_local_storage_manager.AbstractPropertiesManager.deleteAll}
+  ///
+  /// The session cookies are never cleared, so the result doesn't tell about them.
   @override
-  Future<void> deleteAll() async {
+  Future<bool> deleteAll() async {
     await CookieSessionSingleton.instance.deleteAll();
     return super.deleteAll();
   }
