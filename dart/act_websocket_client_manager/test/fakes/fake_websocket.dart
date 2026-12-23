@@ -198,20 +198,47 @@ class FakeWsConfig extends AbsCoreConfigManager with MixinWebsocketClientConfig 
   }
 }
 
-/// The WebSocket manager of an application, which runs on the configuration the test decided.
-class FakeWsManager extends WebsocketClientManager {
+/// The builder of the [FakeWsManager], which adds no dependency of its own.
+class FakeWsBuilder extends AbsWebsocketClientBuilder<FakeWsManager> {
+  /// Class constructor
+  const FakeWsBuilder() : super(_aManager);
+
+  /// Build a manager which talks to a server on the loopback.
+  static FakeWsManager _aManager() =>
+      FakeWsManager(managerConfig: WsClientManagerConfig(uri: Uri.parse("ws://127.0.0.1")));
+}
+
+/// The WebSocket manager of an application which has no configuration manager: it runs on the
+/// configuration the test decided.
+class FakeWsManager extends AbsWebsocketClientManager {
   /// The configuration the manager runs on.
   final WsClientManagerConfig managerConfig;
 
   /// Class constructor
-  FakeWsManager({required this.managerConfig})
-    : super(configGetter: _noConfiguration, loggerCategory: "aWs");
+  FakeWsManager({required this.managerConfig}) : super(loggerCategory: "aWs");
 
-  /// {@macro act_websocket_client_manager.WebsocketClientManager.getConfig}
+  /// {@macro act_websocket_client_manager.AbsWebsocketClientManager.getConfig}
   @override
   Future<WsClientManagerConfig> getConfig({required LogsHelper logsHelper}) async => managerConfig;
+}
 
-  /// The manager reads no configuration manager: the test hands it its configuration.
-  static MixinWebsocketClientConfig _noConfiguration() =>
-      throw UnimplementedError("The manager of the tests reads no configuration manager");
+/// The WebSocket manager of an application which reads its configuration from a configuration
+/// manager.
+class FakeConfiguredWsManager extends AbsWebsocketClientManager
+    with MixinFromConfigWsClientManager {
+  /// The configuration manager of the application.
+  final FakeWsConfig _configManager;
+
+  /// {@macro act_websocket_client_manager.MixinFromConfigWsClientManager.configGetter}
+  @override
+  @protected
+  MixinWebsocketClientConfig Function() get configGetter =>
+      () => _configManager;
+
+  /// Class constructor
+  FakeConfiguredWsManager({required this._configManager});
+
+  /// Give the configuration the manager would run on.
+  Future<WsClientManagerConfig> readConfig() =>
+      getConfig(logsHelper: LogsHelper(category: loggerCategory));
 }

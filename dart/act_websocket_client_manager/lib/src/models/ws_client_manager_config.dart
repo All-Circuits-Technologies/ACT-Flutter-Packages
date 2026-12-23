@@ -7,6 +7,18 @@ import 'package:equatable/equatable.dart';
 
 /// This is the config of the WebSocket client manager
 class WsClientManagerConfig extends Equatable {
+  /// This is the default value of [autoReconnectEnabled]
+  static const defaultAutoReconnectEnabled = true;
+
+  /// This is the default value of [autoReconnectInitDuration]
+  static const defaultAutoReconnectInitDuration = Duration(milliseconds: 500);
+
+  /// This is the default value of [autoReconnectMaxDuration]
+  static const defaultAutoReconnectMaxDuration = Duration(seconds: 3);
+
+  /// This is the default value of [logReceivedMsg]
+  static const defaultLogReceivedMsg = false;
+
   /// This is the url of the WebSocket server
   final Uri uri;
 
@@ -34,13 +46,13 @@ class WsClientManagerConfig extends Equatable {
   /// Class constructor
   const WsClientManagerConfig({
     required this.uri,
-    required this.autoReconnectEnabled,
-    required this.autoReconnectInitDuration,
-    required this.autoReconnectMaxDuration,
-    required this.startWsAtManagerInit,
-    required this.msgParsers,
-    required this.protocols,
-    required this.logReceivedMsg,
+    this.autoReconnectEnabled = defaultAutoReconnectEnabled,
+    this.autoReconnectInitDuration = defaultAutoReconnectInitDuration,
+    this.autoReconnectMaxDuration = defaultAutoReconnectMaxDuration,
+    this.startWsAtManagerInit = true,
+    this.msgParsers = const [],
+    this.protocols = const [],
+    this.logReceivedMsg = defaultLogReceivedMsg,
   });
 
   /// Create a copy of the current config with some new values

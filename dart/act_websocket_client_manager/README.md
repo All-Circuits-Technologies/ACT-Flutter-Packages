@@ -15,9 +15,11 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
   - [Connecting again by itself](#connecting-again-by-itself)
   - [Reading the messages](#reading-the-messages)
   - [Talking to several servers](#talking-to-several-servers)
+  - [Where the configuration comes from](#where-the-configuration-comes-from)
 - [How to use](#how-to-use)
   - [Installation](#installation)
   - [Register the manager](#register-the-manager)
+  - [Give the configuration without a configuration manager](#give-the-configuration-without-a-configuration-manager)
   - [Read the events of the server](#read-the-events-of-the-server)
 - [Configuration](#configuration)
 - [Testing](#testing)
@@ -78,9 +80,19 @@ unless the server names them otherwise.
 
 ### Talking to several servers
 
-An application which talks to a second server registers a second manager, built by a builder of
-its own, and each one reads its own configuration. That is what
-`AbstractWebsocketClientDerivedBuilder` is for.
+An application which talks to a second server registers a second manager, derived from
+`AbsWebsocketClientManager` and built by a builder derived from `AbsWebsocketClientBuilder`. Each
+one has its own configuration.
+
+### Where the configuration comes from
+
+The manager asks for its `WsClientManagerConfig` once, when it is initialized.
+`AbsWebsocketClientManager` leaves the application to give it:
+
+- `MixinFromConfigWsClientManager` reads it from a configuration manager which has
+  `MixinWebsocketClientConfig`. `WebsocketClientManager` is the ready-made manager which does so,
+- an application whose server is not named by its configuration files overrides `getConfig`, and
+  needs neither of the two mixins.
 
 ## How to use
 
@@ -122,6 +134,33 @@ class MyWsManager extends WebsocketClientManager {
 }
 ```
 
+### Give the configuration without a configuration manager
+
+An application which learns the address of the server from somewhere else than its configuration
+files, such as another manager, derives from `AbsWebsocketClientManager`. Only the address is
+required. By default, the manager connects when it is initialized, with no parser and no protocol,
+and the other values are the defaults listed in [Configuration](#configuration).
+
+```dart
+class MyWsBuilder extends AbsWebsocketClientBuilder<MyWsManager> {
+  const MyWsBuilder() : super(MyWsManager.new);
+
+  @override
+  Iterable<Type> dependsOn() => [...super.dependsOn(), MyServerManager];
+}
+
+class MyWsManager extends AbsWebsocketClientManager {
+  @override
+  Future<WsClientManagerConfig> getConfig({required LogsHelper logsHelper}) async =>
+      WsClientManagerConfig(
+        uri: globalGetIt().get<MyServerManager>().webSocketUri,
+        msgParsers: [MyEventParser(parentLogger: logsHelper)],
+      );
+}
+```
+
+The builder depends on every manager `getConfig` reads, so they are initialized first.
+
 ### Read the events of the server
 
 ```dart
@@ -147,6 +186,9 @@ class MyEventParser extends AbsWsEventMsgParser<ServerEvents> {
 
 ## Configuration
 
+These keys are read by a manager which has `MixinFromConfigWsClientManager`, such as
+`WebsocketClientManager`:
+
 - `webSocket.client.url` (string): the server the application talks to. It has no default, and an
   application which names none does not start.
 - `webSocket.client.logReceivedMsg` (bool, `false`): writes every message received.
@@ -164,6 +206,8 @@ closed.
 
 They wait for what the manager says on its stream rather than for a delay, and the reconnection of
 a manager under test waits milliseconds where a real one waits seconds.
+
+The configuration is read both ways: given by the application, and from its configuration manager.
 
 The parser of events is driven without a socket, on the messages it is handed, including the ones
 it drops.
