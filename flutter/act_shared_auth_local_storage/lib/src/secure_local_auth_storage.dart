@@ -71,10 +71,7 @@ class SecureLocalAuthStorage<C extends MixinAuthLocalStorageConf, S extends Mixi
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearTokens}
   @override
-  Future<void> clearTokens() async {
-    // If the delete failed, the storage logged it
-    await _tokensItem.delete();
-  }
+  Future<bool> clearTokens() => _tokensItem.delete();
 
   /// {@macro act_shared_auth.MixinAuthStorageService.storeTokens}
   @override
@@ -110,13 +107,13 @@ class SecureLocalAuthStorage<C extends MixinAuthLocalStorageConf, S extends Mixi
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearUserIds}
   @override
-  Future<void> clearUserIds() async {
+  Future<bool> clearUserIds() async {
     final isStorageSupported = await isUserIdsStorageSupported();
     if (!isStorageSupported) {
       _storageLogger.e("The storage of the user ids isn't supported, can't clear the information");
-      return;
+      return false;
     }
 
-    await _secretsManager.authIds.delete();
+    return _secretsManager.authIds.delete();
   }
 }

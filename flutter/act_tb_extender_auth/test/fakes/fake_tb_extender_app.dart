@@ -65,6 +65,12 @@ class FakeAuthStorage with MixinAuthStorageService {
   /// The tokens the service stored, if it stored any.
   AuthTokens? stored;
 
+  /// Whether the storage fails to clear what it keeps.
+  bool isClearFailing;
+
+  /// Class constructor
+  FakeAuthStorage() : isClearFailing = false;
+
   /// {@macro act_shared_auth.MixinAuthStorageService.loadTokens}
   ///
   /// Gives the tokens kept in memory.
@@ -82,9 +88,17 @@ class FakeAuthStorage with MixinAuthStorageService {
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearTokens}
   ///
-  /// Forgets the tokens kept in memory.
+  /// Forgets the tokens kept in memory, unless the test makes the storage fail.
   @override
-  Future<void> clearTokens() async => stored = null;
+  Future<bool> clearTokens() async {
+    if (isClearFailing) {
+      return false;
+    }
+
+    stored = null;
+
+    return true;
+  }
 }
 
 /// The Keycloak provider of the tests, which answers what a test hands it and records what the

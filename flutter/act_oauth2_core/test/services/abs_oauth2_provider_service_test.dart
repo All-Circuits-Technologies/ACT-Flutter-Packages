@@ -404,6 +404,21 @@ void main() {
       expect(service.authStatus, AuthStatus.signedOut);
     });
 
+    test("says that the tokens may still be stored when the storage couldn't clear them", () async {
+      final storage = FakeTokensStorage();
+      final service = await aService(storage: storage);
+      appAuth.authorizationAnswer = _authorized();
+      await service.redirectToExternalUserSignIn();
+      storage.isClearFailing = true;
+
+      final isSignedOut = await service.signOut();
+      expect(isSignedOut, isFalse);
+
+      expect(service.authStatus, AuthStatus.signedOut);
+      final tokensResult = await service.getTokens();
+      expectSignedOut(tokensResult);
+    });
+
     test("forgets the tokens and signs the user out when the provider refused to end the "
         "session", () async {
       final storage = FakeTokensStorage();

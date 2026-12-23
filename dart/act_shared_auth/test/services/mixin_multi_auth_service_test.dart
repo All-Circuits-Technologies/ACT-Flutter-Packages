@@ -201,6 +201,23 @@ void main() {
       expect(storage.calls, isNot(contains("clearUserIds()")));
     });
 
+    test("keeps the storage away from the new provider when it couldn't be cleared", () async {
+      final service = await aService(currentProvider: FakeProviders.native);
+      final storage = FakeAuthStorageService();
+      await service.setStorageService(storage);
+      await storage.storeTokens(
+        tokens: const AuthTokens(accessToken: AuthToken(raw: "a token")),
+      );
+      storage.isClearFailing = true;
+
+      await service.chooseProvider(FakeProviders.external);
+
+      expect(service.chosenProvider, FakeProviders.external);
+      expect(native.storageService, isNull);
+      expect(external.storageService, isNull);
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
     test("does nothing when the user chooses the provider they already sign in through", () async {
       final service = await aService(currentProvider: FakeProviders.native);
       await service.setStorageService(FakeAuthStorageService());

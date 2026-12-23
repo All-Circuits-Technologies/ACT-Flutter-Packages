@@ -40,6 +40,17 @@ class _FailingWriteSecureStoragePlatform extends TestFlutterSecureStoragePlatfor
   }) async => throw PlatformException(code: "failure");
 }
 
+/// The in memory secure storage, whose deletions fail, as the keystore of a device can.
+class _FailingDeleteSecureStoragePlatform extends TestFlutterSecureStoragePlatform {
+  /// Creates the platform, with no secret
+  _FailingDeleteSecureStoragePlatform() : super({});
+
+  /// Always fails
+  @override
+  Future<void> delete({required String key, required Map<String, String> options}) async =>
+      throw PlatformException(code: "failure");
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -142,10 +153,18 @@ void main() {
       final storage = await aStorage();
       await storage.storeTokens(tokens: _tokens);
 
-      await storage.clearTokens();
-
+      final areCleared = await storage.clearTokens();
+      expect(areCleared, isTrue);
       final loadedTokens = await storage.loadTokens();
       expect(loadedTokens, isNull);
+    });
+
+    test("fails when the keystore can't forget the tokens", () async {
+      final storage = await aStorage();
+      FlutterSecureStoragePlatform.instance = _FailingDeleteSecureStoragePlatform();
+
+      final areCleared = await storage.clearTokens();
+      expect(areCleared, isFalse);
     });
   });
 
@@ -284,18 +303,26 @@ void main() {
       final storage = await aStorage();
       await storage.storeUserIds(username: "a user", password: "a password");
 
-      await storage.clearUserIds();
-
+      final areCleared = await storage.clearUserIds();
+      expect(areCleared, isTrue);
       final loadedUserIds = await storage.loadUserIds();
       expect(loadedUserIds, isNull);
+    });
+
+    test("fails when the keystore can't forget the credentials", () async {
+      final storage = await aStorage();
+      FlutterSecureStoragePlatform.instance = _FailingDeleteSecureStoragePlatform();
+
+      final areCleared = await storage.clearUserIds();
+      expect(areCleared, isFalse);
     });
 
     test("leaves the credentials alone when the application does not allow keeping them", () async {
       final storage = await aStorage(saveUserIds: false);
       await secrets.authIds.store(const AuthUserIds(username: "a user", password: "a password"));
 
-      await storage.clearUserIds();
-
+      final areCleared = await storage.clearUserIds();
+      expect(areCleared, isFalse);
       final storedUserIds = await secrets.authIds.load();
       expect(storedUserIds.value, isNotNull);
     });

@@ -40,6 +40,16 @@ base class _FailingPrefsPlatform extends InMemorySharedPreferencesAsync {
 
     return super.setString(key, value, options);
   }
+
+  /// Fails when [isFailing] is true, clears the preferences otherwise
+  @override
+  Future<bool> clear(ClearPreferencesParameters parameters, SharedPreferencesOptions options) {
+    if (isFailing) {
+      throw PlatformException(code: "failure");
+    }
+
+    return super.clear(parameters, options);
+  }
 }
 
 void main() {
@@ -132,10 +142,18 @@ void main() {
       final storage = await aStorage();
       await storage.storeTokens(tokens: _tokens);
 
-      await storage.clearTokens();
-
+      final areCleared = await storage.clearTokens();
+      expect(areCleared, isTrue);
       final loadedTokens = await storage.loadTokens();
       expect(loadedTokens, isNull);
+    });
+
+    test("fails when the preferences can't forget the tokens", () async {
+      final storage = await aStorage();
+      prefs.isFailing = true;
+
+      final areCleared = await storage.clearTokens();
+      expect(areCleared, isFalse);
     });
   });
 }
