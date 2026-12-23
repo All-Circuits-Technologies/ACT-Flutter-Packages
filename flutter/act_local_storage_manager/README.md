@@ -103,7 +103,8 @@ the running process, are seen.
 member per value. Beyond holding those members, each does one thing when it is initialized:
 
 - the properties manager reads whether the application has already been started, and remembers that
-  it now has. `isFirstStart` stays true for the whole run which discovered it,
+  it now has. `isFirstStart` stays true for the whole run which discovered it. It is false when the
+  properties cannot be read, and the next start reads them again,
 - the secrets manager reads that answer and, on a first start, clears the secrets. This is needed
   on iOS, where the keychain outlives the application: without it, an application which is
   reinstalled would find the secrets of its previous install.

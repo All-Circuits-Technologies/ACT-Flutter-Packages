@@ -35,6 +35,9 @@ abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
   static const _loggerCategory = "propertiesManager";
 
   /// True if it's the first start of the application
+  ///
+  /// It is false when the storage can't tell it: an application which has already run must not be
+  /// taken for a new one, because the secrets are cleared on the first start.
   bool isFirstStart;
 
   /// Tell if it's the first start of the app after install
@@ -61,9 +64,10 @@ abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
     _logsHelper = LogsHelper(category: _loggerCategory);
     PropertiesSingleton.createInstance();
 
-    // If the read failed, the singleton logged it and we keep the first start
+    // If the read failed, the singleton logged it. We store nothing, so if it really is the first
+    // start, the next one will be considered as the first
     final isFirstStartResult = await _isFirstStart.load();
-    isFirstStart = isFirstStartResult.value ?? isFirstStart;
+    isFirstStart = isFirstStartResult.isSuccess && (isFirstStartResult.value ?? isFirstStart);
 
     // Check if app has already been run
     if (isFirstStart) {

@@ -52,7 +52,7 @@ class _SecretsManager extends AbstractSecretsManager {
   const _SecretsManager({required super.propertiesGetter, required super.confGetter});
 }
 
-/// The in memory preferences, which refuse to write on demand
+/// The in memory preferences, which refuse to read or to write on demand
 ///
 /// The singleton keeps the platform it found when it was created, so the test cannot replace it:
 /// it makes it fail instead.
@@ -60,8 +60,21 @@ base class _FailingPrefsPlatform extends InMemorySharedPreferencesAsync {
   /// When true, the booleans cannot be written
   bool isFailing;
 
+  /// When true, the booleans cannot be read
+  bool isReadFailing;
+
   /// Creates the platform, with no preference and which does not fail
-  _FailingPrefsPlatform() : isFailing = false, super.empty();
+  _FailingPrefsPlatform() : isFailing = false, isReadFailing = false, super.empty();
+
+  /// Fails when [isReadFailing] is true, reads the boolean otherwise
+  @override
+  Future<bool?> getBool(String key, SharedPreferencesOptions options) {
+    if (isReadFailing) {
+      throw PlatformException(code: "failure");
+    }
+
+    return super.getBool(key, options);
+  }
 
   /// Fails when [isFailing] is true, writes the boolean otherwise
   @override
@@ -127,7 +140,9 @@ void main() {
   });
 
   setUp(() async {
-    platform.isFailing = false;
+    platform
+      ..isFailing = false
+      ..isReadFailing = false;
     FakeGlobalManager.install();
     FlutterSecureStorage.setMockInitialValues({});
     await PropertiesSingleton.createInstance().deleteAll();
@@ -182,6 +197,26 @@ void main() {
       await reinstalled.initLifeCycle();
 
       expect(reinstalled.isFirstStart, isTrue);
+    });
+
+    test("does not say it is the first start when it cannot be read", () async {
+      platform.isReadFailing = true;
+
+      final manager = _PropertiesManager();
+      await manager.initLifeCycle();
+
+      expect(manager.isFirstStart, isFalse);
+    });
+
+    test("says it is the first start once it can be read again", () async {
+      platform.isReadFailing = true;
+      await _PropertiesManager().initLifeCycle();
+      platform.isReadFailing = false;
+
+      final manager = _PropertiesManager();
+      await manager.initLifeCycle();
+
+      expect(manager.isFirstStart, isTrue);
     });
 
     test("warns when the first start cannot be stored", () async {
@@ -247,6 +282,22 @@ void main() {
       ).initLifeCycle();
 
       expect((await const SecretItem<String>("aKey").load()).value, "a value");
+    });
+
+    test("keeps the secrets when the first start cannot be read", () async {
+      platform.isReadFailing = true;
+      final properties = _PropertiesManager();
+      await properties.initLifeCycle();
+      final config = await aConfig(cleanWhenReInstall: true);
+      await const SecretItem<String>("aKey").store("a value");
+
+      await _SecretsManager(
+        propertiesGetter: () => properties,
+        confGetter: () => config,
+      ).initLifeCycle();
+
+      final loadResult = await const SecretItem<String>("aKey").load();
+      expect(loadResult.value, "a value");
     });
 
     test("keeps the secrets when the configuration asks it to", () async {
