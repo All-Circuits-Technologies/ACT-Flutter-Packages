@@ -45,8 +45,10 @@ void main() {
   );
 
   /// Builds the manager of an application and displays its first page.
-  Future<FakeRouterManager> pumpManager(WidgetTester tester) async {
-    final manager = FakeRouterManager();
+  ///
+  /// When it is given, [helper] is the routes helper of the application.
+  Future<FakeRouterManager> pumpManager(WidgetTester tester, {FakeRoutesHelper? helper}) async {
+    final manager = FakeRouterManager(givenHelper: helper);
     await manager.initLifeCycle();
     await manager.initAfterManagersAndBeforeViews();
     addTearDown(manager.router.dispose);
@@ -95,6 +97,34 @@ void main() {
       askedOrientations.clear();
 
       unawaited(manager.replace(FakeRoute.scanner));
+      await tester.pumpAndSettle();
+
+      expect(askedOrientations.last, ScreenOrientationOption.landscapeOnly.orientations.names);
+    });
+
+    testWidgets("asks for the orientation the error route declares", (tester) async {
+      final manager = await pumpManager(tester, helper: FakeRoutesHelper.withErrorRoute());
+      askedOrientations.clear();
+
+      manager.router.go("/unknown");
+      await tester.pumpAndSettle();
+
+      expect(askedOrientations.last, ScreenOrientationOption.portrayOnly.orientations.names);
+    });
+
+    testWidgets("asks for the orientation the callback of the error page returns", (tester) async {
+      final manager = await pumpManager(
+        tester,
+        helper: FakeRoutesHelper.withErrorRoute(
+          errorDetails: const RoutePageDetails(
+            widget: SizedBox(),
+            screenOrientation: ScreenOrientationOption.landscapeOnly,
+          ),
+        ),
+      );
+      askedOrientations.clear();
+
+      manager.router.go("/unknown");
       await tester.pumpAndSettle();
 
       expect(askedOrientations.last, ScreenOrientationOption.landscapeOnly.orientations.names);

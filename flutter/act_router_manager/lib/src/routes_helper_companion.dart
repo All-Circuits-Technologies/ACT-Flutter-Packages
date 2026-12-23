@@ -30,14 +30,18 @@ class RoutesHelperCompanion<T extends MixinRoute> {
     return _routesList!;
   }
 
-  /// This is the error page builder
-  GoRouterWidgetBuilder? get errorPageBuilder {
-    if (helper.errorRoute == null) {
+  /// Get the builder of the error page
+  ///
+  /// The page is built like the page of any other route, with its transition and its orientation.
+  ///
+  /// Returns null when the helper has no error route
+  GoRouterPageBuilder? get errorPageBuilder {
+    final errorRoute = helper.errorRoute;
+    if (errorRoute == null) {
       return null;
     }
 
-    return (context, state) =>
-        helper.createPageCallback[helper.errorRoute!]!(context, state).widget;
+    return (context, state) => _getPageAndTransition(context, state, errorRoute);
   }
 
   /// Class constructor
