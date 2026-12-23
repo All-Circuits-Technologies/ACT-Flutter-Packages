@@ -105,56 +105,64 @@ class TbTelemetryHandler with MixinWithLifeCycleDispose {
     List<String>? serverKeys,
     List<String>? tsKeys,
   }) async {
-    if (clientKeys != null &&
-        !(await _toAddValues(
-          toAdd: clientKeys,
-          currentList: clientAttrKeys,
-          telemetry: _deviceValues.clientAttributes,
-        ))) {
-      _logsHelper.w(
-        "A problem occurred when tried to add subscription to the client "
-        "attribute keys: $clientKeys",
+    if (clientKeys != null) {
+      final areValuesAdded = await _toAddValues(
+        toAdd: clientKeys,
+        currentList: clientAttrKeys,
+        telemetry: _deviceValues.clientAttributes,
       );
-      return false;
+      if (!areValuesAdded) {
+        _logsHelper.w(
+          "A problem occurred when tried to add subscription to the client "
+          "attribute keys: $clientKeys",
+        );
+        return false;
+      }
     }
 
-    if (sharedKeys != null &&
-        !(await _toAddValues(
-          toAdd: sharedKeys,
-          currentList: sharedAttrKeys,
-          telemetry: _deviceValues.sharedAttributes,
-        ))) {
-      _logsHelper.w(
-        "A problem occurred when tried to add subscription to the shared "
-        "attribute keys: $sharedKeys",
+    if (sharedKeys != null) {
+      final areValuesAdded = await _toAddValues(
+        toAdd: sharedKeys,
+        currentList: sharedAttrKeys,
+        telemetry: _deviceValues.sharedAttributes,
       );
-      return false;
+      if (!areValuesAdded) {
+        _logsHelper.w(
+          "A problem occurred when tried to add subscription to the shared "
+          "attribute keys: $sharedKeys",
+        );
+        return false;
+      }
     }
 
-    if (serverKeys != null &&
-        !(await _toAddValues(
-          toAdd: serverKeys,
-          currentList: serverAttrKeys,
-          telemetry: _deviceValues.serverAttributes,
-        ))) {
-      _logsHelper.w(
-        "A problem occurred when tried to add subscription to the server "
-        "attribute keys: $serverKeys",
+    if (serverKeys != null) {
+      final areValuesAdded = await _toAddValues(
+        toAdd: serverKeys,
+        currentList: serverAttrKeys,
+        telemetry: _deviceValues.serverAttributes,
       );
-      return false;
+      if (!areValuesAdded) {
+        _logsHelper.w(
+          "A problem occurred when tried to add subscription to the server "
+          "attribute keys: $serverKeys",
+        );
+        return false;
+      }
     }
 
-    if (tsKeys != null &&
-        !(await _toAddValues(
-          toAdd: tsKeys,
-          currentList: timeSeriesKeys,
-          telemetry: _deviceValues.timeSeries,
-        ))) {
-      _logsHelper.w(
-        "A problem occurred when tried to add subscription to the time "
-        "series keys: $tsKeys",
+    if (tsKeys != null) {
+      final areValuesAdded = await _toAddValues(
+        toAdd: tsKeys,
+        currentList: timeSeriesKeys,
+        telemetry: _deviceValues.timeSeries,
       );
-      return false;
+      if (!areValuesAdded) {
+        _logsHelper.w(
+          "A problem occurred when tried to add subscription to the time "
+          "series keys: $tsKeys",
+        );
+        return false;
+      }
     }
 
     return true;
@@ -182,56 +190,64 @@ class TbTelemetryHandler with MixinWithLifeCycleDispose {
     List<String>? serverKeys,
     List<String>? tsKeys,
   }) async {
-    if (clientKeys != null &&
-        !(await _toRemoveValues(
-          toRemove: clientKeys,
-          currentList: clientAttrKeys,
-          telemetry: _deviceValues.clientAttributes,
-        ))) {
-      _logsHelper.w(
-        "A problem occurred when tried to remove subscription from the "
-        "client attribute keys: $clientKeys",
+    if (clientKeys != null) {
+      final areValuesRemoved = await _toRemoveValues(
+        toRemove: clientKeys,
+        currentList: clientAttrKeys,
+        telemetry: _deviceValues.clientAttributes,
       );
-      return false;
+      if (!areValuesRemoved) {
+        _logsHelper.w(
+          "A problem occurred when tried to remove subscription from the "
+          "client attribute keys: $clientKeys",
+        );
+        return false;
+      }
     }
 
-    if (sharedKeys != null &&
-        !(await _toRemoveValues(
-          toRemove: sharedKeys,
-          currentList: sharedAttrKeys,
-          telemetry: _deviceValues.sharedAttributes,
-        ))) {
-      _logsHelper.w(
-        "A problem occurred when tried to remove subscription from the "
-        "shared attribute keys: $sharedKeys",
+    if (sharedKeys != null) {
+      final areValuesRemoved = await _toRemoveValues(
+        toRemove: sharedKeys,
+        currentList: sharedAttrKeys,
+        telemetry: _deviceValues.sharedAttributes,
       );
-      return false;
+      if (!areValuesRemoved) {
+        _logsHelper.w(
+          "A problem occurred when tried to remove subscription from the "
+          "shared attribute keys: $sharedKeys",
+        );
+        return false;
+      }
     }
 
-    if (serverKeys != null &&
-        !(await _toRemoveValues(
-          toRemove: serverKeys,
-          currentList: serverAttrKeys,
-          telemetry: _deviceValues.serverAttributes,
-        ))) {
-      _logsHelper.w(
-        "A problem occurred when tried to remove subscription from the "
-        "server attribute keys: $serverKeys",
+    if (serverKeys != null) {
+      final areValuesRemoved = await _toRemoveValues(
+        toRemove: serverKeys,
+        currentList: serverAttrKeys,
+        telemetry: _deviceValues.serverAttributes,
       );
-      return false;
+      if (!areValuesRemoved) {
+        _logsHelper.w(
+          "A problem occurred when tried to remove subscription from the "
+          "server attribute keys: $serverKeys",
+        );
+        return false;
+      }
     }
 
-    if (tsKeys != null &&
-        !(await _toRemoveValues(
-          toRemove: tsKeys,
-          currentList: timeSeriesKeys,
-          telemetry: _deviceValues.timeSeries,
-        ))) {
-      _logsHelper.w(
-        "A problem occurred when tried to remove subscription from the "
-        "time series keys: $tsKeys",
+    if (tsKeys != null) {
+      final areValuesRemoved = await _toRemoveValues(
+        toRemove: tsKeys,
+        currentList: timeSeriesKeys,
+        telemetry: _deviceValues.timeSeries,
       );
-      return false;
+      if (!areValuesRemoved) {
+        _logsHelper.w(
+          "A problem occurred when tried to remove subscription from the "
+          "time series keys: $tsKeys",
+        );
+        return false;
+      }
     }
 
     return true;
@@ -256,10 +272,11 @@ class TbTelemetryHandler with MixinWithLifeCycleDispose {
   ///
   /// If you want to remove all, this method is more performant than calling [remove] unitary
   Future<bool> removeAll() async {
-    if (!(await _toRemoveAll(
+    final areClientKeysRemoved = await _toRemoveAll(
       currentList: clientAttrKeys,
       telemetry: _deviceValues.clientAttributes,
-    ))) {
+    );
+    if (!areClientKeysRemoved) {
       _logsHelper.w(
         "A problem occurred when tried to remove all the subscription to "
         "client attribute keys: $clientAttrKeys",
@@ -267,10 +284,11 @@ class TbTelemetryHandler with MixinWithLifeCycleDispose {
       return false;
     }
 
-    if (!(await _toRemoveAll(
+    final areServerKeysRemoved = await _toRemoveAll(
       currentList: serverAttrKeys,
       telemetry: _deviceValues.serverAttributes,
-    ))) {
+    );
+    if (!areServerKeysRemoved) {
       _logsHelper.w(
         "A problem occurred when tried to remove all the subscription to "
         "server attribute keys: $serverAttrKeys",
@@ -278,10 +296,11 @@ class TbTelemetryHandler with MixinWithLifeCycleDispose {
       return false;
     }
 
-    if (!(await _toRemoveAll(
+    final areSharedKeysRemoved = await _toRemoveAll(
       currentList: sharedAttrKeys,
       telemetry: _deviceValues.sharedAttributes,
-    ))) {
+    );
+    if (!areSharedKeysRemoved) {
       _logsHelper.w(
         "A problem occurred when tried to remove all the subscription to "
         "shared attribute keys: $sharedAttrKeys",
@@ -289,7 +308,11 @@ class TbTelemetryHandler with MixinWithLifeCycleDispose {
       return false;
     }
 
-    if (!(await _toRemoveAll(currentList: timeSeriesKeys, telemetry: _deviceValues.timeSeries))) {
+    final areTimeSeriesKeysRemoved = await _toRemoveAll(
+      currentList: timeSeriesKeys,
+      telemetry: _deviceValues.timeSeries,
+    );
+    if (!areTimeSeriesKeysRemoved) {
       _logsHelper.w(
         "A problem occurred when tried to remove all the subscription to "
         "time series keys: $timeSeriesKeys",
@@ -361,7 +384,8 @@ class TbTelemetryHandler with MixinWithLifeCycleDispose {
       return true;
     }
 
-    if (!(await telemetry.subscribeElements(keys: tmpToAdd))) {
+    final isSubscribed = await telemetry.subscribeElements(keys: tmpToAdd);
+    if (!isSubscribed) {
       return false;
     }
 
@@ -383,7 +407,8 @@ class TbTelemetryHandler with MixinWithLifeCycleDispose {
       return true;
     }
 
-    if (!(await telemetry.unSubscribeElements(keys: tmpToRemove))) {
+    final isUnsubscribed = await telemetry.unSubscribeElements(keys: tmpToRemove);
+    if (!isUnsubscribed) {
       return false;
     }
 
@@ -400,7 +425,8 @@ class TbTelemetryHandler with MixinWithLifeCycleDispose {
           return true;
         }
 
-        if (!(await telemetry.unSubscribeElements(keys: currentList))) {
+        final isUnsubscribed = await telemetry.unSubscribeElements(keys: currentList);
+        if (!isUnsubscribed) {
           return false;
         }
 

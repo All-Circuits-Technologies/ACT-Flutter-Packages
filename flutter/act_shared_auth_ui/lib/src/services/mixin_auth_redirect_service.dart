@@ -31,7 +31,8 @@ mixin MixinAuthRedirectService<T extends MixinAuthRoute> on MixinRedirectService
   @override
   Future<bool> initRedirectService() async {
     // First call super method, if not null, we don't go further
-    if (!(await super.initRedirectService())) {
+    final isSuperInitialized = await super.initRedirectService();
+    if (!isSuperInitialized) {
       return false;
     }
 

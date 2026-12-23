@@ -120,10 +120,13 @@ abstract class AbsHttpClientManager<T extends AbsHttpClientLogin?> extends AbsWi
     _absServerLogin = serverLogin;
 
     // A server which asks for no authentication has no login to initialize
-    if (serverLogin != null && !(await serverLogin.initLogin())) {
-      throw ActServerLoginInitException(
-        "An error occurred when tried to init the abs server login",
-      );
+    if (serverLogin != null) {
+      final isLoginInitialized = await serverLogin.initLogin();
+      if (!isLoginInitialized) {
+        throw ActServerLoginInitException(
+          "An error occurred when tried to init the abs server login",
+        );
+      }
     }
   }
 

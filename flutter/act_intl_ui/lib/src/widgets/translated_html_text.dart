@@ -78,9 +78,8 @@ class _TranslatedHtmlTextState extends State<TranslatedHtmlText> {
 
   /// Load the translated text file to display in the page
   Future<void> loadTxtFile(BuildContext context) async {
-    final translated =
-        await IntlFileUtility.loadTransAssetFileText(context, widget.textPath) ??
-        widget.fallbackText;
+    final fileText = await IntlFileUtility.loadTransAssetFileText(context, widget.textPath);
+    final translated = fileText ?? widget.fallbackText;
 
     if (mounted) {
       setState(() {

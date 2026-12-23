@@ -187,7 +187,8 @@ class BleGattCharacteristicService extends AbsWithLifeCycle {
       return const ResultWithStatus(status: CharacteristicsError.genericError);
     }
 
-    if (!(await _bleManager.checkAndAskForPermissionsAndServices())) {
+    final hasPermissionsAndServices = await _bleManager.checkAndAskForPermissionsAndServices();
+    if (!hasPermissionsAndServices) {
       // This test manage the case where the user haven't accepted the BLE permissions or started
       // BLE
       _logsHelper.w(

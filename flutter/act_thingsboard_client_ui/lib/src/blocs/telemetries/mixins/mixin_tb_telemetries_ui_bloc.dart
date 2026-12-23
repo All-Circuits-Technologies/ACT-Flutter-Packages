@@ -104,12 +104,13 @@ mixin MixinTbTelemetriesUiBloc<
       return;
     }
 
-    if (!(await _tbTelemetryHandler!.addKeys(
+    final areKeysAdded = await _tbTelemetryHandler!.addKeys(
       tsKeys: timeSeriesKeys,
       sharedKeys: sharedAttributesKeys,
       serverKeys: serverAttributesKeys,
       clientKeys: clientAttributesKeys,
-    ))) {
+    );
+    if (!areKeysAdded) {
       logsHelper.w("Can't subscribe to listen some time series and client attributes");
       emit.call(state.copyWithErrorUiState(genericError: TbTelemetriesUiError.serverError));
       return;
@@ -149,7 +150,8 @@ mixin MixinTbTelemetriesUiBloc<
 
   /// Called to init the [TbTelemetryHandler] linked to this BLoC
   Future<DeviceInfo?> _initTelemetryHandler(Emitter<S> emitter) async {
-    if (!await _manageInternetConnectivity()) {
+    final isInternetConnected = await _manageInternetConnectivity();
+    if (!isInternetConnected) {
       logsHelper.w(
         "We can't init the telemetry subscription: the phone isn't connected to "
         "internet",

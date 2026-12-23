@@ -71,7 +71,8 @@ class LocationManager extends AbstractPeriphManager {
       onServiceEnabled,
       onError: onLocationError,
     );
-    setEnabled(await Geolocator.isLocationServiceEnabled());
+    final isServiceEnabled = await Geolocator.isLocationServiceEnabled();
+    setEnabled(isServiceEnabled);
   }
 
   /// Get the permissions configuration linked to this mixin permissions service
@@ -109,7 +110,8 @@ class LocationManager extends AbstractPeriphManager {
     bool isAcceptanceCompulsory = false,
     bool displayContextualIfNeeded = true,
   }) async {
-    if (await _isLocationServiceEnabled()) {
+    final isServiceEnabled = await _isLocationServiceEnabled();
+    if (isServiceEnabled) {
       // Nothing to do more
       // We set to true, in case the status hasn't been received correctly
       setEnabled(true);
@@ -162,7 +164,10 @@ class LocationManager extends AbstractPeriphManager {
     Duration? overrideDefaultTimeLimit,
     bool askPermissionToUser = true,
   }) async {
-    if (!(await checkAndAskForPermissionsAndServices(askActionsToUser: askPermissionToUser))) {
+    final hasPermissionsAndServices = await checkAndAskForPermissionsAndServices(
+      askActionsToUser: askPermissionToUser,
+    );
+    if (!hasPermissionsAndServices) {
       _logsHelper.w(
         "We can't get the current location: the permissions and services aren't "
         "activated",
@@ -199,7 +204,10 @@ class LocationManager extends AbstractPeriphManager {
   Future<ResultWithStatus<LocationRequestStatus, Position>> getLastKnownPosition({
     bool askPermissionToUser = true,
   }) async {
-    if (!(await checkAndAskForPermissionsAndServices(askActionsToUser: askPermissionToUser))) {
+    final hasPermissionsAndServices = await checkAndAskForPermissionsAndServices(
+      askActionsToUser: askPermissionToUser,
+    );
+    if (!hasPermissionsAndServices) {
       _logsHelper.w(
         "We can't get the last known location: the permissions and services aren't "
         "activated",

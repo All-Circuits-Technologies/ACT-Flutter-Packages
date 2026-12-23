@@ -91,14 +91,19 @@ abstract class AbsRemoteLocalVersFileManager<D extends MixinRemoteLocalVersFileT
     bool? useCache,
   }) async => _getDefaultConfig(
     dirType: dirType,
-    configGetter: (options) async => LocalizedFileUtility.getLocalizedFile(
-      storage: getStorageManager(dirType),
-      dirId: dirType.dirId,
-      fileName: fileName,
-      locales: locales ?? options?.locales ?? await _getLocalesToUse(),
-      useCache: useCache ?? options?.cacheFile ?? true,
-      logsHelper: _logsHelper,
-    ),
+    configGetter: (options) async {
+      var localesToUse = locales ?? options?.locales;
+      localesToUse ??= await _getLocalesToUse();
+
+      return LocalizedFileUtility.getLocalizedFile(
+        storage: getStorageManager(dirType),
+        dirId: dirType.dirId,
+        fileName: fileName,
+        locales: localesToUse,
+        useCache: useCache ?? options?.cacheFile ?? true,
+        logsHelper: _logsHelper,
+      );
+    },
   );
 
   /// Get a versioned file within [dirType] folder.
@@ -194,16 +199,21 @@ abstract class AbsRemoteLocalVersFileManager<D extends MixinRemoteLocalVersFileT
     bool? cacheFile,
   }) async => _getDefaultConfig(
     dirType: dirType,
-    configGetter: (options) async => LocalizedVersionedFileUtility.getLocalizedVersionedFile(
-      storage: getStorageManager(dirType),
-      dirId: dirType.dirId,
-      versionToFileName: versionToFileName ?? options?.versionToFileName ?? (version) => version,
-      locales: locales ?? options?.locales ?? await _getLocalesToUse(),
-      explicitVersion: explicitVersion,
-      cacheVersion: cacheVersion ?? options?.cacheVersion ?? false,
-      cacheFile: cacheFile ?? options?.cacheFile ?? true,
-      logsHelper: _logsHelper,
-    ),
+    configGetter: (options) async {
+      var localesToUse = locales ?? options?.locales;
+      localesToUse ??= await _getLocalesToUse();
+
+      return LocalizedVersionedFileUtility.getLocalizedVersionedFile(
+        storage: getStorageManager(dirType),
+        dirId: dirType.dirId,
+        versionToFileName: versionToFileName ?? options?.versionToFileName ?? (version) => version,
+        locales: localesToUse,
+        explicitVersion: explicitVersion,
+        cacheVersion: cacheVersion ?? options?.cacheVersion ?? false,
+        cacheFile: cacheFile ?? options?.cacheFile ?? true,
+        logsHelper: _logsHelper,
+      );
+    },
   );
 
   /// Get the current localized version of a file within [dirType] folder.
@@ -227,13 +237,18 @@ abstract class AbsRemoteLocalVersFileManager<D extends MixinRemoteLocalVersFileT
     bool? cacheVersion,
   }) async => _getDefaultConfig(
     dirType: dirType,
-    configGetter: (options) async => LocalizedVersionedFileUtility.getFileLocalizedCurrentVersion(
-      storage: getStorageManager(dirType),
-      dirId: dirType.dirId,
-      locales: locales ?? options?.locales ?? await _getLocalesToUse(),
-      cacheVersion: cacheVersion ?? options?.cacheVersion ?? false,
-      logsHelper: logsHelper,
-    ),
+    configGetter: (options) async {
+      var localesToUse = locales ?? options?.locales;
+      localesToUse ??= await _getLocalesToUse();
+
+      return LocalizedVersionedFileUtility.getFileLocalizedCurrentVersion(
+        storage: getStorageManager(dirType),
+        dirId: dirType.dirId,
+        locales: localesToUse,
+        cacheVersion: cacheVersion ?? options?.cacheVersion ?? false,
+        logsHelper: logsHelper,
+      );
+    },
   );
 
   /// {@template act_remote_local_vers_file_manager.AbsRemoteLocalVersFileManager.getOptionsOverrides}

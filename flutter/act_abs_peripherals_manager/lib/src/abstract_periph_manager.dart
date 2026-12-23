@@ -48,10 +48,11 @@ abstract class AbstractPeriphManager extends AbsWithLifeCycle
       return hasPermissions && isEnabled;
     }
 
-    if (!await checkAndAskPermissions(
+    final arePermissionsGranted = await checkAndAskPermissions(
       displayContextualIfNeeded: displayContextualIfNeeded,
       isAcceptanceCompulsory: isAcceptanceCompulsory,
-    )) {
+    );
+    if (!arePermissionsGranted) {
       return false;
     }
 

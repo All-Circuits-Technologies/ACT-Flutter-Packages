@@ -102,11 +102,15 @@ final storageService = AmplifyStorageS3Service();
 
 class AppAmplifyManager extends AbsAmplifyManager {
   @override
-  Future<AmplifyManagerConfig> getAmplifyConfig() async => AmplifyManagerConfig(
-        loggerEnabled: true,
-        amplifyConfig: await rootBundle.loadString("lib/amplifyconfiguration.dart"),
-        amplifyServices: [AmplifyCognitoService(), storageService],
-      );
+  Future<AmplifyManagerConfig> getAmplifyConfig() async {
+    final amplifyConfig = await rootBundle.loadString("lib/amplifyconfiguration.dart");
+
+    return AmplifyManagerConfig(
+      loggerEnabled: true,
+      amplifyConfig: amplifyConfig,
+      amplifyServices: [AmplifyCognitoService(), storageService],
+    );
+  }
 }
 
 class AppStorageManager extends AbsRemoteStorageManager {
@@ -122,7 +126,8 @@ service takes no configuration of its own.
 ```dart
 final storage = globalGetIt().get<AppStorageManager>();
 
-final page = (await storage.listFiles("aFolder/")).value;
+final listResult = await storage.listFiles("aFolder/");
+final page = listResult.value;
 
 final fileResult = await storage.getFile(
   "aFolder/anObject",

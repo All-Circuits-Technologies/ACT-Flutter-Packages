@@ -152,7 +152,8 @@ class DeviceWsService extends AbsWithLifeCycle
 Sending an event is then one call:
 
 ```dart
-if (!await service.sendMessage(event: DeviceEvent.measure, data: {"value": 42})) {
+final isSent = await service.sendMessage(event: DeviceEvent.measure, data: {"value": 42});
+if (!isSent) {
   // The socket is not connected, or the payload is not JSON
 }
 ```

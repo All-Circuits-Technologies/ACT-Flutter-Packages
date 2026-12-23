@@ -132,7 +132,8 @@ abstract class ATbTelemetry<T> with MixinWithLifeCycleDispose {
       _updateMutex.protect(() async {
         _testTimer?.cancel();
 
-        if (!(await criticalSection())) {
+        final isCriticalSectionSuccessful = await criticalSection();
+        if (!isCriticalSectionSuccessful) {
           return false;
         }
 

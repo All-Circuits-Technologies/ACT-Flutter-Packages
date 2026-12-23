@@ -94,7 +94,8 @@ class AmplifyCognitoService extends AbsAmplifyService with MixinAuthService {
     ]);
 
     // If the user is currently signed in we set the status in the keeper
-    if (await _userService.isUserSigned()) {
+    final isSigned = await _userService.isUserSigned();
+    if (isSigned) {
       _authStatusKeeper.value = AuthStatus.signedIn;
     }
   }

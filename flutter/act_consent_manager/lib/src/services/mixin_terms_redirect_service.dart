@@ -43,7 +43,8 @@ mixin MixinTermsRedirectService<T extends MixinTermsRoute> on MixinRedirectServi
   @override
   Future<bool> initRedirectService() async {
     // First call super method, if not null, we don't go further
-    if (!(await super.initRedirectService())) {
+    final isSuperInitialized = await super.initRedirectService();
+    if (!isSuperInitialized) {
       return false;
     }
 
@@ -72,7 +73,9 @@ mixin MixinTermsRedirectService<T extends MixinTermsRoute> on MixinRedirectServi
       return null;
     }
 
-    return (await _isAcceptanceNeeded()) ? _termsRoute : null;
+    final isAcceptanceNeeded = await _isAcceptanceNeeded();
+
+    return isAcceptanceNeeded ? _termsRoute : null;
   }
 
   /// {@template act_consent_manager.MixinTermsRedirectService.getTermsRoute}

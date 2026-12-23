@@ -65,7 +65,8 @@ class CognitoUserService extends AbsWithLifeCycle {
     String? userId;
     var hasFailed = false;
     try {
-      final amplifyResult = await Amplify.Auth.fetchAuthSession() as CognitoAuthSession;
+      final authSession = await Amplify.Auth.fetchAuthSession();
+      final amplifyResult = authSession as CognitoAuthSession;
       if (amplifyResult.isSignedIn) {
         userId = amplifyResult.userPoolTokensResult.value.userId;
       }
@@ -92,7 +93,8 @@ class CognitoUserService extends AbsWithLifeCycle {
     AuthTokens? tokens;
     var hasFailed = false;
     try {
-      final amplifyResult = await Amplify.Auth.fetchAuthSession() as CognitoAuthSession;
+      final authSession = await Amplify.Auth.fetchAuthSession();
+      final amplifyResult = authSession as CognitoAuthSession;
       if (amplifyResult.isSignedIn) {
         final userPoolTokens = amplifyResult.userPoolTokensResult.value;
         tokens = AuthTokens(

@@ -169,7 +169,8 @@ class EnableBleBloc extends EnableServiceRequestUiBloc<BleManager> {
 ### Ask the user
 
 ```dart
-if (await globalGetIt().get<BleManager>().checkAndAskForEnabling()) {
+final isEnabled = await globalGetIt().get<BleManager>().checkAndAskForEnabling();
+if (isEnabled) {
   ...
 }
 ```

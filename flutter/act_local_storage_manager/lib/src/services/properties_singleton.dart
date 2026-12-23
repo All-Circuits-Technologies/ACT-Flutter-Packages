@@ -81,22 +81,29 @@ class PropertiesSingleton extends AbsWithLifeCycle with MixinStorageSingleton {
   Future<ResultWithBoolStatus<T>> load<T>({required String key, Object? extra}) async {
     switch (T) {
       case const (bool):
-        return (await _getElement<bool, bool>(key: key, prefsGetter: _prefs.getBool))
-            as ResultWithBoolStatus<T>;
+        final boolResult = await _getElement<bool, bool>(key: key, prefsGetter: _prefs.getBool);
+        return boolResult as ResultWithBoolStatus<T>;
       case const (int):
-        return (await _getElement<int, int>(key: key, prefsGetter: _prefs.getInt))
-            as ResultWithBoolStatus<T>;
+        final intResult = await _getElement<int, int>(key: key, prefsGetter: _prefs.getInt);
+        return intResult as ResultWithBoolStatus<T>;
       case const (double):
-        return (await _getElement<double, double>(key: key, prefsGetter: _prefs.getDouble))
-            as ResultWithBoolStatus<T>;
+        final doubleResult = await _getElement<double, double>(
+          key: key,
+          prefsGetter: _prefs.getDouble,
+        );
+        return doubleResult as ResultWithBoolStatus<T>;
       case const (String):
-        return (await _getElement<String, String>(key: key, prefsGetter: _prefs.getString))
-            as ResultWithBoolStatus<T>;
+        final stringResult = await _getElement<String, String>(
+          key: key,
+          prefsGetter: _prefs.getString,
+        );
+        return stringResult as ResultWithBoolStatus<T>;
       case const (List<String>):
-        return (await _getElement<List<String>, List<String>>(
+        final stringListResult = await _getElement<List<String>, List<String>>(
           key: key,
           prefsGetter: _prefs.getStringList,
-        )) as ResultWithBoolStatus<T>;
+        );
+        return stringListResult as ResultWithBoolStatus<T>;
 
       default:
         // An unsupported T item was added to PropertiesManager.

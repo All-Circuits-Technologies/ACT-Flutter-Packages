@@ -97,11 +97,14 @@ sealed class WaitUtility {
 
     final statusSub = listener.listenTo(statusEmitter);
 
-    if (doAction != null && !(await doAction())) {
-      // A problem occurred when doing action
-      // Useless to wait, we leave the method
-      await statusSub.cancel();
-      return safeValueGetter();
+    if (doAction != null) {
+      final isActionDone = await doAction();
+      if (!isActionDone) {
+        // A problem occurred when doing action
+        // Useless to wait, we leave the method
+        await statusSub.cancel();
+        return safeValueGetter();
+      }
     }
 
     tmpGetValue = await safeValueGetter();
@@ -149,7 +152,8 @@ class _StatusListener<T> {
   /// Complete the awaiting [completer] with the received [status], when it is the one expected by
   /// [isExpectedStatus] and the [completer] isn't already completed.
   Future<void> checkStatus(T status) async {
-    if ((await isExpectedStatus(status)) && !completer.isCompleted) {
+    final isExpected = await isExpectedStatus(status);
+    if (isExpected && !completer.isCompleted) {
       completer.complete(status);
     }
   }
