@@ -192,10 +192,11 @@ void main() {
       final manager = _PropertiesManager();
       await manager.initLifeCycle();
 
-      await manager.deleteAll();
+      final isDeleted = await manager.deleteAll();
       final reinstalled = _PropertiesManager();
       await reinstalled.initLifeCycle();
 
+      expect(isDeleted, isTrue);
       expect(reinstalled.isFirstStart, isTrue);
     });
 
@@ -322,8 +323,9 @@ void main() {
       await manager.initLifeCycle();
       await const SecretItem<String>("aKey").store("a value");
 
-      await manager.deleteAll();
+      final isDeleted = await manager.deleteAll();
 
+      expect(isDeleted, isTrue);
       expect((await const SecretItem<String>("aKey").load()).value, isNull);
     });
   });
@@ -373,6 +375,87 @@ void main() {
         expect(isDeleted, isFalse);
       });
     }
+  });
+
+  group("AbstractSecretsManager cleanup of a previous install", () {
+    const item = SecretItem<String>("aKey");
+
+    /// Starts the application, with a secure storage which answers or not.
+    Future<void> start(_ConfigManager config, {required bool isReachable}) async {
+      final properties = _PropertiesManager();
+      await properties.initLifeCycle();
+      final reachablePlatform = FlutterSecureStoragePlatform.instance;
+      if (!isReachable) {
+        FlutterSecureStoragePlatform.instance = _UnreachableSecureStoragePlatform(
+          exception: PlatformException(code: "failure"),
+        );
+      }
+
+      await _SecretsManager(
+        propertiesGetter: () => properties,
+        confGetter: () => config,
+      ).initLifeCycle();
+
+      FlutterSecureStoragePlatform.instance = reachablePlatform;
+    }
+
+    test("is tried again at the next start when it failed", () async {
+      final config = await aConfig(cleanWhenReInstall: true);
+      await item.store("a value");
+      await start(config, isReachable: false);
+
+      await start(config, isReachable: true);
+
+      final loadResult = await item.load();
+      expect(loadResult.value, isNull);
+    });
+
+    test("is tried again until it succeeds", () async {
+      final config = await aConfig(cleanWhenReInstall: true);
+      await item.store("a value");
+      await start(config, isReachable: false);
+      await start(config, isReachable: false);
+
+      await start(config, isReachable: true);
+
+      final loadResult = await item.load();
+      expect(loadResult.value, isNull);
+    });
+
+    test("is not tried again once it has succeeded", () async {
+      final config = await aConfig(cleanWhenReInstall: true);
+      await start(config, isReachable: false);
+      await start(config, isReachable: true);
+      await item.store("a value");
+
+      await start(config, isReachable: true);
+
+      final loadResult = await item.load();
+      expect(loadResult.value, "a value");
+    });
+
+    test("is not tried again when what is pending cannot be read", () async {
+      final config = await aConfig(cleanWhenReInstall: true);
+      await start(config, isReachable: false);
+      await item.store("a value");
+      platform.isReadFailing = true;
+
+      await start(config, isReachable: true);
+
+      final loadResult = await item.load();
+      expect(loadResult.value, "a value");
+    });
+
+    test("is not tried again when the configuration asks to keep the secrets", () async {
+      final config = await aConfig(cleanWhenReInstall: false);
+      await const SharedPreferencesItem<bool>("secretsCleanupPending").store(true);
+      await item.store("a value");
+
+      await start(config, isReachable: true);
+
+      final loadResult = await item.load();
+      expect(loadResult.value, "a value");
+    });
   });
 
   group("MixinStoresConf", () {

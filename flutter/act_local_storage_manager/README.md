@@ -107,7 +107,8 @@ member per value. Beyond holding those members, each does one thing when it is i
   properties cannot be read, and the next start reads them again,
 - the secrets manager reads that answer and, on a first start, clears the secrets. This is needed
   on iOS, where the keychain outlives the application: without it, an application which is
-  reinstalled would find the secrets of its previous install.
+  reinstalled would find the secrets of its previous install. If the secrets cannot be cleared, the
+  next starts try again until they are.
 
 The secrets manager therefore depends on the properties manager and on the configuration of the
 application, which is what the `dependsOn` of its builder declares.
@@ -222,8 +223,9 @@ if (tokenResult.isError) {
 }
 ```
 
-If the secrets of a previous install cannot be cleared on the first start, they are kept: the next
-starts do not try again.
+If the secrets of a previous install cannot be cleared on the first start, each next start tries
+again until it succeeds. The secrets stored in the meantime are cleared too, so the user may have to
+sign in again once.
 
 ## Configuration
 
@@ -250,7 +252,8 @@ and the value its type or its parser cannot read.
 The managers are driven through their initialization: the first start which is announced once and
 not the next time, the secrets which are cleared on that first start, and the ones which are kept
 because the application has already been started or because the configuration says so. A first start
-is also driven with a secure storage which cannot be reached.
+is also driven with a secure storage which cannot be reached, and the next ones with a cleanup to try
+again.
 
 ```console
 > flutter test

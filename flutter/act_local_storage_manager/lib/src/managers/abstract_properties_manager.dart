@@ -85,7 +85,9 @@ abstract class AbstractPropertiesManager extends AbsWithLifeCycle {
 
   /// {@template act_local_storage_manager.AbstractPropertiesManager.deleteAll}
   /// Delete all stored properties.
+  ///
+  /// Returns false if the properties have not been deleted.
   /// {@endtemplate}
   @mustCallSuper
-  Future<void> deleteAll() async => PropertiesSingleton.instance.deleteAll();
+  Future<bool> deleteAll() async => PropertiesSingleton.instance.deleteAll();
 }

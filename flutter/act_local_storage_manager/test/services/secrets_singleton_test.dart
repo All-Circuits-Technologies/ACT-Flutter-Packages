@@ -225,11 +225,14 @@ void main() {
       secrets.eventStream.listen(events.add);
       failTheKeystore();
 
-      final (_, lines) = await _withConsoleLines(() async {
-        await secrets.deleteAll();
+      final (isDeleted, lines) = await _withConsoleLines(() async {
+        final isDeleted = await secrets.deleteAll();
         await pumpEventQueue();
+
+        return isDeleted;
       });
 
+      expect(isDeleted, isFalse);
       expect(events, isEmpty);
       expect(lines.single, contains("[error]"));
     });
@@ -238,7 +241,9 @@ void main() {
       await secrets.store<String>(key: "aKey", value: "a value");
       await secrets.store<int>(key: "anotherKey", value: 42);
 
-      await secrets.deleteAll();
+      final isDeleted = await secrets.deleteAll();
+
+      expect(isDeleted, isTrue);
 
       expect((await secrets.load<String>(key: "aKey")).value, isNull);
       expect((await secrets.load<int>(key: "anotherKey")).value, isNull);

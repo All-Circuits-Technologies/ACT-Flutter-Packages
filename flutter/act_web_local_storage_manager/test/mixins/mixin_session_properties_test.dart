@@ -64,8 +64,9 @@ void main() {
     test("clears what the application keeps from one session to the next", () async {
       await properties.aStoredValue.store("a value");
 
-      await properties.deleteAll();
+      final isDeleted = await properties.deleteAll();
 
+      expect(isDeleted, isTrue);
       expect((await properties.aStoredValue.load()).value, isNull);
     });
 
