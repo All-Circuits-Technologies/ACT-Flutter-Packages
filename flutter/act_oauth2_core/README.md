@@ -103,7 +103,8 @@ is an error, and the user stays signed out.
 Signing out asks the provider to end its session, then forgets the tokens whatever it answered: a
 provider which is unreachable, or a page of the browser the user closed, must not leave tokens
 behind, otherwise the next call would sign the user in again without asking. `signOut` answers
-false in that case, to say that the session at the provider may still be open.
+false in that case, to say that the session at the provider may still be open. It also answers false
+when the storage couldn't clear the tokens, which can then sign the user in at the next start.
 
 The two moments which speak to the provider are protected by a mutex, so a page which asks for the
 tokens while a sign in is still running waits rather than starting a second round trip.

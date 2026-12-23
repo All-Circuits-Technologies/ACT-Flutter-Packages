@@ -37,8 +37,5 @@ class NotSecureLocalAuthStorage<P extends MixinAuthNotSecuredSecrets> with Mixin
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearTokens}
   @override
-  Future<void> clearTokens() async {
-    // If the delete failed, the storage logged it
-    await _propertiesManager.authTokens.delete();
-  }
+  Future<bool> clearTokens() => _propertiesManager.authTokens.delete();
 }

@@ -75,9 +75,17 @@ class FakeTbAuthStorageService with MixinAuthStorageService {
   /// The calls the storage received, in the order it received them.
   final List<String> calls;
 
+  /// Whether the storage fails to clear the tokens.
+  bool isTokensClearFailing;
+
+  /// Whether the storage fails to clear the identifiers of the user.
+  bool isUserIdsClearFailing;
+
   /// Class constructor
   FakeTbAuthStorageService({this.userIdsSupported = true, this.storedTokens, this.storedUserIds})
-    : calls = [];
+    : calls = [],
+      isTokensClearFailing = false,
+      isUserIdsClearFailing = false;
 
   /// {@macro act_shared_auth.MixinAuthStorageService.isUserIdsStorageSupported}
   @override
@@ -102,9 +110,15 @@ class FakeTbAuthStorageService with MixinAuthStorageService {
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearTokens}
   @override
-  Future<void> clearTokens() async {
+  Future<bool> clearTokens() async {
     calls.add("clearTokens()");
+    if (isTokensClearFailing) {
+      return false;
+    }
+
     storedTokens = null;
+
+    return true;
   }
 
   /// {@macro act_shared_auth.MixinAuthStorageService.storeUserIds}
@@ -128,13 +142,19 @@ class FakeTbAuthStorageService with MixinAuthStorageService {
   ///
   /// Throws when the storage does not support the identifiers, as the default storage does.
   @override
-  Future<void> clearUserIds() async {
+  Future<bool> clearUserIds() async {
     calls.add("clearUserIds()");
     if (!userIdsSupported) {
       throw UnsupportedError("The storage does not keep the user identifiers");
     }
 
+    if (isUserIdsClearFailing) {
+      return false;
+    }
+
     storedUserIds = null;
+
+    return true;
   }
 }
 

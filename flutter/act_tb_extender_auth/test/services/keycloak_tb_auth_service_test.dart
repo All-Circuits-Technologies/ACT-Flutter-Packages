@@ -577,6 +577,48 @@ void main() {
       },
     );
 
+    test(
+      "says that the ThingsBoard tokens may still be stored when they couldn't be cleared",
+      () async {
+        var told = 0;
+        final service = await aSignedInService(
+          tokens: AuthTokens(accessToken: _validToken("cached-access")),
+          onSignOut: () async => told++,
+        );
+        storage.isClearFailing = true;
+
+        final isSignedOut = await service.signOut();
+        expect(isSignedOut, isFalse);
+        expect(service.authStatus, AuthStatus.signedOut);
+        expect(told, 1);
+      },
+    );
+
+    test(
+      "says that the Keycloak tokens may still be stored when they couldn't be cleared",
+      () async {
+        final service = await aSignedInService(
+          tokens: AuthTokens(accessToken: _validToken("cached-access")),
+        );
+        keycloakStorage.isClearFailing = true;
+
+        final isSignedOut = await service.signOut();
+        expect(isSignedOut, isFalse);
+        expect(service.authStatus, AuthStatus.signedOut);
+        expect(storage.stored, isNull);
+      },
+    );
+
+    test("forgets the stored Keycloak tokens when ending the Keycloak session throws", () async {
+      provider.signOutError = Exception("the page of the browser was closed");
+      keycloakStorage.stored = AuthTokens(accessToken: _validToken("kc-access"));
+      final service = await aSignedInService();
+
+      await service.signOut();
+
+      expect(keycloakStorage.stored, isNull);
+    });
+
     test("tells the application that the session of its user ended", () async {
       var told = 0;
       final service = await aSignedInService(onSignOut: () async => told++);

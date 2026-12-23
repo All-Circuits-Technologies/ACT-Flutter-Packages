@@ -278,13 +278,25 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
   });
 
   /// {@macro act_shared_auth.MixinAuthService.signOut}
+  ///
+  /// Answers false when the ThingsBoard tokens or the Keycloak ones couldn't be cleared from their
+  /// storage. A Keycloak session which couldn't be ended is only logged.
   @override
   Future<bool> signOut() => _mutex.protect(() async {
     await _endKeycloakSession();
 
+    // The answer of the provider doesn't tell a Keycloak session which is still open from tokens
+    // which are still stored; therefore, their storage is cleared from here
+    var isStorageCleared = await _keycloakStorageService.clearTokens();
+
     _tbTokens = null;
     _brokerUser = null;
-    await _storageService?.clearTokens();
+
+    final storageService = _storageService;
+    if (storageService != null) {
+      final areTbTokensCleared = await storageService.clearTokens();
+      isStorageCleared = isStorageCleared && areTbTokensCleared;
+    }
 
     // Whatever the application holds which belongs to the account which is leaving is forgotten
     // here, and it is the application which knows what that is.
@@ -292,7 +304,7 @@ class KeycloakTbAuthService extends AbsWithLifeCycle with MixinAuthService {
 
     _setAuthStatus(AuthStatus.signedOut);
 
-    return true;
+    return isStorageCleared;
   });
 
   /// {@macro act_shared_auth.MixinAuthService.deleteAccount}

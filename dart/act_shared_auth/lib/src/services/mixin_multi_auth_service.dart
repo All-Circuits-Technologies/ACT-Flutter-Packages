@@ -339,6 +339,9 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
   ///
   /// We only the storage service to one provider to be sure that the providers don't access or
   /// remove elements not linked with their processes.
+  ///
+  /// When the storage service can't be cleared, the new provider doesn't get it, so that it doesn't
+  /// read what another one left: it works without a storage until the application restarts.
   /// {@endtemplate}
   @protected
   Future<void> setCurrentProviderKey(P? value) async {
@@ -350,7 +353,8 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
     final oldKey = _currentProviderKey;
     _currentProviderKey = value;
 
-    if (_storageService == null) {
+    final storageService = _storageService;
+    if (storageService == null) {
       // Nothing more to do
       return;
     }
@@ -361,16 +365,24 @@ mixin MixinMultiAuthService<P extends Enum> on MixinAuthService, AbsWithLifeCycl
     }
 
     // Clear storage values, so the new provider never gets what another one left
-    await _storageService!.clearTokens();
-    final isUserIdsStorageSupported = await _storageService!.isUserIdsStorageSupported();
+    var isStorageCleared = await storageService.clearTokens();
+    final isUserIdsStorageSupported = await storageService.isUserIdsStorageSupported();
     if (isUserIdsStorageSupported) {
-      await _storageService!.clearUserIds();
+      final areUserIdsCleared = await storageService.clearUserIds();
+      isStorageCleared = isStorageCleared && areUserIdsCleared;
+    }
+
+    if (!isStorageCleared) {
+      logsHelper.e(
+        "The auth storage couldn't be cleared, we don't give it to the new provider: $value",
+      );
+      return;
     }
 
     if (value != null) {
       final provider = providers[value];
       if (provider != null) {
-        await provider.setStorageService(_storageService);
+        await provider.setStorageService(storageService);
       }
     }
   }

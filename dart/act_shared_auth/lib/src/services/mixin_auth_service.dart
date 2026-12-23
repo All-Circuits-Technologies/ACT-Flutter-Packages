@@ -124,6 +124,10 @@ mixin MixinAuthService {
 
   /// {@template act_shared_auth.MixinAuthService.signOut}
   /// Log out the user from the application
+  ///
+  /// Return true if no problem occurred. When it returns false, the sign out may be incomplete: the
+  /// user may still be signed in, the storage may still keep what signs them in again at the next
+  /// start, or their session may still be open at the provider.
   /// {@endtemplate}
   Future<bool> signOut();
 

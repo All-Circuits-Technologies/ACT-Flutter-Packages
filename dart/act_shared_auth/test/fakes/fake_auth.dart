@@ -293,8 +293,11 @@ class FakeAuthStorageService with MixinAuthStorageService {
   /// The calls the storage received, in the order it received them.
   final List<String> calls;
 
+  /// Whether the storage fails to clear what it keeps.
+  bool isClearFailing;
+
   /// Class constructor
-  FakeAuthStorageService({this.userIdsSupported = true}) : calls = [];
+  FakeAuthStorageService({this.userIdsSupported = true}) : calls = [], isClearFailing = false;
 
   /// {@macro act_shared_auth.MixinAuthStorageService.isUserIdsStorageSupported}
   @override
@@ -319,9 +322,15 @@ class FakeAuthStorageService with MixinAuthStorageService {
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearTokens}
   @override
-  Future<void> clearTokens() async {
+  Future<bool> clearTokens() async {
     calls.add("clearTokens()");
+    if (isClearFailing) {
+      return false;
+    }
+
     storedTokens = null;
+
+    return true;
   }
 
   /// {@macro act_shared_auth.MixinAuthStorageService.storeUserIds}
@@ -343,9 +352,15 @@ class FakeAuthStorageService with MixinAuthStorageService {
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearUserIds}
   @override
-  Future<void> clearUserIds() async {
+  Future<bool> clearUserIds() async {
     calls.add("clearUserIds()");
+    if (isClearFailing) {
+      return false;
+    }
+
     storedUserIds = null;
+
+    return true;
   }
 }
 
@@ -364,7 +379,7 @@ class BareAuthStorageService with MixinAuthStorageService {
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearTokens}
   @override
-  Future<void> clearTokens() async {}
+  Future<bool> clearTokens() async => true;
 }
 
 /// A service over several providers whose current provider a test chooses.

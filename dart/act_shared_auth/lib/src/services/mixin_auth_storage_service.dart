@@ -33,8 +33,10 @@ mixin MixinAuthStorageService {
 
   /// {@template act_shared_auth.MixinAuthStorageService.clearTokens}
   /// Clear the tokens from memory.
+  ///
+  /// Return true if no problem occurred. When it returns false, the tokens may still be stored.
   /// {@endtemplate}
-  Future<void> clearTokens();
+  Future<bool> clearTokens();
 
   /// {@template act_shared_auth.MixinAuthStorageService.storeUserIds}
   /// Store the user ids (username and password) info in the user secure storage.
@@ -63,8 +65,10 @@ mixin MixinAuthStorageService {
   ///
   /// If you don't implement this method, be sure that [isUserIdsStorageSupported] isn't overridden
   /// or returns false.
+  ///
+  /// Return true if no problem occurred. When it returns false, the user ids may still be stored.
   /// {@endtemplate}
-  Future<void> clearUserIds() async => _crashUnimplemented("clearUserIds");
+  Future<bool> clearUserIds() async => _crashUnimplemented("clearUserIds");
 
   /// This trap forcibly crashes the app when unsupported methods are reached
   ///

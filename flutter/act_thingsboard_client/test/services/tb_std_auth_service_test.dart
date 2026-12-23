@@ -237,6 +237,43 @@ void main() {
       expect(storage.storedUserIds, isNull);
     });
 
+    test("forgets the tokens the application kept, even when the client left them", () async {
+      final service = await aService();
+      serverAnswers();
+      await service.signInUser(username: "a user", password: "a password");
+      storage.storedTokens = AuthTokens(accessToken: AuthToken(raw: aJwtToken()));
+
+      final result = await service.signOut();
+
+      expect(result, isTrue);
+      expect(storage.storedTokens, isNull);
+    });
+
+    test("says that the tokens may still be stored when they couldn't be cleared", () async {
+      final service = await aService();
+      serverAnswers();
+      await service.signInUser(username: "a user", password: "a password");
+      storage.isTokensClearFailing = true;
+
+      final result = await service.signOut();
+
+      expect(result, isFalse);
+      expect(service.authStatus, AuthStatus.signedOut);
+      expect(storage.storedUserIds, isNull);
+    });
+
+    test("says that the identifiers may still be stored when they couldn't be cleared", () async {
+      final service = await aService();
+      serverAnswers();
+      await service.signInUser(username: "a user", password: "a password");
+      storage.isUserIdsClearFailing = true;
+
+      final result = await service.signOut();
+
+      expect(result, isFalse);
+      expect(service.authStatus, AuthStatus.signedOut);
+    });
+
     test("signs the user out when the application cannot keep the identifiers", () async {
       storage = FakeTbAuthStorageService(userIdsSupported: false);
       final service = await aService();
