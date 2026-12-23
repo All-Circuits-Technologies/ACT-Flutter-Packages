@@ -4,6 +4,7 @@
 
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_router_manager/act_router_manager.dart';
+import 'package:act_test_utility/act_test_utility.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The pages of an application, with a page nested under another one.
@@ -20,7 +21,8 @@ enum FakeRoute with MixinRoute {
   /// A page which asks for an orientation of its own.
   scanner,
 
-  /// The page displayed when a page which does not exist is asked for.
+  /// The page displayed when a page which does not exist is asked for, which asks for a transition
+  /// and an orientation of its own.
   notFound;
 
   /// {@macro act_router_manager.MixinRoute.parent}
@@ -34,6 +36,7 @@ enum FakeRoute with MixinRoute {
   @override
   RouteTransition? get transition => switch (this) {
     FakeRoute.profile => RouteTransition.fade,
+    FakeRoute.notFound => RouteTransition.slide,
     _ => null,
   };
 
@@ -41,6 +44,7 @@ enum FakeRoute with MixinRoute {
   @override
   ScreenOrientationOption? get screenOrientation => switch (this) {
     FakeRoute.scanner => ScreenOrientationOption.landscapeOnly,
+    FakeRoute.notFound => ScreenOrientationOption.portrayOnly,
     _ => null,
   };
 }
@@ -73,6 +77,16 @@ class FakeRoutesHelper extends AbstractRoutesHelper<FakeRoute> {
       });
     }
   }
+
+  /// Builds a helper which declares [FakeRoute.notFound] as its error route.
+  ///
+  /// When they are given, [errorDetails] are the details its callback answers with.
+  FakeRoutesHelper.withErrorRoute({RoutePageDetails? errorDetails})
+    : this(
+        logsHelper: FakeExternalLogger().buildHelper(category: "router"),
+        errorRoute: FakeRoute.notFound,
+        overriddenDetails: {FakeRoute.notFound: ?errorDetails},
+      );
 
   /// Reads the extra of [state] the way a page which needs one does.
   String extraOf(GoRouterState state) => checkAndCastExtra<String>(state);

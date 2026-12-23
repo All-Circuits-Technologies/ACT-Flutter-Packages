@@ -6,6 +6,8 @@ import 'dart:async';
 
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_router_manager/act_router_manager.dart';
+import 'package:act_router_manager/src/transitions/page_fade_transition.dart';
+import 'package:act_router_manager/src/transitions/page_slide_transition.dart';
 import 'package:act_test_utility/act_test_utility.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,8 +30,10 @@ void main() {
   setUp(FakeGlobalManager.install);
 
   /// Builds the manager of an application and displays its first page.
-  Future<FakeRouterManager> pumpManager(WidgetTester tester) async {
-    final manager = FakeRouterManager();
+  ///
+  /// When it is given, [helper] is the routes helper of the application.
+  Future<FakeRouterManager> pumpManager(WidgetTester tester, {FakeRoutesHelper? helper}) async {
+    final manager = FakeRouterManager(givenHelper: helper);
     await manager.initLifeCycle();
     await manager.initAfterManagersAndBeforeViews();
     addTearDown(manager.disposeLifeCycle);
@@ -65,6 +69,45 @@ void main() {
       final manager = await pumpManager(tester);
 
       expect(manager.routesHelper.logsHelper.categories, ["router", "routesHelper"]);
+    });
+  });
+
+  group("AbstractRouterManager.router", () {
+    testWidgets("displays the error page for a location which matches no route", (tester) async {
+      final manager = await pumpManager(tester, helper: FakeRoutesHelper.withErrorRoute());
+
+      manager.router.go(_unknownLocation);
+      await tester.pumpAndSettle();
+
+      expect(find.text("notFound"), findsOneWidget);
+    });
+
+    testWidgets("displays the error page with the transition its route asks for", (tester) async {
+      final manager = await pumpManager(tester, helper: FakeRoutesHelper.withErrorRoute());
+
+      manager.router.go(_unknownLocation);
+      await tester.pumpAndSettle();
+
+      expect(_topPage(tester), isA<PageSlideTransition>());
+    });
+
+    testWidgets("displays the error page with the transition its callback asks for", (
+      tester,
+    ) async {
+      final manager = await pumpManager(
+        tester,
+        helper: FakeRoutesHelper.withErrorRoute(
+          errorDetails: const RoutePageDetails(
+            widget: SizedBox(),
+            transition: RouteTransition.fade,
+          ),
+        ),
+      );
+
+      manager.router.go(_unknownLocation);
+      await tester.pumpAndSettle();
+
+      expect(_topPage(tester), isA<PageFadeTransition>());
     });
   });
 
@@ -474,6 +517,13 @@ void main() {
     });
   });
 }
+
+/// A location which matches none of the routes of the application under test.
+const _unknownLocation = "/unknown";
+
+/// Returns the page which is displayed.
+Page<Object?> _topPage(WidgetTester tester) =>
+    tester.widget<Navigator>(find.byType(Navigator)).pages.last;
 
 /// Runs [navigation] and waits for the pages to settle.
 ///

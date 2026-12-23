@@ -99,7 +99,8 @@ what that page was popped with. A caller which only wants the page displayed mus
 
 A page is displayed with a transition, chosen in this order: the one the callback of the page
 returns, then the one the route declares, then the default of the helper. The orientation of the
-screen follows the same order.
+screen follows the same order. The error page follows the transition and the orientation of its
+route in the same way.
 
 The orientation is applied by an observer of the navigation, which the helper registers on its own:
 whenever the top page changes, the orientation of that page is asked for, whether it is pushed,
@@ -255,7 +256,9 @@ which stops on the first page, and the pushes which replace it when there is not
 
 The paths built from the tree of the pages, the routes built from that tree, the transition and the
 orientation chosen for a page among the three places one can be declared, and the extra which is
-refused because it is missing or of another type are covered on their own.
+refused because it is missing or of another type are covered on their own. The error page is
+displayed by asking for a location which matches no route, and its transition and its orientation
+are read back.
 
 The orientation observer is tested with the platform answering in place of the device, so what the
 application would ask for is read back after a page is pushed, replaced or popped. The redirections

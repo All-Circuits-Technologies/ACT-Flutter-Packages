@@ -105,7 +105,7 @@ abstract class AbstractRouterManager<T extends MixinRoute> extends AbsWithLifeCy
       initialLocation: helper.initialRoute.path,
       debugLogDiagnostics: helper.debugLogDiagnostics,
       routes: _helperCompanion.routesList,
-      errorBuilder: _helperCompanion.errorPageBuilder,
+      errorPageBuilder: _helperCompanion.errorPageBuilder,
       observers: helper.observers,
       redirect: _onRedirect,
     );
