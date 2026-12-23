@@ -461,21 +461,18 @@ void main() {
     });
 
     test("reads a deletion which timed out as a network failure", () async {
-      expect(await askSilent((client) => client.deleteAccount("kc")), BrokerAuthError.network);
+      final error = await askSilent((client) => client.deleteAccount("kc"));
+      expect(error, BrokerAuthError.network);
     });
 
     test("reads a terms acceptance which timed out as a network failure", () async {
-      expect(
-        await askSilent((client) => client.acceptTerms("kc", version: "2026-09-16")),
-        BrokerAuthError.network,
-      );
+      final error = await askSilent((client) => client.acceptTerms("kc", version: "2026-09-16"));
+      expect(error, BrokerAuthError.network);
     });
 
     test("reads a release which timed out as a network failure", () async {
-      expect(
-        await askSilent((client) => client.releaseDevice("kc", serial: "AB 12")),
-        BrokerAuthError.network,
-      );
+      final error = await askSilent((client) => client.releaseDevice("kc", serial: "AB 12"));
+      expect(error, BrokerAuthError.network);
     });
 
     test("reads a claim which timed out as a network failure", () async {

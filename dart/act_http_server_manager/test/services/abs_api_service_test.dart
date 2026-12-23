@@ -96,7 +96,8 @@ void main() {
 
       final response = await router.call(Request("GET", Uri.parse("http://a.host/hello")));
 
-      expect(await response.readAsString(), "hello");
+      final body = await response.readAsString();
+      expect(body, "hello");
     });
 
     test("hands the route the part of the path which identifies what is asked for", () async {
@@ -105,7 +106,8 @@ void main() {
 
       final response = await router.call(Request("GET", Uri.parse("http://a.host/item/123")));
 
-      expect(await response.readAsString(), "123");
+      final body = await response.readAsString();
+      expect(body, "123");
     });
 
     test("calls the handlers of a route before the route answers", () async {
@@ -136,7 +138,8 @@ void main() {
     test("reads nothing from a body which is not json", () async {
       final service = aService();
 
-      expect(await service.readObjectBody(aRequestWith("not json")), isNull);
+      final objectBody = await service.readObjectBody(aRequestWith("not json"));
+      expect(objectBody, isNull);
     });
 
     test("writes why it could not read a body which is not json", () async {
@@ -148,7 +151,8 @@ void main() {
     test("reads nothing from a body which carries a list", () async {
       final service = aService();
 
-      expect(await service.readObjectBody(aRequestWith('["a value"]')), isNull);
+      final objectBody = await service.readObjectBody(aRequestWith('["a value"]'));
+      expect(objectBody, isNull);
     });
 
     test("writes why it could not read a body which carries the wrong shape", () async {
@@ -198,13 +202,15 @@ void main() {
     test("reads the list the request carries", () async {
       final service = aService();
 
-      expect(await service.readArrayBody(aRequestWith('["a value"]')), ["a value"]);
+      final arrayBody = await service.readArrayBody(aRequestWith('["a value"]'));
+      expect(arrayBody, ["a value"]);
     });
 
     test("reads nothing from a body which carries an object", () async {
       final service = aService();
 
-      expect(await service.readArrayBody(aRequestWith('{"aKey": "a value"}')), isNull);
+      final arrayBody = await service.readArrayBody(aRequestWith('{"aKey": "a value"}'));
+      expect(arrayBody, isNull);
     });
   });
 
@@ -286,7 +292,8 @@ void main() {
 
       final response = await handler(Request("GET", Uri.parse("http://a.host/hello")));
 
-      expect(await response.readAsString(), "from the route");
+      final body = await response.readAsString();
+      expect(body, "from the route");
     });
   });
 

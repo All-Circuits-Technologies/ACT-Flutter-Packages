@@ -41,7 +41,8 @@ void main() {
         initResult: false,
       );
 
-      expect(await handler.initHandler(), isFalse);
+      final isInitialized = await handler.initHandler();
+      expect(isInitialized, isFalse);
     });
 
     test("initializes the implementation once", () async {
@@ -110,7 +111,8 @@ void main() {
     test("returns null when the handler has no key to sign with", () async {
       final handler = await aHandler(publicKey: aKey);
 
-      expect(await handler.signImpl(const {}), isNull);
+      final token = await handler.signImpl(const {});
+      expect(token, isNull);
     });
 
     test("logs an error when the handler has no key to sign with", () async {
@@ -132,7 +134,8 @@ void main() {
         ),
       );
 
-      expect(await handler.signImpl(const {}), isNull);
+      final token = await handler.signImpl(const {});
+      expect(token, isNull);
     });
 
     test("returns null when the options carry no issuer", () async {
@@ -146,7 +149,8 @@ void main() {
         ),
       );
 
-      expect(await handler.signImpl(const {}), isNull);
+      final token = await handler.signImpl(const {});
+      expect(token, isNull);
     });
 
     test("returns null when the options carry no audience", () async {
@@ -160,7 +164,8 @@ void main() {
         ),
       );
 
-      expect(await handler.signImpl(const {}), isNull);
+      final token = await handler.signImpl(const {});
+      expect(token, isNull);
     });
   });
 
@@ -179,20 +184,23 @@ void main() {
       final signed = await signer.signImpl(const {});
       final handler = await aHandler(privateKey: aKey, publicKey: aKey);
 
-      expect(await handler.verify(token: signed!.jwt), isNull);
+      final verifiedToken = await handler.verify(token: signed!.jwt);
+      expect(verifiedToken, isNull);
     });
 
     test("returns null for a string which is not a token", () async {
       final handler = await aHandler(privateKey: aKey, publicKey: aKey);
 
-      expect(await handler.verify(token: "not a token"), isNull);
+      final verifiedToken = await handler.verify(token: "not a token");
+      expect(verifiedToken, isNull);
     });
 
     test("returns null when the handler has no key to verify with", () async {
       final handler = await aHandler(privateKey: aKey);
       final signed = await handler.signImpl(const {});
 
-      expect(await handler.verify(token: signed!.jwt), isNull);
+      final verifiedToken = await handler.verify(token: signed!.jwt);
+      expect(verifiedToken, isNull);
     });
 
     test("logs an error when the handler has no key to verify with", () async {
@@ -218,7 +226,8 @@ void main() {
     test("returns null for a string which is not a token", () async {
       final handler = await aHandler(privateKey: aKey, publicKey: aKey);
 
-      expect(await handler.decode(token: "not a token"), isNull);
+      final decodedToken = await handler.decode(token: "not a token");
+      expect(decodedToken, isNull);
     });
   });
 
@@ -226,19 +235,22 @@ void main() {
     test("returns true when the handler signs and verifies its own token", () async {
       final handler = await aHandler(privateKey: aKey, publicKey: aKey);
 
-      expect(await handler.testSignAndVerify(), isTrue);
+      final isWorking = await handler.testSignAndVerify();
+      expect(isWorking, isTrue);
     });
 
     test("returns false when the handler cannot sign", () async {
       final handler = await aHandler(publicKey: aKey);
 
-      expect(await handler.testSignAndVerify(), isFalse);
+      final isWorking = await handler.testSignAndVerify();
+      expect(isWorking, isFalse);
     });
 
     test("returns false when the handler cannot verify", () async {
       final handler = await aHandler(privateKey: aKey);
 
-      expect(await handler.testSignAndVerify(), isFalse);
+      final isWorking = await handler.testSignAndVerify();
+      expect(isWorking, isFalse);
     });
 
     test("logs an error about the step which failed", () async {

@@ -79,14 +79,16 @@ void main() {
     });
 
     test("lets a request which carries a token the server signed through", () async {
-      final result = await handler.beforeHandler(request: await aSignedRequest());
+      final signedRequest = await aSignedRequest();
+      final result = await handler.beforeHandler(request: signedRequest);
 
       expect(result.forceResponse, isNull);
       expect(result.overrideRequest, isNotNull);
     });
 
     test("hands the route the token it read", () async {
-      final result = await handler.beforeHandler(request: await aSignedRequest());
+      final signedRequest = await aSignedRequest();
+      final result = await handler.beforeHandler(request: signedRequest);
 
       final jwt = VerifyJwtAuthServerHandler.extractJwt(result.overrideRequest!);
       expect((jwt.payload as Map?)?["aClaim"], "a value");
@@ -124,7 +126,8 @@ void main() {
 
   group("VerifyJwtAuthServerHandler.tryToExtractJwt", () {
     test("reads the token the handler put in the request", () async {
-      final result = await handler.beforeHandler(request: await aSignedRequest());
+      final signedRequest = await aSignedRequest();
+      final result = await handler.beforeHandler(request: signedRequest);
 
       expect(VerifyJwtAuthServerHandler.tryToExtractJwt(result.overrideRequest!), isNotNull);
     });

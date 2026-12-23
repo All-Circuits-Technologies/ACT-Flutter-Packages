@@ -76,7 +76,8 @@ void main() {
     test("asks Cognito for the plugin of the authentication", () async {
       final service = await aService();
 
-      expect(await service.getLinkedPluginsList(), [isA<AmplifyAuthCognito>()]);
+      final plugins = await service.getLinkedPluginsList();
+      expect(plugins, [isA<AmplifyAuthCognito>()]);
     });
   });
 
@@ -186,7 +187,8 @@ void main() {
         ),
       ];
 
-      expect(await service.getEmailAddress(), "a.user@example.com");
+      final emailAddress = await service.getEmailAddress();
+      expect(emailAddress, "a.user@example.com");
     });
 
     test("deletes the account of the user", () async {
@@ -201,7 +203,8 @@ void main() {
     test("says whether the user is signed in", () async {
       final service = await aService();
 
-      expect(await service.isUserSigned(), isTrue);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isTrue);
     });
   });
 

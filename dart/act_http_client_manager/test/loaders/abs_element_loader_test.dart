@@ -37,7 +37,8 @@ void main() {
     test("asks the provider for the elements it does not have yet", () async {
       final loader = _Loader(provider);
 
-      expect(await loader.load(offset: 0, limit: 3), [0, 1, 2]);
+      final elements = await loader.load(offset: 0, limit: 3);
+      expect(elements, [0, 1, 2]);
       expect(provider.calls.single, (offset: 0, limit: 3));
     });
 
@@ -45,7 +46,8 @@ void main() {
       final loader = _Loader(provider);
       await loader.load(offset: 0, limit: 3);
 
-      expect(await loader.load(offset: 0, limit: 3), [0, 1, 2]);
+      final elements = await loader.load(offset: 0, limit: 3);
+      expect(elements, [0, 1, 2]);
       expect(provider.calls.length, 1);
     });
 
@@ -53,7 +55,8 @@ void main() {
       final loader = _Loader(provider);
       await loader.load(offset: 0, limit: 3);
 
-      expect(await loader.load(offset: 3, limit: 3), [3, 4, 5]);
+      final elements = await loader.load(offset: 3, limit: 3);
+      expect(elements, [3, 4, 5]);
       expect(provider.calls.last, (offset: 3, limit: 3));
     });
 
@@ -61,7 +64,8 @@ void main() {
       final loader = _Loader(provider, preventLoadingFewElements: false);
       await loader.load(offset: 0, limit: 3);
 
-      expect(await loader.load(offset: 5, limit: 2), [5, 6]);
+      final elements = await loader.load(offset: 5, limit: 2);
+      expect(elements, [5, 6]);
       expect(provider.calls.last, (offset: 3, limit: 4));
       expect(loader.loadedElements, [0, 1, 2, 3, 4, 5, 6]);
     });
@@ -70,7 +74,8 @@ void main() {
       final loader = _Loader(provider);
       await loader.load(offset: 0, limit: 3);
 
-      expect(await loader.load(offset: 2, limit: 3), [2, 3, 4]);
+      final elements = await loader.load(offset: 2, limit: 3);
+      expect(elements, [2, 3, 4]);
       expect(provider.calls.last, (offset: 3, limit: 3));
     });
 
@@ -78,14 +83,16 @@ void main() {
       final loader = _Loader(provider, preventLoadingFewElements: false);
       await loader.load(offset: 0, limit: 3);
 
-      expect(await loader.load(offset: 2, limit: 3), [2, 3, 4]);
+      final elements = await loader.load(offset: 2, limit: 3);
+      expect(elements, [2, 3, 4]);
       expect(provider.calls.last, (offset: 3, limit: 2));
     });
 
     test("gives back what it has when the provider has nothing more", () async {
       final loader = _Loader(provider);
 
-      expect(await loader.load(offset: 0, limit: 20), List.generate(10, (index) => index));
+      final elements = await loader.load(offset: 0, limit: 20);
+      expect(elements, List.generate(10, (index) => index));
       expect(loader.isAllLoaded, isTrue);
     });
 
@@ -93,7 +100,8 @@ void main() {
       final loader = _Loader(provider);
       await loader.load(offset: 0, limit: 20);
 
-      expect(await loader.load(offset: 10, limit: 5), isEmpty);
+      final elements = await loader.load(offset: 10, limit: 5);
+      expect(elements, isEmpty);
       expect(provider.calls.length, 1);
     });
 
@@ -101,7 +109,8 @@ void main() {
       final loader = _Loader(provider, parentLogger: logger);
       provider.fails = true;
 
-      expect(await loader.load(offset: 0, limit: 3), isNull);
+      final elements = await loader.load(offset: 0, limit: 3);
+      expect(elements, isNull);
       expect(loader.loadedElements, isEmpty);
     });
 
@@ -125,7 +134,8 @@ void main() {
 
       expect(loader.loadedElements, isEmpty);
       expect(loader.isAllLoaded, isFalse);
-      expect(await loader.load(offset: 0, limit: 3), [0, 1, 2]);
+      final elements = await loader.load(offset: 0, limit: 3);
+      expect(elements, [0, 1, 2]);
     });
   });
 

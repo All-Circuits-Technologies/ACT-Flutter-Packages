@@ -40,7 +40,8 @@ void main() {
         routeHandlers: [],
       );
 
-      expect(await response.readAsString(), "from the route");
+      final body = await response.readAsString();
+      expect(body, "from the route");
     });
 
     test("calls the handlers before the route and unwinds them after it", () async {

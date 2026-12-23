@@ -93,8 +93,10 @@ void main() {
     test("keeps the tokens of the user between two runs", () async {
       final storage = await aStorage();
 
-      expect(await storage.storeTokens(tokens: _tokens), isTrue);
-      expect(await storage.loadTokens(), _tokens);
+      final isStored = await storage.storeTokens(tokens: _tokens);
+      expect(isStored, isTrue);
+      final loadedTokens = await storage.loadTokens();
+      expect(loadedTokens, _tokens);
     });
 
     test("keeps the tokens where the secrets of the application are kept", () async {
@@ -102,7 +104,8 @@ void main() {
 
       await storage.storeTokens(tokens: _tokens);
 
-      expect((await secrets.authTokens.load()).value, _tokens);
+      final storedTokens = await secrets.authTokens.load();
+      expect(storedTokens.value, _tokens);
     });
 
     test("replaces the tokens which were kept", () async {
@@ -112,14 +115,16 @@ void main() {
       const newTokens = AuthTokens(accessToken: AuthToken(raw: "another token"));
       await storage.storeTokens(tokens: newTokens);
 
-      expect(await storage.loadTokens(), newTokens);
+      final loadedTokens = await storage.loadTokens();
+      expect(loadedTokens, newTokens);
     });
 
     test("fails when the keystore can't keep the tokens", () async {
       final storage = await aStorage();
       FlutterSecureStoragePlatform.instance = _FailingWriteSecureStoragePlatform();
 
-      expect(await storage.storeTokens(tokens: _tokens), isFalse);
+      final isStored = await storage.storeTokens(tokens: _tokens);
+      expect(isStored, isFalse);
     });
   });
 
@@ -127,7 +132,8 @@ void main() {
     test("reads nothing for a user who was never signed in", () async {
       final storage = await aStorage();
 
-      expect(await storage.loadTokens(), isNull);
+      final loadedTokens = await storage.loadTokens();
+      expect(loadedTokens, isNull);
     });
   });
 
@@ -138,7 +144,8 @@ void main() {
 
       await storage.clearTokens();
 
-      expect(await storage.loadTokens(), isNull);
+      final loadedTokens = await storage.loadTokens();
+      expect(loadedTokens, isNull);
     });
   });
 
@@ -152,8 +159,10 @@ void main() {
       await storage.storeTokens(tokens: _tokens);
       await idpStorage.storeTokens(tokens: _idpTokens);
 
-      expect(await storage.loadTokens(), _tokens);
-      expect(await idpStorage.loadTokens(), _idpTokens);
+      final loadedTokens = await storage.loadTokens();
+      expect(loadedTokens, _tokens);
+      final loadedIdpTokens = await idpStorage.loadTokens();
+      expect(loadedIdpTokens, _idpTokens);
     });
 
     test("forgets the tokens of the storage which is cleared and no other", () async {
@@ -166,8 +175,10 @@ void main() {
 
       await storage.clearTokens();
 
-      expect(await storage.loadTokens(), isNull);
-      expect(await idpStorage.loadTokens(), _idpTokens);
+      final loadedTokens = await storage.loadTokens();
+      expect(loadedTokens, isNull);
+      final loadedIdpTokens = await idpStorage.loadTokens();
+      expect(loadedIdpTokens, _idpTokens);
     });
   });
 
@@ -175,13 +186,15 @@ void main() {
     test("keeps the credentials of the user when the application allows it", () async {
       final storage = await aStorage();
 
-      expect(await storage.isUserIdsStorageSupported(), isTrue);
+      final isSupported = await storage.isUserIdsStorageSupported();
+      expect(isSupported, isTrue);
     });
 
     test("keeps no credentials when the application does not allow it", () async {
       final storage = await aStorage(saveUserIds: false);
 
-      expect(await storage.isUserIdsStorageSupported(), isFalse);
+      final isSupported = await storage.isUserIdsStorageSupported();
+      expect(isSupported, isFalse);
     });
   });
 
@@ -189,22 +202,27 @@ void main() {
     test("keeps the credentials of the user between two runs", () async {
       final storage = await aStorage();
 
-      expect(await storage.storeUserIds(username: "a user", password: "a password"), isTrue);
-      expect(await storage.loadUserIds(), (username: "a user", password: "a password"));
+      final isStored = await storage.storeUserIds(username: "a user", password: "a password");
+      expect(isStored, isTrue);
+      final loadedUserIds = await storage.loadUserIds();
+      expect(loadedUserIds, (username: "a user", password: "a password"));
     });
 
     test("refuses to keep the credentials the application does not allow it to", () async {
       final storage = await aStorage(saveUserIds: false);
 
-      expect(await storage.storeUserIds(username: "a user", password: "a password"), isFalse);
-      expect((await secrets.authIds.load()).value, isNull);
+      final isStored = await storage.storeUserIds(username: "a user", password: "a password");
+      expect(isStored, isFalse);
+      final storedUserIds = await secrets.authIds.load();
+      expect(storedUserIds.value, isNull);
     });
 
     test("fails when the keystore can't keep the credentials", () async {
       final storage = await aStorage();
       FlutterSecureStoragePlatform.instance = _FailingWriteSecureStoragePlatform();
 
-      expect(await storage.storeUserIds(username: "a user", password: "a password"), isFalse);
+      final isStored = await storage.storeUserIds(username: "a user", password: "a password");
+      expect(isStored, isFalse);
     });
 
     test("logs the refusal with a sub logger of the logger it is given", () async {
@@ -230,14 +248,16 @@ void main() {
     test("reads nothing for a user whose credentials were never kept", () async {
       final storage = await aStorage();
 
-      expect(await storage.loadUserIds(), isNull);
+      final loadedUserIds = await storage.loadUserIds();
+      expect(loadedUserIds, isNull);
     });
 
     test("reads nothing when the application does not allow keeping credentials", () async {
       final storage = await aStorage(saveUserIds: false);
       await secrets.authIds.store(const AuthUserIds(username: "a user", password: "a password"));
 
-      expect(await storage.loadUserIds(), isNull);
+      final loadedUserIds = await storage.loadUserIds();
+      expect(loadedUserIds, isNull);
     });
 
     test("logs the refusal with a sub logger of the logger it is given", () async {
@@ -266,7 +286,8 @@ void main() {
 
       await storage.clearUserIds();
 
-      expect(await storage.loadUserIds(), isNull);
+      final loadedUserIds = await storage.loadUserIds();
+      expect(loadedUserIds, isNull);
     });
 
     test("leaves the credentials alone when the application does not allow keeping them", () async {
@@ -275,7 +296,8 @@ void main() {
 
       await storage.clearUserIds();
 
-      expect((await secrets.authIds.load()).value, isNotNull);
+      final storedUserIds = await secrets.authIds.load();
+      expect(storedUserIds.value, isNotNull);
     });
 
     test("logs the refusal with a sub logger of the logger it is given", () async {

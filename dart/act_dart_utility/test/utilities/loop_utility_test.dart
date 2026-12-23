@@ -69,14 +69,12 @@ void main() {
     test("returns an empty list when there is nothing to gather", () async {
       final source = _PagedSource([]);
 
-      expect(
-        await LoopUtility.requestAllInMultipart(
-          offset: 0,
-          elementsLimit: 3,
-          request: source.request,
-        ),
-        isEmpty,
+      final elements = await LoopUtility.requestAllInMultipart(
+        offset: 0,
+        elementsLimit: 3,
+        request: source.request,
       );
+      expect(elements, isEmpty);
     });
 
     test("returns null as soon as a request fails", () async {

@@ -152,7 +152,8 @@ void main() {
         answered: AuthTokens(accessToken: aToken(validFor: const Duration(seconds: -1))),
       );
 
-      expect(await login.manageLogInWithRequest(aRequest()), RequestStatus.globalError);
+      final requestStatus = await login.manageLogInWithRequest(aRequest());
+      expect(requestStatus, RequestStatus.globalError);
     });
 
     test("forgets the token which expired when nothing worked", () async {

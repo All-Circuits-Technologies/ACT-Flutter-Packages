@@ -32,7 +32,8 @@ void main() {
 
       await item.store(_aMoment);
 
-      expect((await item.load()).value, _aMoment);
+      final loadResult = await item.load();
+      expect(loadResult.value, _aMoment);
     });
 
     test("keeps the value in the type the cookies hold", () async {
@@ -40,14 +41,13 @@ void main() {
 
       await item.store(_aMoment);
 
-      expect(
-        (await const CookieSessionItem<int>("aStoredMoment").load()).value,
-        _aMoment.millisecondsSinceEpoch,
-      );
+      final storedResult = await const CookieSessionItem<int>("aStoredMoment").load();
+      expect(storedResult.value, _aMoment.millisecondsSinceEpoch);
     });
 
     test("reads nothing before anything was written under its key", () async {
-      expect((await _aMomentItem("nothingHere").load()).value, isNull);
+      final loadResult = await _aMomentItem("nothingHere").load();
+      expect(loadResult.value, isNull);
     });
 
     test("reads nothing when the parser refuses what was written", () async {
@@ -58,7 +58,8 @@ void main() {
       );
       await item.store(_aMoment);
 
-      expect((await item.load()).value, isNull);
+      final loadResult = await item.load();
+      expect(loadResult.value, isNull);
     });
 
     test("reads nothing once it was deleted", () async {
@@ -67,7 +68,8 @@ void main() {
 
       await item.delete();
 
-      expect((await item.load()).value, isNull);
+      final loadResult = await item.load();
+      expect(loadResult.value, isNull);
     });
 
     test("pushes the value it writes, in the type of the application", () async {

@@ -63,7 +63,8 @@ void main() {
     test("returns the result of the critical section", () async {
       final watcher = OnReleaseWatcher(callback: () {});
 
-      expect(await watcher.supervise(() async => 42), 42);
+      final sectionResult = await watcher.supervise(() async => 42);
+      expect(sectionResult, 42);
     });
 
     test("calls the callback once the critical section is over", () async {

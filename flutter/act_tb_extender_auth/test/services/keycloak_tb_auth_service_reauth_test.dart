@@ -73,11 +73,8 @@ void main() {
       keycloakConfLoader: () => null,
     );
     await service.setStorageService(storage);
-    expect(
-      (await service.getCurrentUserId()).value,
-      "user-A",
-      reason: "the setup must know its user",
-    );
+    final userIdResult = await service.getCurrentUserId();
+    expect(userIdResult.value, "user-A", reason: "the setup must know its user");
 
     return service;
   }
@@ -203,14 +200,16 @@ void main() {
       final service = await aServiceOfUserA();
       provider.redirectResults.add(_closed);
 
-      expect(await service.redirectToExternalPasswordUpdate(), isNull);
+      final signInStatus = await service.redirectToExternalPasswordUpdate();
+      expect(signInStatus, isNull);
     });
 
     test("reports a sign in which failed", () async {
       final service = await aServiceOfUserA();
       provider.redirectResults.add(_offline);
 
-      expect(await service.redirectToExternalPasswordUpdate(), AuthSignInStatus.networkError);
+      final signInStatus = await service.redirectToExternalPasswordUpdate();
+      expect(signInStatus, AuthSignInStatus.networkError);
     });
 
     // As for the deletion: B must not go on under the session of A

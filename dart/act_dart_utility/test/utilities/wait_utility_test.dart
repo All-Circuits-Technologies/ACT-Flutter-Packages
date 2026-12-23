@@ -61,7 +61,8 @@ void main() {
       await pumpEventQueue();
       source.emit("ready");
 
-      expect(await future, "ready");
+      final status = await future;
+      expect(status, "ready");
     });
 
     test("ignores the statuses which are not the expected one", () async {
@@ -77,7 +78,8 @@ void main() {
         ..emit("starting")
         ..emit("ready");
 
-      expect(await future, "ready");
+      final status = await future;
+      expect(status, "ready");
     });
 
     test("runs the action while it listens to the statuses", () async {
@@ -130,7 +132,8 @@ void main() {
       await pumpEventQueue();
       source.controller.addError(StateError("the plugin failed"));
 
-      expect(await future, "idle");
+      final status = await future;
+      expect(status, "idle");
     });
 
     test("returns the current status when the stream fails during the action", () async {
@@ -180,7 +183,8 @@ void main() {
       await pumpEventQueue();
       source.emit("ready");
 
-      expect(await future, "ready");
+      final status = await future;
+      expect(status, "ready");
     });
   });
 
@@ -195,7 +199,8 @@ void main() {
       await pumpEventQueue();
       source.emit("ready");
 
-      expect(await future, "ready");
+      final status = await future;
+      expect(status, "ready");
     });
 
     test("returns null when the timeout is reached and there is no value getter", () async {

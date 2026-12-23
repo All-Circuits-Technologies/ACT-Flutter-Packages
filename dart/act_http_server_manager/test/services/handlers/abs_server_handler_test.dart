@@ -34,7 +34,8 @@ void main() {
     test("lets the response of the route through as it is", () async {
       final response = Response.ok("from the route");
 
-      expect(await handler.afterHandler(request: request, response: response), response);
+      final handledResponse = await handler.afterHandler(request: request, response: response);
+      expect(handledResponse, response);
     });
   });
 

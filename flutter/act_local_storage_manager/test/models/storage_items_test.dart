@@ -90,7 +90,8 @@ void main() {
       const item = SharedPreferencesItem<int>("aKey");
       await item.store(42);
 
-      expect(await item.delete(), isTrue);
+      final isDeleted = await item.delete();
+      expect(isDeleted, isTrue);
     });
 
     test("returns the value which has been stored", () async {
@@ -98,13 +99,15 @@ void main() {
 
       await item.store(42);
 
-      expect((await item.load()).value, 42);
+      final loadResult = await item.load();
+      expect(loadResult.value, 42);
     });
 
     test("returns the value another item stored under the same key", () async {
       await const SharedPreferencesItem<int>("aKey").store(42);
 
-      expect((await const SharedPreferencesItem<int>("aKey").load()).value, 42);
+      final loadResult = await const SharedPreferencesItem<int>("aKey").load();
+      expect(loadResult.value, 42);
     });
 
     test("forgets the value when it is deleted", () async {
@@ -113,7 +116,8 @@ void main() {
 
       await item.delete();
 
-      expect((await item.load()).value, isNull);
+      final loadResult = await item.load();
+      expect(loadResult.value, isNull);
     });
 
     test("forgets the value when it is stored as null", () async {
@@ -122,7 +126,8 @@ void main() {
 
       await item.store(null);
 
-      expect((await item.load()).value, isNull);
+      final loadResult = await item.load();
+      expect(loadResult.value, isNull);
     });
 
     test("pushes the value it stores, with the type of the item", () async {
@@ -232,13 +237,15 @@ void main() {
 
       await item.store(_Theme.dark);
 
-      expect((await item.load()).value, _Theme.dark);
+      final loadResult = await item.load();
+      expect(loadResult.value, _Theme.dark);
     });
 
     test("stores the value the way the caller casts it", () async {
       await anItem().store(_Theme.dark);
 
-      expect((await const SharedPreferencesItem<String>("theme").load()).value, "dark");
+      final loadResult = await const SharedPreferencesItem<String>("theme").load();
+      expect(loadResult.value, "dark");
     });
 
     test("succeeds with a null value before anything has been stored", () async {
@@ -263,7 +270,8 @@ void main() {
 
       await item.store(null);
 
-      expect((await item.load()).value, isNull);
+      final loadResult = await item.load();
+      expect(loadResult.value, isNull);
     });
 
     test("refuses to store a value which cannot be cast", () async {
@@ -273,7 +281,8 @@ void main() {
         castTo: (theme) => null,
       );
 
-      expect(await item.store(_Theme.dark), isFalse);
+      final isStored = await item.store(_Theme.dark);
+      expect(isStored, isFalse);
     });
 
     test("pushes the value it stores once, with its type", () async {
@@ -354,7 +363,8 @@ void main() {
       const item = SecretItem<String>("aKey");
       await item.store("a value");
 
-      expect(await item.delete(), isTrue);
+      final isDeleted = await item.delete();
+      expect(isDeleted, isTrue);
     });
 
     test("returns the secret which has been stored", () async {
@@ -362,7 +372,8 @@ void main() {
 
       await item.store("a value");
 
-      expect((await item.load()).value, "a value");
+      final loadResult = await item.load();
+      expect(loadResult.value, "a value");
     });
 
     test("keeps a boolean as a secret", () async {
@@ -370,7 +381,8 @@ void main() {
 
       await item.store(true);
 
-      expect((await item.load()).value, isTrue);
+      final loadResult = await item.load();
+      expect(loadResult.value, isTrue);
     });
 
     test("forgets the secret when it is deleted", () async {
@@ -379,7 +391,8 @@ void main() {
 
       await item.delete();
 
-      expect((await item.load()).value, isNull);
+      final loadResult = await item.load();
+      expect(loadResult.value, isNull);
     });
 
     test("forgets the secret when it is stored as null", () async {
@@ -388,7 +401,8 @@ void main() {
 
       await item.store(null);
 
-      expect((await item.load()).value, isNull);
+      final loadResult = await item.load();
+      expect(loadResult.value, isNull);
     });
   });
 
@@ -445,13 +459,15 @@ void main() {
 
       await item.store(_Theme.dark);
 
-      expect((await item.load()).value, _Theme.dark);
+      final loadResult = await item.load();
+      expect(loadResult.value, _Theme.dark);
     });
 
     test("stores the value the way the caller casts it", () async {
       await anItem().store(_Theme.dark);
 
-      expect((await const SecretItem<String>("theme").load()).value, "dark");
+      final loadResult = await const SecretItem<String>("theme").load();
+      expect(loadResult.value, "dark");
     });
 
     test("fails when what was stored cannot be parsed", () async {

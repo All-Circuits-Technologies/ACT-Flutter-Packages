@@ -37,13 +37,15 @@ void main() {
     }) => ConfigLoader.parseFromConfigFiles(reader: _MapConfigReader(files), env: env);
 
     test("returns the values of the default file", () async {
-      expect(await parse({"config/default.yaml": "logs:\n  level: warning"}), {
+      final config = await parse({"config/default.yaml": "logs:\n  level: warning"});
+      expect(config, {
         "logs": {"level": "warning"},
       });
     });
 
     test("returns an empty configuration when no file exists", () async {
-      expect(await parse({}), isEmpty);
+      final config = await parse({});
+      expect(config, isEmpty);
     });
 
     test("reads the file of the chosen environment and not the ones of the others", () async {
@@ -133,7 +135,8 @@ void main() {
     });
 
     test("accepts an empty file", () async {
-      expect(await parse({"config/default.yaml": ""}), isEmpty);
+      final config = await parse({"config/default.yaml": ""});
+      expect(config, isEmpty);
     });
 
     test("throws, quoting the location of the file, when a file cannot be parsed", () async {
@@ -166,7 +169,8 @@ void main() {
     }) => ConfigLoader.parseFromEnv(reader: _MapConfigReader(files), processEnv: processEnv);
 
     test("returns an empty configuration when there is no mapping file", () async {
-      expect(await parse({"config/.env": "LOGS_LEVEL=warning"}), isEmpty);
+      final config = await parse({"config/.env": "LOGS_LEVEL=warning"});
+      expect(config, isEmpty);
     });
 
     test("builds the configuration structure the mapping file describes", () async {

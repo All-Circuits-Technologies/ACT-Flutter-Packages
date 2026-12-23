@@ -37,17 +37,13 @@ void main() {
 
   group("BoolResultStatus.convertAsyncBoolReturn", () {
     test("returns the success when the future resolves to true", () async {
-      expect(
-        await BoolResultStatus.convertAsyncBoolReturn(Future.value(true)),
-        BoolResultStatus.success,
-      );
+      final status = await BoolResultStatus.convertAsyncBoolReturn(Future.value(true));
+      expect(status, BoolResultStatus.success);
     });
 
     test("returns the error when the future resolves to false", () async {
-      expect(
-        await BoolResultStatus.convertAsyncBoolReturn(Future.value(false)),
-        BoolResultStatus.error,
-      );
+      final status = await BoolResultStatus.convertAsyncBoolReturn(Future.value(false));
+      expect(status, BoolResultStatus.error);
     });
 
     test("waits for the future to resolve", () async {
@@ -62,7 +58,8 @@ void main() {
 
       completer.complete(true);
 
-      expect(await future, BoolResultStatus.success);
+      final status = await future;
+      expect(status, BoolResultStatus.success);
     });
 
     test("forwards the error of the future", () async {
