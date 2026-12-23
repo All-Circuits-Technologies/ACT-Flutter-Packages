@@ -224,7 +224,8 @@ final result = await manager.getLocalizedVersionedFile(dirType: AppDirType.terms
 
 final terms = result.value;
 if (result.isSuccess && terms != null) {
-  _showTheTerms(await terms.file.readAsString());
+  final termsText = await terms.file.readAsString();
+  _showTheTerms(termsText);
   _rememberTheVersionTheUserAgreedTo(terms.version);
 }
 ```

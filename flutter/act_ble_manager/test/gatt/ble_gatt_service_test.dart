@@ -61,8 +61,11 @@ void main() {
 
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
-      ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager())
+      ..registerSingleton<AppLifeCycleManager>(lifeCycle);
+
+    final permissionsManager = await _anInitializedPermissionsManager();
+    globalGetIt()
+      ..registerSingleton<PermissionsManager>(permissionsManager)
       ..registerSingleton<FakeBleRouterManager>(FakeBleRouterManager());
 
     final contextualViews = ContextualViewsBuilder<FakeBleRouterManager>(
@@ -98,7 +101,8 @@ void main() {
     addTearDown(device.disposeLifeCycle);
 
     ble.services = [aDiscoveredService()];
-    device.updateServicesAndChar(await FlutterReactiveBle().getDiscoveredServices(aDeviceId));
+    final services = await FlutterReactiveBle().getDiscoveredServices(aDeviceId);
+    device.updateServicesAndChar(services);
 
     if (connected) {
       await device.setConnectionStream(
@@ -325,7 +329,8 @@ void main() {
 
   group("BleGattService.findDeviceByMac", () {
     test("finds nothing for a device which has no identifier at all", () async {
-      expect(await manager.bleGattService.findDeviceByMac(null), isNull);
+      final foundDevice = await manager.bleGattService.findDeviceByMac(null);
+      expect(foundDevice, isNull);
       expect(ble.scans, isEmpty);
     });
   });

@@ -109,7 +109,8 @@ void main() {
     test("says it connected to the server", () async {
       final manager = await aManager(startWsAtManagerInit: false);
 
-      expect(await manager.tryToConnect(), isTrue);
+      final isConnected = await manager.tryToConnect();
+      expect(isConnected, isTrue);
       expect(manager.connectionStatus, WsConnectionStatus.connected);
     });
 
@@ -148,7 +149,8 @@ void main() {
     test("opens no second socket when it is already connected", () async {
       final manager = await aConnectedManager();
 
-      expect(await manager.tryToConnect(), isTrue);
+      final isConnected = await manager.tryToConnect();
+      expect(isConnected, isTrue);
       expect(server.connectionCount, 1);
     });
 
@@ -158,7 +160,8 @@ void main() {
         uri: Uri.parse("ws://127.0.0.1:1"),
       );
 
-      expect(await manager.tryToConnect(), isFalse);
+      final isConnected = await manager.tryToConnect();
+      expect(isConnected, isFalse);
       expect(manager.connectionStatus, WsConnectionStatus.disconnected);
     });
   });
@@ -168,7 +171,8 @@ void main() {
       final manager = await aConnectedManager();
       final sent = expectLater(server.receivedStream, emits("a message"));
 
-      expect(await manager.sendMessage("a message"), isTrue);
+      final isSent = await manager.sendMessage("a message");
+      expect(isSent, isTrue);
 
       await sent;
     });
@@ -176,7 +180,8 @@ void main() {
     test("sends nothing while it is not connected", () async {
       final manager = await aManager(startWsAtManagerInit: false);
 
-      expect(await manager.sendMessage("a message"), isFalse);
+      final isSent = await manager.sendMessage("a message");
+      expect(isSent, isFalse);
       expect(server.received, isEmpty);
     });
   });
@@ -217,14 +222,16 @@ void main() {
 
       await manager.close();
 
-      expect(await manager.sendMessage("a message"), isFalse);
+      final isSent = await manager.sendMessage("a message");
+      expect(isSent, isFalse);
     });
 
     test("connects again when the application asks for it", () async {
       final manager = await aConnectedManager();
       await manager.close();
 
-      expect(await manager.tryToConnect(), isTrue);
+      final isConnected = await manager.tryToConnect();
+      expect(isConnected, isTrue);
       expect(server.connectionCount, 2);
     });
   });

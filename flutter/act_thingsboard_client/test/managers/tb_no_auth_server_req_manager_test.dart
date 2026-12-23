@@ -282,10 +282,9 @@ void main() {
       final unreachable = FakeNoAuthReqManager()..answers.add(RequestStatus.globalError);
       final refusing = FakeNoAuthReqManager()..answers.add(RequestStatus.loginError);
 
-      expect(
-        await unreachable.refreshTokens("a refresh token"),
-        isNot(await refusing.refreshTokens("a refresh token")),
-      );
+      final unreachableTokens = await unreachable.refreshTokens("a refresh token");
+      final refusedTokens = await refusing.refreshTokens("a refresh token");
+      expect(unreachableTokens, isNot(refusedTokens));
     });
 
     test("answers a global error when the client holds a token which isn't a JWT", () async {

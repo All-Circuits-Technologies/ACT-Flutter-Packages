@@ -56,7 +56,8 @@ void main() {
     test("opens the cookies of the session to the application", () async {
       await properties.aSessionValue.store("a value");
 
-      expect((await properties.aSessionValue.load()).value, "a value");
+      final loadResult = await properties.aSessionValue.load();
+      expect(loadResult.value, "a value");
     });
   });
 
@@ -67,7 +68,8 @@ void main() {
       final isDeleted = await properties.deleteAll();
 
       expect(isDeleted, isTrue);
-      expect((await properties.aStoredValue.load()).value, isNull);
+      final loadResult = await properties.aStoredValue.load();
+      expect(loadResult.value, isNull);
     });
 
     test("keeps the cookies of the page, which are not all its own", () async {
@@ -75,7 +77,8 @@ void main() {
 
       final (_, lines) = await _withConsoleLines(properties.deleteAll);
 
-      expect((await properties.aSessionValue.load()).value, "a value");
+      final loadResult = await properties.aSessionValue.load();
+      expect(loadResult.value, "a value");
       expect(lines.where((line) => line.contains("[error]")), hasLength(1));
     });
   });

@@ -201,8 +201,10 @@ void main() {
 
       final service = await aSignedInService(tokens: AuthTokens(accessToken: _validToken(kept)));
 
-      expect((await service.getCurrentUserId()).value, "kept-user");
-      expect(await service.getEmailAddress(), "kept@example.test");
+      final userIdResult = await service.getCurrentUserId();
+      expect(userIdResult.value, "kept-user");
+      final emailAddress = await service.getEmailAddress();
+      expect(emailAddress, "kept@example.test");
     });
   });
 
@@ -228,8 +230,10 @@ void main() {
       expect(broker.lastToken, "kc-access");
       expect(storage.stored?.accessToken?.raw, "tb-access");
       expect(storage.stored?.refreshToken?.raw, "tb-refresh");
-      expect((await service.getCurrentUserId()).value, "user-id");
-      expect(await service.getEmailAddress(), "ada@example.test");
+      final userIdResult = await service.getCurrentUserId();
+      expect(userIdResult.value, "user-id");
+      final emailAddress = await service.getEmailAddress();
+      expect(emailAddress, "ada@example.test");
     });
 
     test("hands the provider the parameters the application adds to the sign in", () async {
@@ -305,7 +309,8 @@ void main() {
 
       expect(result.status, AuthSignInStatus.genericError);
       expect(service.authStatus, AuthStatus.signedOut);
-      expect(await service.getIdpAccessToken(), isNull);
+      final idpAccessToken = await service.getIdpAccessToken();
+      expect(idpAccessToken, isNull);
     });
   });
 
@@ -455,7 +460,8 @@ void main() {
     });
 
     test("answers a success without tokens when nobody signed in", () async {
-      final result = await (await aSignedInService()).getTokens();
+      final service = await aSignedInService();
+      final result = await service.getTokens();
 
       expect(result.isSuccess, isTrue);
       expect(result.value, isNull);
@@ -484,11 +490,14 @@ void main() {
 
       await service.redirectToExternalUserSignIn();
 
-      expect(await service.getBrokerUser(), named);
+      final brokerUser = await service.getBrokerUser();
+      expect(brokerUser, named);
     });
 
     test("answers nothing while nobody signed in", () async {
-      expect(await (await aSignedInService()).getBrokerUser(), isNull);
+      final service = await aSignedInService();
+      final brokerUser = await service.getBrokerUser();
+      expect(brokerUser, isNull);
     });
   });
 
@@ -496,19 +505,22 @@ void main() {
     test("answers the raw Keycloak token of a signed in user", () async {
       provider.tokens = AuthTokens(accessToken: _validToken("kc-access"));
 
-      expect(await aService().getIdpAccessToken(), "kc-access");
+      final idpAccessToken = await aService().getIdpAccessToken();
+      expect(idpAccessToken, "kc-access");
     });
 
     test("answers nothing when the user is signed out", () async {
       provider.tokens = null;
 
-      expect(await aService().getIdpAccessToken(), isNull);
+      final idpAccessToken = await aService().getIdpAccessToken();
+      expect(idpAccessToken, isNull);
     });
 
     test("answers nothing when the Keycloak token expired", () async {
       provider.tokens = AuthTokens(accessToken: _expiredToken("kc-access"));
 
-      expect(await aService().getIdpAccessToken(), isNull);
+      final idpAccessToken = await aService().getIdpAccessToken();
+      expect(idpAccessToken, isNull);
     });
   });
 
@@ -521,10 +533,12 @@ void main() {
         tokens: AuthTokens(accessToken: _expiredToken("old-access")),
       );
 
-      expect(await service.signOut(), isTrue);
+      final isSignedOut = await service.signOut();
+      expect(isSignedOut, isTrue);
       expect(service.authStatus, AuthStatus.signedOut);
 
-      expect((await service.getTokens()).value, isNull);
+      final tokensResult = await service.getTokens();
+      expect(tokensResult.value, isNull);
       expect(broker.loginCallCount, 0);
     });
 
@@ -534,7 +548,8 @@ void main() {
         tokens: AuthTokens(accessToken: _validToken("cached-access")),
       );
 
-      expect(await service.signOut(), isTrue);
+      final isSignedOut = await service.signOut();
+      expect(isSignedOut, isTrue);
       expect(service.authStatus, AuthStatus.signedOut);
       expect(storage.stored, isNull);
     });
@@ -548,7 +563,8 @@ void main() {
             refreshToken: _validToken("cached-refresh"),
           ),
         );
-        expect(await service.isUserSigned(), isTrue);
+        final isSignedBeforeSignOut = await service.isUserSigned();
+        expect(isSignedBeforeSignOut, isTrue);
 
         final result = await service.signOut();
 
@@ -556,9 +572,52 @@ void main() {
         expect(provider.signOutCalled, isTrue);
         expect(storage.stored, isNull);
         expect(service.authStatus, AuthStatus.signedOut);
-        expect(await service.isUserSigned(), isFalse);
+        final isSignedAfterSignOut = await service.isUserSigned();
+        expect(isSignedAfterSignOut, isFalse);
       },
     );
+
+    test(
+      "says that the ThingsBoard tokens may still be stored when they couldn't be cleared",
+      () async {
+        var told = 0;
+        final service = await aSignedInService(
+          tokens: AuthTokens(accessToken: _validToken("cached-access")),
+          onSignOut: () async => told++,
+        );
+        storage.isClearFailing = true;
+
+        final isSignedOut = await service.signOut();
+        expect(isSignedOut, isFalse);
+        expect(service.authStatus, AuthStatus.signedOut);
+        expect(told, 1);
+      },
+    );
+
+    test(
+      "says that the Keycloak tokens may still be stored when they couldn't be cleared",
+      () async {
+        final service = await aSignedInService(
+          tokens: AuthTokens(accessToken: _validToken("cached-access")),
+        );
+        keycloakStorage.isClearFailing = true;
+
+        final isSignedOut = await service.signOut();
+        expect(isSignedOut, isFalse);
+        expect(service.authStatus, AuthStatus.signedOut);
+        expect(storage.stored, isNull);
+      },
+    );
+
+    test("forgets the stored Keycloak tokens when ending the Keycloak session throws", () async {
+      provider.signOutError = Exception("the page of the browser was closed");
+      keycloakStorage.stored = AuthTokens(accessToken: _validToken("kc-access"));
+      final service = await aSignedInService();
+
+      await service.signOut();
+
+      expect(keycloakStorage.stored, isNull);
+    });
 
     test("tells the application that the session of its user ended", () async {
       var told = 0;
@@ -572,7 +631,8 @@ void main() {
     test("signs the user out all the same when the application asked to be told nothing", () async {
       final service = await aSignedInService();
 
-      expect(await service.signOut(), isTrue);
+      final isSignedOut = await service.signOut();
+      expect(isSignedOut, isTrue);
       expect(service.authStatus, AuthStatus.signedOut);
     });
   });
@@ -618,7 +678,8 @@ void main() {
       broker.deleteStatus = BrokerAuthError.network;
       final service = await aSignedInService();
 
-      expect((await service.deleteAccount()).status, AuthDeleteStatus.networkError);
+      final deleteResult = await service.deleteAccount();
+      expect(deleteResult.status, AuthDeleteStatus.networkError);
     });
 
     test("doesn't call the broker without a Keycloak session in hand", () async {
@@ -638,7 +699,8 @@ void main() {
       provider.tokens = AuthTokens(accessToken: _validToken("kc-access"));
       final service = await aSignedInService();
 
-      expect(await service.acceptTerms(version: "2026-09-16"), isTrue);
+      final isAccepted = await service.acceptTerms(version: "2026-09-16");
+      expect(isAccepted, isTrue);
       expect(broker.lastToken, "kc-access");
       expect(broker.lastAcceptedVersion, "2026-09-16");
       expect(provider.refreshCalls, 1);
@@ -649,7 +711,8 @@ void main() {
       broker.acceptTermsStatus = BrokerAuthError.keycloakUnavailable;
       final service = await aSignedInService();
 
-      expect(await service.acceptTerms(version: "2026-09-16"), isFalse);
+      final isAccepted = await service.acceptTerms(version: "2026-09-16");
+      expect(isAccepted, isFalse);
       expect(provider.refreshCalls, 0);
     });
 
@@ -657,7 +720,8 @@ void main() {
       provider.tokens = null;
       final service = await aSignedInService();
 
-      expect(await service.acceptTerms(version: "2026-09-16"), isFalse);
+      final isAccepted = await service.acceptTerms(version: "2026-09-16");
+      expect(isAccepted, isFalse);
       expect(broker.acceptTermsCallCount, 0);
       expect(provider.refreshCalls, 0);
     });
@@ -667,7 +731,8 @@ void main() {
       provider.refreshAnswer = false;
       final service = await aSignedInService();
 
-      expect(await service.acceptTerms(version: "2026-09-16"), isTrue);
+      final isAccepted = await service.acceptTerms(version: "2026-09-16");
+      expect(isAccepted, isTrue);
       expect(provider.refreshCalls, 1);
     });
   });

@@ -44,8 +44,10 @@ void main() {
 
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
-      ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
+      ..registerSingleton<AppLifeCycleManager>(lifeCycle);
+
+    final permissionsManager = await _anInitializedPermissionsManager();
+    globalGetIt().registerSingleton<PermissionsManager>(permissionsManager);
 
     config = await FakeBleConfigManager.withContent(aBleConf);
     manager = FakeBleManagerWithGatt(confGetter: () => config);

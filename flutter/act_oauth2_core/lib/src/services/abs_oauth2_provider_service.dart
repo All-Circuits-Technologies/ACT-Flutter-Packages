@@ -118,7 +118,8 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
 
     _conf = await getDefaultOAuth2Conf();
 
-    if (await isUserSigned()) {
+    final isSigned = await isUserSigned();
+    if (isSigned) {
       _authStatusKeeper.value = AuthStatus.signedIn;
     }
   }
@@ -184,7 +185,8 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
       return AuthSignInResult(status: errorStatus);
     }
 
-    if (!await _parseTokenResponseAndRefreshTokenIfNeeded(response!)) {
+    final isTokenResponseParsed = await _parseTokenResponseAndRefreshTokenIfNeeded(response!);
+    if (!isTokenResponseParsed) {
       return const AuthSignInResult(status: AuthSignInStatus.genericError);
     }
 
@@ -199,7 +201,8 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   /// network is down, must not leave tokens behind, otherwise the next call would sign the user in
   /// again without asking.
   ///
-  /// Answers false when the provider didn't end its session, which may then still be open there.
+  /// Answers false when the provider didn't end its session, which may then still be open there, or
+  /// when the storage couldn't clear the tokens, which can then sign the user in at the next start.
   @override
   Future<bool> signOut() => _mutex.protect(() async {
     final redirectUrl = await buildPostLogoutRedirectUrl();
@@ -221,11 +224,11 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
     }
 
     // Clean the auth info, whatever the provider answered
-    await _setOAuthTokens(null);
+    final areTokensCleared = await _setOAuthTokens(null);
 
     setAuthStatus(AuthStatus.signedOut);
 
-    return result;
+    return result && areTokensCleared;
   });
 
   /// {@macro act_shared_auth.MixinAuthService.isUserSigned}
@@ -264,7 +267,8 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
           return const ResultWithBoolStatus(status: BoolResultStatus.success);
         }
 
-        if (!(await _getTokenFromRefresh(refreshToken: refreshToken.raw))) {
+        final isRefreshed = await _getTokenFromRefresh(refreshToken: refreshToken.raw);
+        if (!isRefreshed) {
           return const ResultWithBoolStatus(status: BoolResultStatus.error);
         }
 
@@ -330,20 +334,31 @@ abstract class AbsOAuth2ProviderService extends AbsWithLifeCycle with MixinAuthS
   /// Set the OAuth2 tokens
   ///
   /// If [newTokens] is null, we also clear the memory
-  Future<void> _setOAuthTokens(AuthTokens? newTokens) async {
+  ///
+  /// Return false when the storage couldn't store or clear the tokens.
+  Future<bool> _setOAuthTokens(AuthTokens? newTokens) async {
     if (_authTokens == newTokens) {
       // Nothing to do
-      return;
+      return true;
     }
+
+    final storageService = _storageService;
 
     if (newTokens == null) {
       _authTokens = const AuthTokens();
-      await _storageService?.clearTokens();
-      return;
+      if (storageService == null) {
+        return true;
+      }
+
+      return storageService.clearTokens();
     }
 
     _authTokens = newTokens;
-    await _storageService?.storeTokens(tokens: newTokens);
+    if (storageService == null) {
+      return true;
+    }
+
+    return storageService.storeTokens(tokens: newTokens);
   }
 
   /// Get the token from the provider thanks to the given [refreshToken].

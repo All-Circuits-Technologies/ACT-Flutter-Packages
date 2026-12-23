@@ -91,6 +91,9 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
       _mutex.protect(() async => _unSafeSignInUser(username: username, password: password));
 
   /// {@macro act_shared_auth.MixinAuthService.signOut}
+  ///
+  /// Answers false when the tokens or the user ids couldn't be cleared from the storage. A logout
+  /// request which failed is only logged.
   @override
   Future<bool> signOut() => _mutex.protect(() async {
     final logoutResult = await _noAuthReqManager.request((tbClient) async => tbClient.logout());
@@ -101,17 +104,22 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
       );
     }
 
+    var isStorageCleared = true;
     final storageService = _storageService;
     if (storageService != null) {
+      // The client clears its tokens when it logs out, but it doesn't tell when it couldn't
+      isStorageCleared = await storageService.clearTokens();
+
       final isUserIdsStorageSupported = await storageService.isUserIdsStorageSupported();
       if (isUserIdsStorageSupported) {
-        await storageService.clearUserIds();
+        final areUserIdsCleared = await storageService.clearUserIds();
+        isStorageCleared = isStorageCleared && areUserIdsCleared;
       }
     }
 
     _setAuthStatus(AuthStatus.signedOut);
 
-    return true;
+    return isStorageCleared;
   });
 
   /// {@macro act_shared_auth.MixinAuthService.isUserSigned}
@@ -166,7 +174,8 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
         return AuthSignInResult(status: loginResponse.status.signInStatus);
       }
 
-      if (await _storageService?.isUserIdsStorageSupported() ?? false) {
+      final isStorageSupported = await _storageService?.isUserIdsStorageSupported();
+      if (isStorageSupported ?? false) {
         await _storageService?.storeUserIds(username: username, password: password);
       }
 
@@ -222,8 +231,14 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
       );
 
       final storageService = _storageService;
-      if (storageService == null || !(await storageService.isUserIdsStorageSupported())) {
-        // The storage service doesn't exist or we don't support the user ids storage
+      if (storageService == null) {
+        // The storage service doesn't exist
+        return noUserResult;
+      }
+
+      final isStorageSupported = await storageService.isUserIdsStorageSupported();
+      if (!isStorageSupported) {
+        // We don't support the user ids storage
         return noUserResult;
       }
 
@@ -327,7 +342,8 @@ class TbStdAuthService extends AbsWithLifeCycle with MixinAuthService {
   Future<_LogInOutcome> _tryToLogInFromUsersInMemory({
     required MixinAuthStorageService storageService,
   }) async {
-    if (!(await storageService.isUserIdsStorageSupported())) {
+    final isStorageSupported = await storageService.isUserIdsStorageSupported();
+    if (!isStorageSupported) {
       // We don't support the user ids storage, we can't sign in from memory
       return _LogInOutcome.noCredentials;
     }

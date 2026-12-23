@@ -139,7 +139,8 @@ void main() {
       final manager = await aManager(withLogin: false);
 
       expect(manager.absServerLogin, isNull);
-      expect((await ask(manager)).status, RequestStatus.ok);
+      final response = await ask(manager);
+      expect(response.status, RequestStatus.ok);
     });
 
     test("logs the requests under a sub category of the category of the requester", () async {
@@ -420,7 +421,8 @@ void main() {
 
       await manager.disposeLifeCycle();
 
-      expect((await ask(manager)).status, RequestStatus.ok);
+      final response = await ask(manager);
+      expect(response.status, RequestStatus.ok);
     });
 
     test("disposes the login of the manager", () async {

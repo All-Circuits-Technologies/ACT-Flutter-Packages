@@ -134,13 +134,15 @@ auth:
     test("answers the URL the application was built with", () async {
       final provider = KeycloakOAuth2Provider<FakeKeycloakConfigManager>(redirectUrl: aRedirectUrl);
 
-      expect(await provider.buildRedirectUrl(), aRedirectUrl);
+      final redirectUrl = await provider.buildRedirectUrl();
+      expect(redirectUrl, aRedirectUrl);
     });
 
     test("answers it whole, where the core would build a scheme with one slash", () async {
       final provider = KeycloakOAuth2Provider<FakeKeycloakConfigManager>(redirectUrl: aRedirectUrl);
 
-      expect(await provider.buildRedirectUrl(), isNot(contains(":/oauthredirect")));
+      final redirectUrl = await provider.buildRedirectUrl();
+      expect(redirectUrl, isNot(contains(":/oauthredirect")));
     });
   });
 
@@ -148,7 +150,8 @@ auth:
     test("reuses the redirect URL when the application names no other one", () async {
       final provider = KeycloakOAuth2Provider<FakeKeycloakConfigManager>(redirectUrl: aRedirectUrl);
 
-      expect(await provider.buildPostLogoutRedirectUrl(), aRedirectUrl);
+      final postLogoutUrl = await provider.buildPostLogoutRedirectUrl();
+      expect(postLogoutUrl, aRedirectUrl);
     });
 
     test("answers the URL the application named for the sign out", () async {
@@ -157,8 +160,10 @@ auth:
         postLogoutRedirectUrl: "com.example.app://logout",
       );
 
-      expect(await provider.buildPostLogoutRedirectUrl(), "com.example.app://logout");
-      expect(await provider.buildRedirectUrl(), aRedirectUrl);
+      final postLogoutUrl = await provider.buildPostLogoutRedirectUrl();
+      expect(postLogoutUrl, "com.example.app://logout");
+      final redirectUrl = await provider.buildRedirectUrl();
+      expect(redirectUrl, aRedirectUrl);
     });
   });
 

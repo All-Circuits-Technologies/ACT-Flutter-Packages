@@ -24,7 +24,14 @@ abstract class AbsWebsocketServerManager extends AbsHttpServerManager {
   Future<List<AbsApiService>> getApiServices({
     required HttpServerConfig config,
     required HttpLoggingManager httpLoggingManager,
-  }) async => [await getWebsocketService(config: config, httpLoggingManager: httpLoggingManager)];
+  }) async {
+    final websocketService = await getWebsocketService(
+      config: config,
+      httpLoggingManager: httpLoggingManager,
+    );
+
+    return [websocketService];
+  }
 
   /// {@macro act_http_server_manager.HttpServerManager.getGlobalHandlers}
   ///

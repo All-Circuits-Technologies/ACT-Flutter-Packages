@@ -43,7 +43,8 @@ void main() {
 
       source.completeResponseWaiters(4);
 
-      expect(await answer, _received4);
+      final received = await answer;
+      expect(received, _received4);
     });
 
     test("gives the value to all the pending waiters", () async {
@@ -53,7 +54,8 @@ void main() {
 
       source.completeResponseWaiters(4);
 
-      expect(await answers, [_received4, _received4]);
+      final received = await answers;
+      expect(received, [_received4, _received4]);
     });
 
     test("gives the value to a waiter which is created before it waits", () async {
@@ -61,7 +63,8 @@ void main() {
 
       source.completeResponseWaiters(4);
 
-      expect(await waiter.waitResponse(), _received4);
+      final received = await waiter.waitResponse();
+      expect(received, _received4);
     });
 
     test("leaves out the waiters which were over before the value comes", () async {
@@ -72,8 +75,10 @@ void main() {
 
       source.completeResponseWaiters(4);
 
-      expect(await cancelled.waitResponse(), _cancelled);
-      expect(await answer, _received4);
+      final cancelledResult = await cancelled.waitResponse();
+      expect(cancelledResult, _cancelled);
+      final receivedResult = await answer;
+      expect(receivedResult, _received4);
     });
 
     test("doesn't give the value to a waiter created after it", () {
@@ -105,8 +110,9 @@ void main() {
 
       nullableSource.completeResponseWaiters(null);
 
+      final received = await answer;
       expect(
-        await answer,
+        received,
         const ResultWithStatus<ResponseWaiterStatus, int?>(status: ResponseWaiterStatus.ok),
       );
     });
@@ -120,7 +126,8 @@ void main() {
 
       source.cancelResponseWaiters();
 
-      expect(await answers, [_cancelled, _cancelled]);
+      final cancelledResults = await answers;
+      expect(cancelledResults, [_cancelled, _cancelled]);
     });
 
     test("does nothing when no waiter is pending", () {
@@ -135,7 +142,8 @@ void main() {
 
       await waiter.cancel();
 
-      expect(await answer, _cancelled);
+      final cancelledResult = await answer;
+      expect(cancelledResult, _cancelled);
     });
 
     test("keeps the other waiters waiting", () async {
@@ -146,7 +154,8 @@ void main() {
       await cancelled.cancel();
       source.completeResponseWaiters(4);
 
-      expect(await answer, _received4);
+      final receivedResult = await answer;
+      expect(receivedResult, _received4);
     });
 
     test("keeps the value of a waiter which already got it", () async {
@@ -155,7 +164,8 @@ void main() {
 
       await waiter.cancel();
 
-      expect(await waiter.waitResponse(), _received4);
+      final received = await waiter.waitResponse();
+      expect(received, _received4);
     });
   });
 

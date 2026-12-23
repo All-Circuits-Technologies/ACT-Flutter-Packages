@@ -137,14 +137,16 @@ void main() {
     test("answers that a service it knows nothing of is not enabled", () async {
       final service = aService();
 
-      expect(await service.checkAndAskForEnabling(askToUser: false), isFalse);
+      final isEnabled = await service.checkAndAskForEnabling(askToUser: false);
+      expect(isEnabled, isFalse);
       expect(service.askCount, 0);
     });
 
     test("answers that the service was not enabled when the enabling failed", () async {
       final service = aService(enablingWorks: false);
 
-      expect(await service.checkAndAskForEnabling(), isFalse);
+      final isEnabled = await service.checkAndAskForEnabling();
+      expect(isEnabled, isFalse);
     });
   });
 
@@ -244,7 +246,8 @@ void main() {
 
       service.tellEnabled(isEnabled: true);
 
-      expect(await service.openSettings(), isTrue);
+      final isEnabledOnceTold = await service.openSettings();
+      expect(isEnabledOnceTold, isTrue);
     });
 
     test("gives up once the timeout is over when the settings can't be opened", () async {

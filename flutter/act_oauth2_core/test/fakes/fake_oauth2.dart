@@ -126,8 +126,11 @@ class FakeTokensStorage with MixinAuthStorageService {
   /// The number of times the tokens were cleared.
   int clearCount;
 
+  /// Whether the storage fails to clear what it keeps.
+  bool isClearFailing;
+
   /// Class constructor
-  FakeTokensStorage({this.tokens}) : clearCount = 0;
+  FakeTokensStorage({this.tokens}) : clearCount = 0, isClearFailing = false;
 
   /// {@macro act_shared_auth.MixinAuthStorageService.storeTokens}
   @override
@@ -143,9 +146,15 @@ class FakeTokensStorage with MixinAuthStorageService {
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearTokens}
   @override
-  Future<void> clearTokens() async {
+  Future<bool> clearTokens() async {
     clearCount++;
+    if (isClearFailing) {
+      return false;
+    }
+
     tokens = null;
+
+    return true;
   }
 }
 

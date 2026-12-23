@@ -40,6 +40,16 @@ base class _FailingPrefsPlatform extends InMemorySharedPreferencesAsync {
 
     return super.setString(key, value, options);
   }
+
+  /// Fails when [isFailing] is true, clears the preferences otherwise
+  @override
+  Future<bool> clear(ClearPreferencesParameters parameters, SharedPreferencesOptions options) {
+    if (isFailing) {
+      throw PlatformException(code: "failure");
+    }
+
+    return super.clear(parameters, options);
+  }
 }
 
 void main() {
@@ -74,7 +84,8 @@ void main() {
     test("keeps no credentials, whatever the application asks for", () async {
       final storage = await aStorage();
 
-      expect(await storage.isUserIdsStorageSupported(), isFalse);
+      final isSupported = await storage.isUserIdsStorageSupported();
+      expect(isSupported, isFalse);
     });
   });
 
@@ -82,8 +93,10 @@ void main() {
     test("keeps the tokens of the user between two runs", () async {
       final storage = await aStorage();
 
-      expect(await storage.storeTokens(tokens: _tokens), isTrue);
-      expect(await storage.loadTokens(), _tokens);
+      final isStored = await storage.storeTokens(tokens: _tokens);
+      expect(isStored, isTrue);
+      final loadedTokens = await storage.loadTokens();
+      expect(loadedTokens, _tokens);
     });
 
     test("keeps the tokens among the properties of the application", () async {
@@ -91,7 +104,8 @@ void main() {
 
       await storage.storeTokens(tokens: _tokens);
 
-      expect((await properties.authTokens.load()).value, _tokens);
+      final storedTokens = await properties.authTokens.load();
+      expect(storedTokens.value, _tokens);
     });
 
     test("replaces the tokens which were kept", () async {
@@ -101,14 +115,16 @@ void main() {
       const newTokens = AuthTokens(accessToken: AuthToken(raw: "another token"));
       await storage.storeTokens(tokens: newTokens);
 
-      expect(await storage.loadTokens(), newTokens);
+      final loadedTokens = await storage.loadTokens();
+      expect(loadedTokens, newTokens);
     });
 
     test("fails when the preferences can't keep the tokens", () async {
       final storage = await aStorage();
       prefs.isFailing = true;
 
-      expect(await storage.storeTokens(tokens: _tokens), isFalse);
+      final isStored = await storage.storeTokens(tokens: _tokens);
+      expect(isStored, isFalse);
     });
   });
 
@@ -116,7 +132,8 @@ void main() {
     test("reads nothing for a user who was never signed in", () async {
       final storage = await aStorage();
 
-      expect(await storage.loadTokens(), isNull);
+      final loadedTokens = await storage.loadTokens();
+      expect(loadedTokens, isNull);
     });
   });
 
@@ -125,9 +142,18 @@ void main() {
       final storage = await aStorage();
       await storage.storeTokens(tokens: _tokens);
 
-      await storage.clearTokens();
+      final areCleared = await storage.clearTokens();
+      expect(areCleared, isTrue);
+      final loadedTokens = await storage.loadTokens();
+      expect(loadedTokens, isNull);
+    });
 
-      expect(await storage.loadTokens(), isNull);
+    test("fails when the preferences can't forget the tokens", () async {
+      final storage = await aStorage();
+      prefs.isFailing = true;
+
+      final areCleared = await storage.clearTokens();
+      expect(areCleared, isFalse);
     });
   });
 }

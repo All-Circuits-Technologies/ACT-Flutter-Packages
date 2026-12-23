@@ -176,8 +176,11 @@ class PermissionsManager extends AbsWithLifeCycle {
   }
 
   /// Test if the permission asked is currently granted
-  Future<bool> isGranted(PermissionElement permElem) async =>
-      (await getPermission(permElem) == permission_handler.PermissionStatus.granted);
+  Future<bool> isGranted(PermissionElement permElem) async {
+    final status = await getPermission(permElem);
+
+    return status == permission_handler.PermissionStatus.granted;
+  }
 
   /// Return a [PermissionHandler] to observe and manage more easily the
   /// permission modifications

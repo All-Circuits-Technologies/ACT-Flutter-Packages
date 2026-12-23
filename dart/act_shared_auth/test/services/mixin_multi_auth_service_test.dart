@@ -201,6 +201,23 @@ void main() {
       expect(storage.calls, isNot(contains("clearUserIds()")));
     });
 
+    test("keeps the storage away from the new provider when it couldn't be cleared", () async {
+      final service = await aService(currentProvider: FakeProviders.native);
+      final storage = FakeAuthStorageService();
+      await service.setStorageService(storage);
+      await storage.storeTokens(
+        tokens: const AuthTokens(accessToken: AuthToken(raw: "a token")),
+      );
+      storage.isClearFailing = true;
+
+      await service.chooseProvider(FakeProviders.external);
+
+      expect(service.chosenProvider, FakeProviders.external);
+      expect(native.storageService, isNull);
+      expect(external.storageService, isNull);
+      expect(logs.recordsAtLevel(LogsLevel.error), hasLength(1));
+    });
+
     test("does nothing when the user chooses the provider they already sign in through", () async {
       final service = await aService(currentProvider: FakeProviders.native);
       await service.setStorageService(FakeAuthStorageService());
@@ -290,41 +307,31 @@ void main() {
     test("answers an error to every call made before the user chose a provider", () async {
       final service = await aService();
 
-      expect(
-        (await service.signUp(accountId: "a user", password: "a password")).status,
-        AuthSignUpStatus.genericError,
+      final signUpResult = await service.signUp(accountId: "a user", password: "a password");
+      expect(signUpResult.status, AuthSignUpStatus.genericError);
+      final confirmSignUpResult = await service.confirmSignUp(accountId: "a user", code: "1234");
+      expect(confirmSignUpResult.status, AuthSignUpStatus.genericError);
+      final resendCodeResult = await service.resendSignUpCode(accountId: "a user");
+      expect(resendCodeResult.status, AuthSignUpStatus.genericError);
+      final signInResult = await service.signInUser(username: "a user", password: "a password");
+      expect(signInResult.status, AuthSignInStatus.genericError);
+      final confirmSignInResult = await service.confirmSignIn(confirmationValue: "1234");
+      expect(confirmSignInResult.status, AuthSignInStatus.genericError);
+      final externalSignInResult = await service.redirectToExternalUserSignIn();
+      expect(externalSignInResult.status, AuthSignInStatus.genericError);
+      final resetPasswordResult = await service.resetPassword(username: "a user");
+      expect(resetPasswordResult.status, AuthResetPwdStatus.genericError);
+      final updatePasswordResult = await service.updatePassword(
+        oldPassword: "old",
+        newPassword: "new",
       );
-      expect(
-        (await service.confirmSignUp(accountId: "a user", code: "1234")).status,
-        AuthSignUpStatus.genericError,
-      );
-      expect(
-        (await service.resendSignUpCode(accountId: "a user")).status,
-        AuthSignUpStatus.genericError,
-      );
-      expect(
-        (await service.signInUser(username: "a user", password: "a password")).status,
-        AuthSignInStatus.genericError,
-      );
-      expect(
-        (await service.confirmSignIn(confirmationValue: "1234")).status,
-        AuthSignInStatus.genericError,
-      );
-      expect((await service.redirectToExternalUserSignIn()).status, AuthSignInStatus.genericError);
-      expect(
-        (await service.resetPassword(username: "a user")).status,
-        AuthResetPwdStatus.genericError,
-      );
-      expect(
-        (await service.updatePassword(oldPassword: "old", newPassword: "new")).status,
-        AuthResetPwdStatus.genericError,
-      );
-      expect((await service.setEmailAddress("a@host")).status, AuthPropertyStatus.genericError);
-      expect(
-        (await service.confirmEmailAddressUpdate(code: "1234")).status,
-        AuthPropertyStatus.genericError,
-      );
-      expect((await service.deleteAccount()).status, AuthDeleteStatus.genericError);
+      expect(updatePasswordResult.status, AuthResetPwdStatus.genericError);
+      final setEmailResult = await service.setEmailAddress("a@host");
+      expect(setEmailResult.status, AuthPropertyStatus.genericError);
+      final confirmEmailResult = await service.confirmEmailAddressUpdate(code: "1234");
+      expect(confirmEmailResult.status, AuthPropertyStatus.genericError);
+      final deleteResult = await service.deleteAccount();
+      expect(deleteResult.status, AuthDeleteStatus.genericError);
     });
 
     test("forwards a signed out user of the provider as a success without value", () async {
@@ -345,26 +352,35 @@ void main() {
         ..tokens = const AuthTokens(accessToken: AuthToken(raw: "a token"));
       final service = await aService(currentProvider: FakeProviders.native);
 
-      expect((await service.getCurrentUserId()).value, "a user");
-      expect((await service.getTokens()).value?.accessToken?.raw, "a token");
+      final userIdResult = await service.getCurrentUserId();
+      expect(userIdResult.value, "a user");
+      final tokensResult = await service.getTokens();
+      expect(tokensResult.value?.accessToken?.raw, "a token");
     });
 
     test("forwards the failure of the provider as an error", () async {
       native.providerFails = true;
       final service = await aService(currentProvider: FakeProviders.native);
 
-      expect((await service.getCurrentUserId()).isError, isTrue);
-      expect((await service.getTokens()).isError, isTrue);
+      final userIdResult = await service.getCurrentUserId();
+      expect(userIdResult.isError, isTrue);
+      final tokensResult = await service.getTokens();
+      expect(tokensResult.isError, isTrue);
     });
 
     test("answers nothing to the questions asked before the user chose a provider", () async {
       final service = await aService();
 
-      expect(await service.signOut(), isFalse);
-      expect(await service.isUserSigned(), isFalse);
-      expect((await service.getCurrentUserId()).isError, isTrue);
-      expect((await service.getTokens()).isError, isTrue);
-      expect(await service.getEmailAddress(), isNull);
+      final isSignedOut = await service.signOut();
+      expect(isSignedOut, isFalse);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isFalse);
+      final userIdResult = await service.getCurrentUserId();
+      expect(userIdResult.isError, isTrue);
+      final tokensResult = await service.getTokens();
+      expect(tokensResult.isError, isTrue);
+      final emailAddress = await service.getEmailAddress();
+      expect(emailAddress, isNull);
       expect(native.calls, isEmpty);
       expect(external.calls, isEmpty);
     });
@@ -374,7 +390,8 @@ void main() {
       await service.forgetProviders();
       await service.chooseProvider(FakeProviders.native);
 
-      expect(await service.isUserSigned(), isFalse);
+      final isSigned = await service.isUserSigned();
+      expect(isSigned, isFalse);
     });
   });
 

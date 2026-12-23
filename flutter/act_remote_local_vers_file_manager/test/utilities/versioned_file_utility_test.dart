@@ -128,7 +128,8 @@ void main() {
       expect(result.status, StorageRequestResult.ok);
       expect(result.value?.version, "v2");
       expect(result.value?.filePath, "terms/v2.md");
-      expect(await result.value?.file.readAsString(), "the terms");
+      final content = await result.value?.file.readAsString();
+      expect(content, "the terms");
       expect(storage.askedPaths, ["terms/current.txt", "terms/v2.md"]);
     });
 

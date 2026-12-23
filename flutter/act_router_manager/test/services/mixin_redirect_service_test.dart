@@ -26,14 +26,16 @@ void main() {
     test("registers its redirection on the router manager", () async {
       final service = _RedirectService(manager);
 
-      expect(await service.start(), isTrue);
+      final isStarted = await service.start();
+      expect(isStarted, isTrue);
       expect(manager.hasARouterRedirection, isTrue);
     });
 
     test("returns false when the manager already has a redirection", () async {
       await _RedirectService(manager).start();
 
-      expect(await _RedirectService(manager).start(), isFalse);
+      final isStarted = await _RedirectService(manager).start();
+      expect(isStarted, isFalse);
     });
   });
 
@@ -62,13 +64,15 @@ void main() {
     test("lets every page through unless the derived class says otherwise", () async {
       final service = _RedirectService(manager);
 
-      expect(await service.redirect(FakeRoute.settings), isNull);
+      final redirectedTo = await service.redirect(FakeRoute.settings);
+      expect(redirectedTo, isNull);
     });
 
     test("returns the page the derived class redirects to", () async {
       final service = _RedirectService(manager, redirectTo: FakeRoute.home);
 
-      expect(await service.redirect(FakeRoute.settings), FakeRoute.home);
+      final redirectedTo = await service.redirect(FakeRoute.settings);
+      expect(redirectedTo, FakeRoute.home);
     });
   });
 }

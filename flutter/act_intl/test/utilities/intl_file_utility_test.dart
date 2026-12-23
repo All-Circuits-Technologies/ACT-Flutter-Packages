@@ -48,19 +48,22 @@ void main() {
     testWidgets("reads the text translated in the locale of the page", (tester) async {
       FakeAssets.serve({"assets/texts/readme_fr_FR.md": "bonjour"});
 
-      expect(await aPageReading(tester, locale: const Locale("fr", "FR")), "bonjour");
+      final pageText = await aPageReading(tester, locale: const Locale("fr", "FR"));
+      expect(pageText, "bonjour");
     });
 
     testWidgets("falls back on the text of the locale of the device", (tester) async {
       FakeAssets.serve({"assets/texts/readme_${Intl.systemLocale}.md": "hello"});
 
-      expect(await aPageReading(tester, locale: const Locale("fr", "FR")), "hello");
+      final pageText = await aPageReading(tester, locale: const Locale("fr", "FR"));
+      expect(pageText, "hello");
     });
 
     testWidgets("reads nothing when the text is translated in no locale it knows", (tester) async {
       FakeAssets.serve({"assets/texts/readme_de_DE.md": "hallo"});
 
-      expect(await aPageReading(tester, locale: const Locale("fr", "FR")), isNull);
+      final pageText = await aPageReading(tester, locale: const Locale("fr", "FR"));
+      expect(pageText, isNull);
     });
 
     testWidgets("reads nothing and logs an error when the path has no extension", (tester) async {
@@ -89,7 +92,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(await text, isNull);
+      final loadedText = await text;
+      expect(loadedText, isNull);
       expect(logger.recordsAtLevel(LogsLevel.error), hasLength(1));
     });
 

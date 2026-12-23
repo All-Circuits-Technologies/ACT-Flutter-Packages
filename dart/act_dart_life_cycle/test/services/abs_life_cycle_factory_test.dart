@@ -80,7 +80,8 @@ void main() {
     test("returns the manager built by the factory", () async {
       const factory = _ManagerFactory();
 
-      expect(await factory.asyncFactory(), isA<_Manager>());
+      final manager = await factory.asyncFactory();
+      expect(manager, isA<_Manager>());
     });
 
     test("initialises the manager before returning it", () async {

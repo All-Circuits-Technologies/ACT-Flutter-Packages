@@ -156,7 +156,8 @@ void main() {
     test("says that the sign out failed when the cloud refused it", () async {
       cloud.exception = const SignedOutException("already signed out");
 
-      expect(await service.signOut(), isFalse);
+      final isSignedOut = await service.signOut();
+      expect(isSignedOut, isFalse);
     });
 
     test("logs the sign out which failed with its error", () async {
@@ -170,7 +171,8 @@ void main() {
 
     test("says that the sign out failed when the cloud fails with an error", () async {
       // The fake cloud throws an UnimplementedError, which is an Error and not an Exception
-      expect(await service.signOut(), isFalse);
+      final isSignedOut = await service.signOut();
+      expect(isSignedOut, isFalse);
     });
   });
   group("CognitoSignInService logger", () {

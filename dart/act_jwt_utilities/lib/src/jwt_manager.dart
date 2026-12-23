@@ -41,7 +41,8 @@ class JwtManager extends AbsWithLifeCycle {
 
   /// Add and init a JWT handler
   Future<bool> addAndInitJwtHandler(AbstractJwtHandler handler) async {
-    if (!(await handler.initHandler())) {
+    final isInitialized = await handler.initHandler();
+    if (!isInitialized) {
       logsHelper.w(
         "A problem occurred when tried to initialize the JWT handler given: "
         "${handler.name}",
@@ -49,9 +50,14 @@ class JwtManager extends AbsWithLifeCycle {
       return false;
     }
 
-    if (handler.canSignAndVerify && (!(await handler.testSignAndVerify()))) {
-      logsHelper.w("A problem occurred when tried to test the JWT handler given: ${handler.name}");
-      return false;
+    if (handler.canSignAndVerify) {
+      final isTestSuccessful = await handler.testSignAndVerify();
+      if (!isTestSuccessful) {
+        logsHelper.w(
+          "A problem occurred when tried to test the JWT handler given: ${handler.name}",
+        );
+        return false;
+      }
     }
 
     _jwtHandlers[handler.name] = handler;

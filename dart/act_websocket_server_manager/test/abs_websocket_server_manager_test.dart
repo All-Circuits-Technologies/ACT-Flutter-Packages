@@ -238,14 +238,12 @@ void main() {
       final manager = await aServer(service: service);
 
       expect(manager.apiServices, [service]);
-      expect(
-        await manager.getGlobalHandlers(
-          config: manager.serverConfig,
-          httpLoggingManager: logging,
-          apiServices: manager.apiServices,
-        ),
-        isEmpty,
+      final globalHandlers = await manager.getGlobalHandlers(
+        config: manager.serverConfig,
+        httpLoggingManager: logging,
+        apiServices: manager.apiServices,
       );
+      expect(globalHandlers, isEmpty);
     });
   });
 
@@ -283,7 +281,8 @@ void main() {
       final firstRead = expectLater(first.stream, emits("a message"));
       final secondRead = expectLater(second.stream, emits("a message"));
 
-      expect(await service.sendRawMessageToAll("a message"), isTrue);
+      final isSent = await service.sendRawMessageToAll("a message");
+      expect(isSent, isTrue);
       await firstRead;
       await secondRead;
     });
@@ -412,7 +411,8 @@ void main() {
 
       await channel.disposeLifeCycle();
 
-      expect(await channel.sendRawMessage("a message"), isFalse);
+      final isSent = await channel.sendRawMessage("a message");
+      expect(isSent, isFalse);
     });
   });
 
@@ -471,7 +471,8 @@ void main() {
       final firstRead = expectLater(first.stream, emits(expected));
       final secondRead = expectLater(second.stream, emits(expected));
 
-      expect(await service.sendMessageToAll(event: FakeEvents.goodbye, data: "see you"), isTrue);
+      final isSent = await service.sendMessageToAll(event: FakeEvents.goodbye, data: "see you");
+      expect(isSent, isTrue);
       await firstRead;
       await secondRead;
     });

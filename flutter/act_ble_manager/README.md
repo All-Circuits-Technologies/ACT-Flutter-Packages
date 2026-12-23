@@ -176,17 +176,20 @@ await handler.disposeLifeCycle();
 final gatt = globalGetIt().get<BleManager>().bleGattService;
 
 final device = await gatt.findDeviceByMac(aMacAddress);
-if (device != null && await gatt.connect(device)) {
-  final read = await gatt.readBleCharacteristic(device, aCharacteristicUuid);
-  if (read.status.isSuccess) {
-    _onValueRead(read.value!);
-  }
+if (device != null) {
+  final isConnected = await gatt.connect(device);
+  if (isConnected) {
+    final read = await gatt.readBleCharacteristic(device, aCharacteristicUuid);
+    if (read.status.isSuccess) {
+      _onValueRead(read.value!);
+    }
 
-  final writeStatus = await gatt.writeBleCharacteristic(device, anotherUuid, [1, 2, 3]);
+    final writeStatus = await gatt.writeBleCharacteristic(device, anotherUuid, [1, 2, 3]);
 
-  final subscription = await gatt.subscribeBleNotification(device, aCharacteristicUuid);
-  if (subscription.status.isSuccess) {
-    subscription.value!.listen(_onNotification);
+    final subscription = await gatt.subscribeBleNotification(device, aCharacteristicUuid);
+    if (subscription.status.isSuccess) {
+      subscription.value!.listen(_onNotification);
+    }
   }
 }
 ```

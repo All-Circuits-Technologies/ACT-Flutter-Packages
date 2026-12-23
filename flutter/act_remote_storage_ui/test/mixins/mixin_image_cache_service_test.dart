@@ -155,7 +155,8 @@ void main() {
 
       await manager.clearImageFileFromCache("aFile");
 
-      expect(await painted(), isFalse);
+      final isPainted = await painted();
+      expect(isPainted, isFalse);
     });
 
     test("drops the image of every size the file was asked for", () async {
@@ -165,7 +166,8 @@ void main() {
 
       await manager.clearImageFileFromCache("aFile");
 
-      expect(await painted(), isFalse);
+      final isPainted = await painted();
+      expect(isPainted, isFalse);
     });
 
     test("drops the image of the key the caller named", () async {
@@ -175,7 +177,8 @@ void main() {
 
       await manager.clearImageFileFromCache("aFile");
 
-      expect(await painted(), isFalse);
+      final isPainted = await painted();
+      expect(isPainted, isFalse);
     });
 
     test("leaves the cache Flutter paints from alone when it is told to", () async {
@@ -185,7 +188,8 @@ void main() {
 
       await manager.clearImageFileFromCache("aFile", clearPaintingCache: false);
 
-      expect(await painted(), isTrue);
+      final isPainted = await painted();
+      expect(isPainted, isTrue);
     });
 
     test("keeps the image of a file the storage refused to answer for", () async {
@@ -196,7 +200,8 @@ void main() {
 
       await manager.clearImageFileFromCache("aFile");
 
-      expect(await painted(), isTrue);
+      final isPainted = await painted();
+      expect(isPainted, isTrue);
     });
   });
 }

@@ -84,29 +84,34 @@ void main() {
     test("keeps a boolean", () async {
       await secrets.store<bool>(key: "aKey", value: true);
 
-      expect((await secrets.load<bool>(key: "aKey")).value, isTrue);
+      final loadResult = await secrets.load<bool>(key: "aKey");
+      expect(loadResult.value, isTrue);
     });
 
     test("keeps an integer", () async {
       await secrets.store<int>(key: "aKey", value: 42);
 
-      expect((await secrets.load<int>(key: "aKey")).value, 42);
+      final loadResult = await secrets.load<int>(key: "aKey");
+      expect(loadResult.value, 42);
     });
 
     test("keeps a double", () async {
       await secrets.store<double>(key: "aKey", value: 4.2);
 
-      expect((await secrets.load<double>(key: "aKey")).value, 4.2);
+      final loadResult = await secrets.load<double>(key: "aKey");
+      expect(loadResult.value, 4.2);
     });
 
     test("keeps a string", () async {
       await secrets.store<String>(key: "aKey", value: "a value");
 
-      expect((await secrets.load<String>(key: "aKey")).value, "a value");
+      final loadResult = await secrets.load<String>(key: "aKey");
+      expect(loadResult.value, "a value");
     });
 
     test("returns true once the secret is kept", () async {
-      expect(await secrets.store<String>(key: "aKey", value: "a value"), isTrue);
+      final isStored = await secrets.store<String>(key: "aKey", value: "a value");
+      expect(isStored, isTrue);
     });
 
     test("forgets the secret when it is given none", () async {
@@ -114,7 +119,8 @@ void main() {
 
       await secrets.store<String>(key: "aKey", value: null);
 
-      expect((await secrets.load<String>(key: "aKey")).value, isNull);
+      final loadResult = await secrets.load<String>(key: "aKey");
+      expect(loadResult.value, isNull);
     });
 
     test("replaces the secret which was kept under the same key", () async {
@@ -122,7 +128,8 @@ void main() {
 
       await secrets.store<String>(key: "aKey", value: "another value");
 
-      expect((await secrets.load<String>(key: "aKey")).value, "another value");
+      final loadResult = await secrets.load<String>(key: "aKey");
+      expect(loadResult.value, "another value");
     });
 
     test("returns false and logs the error when the keystore refuses the write", () async {
@@ -185,11 +192,13 @@ void main() {
 
       await secrets.delete(key: "aKey");
 
-      expect((await secrets.load<String>(key: "aKey")).value, isNull);
+      final loadResult = await secrets.load<String>(key: "aKey");
+      expect(loadResult.value, isNull);
     });
 
     test("returns true once the secret is forgotten", () async {
-      expect(await secrets.delete(key: "aKey"), isTrue);
+      final isDeleted = await secrets.delete(key: "aKey");
+      expect(isDeleted, isTrue);
     });
 
     test("returns false and logs the error when the keystore refuses the delete", () async {
@@ -245,8 +254,10 @@ void main() {
 
       expect(isDeleted, isTrue);
 
-      expect((await secrets.load<String>(key: "aKey")).value, isNull);
-      expect((await secrets.load<int>(key: "anotherKey")).value, isNull);
+      final stringLoadResult = await secrets.load<String>(key: "aKey");
+      expect(stringLoadResult.value, isNull);
+      final intLoadResult = await secrets.load<int>(key: "anotherKey");
+      expect(intLoadResult.value, isNull);
     });
   });
 

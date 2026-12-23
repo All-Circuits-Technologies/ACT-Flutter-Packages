@@ -62,32 +62,37 @@ void main() {
     test("lets a signed in user read a page which needs a user", () async {
       final service = await aRedirection();
 
-      expect(await service.askFor(FakeAuthRoute.profile), isNull);
+      final redirectedTo = await service.askFor(FakeAuthRoute.profile);
+      expect(redirectedTo, isNull);
     });
 
     test("sends a signed out user to the sign in page", () async {
       final service = await aRedirection(authStatus: AuthStatus.signedOut);
 
-      expect(await service.askFor(FakeAuthRoute.profile), FakeAuthRoute.signIn);
+      final redirectedTo = await service.askFor(FakeAuthRoute.profile);
+      expect(redirectedTo, FakeAuthRoute.signIn);
     });
 
     test("lets a signed out user read a page which needs no user", () async {
       final service = await aRedirection(authStatus: AuthStatus.signedOut);
 
-      expect(await service.askFor(FakeAuthRoute.about), isNull);
+      final redirectedTo = await service.askFor(FakeAuthRoute.about);
+      expect(redirectedTo, isNull);
     });
 
     test("lets a signed out user reach the sign in page itself", () async {
       final service = await aRedirection(authStatus: AuthStatus.signedOut);
 
-      expect(await service.askFor(FakeAuthRoute.signIn), isNull);
+      final redirectedTo = await service.askFor(FakeAuthRoute.signIn);
+      expect(redirectedTo, isNull);
     });
 
     test("leaves the page the application itself asked for alone", () async {
-      final service = await aRedirection(authStatus: AuthStatus.signedOut)
-        ..ownAnswer = FakeAuthRoute.about;
+      final service = await aRedirection(authStatus: AuthStatus.signedOut);
+      service.ownAnswer = FakeAuthRoute.about;
 
-      expect(await service.askFor(FakeAuthRoute.profile), FakeAuthRoute.about);
+      final redirectedTo = await service.askFor(FakeAuthRoute.profile);
+      expect(redirectedTo, FakeAuthRoute.about);
     });
   });
 

@@ -104,7 +104,8 @@ void main() {
       expect(result.value?.locale, const Locale("fr", "FR"));
       expect(result.value?.version, "v2");
       expect(result.value?.filePath, "terms/fr_fr/v2.md");
-      expect(await result.value?.file.readAsString(), "les conditions");
+      final content = await result.value?.file.readAsString();
+      expect(content, "les conditions");
     });
 
     test("reads the version the caller asked for rather than the current one", () async {
@@ -125,7 +126,8 @@ void main() {
       );
 
       expect(result.value?.version, "v1");
-      expect(await result.value?.file.readAsString(), "les anciennes conditions");
+      final content = await result.value?.file.readAsString();
+      expect(content, "les anciennes conditions");
     });
 
     test("reads the stamp file of a locale once, whatever the version it reads", () async {

@@ -61,17 +61,20 @@ void main() {
     });
 
     test("returns true when the message has been written", () async {
-      expect(await service.sendMessage(event: FakeEvent.measure, data: 42), isTrue);
+      final isSent = await service.sendMessage(event: FakeEvent.measure, data: 42);
+      expect(isSent, isTrue);
     });
 
     test("returns false when the channel is not connected", () async {
       service.isConnected = false;
 
-      expect(await service.sendMessage(event: FakeEvent.measure, data: 42), isFalse);
+      final isSent = await service.sendMessage(event: FakeEvent.measure, data: 42);
+      expect(isSent, isFalse);
     });
 
     test("returns false when the data cannot be encoded as JSON", () async {
-      expect(await service.sendMessage(event: FakeEvent.measure, data: Object()), isFalse);
+      final isSent = await service.sendMessage(event: FakeEvent.measure, data: Object());
+      expect(isSent, isFalse);
     });
 
     test("writes nothing when the data cannot be encoded as JSON", () async {

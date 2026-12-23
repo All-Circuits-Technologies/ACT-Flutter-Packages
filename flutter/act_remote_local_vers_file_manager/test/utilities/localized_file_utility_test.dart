@@ -49,7 +49,8 @@ void main() {
 
       expect(result.status, StorageRequestResult.ok);
       expect(result.value?.locale, const Locale("fr", "FR"));
-      expect(await result.value?.file.readAsString(), "les conditions");
+      final content = await result.value?.file.readAsString();
+      expect(content, "les conditions");
     });
 
     test("falls back to the language of a locale whose country has no file", () async {
@@ -67,7 +68,8 @@ void main() {
       final result = await aSearch(storage);
 
       expect(result.value?.locale, const Locale("en", "GB"));
-      expect(await result.value?.file.readAsString(), "the terms");
+      final content = await result.value?.file.readAsString();
+      expect(content, "the terms");
     });
 
     test("answers how the storage failed when no locale has a file", () async {

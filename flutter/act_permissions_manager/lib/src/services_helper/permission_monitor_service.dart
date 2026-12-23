@@ -67,8 +67,11 @@ class PermissionMonitorService with MixinWithLifeCycleDispose {
 
   /// Verify the permission without requesting it to the user
   /// This method has to be called before doing actions which request specific permissions
-  Future<bool> verifyBeforeAction() async =>
-      ((await _permissionHandler.currentStatus) == PermissionStatus.granted);
+  Future<bool> verifyBeforeAction() async {
+    final currentStatus = await _permissionHandler.currentStatus;
+
+    return currentStatus == PermissionStatus.granted;
+  }
 
   /// Verify the permission and if it's not  requesting it to the user
   /// This method has to be called before doing actions which request specific permissions
@@ -84,14 +87,16 @@ class PermissionMonitorService with MixinWithLifeCycleDispose {
     bool checkRationale = false,
     bool forceGoToSettings = false,
     bool isAcceptanceCompulsory = false,
-  }) async =>
-      ((await _verify(
-        displayContextualIfNeeded: displayContextualIfNeeded,
-        checkRationale: checkRationale,
-        forceGoToSettings: forceGoToSettings,
-        isAcceptanceCompulsory: isAcceptanceCompulsory,
-      )) ==
-      PermissionStatus.granted);
+  }) async {
+    final status = await _verify(
+      displayContextualIfNeeded: displayContextualIfNeeded,
+      checkRationale: checkRationale,
+      forceGoToSettings: forceGoToSettings,
+      isAcceptanceCompulsory: isAcceptanceCompulsory,
+    );
+
+    return status == PermissionStatus.granted;
+  }
 
   /// Called when the permission status is updated
   ///

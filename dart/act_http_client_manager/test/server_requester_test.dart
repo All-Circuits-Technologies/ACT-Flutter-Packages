@@ -189,7 +189,8 @@ void main() {
 
       await requester.disposeLifeCycle();
 
-      expect((await ask<String>(requester)).status, RequestStatus.ok);
+      final response = await ask<String>(requester);
+      expect(response.status, RequestStatus.ok);
     });
   });
 }

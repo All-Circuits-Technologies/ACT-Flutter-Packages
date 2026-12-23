@@ -54,8 +54,10 @@ void main() {
 
     globalGetIt()
       ..registerSingleton<PlatformManager>(FakePlatformManager())
-      ..registerSingleton<AppLifeCycleManager>(lifeCycle)
-      ..registerSingleton<PermissionsManager>(await _anInitializedPermissionsManager());
+      ..registerSingleton<AppLifeCycleManager>(lifeCycle);
+
+    final permissionsManager = await _anInitializedPermissionsManager();
+    globalGetIt().registerSingleton<PermissionsManager>(permissionsManager);
 
     config = await FakeBleConfigManager.withContent(aBleConf);
     manager = BleManager(confGetter: () => config);
@@ -126,13 +128,11 @@ void main() {
 
       await companion.disposeLifeCycle();
 
-      expect(
-        await companion.onlyWrite(
-          toWriteInto: halo.charJRequestToDeviceCmd,
-          dataToWrite: someData(),
-        ),
-        HaloErrorType.commError,
+      final error = await companion.onlyWrite(
+        toWriteInto: halo.charJRequestToDeviceCmd,
+        dataToWrite: someData(),
       );
+      expect(error, HaloErrorType.commError);
     });
 
     test("does nothing when the companion follows no device", () async {
@@ -208,13 +208,11 @@ void main() {
       await pumpHalo();
 
       // The disconnection of the previous device must not give up the new one
-      expect(
-        await companion.onlyWrite(
-          toWriteInto: halo.charKRequestToDeviceTmp,
-          dataToWrite: someData(),
-        ),
-        HaloErrorType.noError,
+      final error = await companion.onlyWrite(
+        toWriteInto: halo.charKRequestToDeviceTmp,
+        dataToWrite: someData(),
       );
+      expect(error, HaloErrorType.noError);
     });
 
     test("stops listening to a device which disconnects by itself", () async {
@@ -231,13 +229,11 @@ void main() {
       );
       await pumpHalo();
 
-      expect(
-        await companion.onlyWrite(
-          toWriteInto: halo.charJRequestToDeviceCmd,
-          dataToWrite: someData(),
-        ),
-        HaloErrorType.commError,
+      final error = await companion.onlyWrite(
+        toWriteInto: halo.charJRequestToDeviceCmd,
+        dataToWrite: someData(),
       );
+      expect(error, HaloErrorType.commError);
     });
   });
 

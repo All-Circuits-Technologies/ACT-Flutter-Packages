@@ -95,7 +95,9 @@ still one account at a time: the user signs in through one provider, and every c
 one.
 
 Choosing a provider moves the storage from the one the user left to the one they chose, and clears
-what the old one kept. That is what keeps a provider from reading the tokens of another.
+what the old one kept. That is what keeps a provider from reading the tokens of another. When the
+storage can't be cleared, the new provider works without it: the user can sign in, but is not
+remembered at the next start.
 
 Before the user has chosen, every call answers with a generic error rather than reaching a
 provider at random. An application which offers a single provider has it chosen for it, at the

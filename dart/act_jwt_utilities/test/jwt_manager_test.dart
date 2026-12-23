@@ -51,28 +51,28 @@ void main() {
     });
 
     test("accepts a handler which signs and verifies its own token", () async {
-      expect(
-        await manager.addAndInitJwtHandler(aHandler(privateKey: aKey, publicKey: aKey)),
-        isTrue,
+      final isAdded = await manager.addAndInitJwtHandler(
+        aHandler(privateKey: aKey, publicKey: aKey),
       );
+      expect(isAdded, isTrue);
     });
 
     test("refuses a handler whose initialization fails", () async {
-      expect(
-        await manager.addAndInitJwtHandler(
-          aHandler(privateKey: aKey, publicKey: aKey, initResult: false),
-        ),
-        isFalse,
+      final isAdded = await manager.addAndInitJwtHandler(
+        aHandler(privateKey: aKey, publicKey: aKey, initResult: false),
       );
+      expect(isAdded, isFalse);
     });
 
     test("accepts a handler which owns neither of the keys", () async {
       // Such a handler can neither sign nor verify, so there is nothing to test on it
-      expect(await manager.addAndInitJwtHandler(aHandler()), isTrue);
+      final isAdded = await manager.addAndInitJwtHandler(aHandler());
+      expect(isAdded, isTrue);
     });
 
     test("accepts a handler which can only verify", () async {
-      expect(await manager.addAndInitJwtHandler(aHandler(publicKey: aKey)), isTrue);
+      final isAdded = await manager.addAndInitJwtHandler(aHandler(publicKey: aKey));
+      expect(isAdded, isTrue);
     });
   });
 }

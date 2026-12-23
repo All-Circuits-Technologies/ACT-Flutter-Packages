@@ -94,9 +94,11 @@ class FakeJwtStorageService with MixinAuthStorageService {
 
   /// {@macro act_shared_auth.MixinAuthStorageService.clearTokens}
   @override
-  Future<void> clearTokens() async {
+  Future<bool> clearTokens() async {
     calls.add("clearTokens()");
     storedTokens = null;
+
+    return true;
   }
 }
 

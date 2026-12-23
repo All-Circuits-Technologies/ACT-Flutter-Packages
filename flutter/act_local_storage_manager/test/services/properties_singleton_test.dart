@@ -113,35 +113,41 @@ void main() {
     test("keeps a boolean", () async {
       await properties.store<bool>(key: "aKey", value: true);
 
-      expect((await properties.load<bool>(key: "aKey")).value, isTrue);
+      final loadResult = await properties.load<bool>(key: "aKey");
+      expect(loadResult.value, isTrue);
     });
 
     test("keeps an integer", () async {
       await properties.store<int>(key: "aKey", value: 42);
 
-      expect((await properties.load<int>(key: "aKey")).value, 42);
+      final loadResult = await properties.load<int>(key: "aKey");
+      expect(loadResult.value, 42);
     });
 
     test("keeps a double", () async {
       await properties.store<double>(key: "aKey", value: 4.2);
 
-      expect((await properties.load<double>(key: "aKey")).value, 4.2);
+      final loadResult = await properties.load<double>(key: "aKey");
+      expect(loadResult.value, 4.2);
     });
 
     test("keeps a string", () async {
       await properties.store<String>(key: "aKey", value: "a value");
 
-      expect((await properties.load<String>(key: "aKey")).value, "a value");
+      final loadResult = await properties.load<String>(key: "aKey");
+      expect(loadResult.value, "a value");
     });
 
     test("keeps a list of strings", () async {
       await properties.store<List<String>>(key: "aKey", value: ["a", "b"]);
 
-      expect((await properties.load<List<String>>(key: "aKey")).value, ["a", "b"]);
+      final loadResult = await properties.load<List<String>>(key: "aKey");
+      expect(loadResult.value, ["a", "b"]);
     });
 
     test("returns true once the value is kept", () async {
-      expect(await properties.store<int>(key: "aKey", value: 42), isTrue);
+      final isStored = await properties.store<int>(key: "aKey", value: 42);
+      expect(isStored, isTrue);
     });
 
     test("forgets the value when it is given none", () async {
@@ -149,7 +155,8 @@ void main() {
 
       await properties.store<int>(key: "aKey", value: null);
 
-      expect((await properties.load<int>(key: "aKey")).value, isNull);
+      final loadResult = await properties.load<int>(key: "aKey");
+      expect(loadResult.value, isNull);
     });
 
     test("replaces the value which was kept under the same key", () async {
@@ -157,7 +164,8 @@ void main() {
 
       await properties.store<int>(key: "aKey", value: 43);
 
-      expect((await properties.load<int>(key: "aKey")).value, 43);
+      final loadResult = await properties.load<int>(key: "aKey");
+      expect(loadResult.value, 43);
     });
 
     test("refuses a type it cannot keep", () async {
@@ -218,11 +226,13 @@ void main() {
 
       await properties.delete(key: "aKey");
 
-      expect((await properties.load<int>(key: "aKey")).value, isNull);
+      final loadResult = await properties.load<int>(key: "aKey");
+      expect(loadResult.value, isNull);
     });
 
     test("accepts to forget a key which was never stored", () async {
-      expect(await properties.delete(key: "aKey"), isTrue);
+      final isDeleted = await properties.delete(key: "aKey");
+      expect(isDeleted, isTrue);
     });
 
     test(
@@ -270,8 +280,10 @@ void main() {
 
       await properties.deleteAll();
 
-      expect((await properties.load<int>(key: "aKey")).value, isNull);
-      expect((await properties.load<String>(key: "anotherKey")).value, isNull);
+      final intLoadResult = await properties.load<int>(key: "aKey");
+      expect(intLoadResult.value, isNull);
+      final stringLoadResult = await properties.load<String>(key: "anotherKey");
+      expect(stringLoadResult.value, isNull);
     });
   });
 

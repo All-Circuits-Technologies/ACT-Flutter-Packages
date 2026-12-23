@@ -53,15 +53,16 @@ abstract class AbsJwtLogin extends AbsHttpClientLogin {
     var accessToken = tokensInfo?.accessToken;
     if (verifyTokenInfo(accessToken)) {
       // Token is valid
-    } else if (await managedIntermediateProcess()) {
-      // The intermediate process has worked
     } else {
-      final result = await _manageLogInToServerFromMemory();
+      final hasIntermediateProcessWorked = await managedIntermediateProcess();
+      if (!hasIntermediateProcessWorked) {
+        final result = await _manageLogInToServerFromMemory();
 
-      if (result != RequestStatus.ok) {
-        // Nothing has worked, we stop here
-        await clearLogins();
-        return result;
+        if (result != RequestStatus.ok) {
+          // Nothing has worked, we stop here
+          await clearLogins();
+          return result;
+        }
       }
     }
 

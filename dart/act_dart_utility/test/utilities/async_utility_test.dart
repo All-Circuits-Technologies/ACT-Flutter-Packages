@@ -14,11 +14,13 @@ Future<void> _run(ActCallback callback) async => callback();
 void main() {
   group("ActValueGetter", () {
     test("accepts a getter which answers at once", () async {
-      expect(await _read(() => 42), 42);
+      final value = await _read(() => 42);
+      expect(value, 42);
     });
 
     test("accepts a getter which answers later", () async {
-      expect(await _read(() async => 42), 42);
+      final value = await _read(() async => 42);
+      expect(value, 42);
     });
   });
 
