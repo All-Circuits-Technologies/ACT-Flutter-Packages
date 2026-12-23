@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_local_storage_manager/act_local_storage_manager.dart';
 import 'package:act_local_storage_manager/src/services/properties_singleton.dart';
 import 'package:act_local_storage_manager/src/services/secrets_singleton.dart';
@@ -38,6 +40,18 @@ List<T?> _listen<T>(AbsStorageItem<T> item) {
   final pushed = <T?>[];
   item.updateStream.listen(pushed.add);
   return pushed;
+}
+
+/// Runs [body] and returns what it returned, with the lines it wrote to the console.
+Future<(T, List<String>)> _withConsoleLines<T>(Future<T> Function() body) async {
+  final lines = <String>[];
+
+  final result = await runZoned(
+    body,
+    zoneSpecification: ZoneSpecification(print: (self, parent, zone, line) => lines.add(line)),
+  );
+
+  return (result, lines);
 }
 
 void main() {
@@ -257,6 +271,14 @@ void main() {
       expect(result.value, isNull);
     });
 
+    test("does not log the value which cannot be parsed", () async {
+      await const SharedPreferencesItem<String>("theme").store("purple");
+
+      final (_, lines) = await _withConsoleLines(() => anItem().load());
+
+      expect(lines.single, allOf(contains("theme"), isNot(contains("purple"))));
+    });
+
     test("forgets the value when it is stored as null", () async {
       final item = anItem();
       await item.store(_Theme.dark);
@@ -461,6 +483,14 @@ void main() {
 
       expect(result.isError, isTrue);
       expect(result.value, isNull);
+    });
+
+    test("does not log the value which cannot be parsed", () async {
+      await const SecretItem<String>("theme").store("purple");
+
+      final (_, lines) = await _withConsoleLines(() => anItem().load());
+
+      expect(lines.single, allOf(contains("theme"), isNot(contains("purple"))));
     });
 
     test("pushes the value it stores once, with its type", () async {

@@ -44,6 +44,16 @@ base class _FailingPrefsPlatform extends InMemorySharedPreferencesAsync {
 
     return super.getInt(key, options);
   }
+
+  /// Fails when [isFailing] is true, writes the string otherwise
+  @override
+  Future<bool> setString(String key, String value, SharedPreferencesOptions options) {
+    if (isFailing) {
+      throw PlatformException(code: "failure");
+    }
+
+    return super.setString(key, value, options);
+  }
 }
 
 /// Runs [body] and returns what it returned, with the lines it wrote to the console.
@@ -86,6 +96,20 @@ void main() {
   });
 
   group("PropertiesSingleton.store", () {
+    test("logs the type of the error, not the value, when the write fails", () async {
+      platform.isFailing = true;
+
+      final (isStored, lines) = await _withConsoleLines(
+        () => properties.store<String>(key: "aKey", value: "a value"),
+      );
+
+      expect(isStored, isFalse);
+      expect(
+        lines.single,
+        allOf(contains("aKey"), contains("PlatformException"), isNot(contains("a value"))),
+      );
+    });
+
     test("keeps a boolean", () async {
       await properties.store<bool>(key: "aKey", value: true);
 

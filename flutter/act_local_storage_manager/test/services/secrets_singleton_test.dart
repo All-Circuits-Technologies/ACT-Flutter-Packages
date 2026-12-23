@@ -161,6 +161,14 @@ void main() {
       expect(result.value, isNull);
     });
 
+    test("does not log the secret which cannot be read as the type asked for", () async {
+      await secrets.store<String>(key: "aKey", value: "a value");
+
+      final (_, lines) = await _withConsoleLines(() => secrets.load<int>(key: "aKey"));
+
+      expect(lines.single, allOf(contains("aKey"), isNot(contains("a value"))));
+    });
+
     test("fails and logs the error when the keystore refuses the read", () async {
       failTheKeystore();
 
