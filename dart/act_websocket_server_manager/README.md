@@ -13,6 +13,7 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 - [Architecture](#architecture)
   - [The manager, the service and the channels](#the-manager-the-service-and-the-channels)
   - [The route the clients connect on](#the-route-the-clients-connect-on)
+  - [Knowing who connects](#knowing-who-connects)
   - [The life of a client](#the-life-of-a-client)
   - [Speaking with events](#speaking-with-events)
   - [What is written in the logs](#what-is-written-in-the-logs)
@@ -20,6 +21,7 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
   - [Installation](#installation)
   - [Write the channel of a client](#write-the-channel-of-a-client)
   - [Write the service and the manager](#write-the-service-and-the-manager)
+  - [Verify the token of the clients](#verify-the-token-of-the-clients)
   - [Register the manager](#register-the-manager)
   - [Speak to the clients](#speak-to-the-clients)
 - [Configuration](#configuration)
@@ -58,7 +60,7 @@ flowchart TD
 ```
 
 - the manager is the HTTP server, and the only service it holds is the WebSocket one. It adds no
-  handler of its own: nothing is wrapped around a route which is upgraded,
+  handler of its own, unless it verifies the token of its clients,
 - the service holds the route, opens a channel per client and knows every channel which is open. It
   is the one which sends a message to all of them,
 - a channel is one client: it reads what that client sends, writes what the application sends it,
@@ -81,6 +83,25 @@ The configuration of the WebSocket says what the handshake accepts:
   from opening a socket. A program which is not a browser connects whatever that says,
 - the interval a ping is sent at, which is how a client which went away without saying so is
   noticed.
+
+### Knowing who connects
+
+`MixinJwtAuthWsServerManager` makes the server only accept the clients which connect with a JWT it
+can verify. It is the verification of
+[act_http_server_manager](../act_http_server_manager/README.md), so the token a client uses for its
+HTTP requests also opens its WebSocket. The opening handshake goes through three handlers:
+
+- `RequestIdServerHandler` names the request in the logs,
+- `WsTokenProtocolServerHandler` moves the token a browser sends in the sub protocols to the
+  `Authorization` header, since a browser can't send this header itself. The token is written the
+  way [act_websocket_core](../act_websocket_core/README.md#the-token-of-the-opening-handshake) says,
+- `VerifyJwtAuthServerHandler` verifies the token. It answers `401` to a client which has no valid
+  one, and no WebSocket is opened.
+
+The channel of the client is then given the JWT, which tells it who is connected.
+
+The JWT is only verified when the client connects. A WebSocket stays open after its JWT has expired:
+an application which can't accept that closes the channel itself.
 
 ### The life of a client
 
@@ -174,6 +195,7 @@ class AppWsService extends AbsWebsocketApiService<AppChannelService>
     required HttpLoggingManager httpLoggingManager,
     required WebSocketChannel channel,
     required String? subProtocol,
+    required JWT? jwt,
     required void Function(String clientUuid) onClose,
   }) async =>
       AppChannelService(
@@ -198,6 +220,26 @@ class AppWsServerBuilder extends AbsWebsocketServerBuilder<AppWsServerManager> {
   const AppWsServerBuilder(super.factory);
 }
 ```
+
+### Verify the token of the clients
+
+Add `MixinJwtAuthWsServerManager` to the manager, and give it the handler of
+[act_jwt_utilities](../act_jwt_utilities/README.md) which verifies the JWT, once it is initialized:
+
+```dart
+class AppWsServerManager extends AbsWebsocketServerManager
+    with MixinFromConfigWsServerManager, MixinJwtAuthWsServerManager {
+  ...
+
+  @override
+  Future<AbstractJwtHandler> getJwtHandler() async => globalGetIt().get<AppJwtManager>().userHandler;
+}
+```
+
+The builder of the manager depends on the manager `getJwtHandler` reads.
+
+`createChannelService` then receives the JWT of the client in `jwt`. It is null when the manager
+doesn't have the mixin.
 
 ### Register the manager
 
@@ -242,6 +284,10 @@ path, and the base path of the server which is over both. The channels are cover
 which connects, the one which sends a message, the one which is sent one, the one which goes away
 and is forgotten, and the sub protocol the two sides agree on. Closing is covered from both ends:
 the client which hangs up, and the server which closes and takes every channel with it.
+
+The token is covered from the client to the channel, in the header and in the sub protocols: the
+channel which is given the JWT of its own client, and the clients which are turned away because they
+have no token or not a valid one.
 
 The events are covered on the message which names one the application knows, whose data reaches the
 callback, on the message which names one it does not know, and on the event which is sent to every

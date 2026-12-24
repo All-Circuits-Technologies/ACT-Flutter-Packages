@@ -14,6 +14,7 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
   - [The raw layer](#the-raw-layer)
   - [The event layer](#the-event-layer)
   - [What a malformed message does](#what-a-malformed-message-does)
+  - [The token of the opening handshake](#the-token-of-the-opening-handshake)
 - [How to use](#how-to-use)
   - [Installation](#installation)
   - [Declare the events of an application](#declare-the-events-of-an-application)
@@ -24,14 +25,15 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
 This package holds the message format shared by the two ends of a WebSocket: the one which is a
 client and the one which is a server. Both speak the same messages, so what turns an event into
-bytes and bytes back into an event belongs here rather than in either of them.
+bytes and bytes back into an event belongs here rather than in either of them. It also holds the way
+a browser gives its token to the server when it connects.
 
 It opens no socket and holds no connection. Writing a message on a channel and being told when one
 arrives is the business of the manager which owns the socket.
 
 ## Architecture
 
-The package is four mixins, in two layers.
+The messages are handled by four mixins, in two layers.
 
 ### The raw layer
 
@@ -80,6 +82,25 @@ when it carries no data for an event the service listens to.
 
 A message whose event the service knows but has registered no callback for is dropped silently: a
 service is not expected to listen to every event which travels on the socket.
+
+### The token of the opening handshake
+
+A client proves who it is with an `Authorization: Bearer` header in the opening handshake. A browser
+lets no application choose the headers, except the list of the sub protocols it asks for:
+`WsTokenProtocolUtility` writes the token there, and reads it back.
+
+It adds two sub protocols to the ones of the application:
+
+| Sub protocol              | What it is                                                     |
+| ------------------------- | -------------------------------------------------------------- |
+| `act.auth`                | The one the server answers with when no other one is agreed on |
+| `act.auth.bearer.<token>` | The token, in base 64 for URLs without padding                 |
+
+The server answers with one of the sub protocols it is asked for, otherwise the browser closes the
+connection. It never answers with the one which carries the token.
+
+The token is encoded, not encrypted: use `wss`. A proxy which logs the headers of the requests also
+logs the token.
 
 ## How to use
 
@@ -172,6 +193,10 @@ data.
 On the sending side, the tests read what was written on the channel: the JSON object built from an
 event and a payload, the keys it is written under, the message refused because the channel is not
 connected, and the payload which cannot be encoded.
+
+The token is covered on the sub protocols it is written in and read back from, on the characters
+which need the encoding, and on the ones which can't be read: a token which can't be decoded, and
+several tokens at once.
 
 ```console
 > dart test

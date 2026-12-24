@@ -32,11 +32,17 @@ dependencies:
   act_foundation:
     path: ../act_foundation
 
+  act_http_core:
+    path: ../act_http_core
+
   act_http_logging_manager:
     path: ../act_http_logging_manager
 
   act_http_server_manager:
     path: ../act_http_server_manager
+
+  act_jwt_utilities:
+    path: ../act_jwt_utilities
 
   act_logger_manager:
     path: ../act_logger_manager
@@ -45,6 +51,9 @@ dependencies:
     path: ../act_websocket_core
 
 dev_dependencies:
+  # The tokens the tests sign
+  dart_jsonwebtoken: ^3.2.0
+
   # flutter_lints rather than lints: the root analysis_options.yaml includes
   # package:flutter_lints/flutter.yaml, and when this include does not resolve, `dart format`
   # ignores the root options (line length of 100). flutter_lints is pure Dart (it only depends on
