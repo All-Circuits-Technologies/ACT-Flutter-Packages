@@ -53,6 +53,9 @@ class FakeChannelService extends AbsWebsocketChannelService {
   /// The sub protocol the client and the server agreed on.
   final String? subProtocol;
 
+  /// The token the client connected with, if the server verifies one.
+  final JWT? jwt;
+
   /// The messages the client sent, as they are received.
   final StreamController<dynamic> _receivedCtrl;
 
@@ -65,6 +68,7 @@ class FakeChannelService extends AbsWebsocketChannelService {
     required super.httpLoggingManager,
     required super.onClose,
     this.subProtocol,
+    this.jwt,
   }) : received = [],
        _receivedCtrl = StreamController<dynamic>.broadcast();
 
@@ -158,6 +162,7 @@ class FakeWsApiService extends AbsWebsocketApiService<FakeChannelService> {
     required HttpLoggingManager httpLoggingManager,
     required WebSocketChannel channel,
     required String? subProtocol,
+    required JWT? jwt,
     required void Function(String clientUuid) onClose,
   }) async {
     final service = FakeChannelService(
@@ -165,6 +170,7 @@ class FakeWsApiService extends AbsWebsocketApiService<FakeChannelService> {
       httpLoggingManager: httpLoggingManager,
       onClose: onClose,
       subProtocol: subProtocol,
+      jwt: jwt,
     );
     opened.add(service);
 
@@ -191,6 +197,7 @@ class FakeEventApiService extends AbsWebsocketApiService<FakeEventChannelService
     required HttpLoggingManager httpLoggingManager,
     required WebSocketChannel channel,
     required String? subProtocol,
+    required JWT? jwt,
     required void Function(String clientUuid) onClose,
   }) async {
     final service = FakeEventChannelService(
