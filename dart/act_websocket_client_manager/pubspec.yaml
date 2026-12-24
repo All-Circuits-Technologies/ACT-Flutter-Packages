@@ -45,6 +45,9 @@ dependencies:
   act_logger_manager:
     path: ../act_logger_manager
 
+  act_shared_auth:
+    path: ../act_shared_auth
+
   act_websocket_core:
     path: ../act_websocket_core
 

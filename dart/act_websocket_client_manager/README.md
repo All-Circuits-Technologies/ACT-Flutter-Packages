@@ -16,10 +16,12 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
   - [Reading the messages](#reading-the-messages)
   - [Talking to several servers](#talking-to-several-servers)
   - [Where the configuration comes from](#where-the-configuration-comes-from)
+  - [Proving who connects](#proving-who-connects)
 - [How to use](#how-to-use)
   - [Installation](#installation)
   - [Register the manager](#register-the-manager)
   - [Give the configuration without a configuration manager](#give-the-configuration-without-a-configuration-manager)
+  - [Authenticate the connection](#authenticate-the-connection)
   - [Connect to a server which expects something else](#connect-to-a-server-which-expects-something-else)
   - [Read the events of the server](#read-the-events-of-the-server)
 - [Configuration](#configuration)
@@ -45,7 +47,7 @@ another, so a manager never opens two sockets nor closes one which is being open
 which is already connected and is asked to connect says it is, and opens nothing.
 
 An attempt has a limited time to succeed, since the other calls wait for it. This time covers all
-the attempt does, the reading of the headers included. When the server answers after it, the manager
+the attempt does, the reading of a token included. When the server answers after it, the manager
 closes the socket the server opened.
 
 Closing the WebSocket is the application saying it is done: the socket is closed, the automatic
@@ -98,6 +100,29 @@ The manager asks for its `WsClientManagerConfig` once, when it is initialized.
   `MixinWebsocketClientConfig`. `WebsocketClientManager` is the ready-made manager which does so,
 - an application whose server is not named by its configuration files overrides `getConfig`, and
   needs neither of the two mixins.
+
+### Proving who connects
+
+A server may ask for a token before it accepts the connection. The manager sends it in the opening
+handshake, which is an HTTP request, the way an HTTP client does: in an `Authorization: Bearer`
+header. The token is read at each attempt, so a reconnection uses the token which is valid by then.
+
+A browser lets no application choose the headers of the handshake. There, the manager carries the
+token in the sub protocols, which is what `WsTokenProtocolUtility` of
+[act_websocket_core](../act_websocket_core/README.md#the-token-of-the-opening-handshake) writes and
+what [act_websocket_server_manager](../act_websocket_server_manager/README.md#knowing-who-connects)
+reads. The application writes nothing for that.
+
+```mermaid
+flowchart LR
+    token["getToken()"] -->|"where headers can be sent"| headers["getTokenHeaders()"]
+    token -->|"in a browser"| protocols["getTokenProtocols()"]
+    headers --> header["Authorization header"]
+    protocols --> sub["Sec-WebSocket-Protocol header"]
+```
+
+Without a token, the attempt fails without reaching the server, and the automatic reconnection goes
+on.
 
 ## How to use
 
@@ -166,25 +191,111 @@ class MyWsManager extends AbsWebsocketClientManager {
 
 The builder depends on every manager `getConfig` reads, so they are initialized first.
 
+### Authenticate the connection
+
+Add `MixinTokenWsClientManager` to the manager. When the users sign in with
+[act_shared_auth](../act_shared_auth/README.md), add `MixinAuthServiceWsClientManager` after it: it
+gives the access token of the signed in user.
+
+```dart
+class MyWsBuilder extends AbsWebsocketClientBuilder<MyWsManager> {
+  const MyWsBuilder() : super(MyWsManager.new);
+
+  @override
+  Iterable<Type> dependsOn() => [...super.dependsOn(), AppConfigManager, AppAuthManager];
+}
+
+class MyWsManager extends WebsocketClientManager
+    with MixinTokenWsClientManager, MixinAuthServiceWsClientManager {
+  MyWsManager() : super(configGetter: globalGetIt().get<AppConfigManager>);
+
+  @override
+  AbsAuthManager Function() get authGetter => globalGetIt().get<AppAuthManager>;
+}
+```
+
+When the token comes from somewhere else, `MixinTokenWsClientManager` is enough: give it the token,
+or an error when there is none.
+
+```dart
+class MyWsManager extends WebsocketClientManager with MixinTokenWsClientManager {
+  MyWsManager() : super(configGetter: globalGetIt().get<AppConfigManager>);
+
+  @override
+  Future<ResultWithRequiredValue<MixinResultStatus, String>> getToken() async {
+    final token = await globalGetIt().get<MyTokenManager>().readToken();
+
+    return BoolResultWithRequiredValue.fromValue(value: token);
+  }
+}
+```
+
 ### Connect to a server which expects something else
 
-The manager of the application overrides the first of these methods which is enough. They are called
-at each attempt to connect:
+The manager of the application overrides the first of these methods which is enough:
 
-- `getHeaders` gives the headers of the opening handshake. A browser can't send them, except an
-  `Authorization: Bearer` one, whose token goes through `getTokenProtocols`: with any other header,
-  the attempt fails, and the logs name the headers.
+- `getTokenHeaders` writes the token in the headers the way the server reads it. It is only called
+  where the headers can be sent.
 - `getTokenProtocols` writes the token in the sub protocols the way the server reads it. It is only
-  called in a browser. By default, it writes it the way
-  [act_websocket_server_manager](../act_websocket_server_manager/README.md#knowing-who-connects)
-  reads it. The server has to answer with one of the sub protocols it is asked for, otherwise the
-  browser closes the connection.
+  called in a browser. The server has to answer with one of the sub protocols it is asked for,
+  otherwise the browser closes the connection.
+- `getHeaders` gives headers which aren't about the token. A browser can't send them: the attempt
+  fails, and the logs name the headers.
 - `createChannel` creates the channel itself, for instance to add a parameter to the address.
 
-`getHeaders` and `createChannel` return a result. `BoolResultWithRequiredValue` is enough for most
-overrides, and an application which has its own errors gives them as the status. On an error, the
-manager logs the status and the extra info, the attempt fails, and the automatic reconnection goes
-on.
+```dart
+class ThirdPartyWsManager extends WebsocketClientManager
+    with MixinTokenWsClientManager, MixinAuthServiceWsClientManager {
+  ...
+
+  @override
+  Future<Map<String, String>> getTokenHeaders({required String token}) async => {
+    "X-Api-Key": token,
+  };
+
+  @override
+  Future<List<String>> getTokenProtocols({required String token}) async => ["bearer", token];
+}
+```
+
+Some servers only read the token in the address. The token is then in the logs of the server and of
+the proxies on the way, so keep this for a server which leaves no choice:
+
+```dart
+class AddressTokenWsManager extends WebsocketClientManager
+    with MixinTokenWsClientManager, MixinAuthServiceWsClientManager {
+  ...
+
+  @override
+  Future<Map<String, String>> getTokenHeaders({required String token}) async => {};
+
+  @override
+  Future<List<String>> getTokenProtocols({required String token}) async => [];
+
+  @override
+  Future<ResultWithRequiredValue<MixinResultStatus, WebSocketChannel>> createChannel({
+    required Uri uri,
+    required Map<String, String> headers,
+    Iterable<String>? protocols,
+  }) async {
+    final tokenResult = await getToken();
+    if (tokenResult.isError) {
+      return ResultWithRequiredValue(status: tokenResult.status, extraInfo: tokenResult.extraInfo);
+    }
+
+    return super.createChannel(
+      uri: uri.replace(queryParameters: {...uri.queryParameters, "token": tokenResult.value}),
+      headers: headers,
+      protocols: protocols,
+    );
+  }
+}
+```
+
+`getToken`, `getHeaders` and `createChannel` return a result. `BoolResultWithRequiredValue` is
+enough for most overrides, and an application which has its own errors gives them as the status. On
+an error, the manager logs the status and the extra info, the attempt fails, and the automatic
+reconnection goes on.
 
 ```dart
 enum MyWsError with MixinResultStatus {
@@ -258,10 +369,10 @@ a manager under test waits milliseconds where a real one waits seconds.
 
 The configuration is read both ways: given by the application, and from its configuration manager.
 
-The server keeps the opening handshakes it receives, which is how the tests cover the headers, the
-ones which change before a reconnection and the ones which are missing. It can also hold its answers
-back: the tests then cover the attempt which takes too long, and the socket which opens too late and
-is closed.
+The server keeps the `Authorization` header it receives, which is how the tests cover the token of
+each mixin, the one which is renewed before a reconnection and the one which is missing. It can also
+hold its answers back: the tests then cover the attempt which takes too long, and the socket which
+opens too late and is closed.
 
 What only happens in a browser is not covered: the tests run on the Dart VM.
 
