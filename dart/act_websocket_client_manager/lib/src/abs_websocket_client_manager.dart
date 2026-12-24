@@ -5,11 +5,15 @@
 import 'dart:async';
 
 import 'package:act_dart_life_cycle/act_dart_life_cycle.dart';
+import 'package:act_dart_result/act_dart_result.dart';
 import 'package:act_dart_timer/act_dart_timer.dart';
 import 'package:act_dart_value_keeper/act_dart_value_keeper.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_websocket_client_manager/src/models/ws_client_manager_config.dart';
+import 'package:act_websocket_client_manager/src/platform_deps/ws_channel_opener.dart';
 import 'package:act_websocket_client_manager/src/types/ws_connection_status.dart';
+import 'package:act_websocket_client_manager/src/utilities/bearer_header_utility.dart';
+import 'package:act_websocket_core/act_websocket_core.dart';
 import 'package:meta/meta.dart';
 import 'package:mutex/mutex.dart';
 import 'package:web_socket_channel/status.dart' as status;
@@ -132,7 +136,7 @@ abstract class AbsWebsocketClientManager extends AbsWithLifeCycle {
   /// {@endtemplate}
   Future<void> close() => _connectionMutex.protect(() async {
     _stopAutoReconnection();
-    await _closeSink();
+    await _closeSink(_channel);
     await _manageWebSocketDisconnect();
   });
 
@@ -144,16 +148,98 @@ abstract class AbsWebsocketClientManager extends AbsWithLifeCycle {
   @protected
   Future<WsClientManagerConfig> getConfig({required LogsHelper logsHelper});
 
-  /// Close the sink of the current WebSocket channel, if there is one.
+  /// {@template act_websocket_client_manager.AbsWebsocketClientManager.getHeaders}
+  /// Get the headers to send in the opening handshake.
+  ///
+  /// It's called at each connection attempt, the automatic reconnections included. Return an error
+  /// when the attempt can't be made for now, for instance because no user is signed in: its status
+  /// and its extra info are logged, the attempt fails and the automatic reconnection goes on.
+  ///
+  /// A browser only sends a bearer token, through [getTokenProtocols]: any other header fails the
+  /// attempt.
+  /// {@endtemplate}
+  ///
+  /// By default, there is no header.
+  @protected
+  Future<ResultWithRequiredValue<MixinResultStatus, Map<String, String>>> getHeaders() async =>
+      const BoolResultWithRequiredValue(status: BoolResultStatus.success, value: {});
+
+  /// {@template act_websocket_client_manager.AbsWebsocketClientManager.getTokenProtocols}
+  /// Get the sub protocols which carry the [token], where the headers can't be sent.
+  ///
+  /// It's only called in a browser. The server has to answer with one of the sub protocols it is
+  /// asked for, otherwise the browser closes the connection.
+  /// {@endtemplate}
+  ///
+  /// By default, they are the ones the WebSocket server of ACT reads. Override it to talk to a
+  /// server which expects the token written another way.
+  @protected
+  Future<List<String>> getTokenProtocols({required String token}) async =>
+      WsTokenProtocolUtility.toProtocols(token: token);
+
+  /// {@template act_websocket_client_manager.AbsWebsocketClientManager.createChannel}
+  /// Create the channel to the WebSocket server at [uri].
+  ///
+  /// It's called at each connection attempt, the automatic reconnections included. The [headers]
+  /// are the ones of [getHeaders], and the [protocols] are null when the configuration has none.
+  ///
+  /// Return an error when the channel can't be created: its status and its extra info are logged,
+  /// the attempt fails and the automatic reconnection goes on.
+  /// {@endtemplate}
+  ///
+  /// Override it only when [getHeaders] and [getTokenProtocols] aren't enough. The manager waits
+  /// for the channel to be ready by itself.
+  @protected
+  Future<ResultWithRequiredValue<MixinResultStatus, WebSocketChannel>> createChannel({
+    required Uri uri,
+    required Map<String, String> headers,
+    Iterable<String>? protocols,
+  }) async {
+    if (WsChannelOpener.areHeadersSupported || headers.isEmpty) {
+      return _openChannel(uri: uri, headers: headers, protocols: protocols);
+    }
+
+    final token = BearerHeaderUtility.extractOnlyToken(headers);
+    if (token == null) {
+      return BoolResultWithRequiredValue.error(
+        extraInfo:
+            "A browser can't send the headers: ${headers.keys.join(", ")}, only a bearer token",
+      );
+    }
+
+    final tokenProtocols = await getTokenProtocols(token: token);
+    return _openChannel(uri: uri, headers: const {}, protocols: [...?protocols, ...tokenProtocols]);
+  }
+
+  /// Open the channel to the WebSocket server at [uri] the way the platform allows it.
+  ///
+  /// What the opening throws is the extra info of the error returned.
+  BoolResultWithRequiredValue<WebSocketChannel> _openChannel({
+    required Uri uri,
+    required Map<String, String> headers,
+    required Iterable<String>? protocols,
+  }) {
+    WebSocketChannel? channel;
+    Object? openingError;
+    try {
+      channel = WsChannelOpener.open(uri: uri, headers: headers, protocols: protocols);
+    } catch (error) {
+      openingError = error;
+    }
+
+    return BoolResultWithRequiredValue.fromValue(value: channel, extraInfo: openingError);
+  }
+
+  /// Close the sink of the [channel], if there is one.
   ///
   /// The WebSocket only accepts the normal closure and the codes an application defines itself:
   /// the ones the protocol reserves for a server are refused when a client sends them.
   ///
   /// If the sink can't be closed, the error is logged and the method returns normally, so the
   /// manager can go on with the disconnection.
-  Future<void> _closeSink() async {
+  Future<void> _closeSink(WebSocketChannel? channel) async {
     try {
-      await _channel?.sink.close(status.normalClosure);
+      await channel?.sink.close(status.normalClosure);
     } catch (error) {
       logsHelper.w("Failed to close the WebSocket: $error");
     }
@@ -187,31 +273,75 @@ abstract class AbsWebsocketClientManager extends AbsWithLifeCycle {
     final attempt = _ConnectionAttempt();
 
     try {
-      final protocols = _managerConfig.protocols;
-      _channel = WebSocketChannel.connect(
-        _managerConfig.uri,
-        protocols: protocols.isNotEmpty ? protocols : null,
-      );
-      _webSocketSubscription = _channel!.stream.listen(
-        _onMessageReceived,
-        onError: (Object error, StackTrace stackTrace) =>
-            _onConnectionError(error, stackTrace, attempt),
-        onDone: _onWsDone,
-      );
-      await _channel!.ready;
+      await _openConnection(attempt).timeout(_managerConfig.connectTimeout);
     } catch (error, stack) {
+      attempt.isOver = true;
       logsHelper.e("An error occurred when trying to connect to the WebSocket: $error");
       await _onConnectionError(error, stack, attempt);
     }
 
     if (attempt.anErrorOccurred) {
+      final failedChannel = _channel;
       await _manageWebSocketDisconnect();
+      // The sink of a channel which isn't connected yet is only closed once it is, which may never
+      // happen
+      unawaited(_closeSink(failedChannel));
       return false;
     }
 
     _connectionStatusKeeper.value = WsConnectionStatus.connected;
 
     return true;
+  }
+
+  /// Open the connection of the [attempt], and wait for it to be ready.
+  ///
+  /// When the [attempt] is over before the channel is created, the method leaves no channel open.
+  Future<void> _openConnection(_ConnectionAttempt attempt) async {
+    final headersResult = await getHeaders();
+    if (attempt.isOver) {
+      return;
+    }
+
+    final headers = headersResult.value;
+    if (headersResult.isError || headers == null) {
+      logsHelper.w(
+        "Can't get the headers to connect to the WebSocket with: ${headersResult.status}, "
+        "${headersResult.extraInfo}",
+      );
+      attempt.anErrorOccurred = true;
+      return;
+    }
+
+    final protocols = _managerConfig.protocols;
+    final channelResult = await createChannel(
+      uri: _managerConfig.uri,
+      headers: headers,
+      protocols: protocols.isNotEmpty ? protocols : null,
+    );
+    final channel = channelResult.value;
+    if (attempt.isOver) {
+      await _closeSink(channel);
+      return;
+    }
+
+    if (channelResult.isError || channel == null) {
+      logsHelper.w(
+        "Can't create the channel to the WebSocket: ${channelResult.status}, "
+        "${channelResult.extraInfo}",
+      );
+      attempt.anErrorOccurred = true;
+      return;
+    }
+
+    _channel = channel;
+    _webSocketSubscription = channel.stream.listen(
+      _onMessageReceived,
+      onError: (Object error, StackTrace stackTrace) =>
+          _onConnectionError(error, stackTrace, attempt),
+      onDone: _onWsDone,
+    );
+    await channel.ready;
   }
 
   /// Called when a message is received on the WebSocket
@@ -338,6 +468,9 @@ class _ConnectionAttempt {
   /// Tell whether an error occurred while we were connecting.
   bool anErrorOccurred;
 
+  /// Tell whether the manager no longer waits for the attempt, because it failed or took too long.
+  bool isOver;
+
   /// Class constructor
-  _ConnectionAttempt() : anErrorOccurred = false;
+  _ConnectionAttempt() : anErrorOccurred = false, isOver = false;
 }

@@ -20,6 +20,7 @@ SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
   - [Installation](#installation)
   - [Register the manager](#register-the-manager)
   - [Give the configuration without a configuration manager](#give-the-configuration-without-a-configuration-manager)
+  - [Connect to a server which expects something else](#connect-to-a-server-which-expects-something-else)
   - [Read the events of the server](#read-the-events-of-the-server)
 - [Configuration](#configuration)
 - [Testing](#testing)
@@ -42,6 +43,10 @@ application about every change on a stream of its own.
 Only one attempt runs at a time: the calls which ask to connect, to send or to close wait for one
 another, so a manager never opens two sockets nor closes one which is being opened. A manager
 which is already connected and is asked to connect says it is, and opens nothing.
+
+An attempt has a limited time to succeed, since the other calls wait for it. This time covers all
+the attempt does, the reading of the headers included. When the server answers after it, the manager
+closes the socket the server opened.
 
 Closing the WebSocket is the application saying it is done: the socket is closed, the automatic
 reconnection stops, and nothing is sent afterwards. The application can still ask to connect
@@ -161,6 +166,48 @@ class MyWsManager extends AbsWebsocketClientManager {
 
 The builder depends on every manager `getConfig` reads, so they are initialized first.
 
+### Connect to a server which expects something else
+
+The manager of the application overrides the first of these methods which is enough. They are called
+at each attempt to connect:
+
+- `getHeaders` gives the headers of the opening handshake. A browser can't send them, except an
+  `Authorization: Bearer` one, whose token goes through `getTokenProtocols`: with any other header,
+  the attempt fails, and the logs name the headers.
+- `getTokenProtocols` writes the token in the sub protocols the way the server reads it. It is only
+  called in a browser. By default, it writes it the way
+  [act_websocket_server_manager](../act_websocket_server_manager/README.md#knowing-who-connects)
+  reads it. The server has to answer with one of the sub protocols it is asked for, otherwise the
+  browser closes the connection.
+- `createChannel` creates the channel itself, for instance to add a parameter to the address.
+
+`getHeaders` and `createChannel` return a result. `BoolResultWithRequiredValue` is enough for most
+overrides, and an application which has its own errors gives them as the status. On an error, the
+manager logs the status and the extra info, the attempt fails, and the automatic reconnection goes
+on.
+
+```dart
+enum MyWsError with MixinResultStatus {
+  ok(isSuccess: true, canBeRetried: false),
+  noDevice(isSuccess: false, canBeRetried: true);
+  ...
+}
+
+class DeviceWsManager extends WebsocketClientManager {
+  ...
+
+  @override
+  Future<ResultWithRequiredValue<MyWsError, Map<String, String>>> getHeaders() async {
+    final deviceId = await globalGetIt().get<MyDeviceManager>().readId();
+    if (deviceId == null) {
+      return const ResultWithRequiredValue(status: MyWsError.noDevice);
+    }
+
+    return ResultWithRequiredValue(status: MyWsError.ok, value: {"X-Device": deviceId});
+  }
+}
+```
+
 ### Read the events of the server
 
 ```dart
@@ -192,6 +239,8 @@ These keys are read by a manager which has `MixinFromConfigWsClientManager`, suc
 - `webSocket.client.url` (string): the server the application talks to. It has no default, and an
   application which names none does not start.
 - `webSocket.client.logReceivedMsg` (bool, `false`): writes every message received.
+- `webSocket.client.connectTimeout` (int, `10000`): the time an attempt to connect has to succeed,
+  in milliseconds.
 - `webSocket.client.autoReconnect.enable` (bool, `true`): connects again after a drop.
 - `webSocket.client.autoReconnect.initDuration` (int, `500`): the first wait, in milliseconds.
 - `webSocket.client.autoReconnect.maxDuration` (int, `3000`): the longest wait, in milliseconds.
@@ -208,6 +257,13 @@ They wait for what the manager says on its stream rather than for a delay, and t
 a manager under test waits milliseconds where a real one waits seconds.
 
 The configuration is read both ways: given by the application, and from its configuration manager.
+
+The server keeps the opening handshakes it receives, which is how the tests cover the headers, the
+ones which change before a reconnection and the ones which are missing. It can also hold its answers
+back: the tests then cover the attempt which takes too long, and the socket which opens too late and
+is closed.
+
+What only happens in a browser is not covered: the tests run on the Dart VM.
 
 The parser of events is driven without a socket, on the messages it is handed, including the ones
 it drops.

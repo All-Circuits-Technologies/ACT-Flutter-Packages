@@ -26,6 +26,7 @@ webSocket:
   client:
     url: ws://a.host:8080
     logReceivedMsg: true
+    connectTimeout: 4000
     autoReconnect:
       enable: false
       initDuration: 100
@@ -41,6 +42,7 @@ webSocket:
           autoReconnectInitDuration: const Duration(milliseconds: 100),
           autoReconnectMaxDuration: const Duration(seconds: 2),
           logReceivedMsg: true,
+          connectTimeout: const Duration(seconds: 4),
         ),
       );
     });

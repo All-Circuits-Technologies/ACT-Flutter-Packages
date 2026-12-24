@@ -40,4 +40,11 @@ mixin MixinWebsocketClientConfig on AbsCoreConfigManager {
     parser: DurationUtility.parseFromMilliseconds,
     defaultValue: WsClientManagerConfig.defaultAutoReconnectMaxDuration,
   );
+
+  /// This is the time in milliseconds a connection attempt has to succeed
+  final websocketClientConnectTimeoutInMs = const NotNullParserConfigVar<Duration, int>(
+    "webSocket.client.connectTimeout",
+    parser: DurationUtility.parseFromMilliseconds,
+    defaultValue: WsClientManagerConfig.defaultConnectTimeout,
+  );
 }

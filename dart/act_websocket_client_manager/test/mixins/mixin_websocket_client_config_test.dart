@@ -39,6 +39,7 @@ webSocket:
   client:
     url: ws://a.host:8080
     logReceivedMsg: true
+    connectTimeout: 4000
     autoReconnect:
       enable: false
       initDuration: 100
@@ -52,6 +53,7 @@ webSocket:
         const Duration(milliseconds: 100),
       );
       expect(config.websocketClientAutoRecoMaxDurationInMs.load(), const Duration(seconds: 2));
+      expect(config.websocketClientConnectTimeoutInMs.load(), const Duration(seconds: 4));
     });
 
     test("reconnects and says nothing of the messages unless the configuration asks", () async {
@@ -64,6 +66,7 @@ webSocket:
         const Duration(milliseconds: 500),
       );
       expect(config.websocketClientAutoRecoMaxDurationInMs.load(), const Duration(seconds: 3));
+      expect(config.websocketClientConnectTimeoutInMs.load(), const Duration(seconds: 10));
     });
   });
 }

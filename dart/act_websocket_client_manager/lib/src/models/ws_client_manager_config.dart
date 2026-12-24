@@ -19,6 +19,9 @@ class WsClientManagerConfig extends Equatable {
   /// This is the default value of [logReceivedMsg]
   static const defaultLogReceivedMsg = false;
 
+  /// This is the default value of [connectTimeout]
+  static const defaultConnectTimeout = Duration(seconds: 10);
+
   /// This is the url of the WebSocket server
   final Uri uri;
 
@@ -43,6 +46,10 @@ class WsClientManagerConfig extends Equatable {
   /// If true, we log all the message received by the WebSocket as trace level
   final bool logReceivedMsg;
 
+  /// This is the time a connection attempt has to succeed, all that comes before the opening of the
+  /// WebSocket included, such as the reading of a token
+  final Duration connectTimeout;
+
   /// Class constructor
   const WsClientManagerConfig({
     required this.uri,
@@ -53,6 +60,7 @@ class WsClientManagerConfig extends Equatable {
     this.msgParsers = const [],
     this.protocols = const [],
     this.logReceivedMsg = defaultLogReceivedMsg,
+    this.connectTimeout = defaultConnectTimeout,
   });
 
   /// Create a copy of the current config with some new values
@@ -65,6 +73,7 @@ class WsClientManagerConfig extends Equatable {
     List<MixinWsMsgParserService>? msgParsers,
     List<String>? protocols,
     bool? logReceivedMsg,
+    Duration? connectTimeout,
   }) => WsClientManagerConfig(
     uri: uri ?? this.uri,
     autoReconnectEnabled: autoReconnectEnabled ?? this.autoReconnectEnabled,
@@ -74,6 +83,7 @@ class WsClientManagerConfig extends Equatable {
     msgParsers: msgParsers ?? this.msgParsers,
     protocols: protocols ?? this.protocols,
     logReceivedMsg: logReceivedMsg ?? this.logReceivedMsg,
+    connectTimeout: connectTimeout ?? this.connectTimeout,
   );
 
   /// Class properties
@@ -87,5 +97,6 @@ class WsClientManagerConfig extends Equatable {
     msgParsers,
     protocols,
     logReceivedMsg,
+    connectTimeout,
   ];
 }

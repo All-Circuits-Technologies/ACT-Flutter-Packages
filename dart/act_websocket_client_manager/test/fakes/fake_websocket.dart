@@ -14,6 +14,19 @@ import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_websocket_client_manager/act_websocket_client_manager.dart';
 import 'package:meta/meta.dart';
 
+/// Give the headers of a connection attempt.
+typedef FakeHeadersGetter =
+    Future<ResultWithRequiredValue<MixinResultStatus, Map<String, String>>> Function();
+
+/// Create the channel to the server at [uri], with the [headers] of the attempt and the
+/// [protocols] of the configuration.
+typedef FakeChannelFactory =
+    Future<ResultWithRequiredValue<MixinResultStatus, WebSocketChannel>> Function(
+      Uri uri,
+      Map<String, String> headers,
+      Iterable<String>? protocols,
+    );
+
 /// The events an application under test listens for.
 enum FakeEvents with MixinStringValueType {
   /// The event a test sends to the parser.
@@ -22,6 +35,20 @@ enum FakeEvents with MixinStringValueType {
   /// {@macro act_dart_utility.MixinStringValueType.stringValueOverride}
   @override
   String? get stringValueOverride => null;
+}
+
+/// The errors an application under test defines for its own connection.
+enum FakeWsError with MixinResultStatus {
+  /// The error a test fails an attempt with.
+  aFailure;
+
+  /// {@macro act_dart_result.MixinResultStatus.isSuccess}
+  @override
+  bool get isSuccess => false;
+
+  /// {@macro act_dart_result.MixinResultStatus.canBeRetried}
+  @override
+  bool get canBeRetried => false;
 }
 
 /// The WebSocket server the tests of the manager talk to.
@@ -35,6 +62,9 @@ class FakeWsServer {
   /// The messages the sockets received, in the order they were received.
   final List<dynamic> received;
 
+  /// The opening handshakes the server received, in the order it received them.
+  final List<HttpRequest> handshakes;
+
   /// The number of sockets the server accepted.
   int connectionCount;
 
@@ -44,8 +74,23 @@ class FakeWsServer {
   /// The messages the sockets receive, as they are received.
   final StreamController<dynamic> _receivedCtrl;
 
+  /// The close codes of the sockets, as the clients close them.
+  final StreamController<int?> _closedCtrl;
+
+  /// What the server waits for before it answers to an opening handshake, when it was told to wait.
+  Completer<void>? _answerGate;
+
   /// The stream a test waits on to know that a message reached the server.
   Stream<dynamic> get receivedStream => _receivedCtrl.stream;
+
+  /// The stream a test waits on to know that a client closed its socket, and with which code.
+  Stream<int?> get closedStream => _closedCtrl.stream;
+
+  /// The `Authorization` header of each of the [handshakes].
+  ///
+  /// It's null for a handshake which has none.
+  List<String?> get authorizations =>
+      handshakes.map((request) => request.headers.value(HttpHeaders.authorizationHeader)).toList();
 
   /// The address a client reaches the server at.
   Uri get uri => Uri.parse("ws://${_server.address.host}:${_server.port}");
@@ -54,8 +99,19 @@ class FakeWsServer {
   FakeWsServer._(this._server)
     : sockets = [],
       received = [],
+      handshakes = [],
       _receivedCtrl = StreamController<dynamic>.broadcast(),
+      _closedCtrl = StreamController<int?>.broadcast(),
       connectionCount = 0;
+
+  /// Lets the opening handshakes without an answer, until [answerHandshakes] is called.
+  void holdHandshakes() => _answerGate = Completer<void>();
+
+  /// Answers to the opening handshakes which are waiting.
+  void answerHandshakes() {
+    _answerGate?.complete();
+    _answerGate = null;
+  }
 
   /// Sends [message] to every socket which is open.
   void send(String message) {
@@ -75,6 +131,7 @@ class FakeWsServer {
   /// Stops the server and closes what it holds.
   Future<void> stop() async {
     await closeSockets();
+    await _closedCtrl.close();
     await _receivedCtrl.close();
     await _server.close(force: true);
   }
@@ -82,6 +139,8 @@ class FakeWsServer {
   /// Accepts the sockets the clients open, for as long as the server runs.
   Future<void> _accept() async {
     await for (final request in _server) {
+      handshakes.add(request);
+      await _answerGate?.future;
       final socket = await WebSocketTransformer.upgrade(request);
       connectionCount++;
       sockets.add(socket);
@@ -97,9 +156,12 @@ class FakeWsServer {
     _receivedCtrl.add(message);
   }
 
-  /// Forgets the [socket] which was closed.
+  /// Forgets the [socket] which was closed, and tells the tests waiting on [closedStream].
   void _onSocketClosed(WebSocket socket) {
     sockets.remove(socket);
+    if (!_closedCtrl.isClosed) {
+      _closedCtrl.add(socket.closeCode);
+    }
   }
 
   /// Starts a server on the loopback.
@@ -220,6 +282,43 @@ class FakeWsManager extends AbsWebsocketClientManager {
   /// {@macro act_websocket_client_manager.AbsWebsocketClientManager.getConfig}
   @override
   Future<WsClientManagerConfig> getConfig({required LogsHelper logsHelper}) async => managerConfig;
+}
+
+/// The WebSocket manager of an application which gives the headers of the connection or creates the
+/// channel to the server itself.
+class FakeCustomWsManager extends FakeWsManager {
+  /// Gives the headers of each attempt, or null to keep the default ones.
+  final FakeHeadersGetter? _headersGetter;
+
+  /// Creates the channel of each attempt, or null to keep the default one.
+  final FakeChannelFactory? _channelFactory;
+
+  /// Class constructor
+  FakeCustomWsManager({required super.managerConfig, this._headersGetter, this._channelFactory});
+
+  /// {@macro act_websocket_client_manager.AbsWebsocketClientManager.getHeaders}
+  @override
+  @protected
+  Future<ResultWithRequiredValue<MixinResultStatus, Map<String, String>>> getHeaders() {
+    final headersGetter = _headersGetter;
+
+    return headersGetter == null ? super.getHeaders() : headersGetter();
+  }
+
+  /// {@macro act_websocket_client_manager.AbsWebsocketClientManager.createChannel}
+  @override
+  @protected
+  Future<ResultWithRequiredValue<MixinResultStatus, WebSocketChannel>> createChannel({
+    required Uri uri,
+    required Map<String, String> headers,
+    Iterable<String>? protocols,
+  }) {
+    final channelFactory = _channelFactory;
+
+    return channelFactory == null
+        ? super.createChannel(uri: uri, headers: headers, protocols: protocols)
+        : channelFactory(uri, headers, protocols);
+  }
 }
 
 /// The WebSocket manager of an application which reads its configuration from a configuration

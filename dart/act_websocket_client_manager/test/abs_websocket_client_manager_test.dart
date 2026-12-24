@@ -2,11 +2,14 @@
 //
 // SPDX-License-Identifier: LicenseRef-ALLCircuits-ACT-1.1
 
+import 'dart:async';
+
 import 'package:act_dart_test_utility/act_dart_test_utility.dart';
 import 'package:act_logger_manager/act_logger_manager.dart';
 import 'package:act_websocket_client_manager/act_websocket_client_manager.dart';
 import 'package:test/test.dart';
 
+import 'fakes/fake_logs.dart';
 import 'fakes/fake_websocket.dart';
 
 /// The time the manager waits before it tries to connect again.
@@ -14,6 +17,9 @@ import 'fakes/fake_websocket.dart';
 /// The tests wait for what the manager tells them rather than for this delay, but a manager which
 /// waited the seconds a real one waits would hold the tests for as long.
 const _reconnectDelay = Duration(milliseconds: 10);
+
+/// The time an attempt has to connect, in the tests where it can't.
+const _shortTimeout = Duration(milliseconds: 100);
 
 void main() {
   late FakeWsServer server;
@@ -31,18 +37,27 @@ void main() {
     bool startWsAtManagerInit = true,
     bool autoReconnectEnabled = false,
     List<MixinWsMsgParserService> msgParsers = const [],
+    List<String> protocols = const [],
     bool logReceivedMsg = false,
+    Duration connectTimeout = WsClientManagerConfig.defaultConnectTimeout,
+    FakeHeadersGetter? headersGetter,
+    FakeChannelFactory? channelFactory,
   }) async {
-    final manager = FakeWsManager(
-      managerConfig: WsClientManagerConfig(
-        uri: uri ?? server.uri,
-        autoReconnectEnabled: autoReconnectEnabled,
-        autoReconnectInitDuration: _reconnectDelay,
-        autoReconnectMaxDuration: _reconnectDelay,
-        startWsAtManagerInit: startWsAtManagerInit,
-        msgParsers: msgParsers,
-        logReceivedMsg: logReceivedMsg,
-      ),
+    final managerConfig = WsClientManagerConfig(
+      uri: uri ?? server.uri,
+      autoReconnectEnabled: autoReconnectEnabled,
+      autoReconnectInitDuration: _reconnectDelay,
+      autoReconnectMaxDuration: _reconnectDelay,
+      startWsAtManagerInit: startWsAtManagerInit,
+      msgParsers: msgParsers,
+      protocols: protocols,
+      logReceivedMsg: logReceivedMsg,
+      connectTimeout: connectTimeout,
+    );
+    final manager = FakeCustomWsManager(
+      managerConfig: managerConfig,
+      headersGetter: headersGetter,
+      channelFactory: channelFactory,
     );
     await manager.initLifeCycle();
     // The manager is closed before it is disposed, the way an application closes it: a socket
@@ -156,6 +171,301 @@ void main() {
       );
 
       final isConnected = await manager.tryToConnect();
+      expect(isConnected, isFalse);
+      expect(manager.connectionStatus, WsConnectionStatus.disconnected);
+    });
+  });
+
+  group("AbsWebsocketClientManager.tryToConnect, when the server doesn't answer", () {
+    test("gives up once the time to connect has elapsed", () async {
+      server.holdHandshakes();
+      final manager = await aManager(startWsAtManagerInit: false, connectTimeout: _shortTimeout);
+
+      final isConnected = await manager.tryToConnect();
+      expect(isConnected, isFalse);
+      expect(manager.connectionStatus, WsConnectionStatus.disconnected);
+    });
+
+    test("closes the socket the server opens too late", () async {
+      server.holdHandshakes();
+      final manager = await aManager(startWsAtManagerInit: false, connectTimeout: _shortTimeout);
+      await manager.tryToConnect();
+      final closed = expectLater(server.closedStream, emits(1000));
+
+      server.answerHandshakes();
+
+      await closed;
+      expect(manager.connectionStatus, WsConnectionStatus.disconnected);
+    });
+
+    test("connects again by itself once the server answers", () async {
+      server.holdHandshakes();
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        autoReconnectEnabled: true,
+        connectTimeout: _shortTimeout,
+      );
+      await manager.tryToConnect();
+      final connected = expectLater(
+        manager.connectionStatusStream,
+        emitsThrough(WsConnectionStatus.connected),
+      );
+
+      server.answerHandshakes();
+
+      await connected;
+    });
+  });
+
+  group("AbsWebsocketClientManager.getHeaders", () {
+    test("sends no authorization by default", () async {
+      await aConnectedManager();
+
+      expect(server.authorizations, [null]);
+    });
+
+    test("gives the headers of the opening handshake", () async {
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        headersGetter: () async => const BoolResultWithRequiredValue(
+          status: BoolResultStatus.success,
+          value: {"Authorization": "Bearer aToken"},
+        ),
+      );
+
+      final isConnected = await manager.tryToConnect();
+      expect(isConnected, isTrue);
+      expect(server.authorizations, ["Bearer aToken"]);
+    });
+
+    test("is called again when the manager connects again by itself", () async {
+      final tokens = ["aToken", "aRenewedToken"];
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        autoReconnectEnabled: true,
+        headersGetter: () async => BoolResultWithRequiredValue.fromValue(
+          value: {"Authorization": "Bearer ${tokens.removeAt(0)}"},
+        ),
+      );
+      await manager.tryToConnect();
+      final connectedAgain = expectLater(
+        manager.connectionStatusStream,
+        emitsInOrder([
+          WsConnectionStatus.disconnected,
+          WsConnectionStatus.connecting,
+          WsConnectionStatus.connected,
+        ]),
+      );
+
+      await server.closeSockets();
+      await connectedAgain;
+
+      expect(server.authorizations, ["Bearer aToken", "Bearer aRenewedToken"]);
+    });
+
+    test("fails the attempt without reaching the server when it gives an error", () async {
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        headersGetter: () async => const ResultWithRequiredValue(status: FakeWsError.aFailure),
+      );
+
+      final isConnected = await manager.tryToConnect();
+      expect(isConnected, isFalse);
+      expect(manager.connectionStatus, WsConnectionStatus.disconnected);
+      expect(server.authorizations, isEmpty);
+    });
+
+    test("logs the error it gives", () async {
+      final logs = await keepLogs();
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        headersGetter: () async =>
+            const ResultWithRequiredValue(status: FakeWsError.aFailure, extraInfo: "a reason"),
+      );
+
+      await manager.tryToConnect();
+
+      expect(
+        logs.records.map((record) => record.message),
+        contains(allOf(contains("FakeWsError.aFailure"), contains("a reason"))),
+      );
+    });
+
+    test("is called again by the automatic reconnection after it gave an error", () async {
+      final answers = <BoolResultWithRequiredValue<Map<String, String>>>[
+        const BoolResultWithRequiredValue.error(),
+        const BoolResultWithRequiredValue(status: BoolResultStatus.success, value: {}),
+      ];
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        autoReconnectEnabled: true,
+        headersGetter: () async => answers.removeAt(0),
+      );
+      final connected = expectLater(
+        manager.connectionStatusStream,
+        emitsThrough(WsConnectionStatus.connected),
+      );
+
+      await manager.tryToConnect();
+
+      await connected;
+    });
+
+    test("has the time of the attempt to answer, and opens no socket afterwards", () async {
+      final headers = Completer<BoolResultWithRequiredValue<Map<String, String>>>();
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        connectTimeout: _shortTimeout,
+        headersGetter: () => headers.future,
+      );
+
+      final isConnected = await manager.tryToConnect();
+      headers.complete(
+        const BoolResultWithRequiredValue(status: BoolResultStatus.success, value: {}),
+      );
+      await pumpEventQueue();
+
+      expect(isConnected, isFalse);
+      expect(server.authorizations, isEmpty);
+    });
+  });
+
+  group("AbsWebsocketClientManager.createChannel", () {
+    test("receives the address, the headers and the protocols of the attempt", () async {
+      final calls = <(Uri, Map<String, String>, Iterable<String>?)>[];
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        protocols: ["aProtocol"],
+        headersGetter: () async => const BoolResultWithRequiredValue(
+          status: BoolResultStatus.success,
+          value: {"aHeader": "aValue"},
+        ),
+        channelFactory: (uri, headers, protocols) async {
+          calls.add((uri, headers, protocols));
+          return BoolResultWithRequiredValue.fromValue(value: WebSocketChannel.connect(uri));
+        },
+      );
+
+      final isConnected = await manager.tryToConnect();
+      expect(isConnected, isTrue);
+      expect(calls, hasLength(1));
+      expect(calls.single.$1, server.uri);
+      expect(calls.single.$2, {"aHeader": "aValue"});
+      expect(calls.single.$3, ["aProtocol"]);
+    });
+
+    test("fails the connection when it gives an error", () async {
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        channelFactory: (uri, headers, protocols) async =>
+            const ResultWithRequiredValue(status: FakeWsError.aFailure),
+      );
+
+      final isConnected = await manager.tryToConnect();
+      expect(isConnected, isFalse);
+      expect(manager.connectionStatus, WsConnectionStatus.disconnected);
+    });
+
+    test("logs the error it gives", () async {
+      final logs = await keepLogs();
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        channelFactory: (uri, headers, protocols) async =>
+            const ResultWithRequiredValue(status: FakeWsError.aFailure, extraInfo: "a reason"),
+      );
+
+      await manager.tryToConnect();
+
+      expect(
+        logs.records.map((record) => record.message),
+        contains(allOf(contains("FakeWsError.aFailure"), contains("a reason"))),
+      );
+    });
+
+    test("gives an error when the address isn't the one of a WebSocket", () async {
+      final logs = await keepLogs();
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        uri: Uri.parse("http://127.0.0.1"),
+      );
+
+      final isConnected = await manager.tryToConnect();
+
+      expect(isConnected, isFalse);
+      expect(
+        logs.records.map((record) => record.message),
+        contains(allOf(contains("Can't create the channel"), contains("Unsupported URL scheme"))),
+      );
+    });
+
+    test("fails the connection when it throws", () async {
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        channelFactory: (uri, headers, protocols) async => throw StateError("no channel"),
+      );
+
+      final isConnected = await manager.tryToConnect();
+      expect(isConnected, isFalse);
+      expect(manager.connectionStatus, WsConnectionStatus.disconnected);
+    });
+
+    test("logs what it throws", () async {
+      final logs = await keepLogs();
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        channelFactory: (uri, headers, protocols) async => throw StateError("no channel"),
+      );
+
+      await manager.tryToConnect();
+
+      expect(logs.records.map((record) => record.message), contains(contains("no channel")));
+    });
+
+    test("is called again by the automatic reconnection after it threw", () async {
+      var hasThrown = false;
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        autoReconnectEnabled: true,
+        channelFactory: (uri, headers, protocols) async {
+          if (!hasThrown) {
+            hasThrown = true;
+            throw StateError("no channel");
+          }
+
+          return BoolResultWithRequiredValue.fromValue(value: WebSocketChannel.connect(uri));
+        },
+      );
+      final connected = expectLater(
+        manager.connectionStatusStream,
+        emitsInOrder([
+          WsConnectionStatus.connecting,
+          WsConnectionStatus.disconnected,
+          WsConnectionStatus.connecting,
+          WsConnectionStatus.connected,
+        ]),
+      );
+
+      await manager.tryToConnect();
+      await connected;
+
+      expect(server.connectionCount, 1);
+    });
+
+    test("has the channel it gives too late closed", () async {
+      final channel = Completer<BoolResultWithRequiredValue<WebSocketChannel>>();
+      final manager = await aManager(
+        startWsAtManagerInit: false,
+        connectTimeout: _shortTimeout,
+        channelFactory: (uri, headers, protocols) => channel.future,
+      );
+      final isConnected = await manager.tryToConnect();
+      final closed = expectLater(server.closedStream, emits(1000));
+
+      channel.complete(
+        BoolResultWithRequiredValue.fromValue(value: WebSocketChannel.connect(server.uri)),
+      );
+
+      await closed;
       expect(isConnected, isFalse);
       expect(manager.connectionStatus, WsConnectionStatus.disconnected);
     });

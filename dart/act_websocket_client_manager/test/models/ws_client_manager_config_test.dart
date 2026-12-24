@@ -19,6 +19,7 @@ final _config = WsClientManagerConfig(
   msgParsers: [FakeWsParser()],
   protocols: const ["a protocol"],
   logReceivedMsg: true,
+  connectTimeout: const Duration(seconds: 4),
 );
 
 void main() {
@@ -32,11 +33,13 @@ void main() {
         uri: Uri.parse("ws://another.host"),
         autoReconnectEnabled: true,
         logReceivedMsg: false,
+        connectTimeout: const Duration(seconds: 5),
       );
 
       expect(copy.uri, Uri.parse("ws://another.host"));
       expect(copy.autoReconnectEnabled, isTrue);
       expect(copy.logReceivedMsg, isFalse);
+      expect(copy.connectTimeout, const Duration(seconds: 5));
       expect(copy.autoReconnectMaxDuration, _config.autoReconnectMaxDuration);
     });
 
@@ -61,6 +64,7 @@ void main() {
       expect(config.msgParsers, isEmpty);
       expect(config.protocols, isEmpty);
       expect(config.logReceivedMsg, isFalse);
+      expect(config.connectTimeout, const Duration(seconds: 10));
     });
 
     test("tells two configurations which differ apart", () {
