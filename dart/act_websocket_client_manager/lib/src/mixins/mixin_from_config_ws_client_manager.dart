@@ -26,6 +26,7 @@ mixin MixinFromConfigWsClientManager on AbsWebsocketClientManager {
       autoReconnectInitDuration: configManager.websocketClientAutoRecoInitDurationInMs.load(),
       autoReconnectMaxDuration: configManager.websocketClientAutoRecoMaxDurationInMs.load(),
       logReceivedMsg: configManager.websocketClientLogReceivedMsg.load(),
+      connectTimeout: configManager.websocketClientConnectTimeoutInMs.load(),
     );
   }
 }
